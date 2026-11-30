@@ -623,6 +623,8 @@ check((await user(OA)(`SELECT id FROM public.clients`)).rows.length === 0, 'gati
 await service(`UPDATE public.organizations SET status = 'active' WHERE id = $1`, [A]);
 
 // Сайт: збереження рейсу (тригери calculations) і факт працюють як раніше.
+// Контроль+: повний доступ (без демо-ліміту збережень) дає договір компанії, не is_approved.
+await service(`UPDATE public.organizations SET kp_contract_access = true WHERE id = $1`, [A]);
 const siteCalc = await user(OA)(`INSERT INTO public.calculations (user_id, org_id, name, inputs, results) VALUES ($1, $2, 'Сайт', '{"dist":"100"}'::jsonb, '{}'::jsonb) RETURNING distance_km`, [OA, A]);
 check(siteCalc.ok && Number(siteCalc.rows[0].distance_km) === 100, 'site: saving a calculation works as before', siteCalc.message);
 const delOrg = await attemptDeleteOrg(A);
@@ -890,6 +892,38 @@ await db.exec(mcTapSql);
 const mcTap = (await db.query('SELECT ok, label FROM extensions.tap ORDER BY n')).rows.slice(mcBefore);
 for (const row of mcTap) check(row.ok, 'pgTAP trial_maps_cap.sql: ' + row.label);
 check(mcTap.length === mcPlanned, 'pgTAP trial_maps_cap.sql: ran ' + mcTap.length + ' of plan(' + mcPlanned + ')');
+
+// Контроль+ за договором: ПІСЛЯ повторних прогонів trial_maps_cap і sa_org_plan (вони повертають старі функції) — двічі, потім pgTAP.
+const KPC = all.find((f) => /^\d{14}_kp_contract_access\.sql$/.test(f));
+if (!KPC) throw new Error('немає міграції *_kp_contract_access.sql');
+const kpcSql = fs.readFileSync(new URL(KPC, DIR), 'utf8');
+await db.exec('DROP FUNCTION IF EXISTS public.sa_search_orgs(text, integer, integer)');
+await db.exec(kpcSql);
+await db.exec(kpcSql);
+check(KPC > MC && /^-- Apply manually after review\. This file is not applied to any database by the agent\./.test(kpcSql) && !/CREATE EXTENSION/i.test(kpcSql),
+    'kp_contract_access: ' + KPC + ' applied twice, manual-apply header');
+// Backfill — на чистій колонці: control_plus з is_approved стає схваленою, «Сайт» і control_plus без is_approved — ні.
+const bf = { a: 'c0de0000-0000-0000-0000-00000000000a', b: 'c0de0000-0000-0000-0000-00000000000b', c: 'c0de0000-0000-0000-0000-00000000000c' };
+await db.query('ALTER TABLE public.organizations DROP COLUMN kp_contract_access CASCADE');
+for (const [k, plan, approved] of [['a', 'control_plus', true], ['b', 'control_plus', false], ['c', 'company', true]]) {
+    await db.query('INSERT INTO public.organizations (id, name, plan) VALUES ($1, $2, $3)', [bf[k], 'BF ' + k, plan]);
+    await db.query('INSERT INTO public.profiles (id, org_id, is_approved) VALUES ($1, $2, $3)', [bf[k].replace('c0de', 'c0df'), bf[k], approved]);
+}
+await db.exec(kpcSql);
+const bfRows = (await db.query('SELECT name, kp_contract_access AS on FROM public.organizations WHERE id = ANY($1) ORDER BY name', [Object.values(bf)])).rows;
+check(bfRows.map((r) => r.name + ':' + r.on).join(',') === 'BF a:true,BF b:false,BF c:false', 'kp_contract_access: backfill лише control_plus з is_approved', JSON.stringify(bfRows));
+await db.query('UPDATE public.organizations SET kp_contract_access = false WHERE id = $1', [bf.a]);
+await db.exec(kpcSql);
+check((await db.query('SELECT kp_contract_access AS on FROM public.organizations WHERE id = $1', [bf.a])).rows[0].on === false,
+    'kp_contract_access: повторний прогін не вмикає вимкнений договір');
+const kpcTapSql = fs.readFileSync(new URL('../../../supabase/tests/kp_contract_access.sql', import.meta.url), 'utf8')
+    .replace(/^CREATE EXTENSION.*$/m, '').replace(/^ROLLBACK;\s*$/m, 'COMMIT;');
+const kpcPlanned = Number((kpcTapSql.match(/SELECT plan\((\d+)\)/) || [])[1]);
+const kpcBefore = (await db.query('SELECT count(*)::int AS n FROM extensions.tap')).rows[0].n;
+await db.exec(kpcTapSql);
+const kpcTap = (await db.query('SELECT ok, label FROM extensions.tap ORDER BY n')).rows.slice(kpcBefore);
+for (const row of kpcTap) check(row.ok, 'pgTAP kp_contract_access.sql: ' + row.label);
+check(kpcTap.length === kpcPlanned, 'pgTAP kp_contract_access.sql: ran ' + kpcTap.length + ' of plan(' + kpcPlanned + ')');
 
 // Скасування сторно ремонту: міграція ПІСЛЯ повторного прогону 3a (той повертає стару kp_repair_void) — двічі поспіль, потім pgTAP.
 const UNSTORNO = all.find((f) => /^\d{14}_repair_unstorno\.sql$/.test(f));

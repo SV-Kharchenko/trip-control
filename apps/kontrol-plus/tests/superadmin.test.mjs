@@ -45,7 +45,7 @@ test('сторінка: лише sa_* RPC, без confirm / alert, підтве�
     assert.equal(/\b(window\.)?(confirm|alert|prompt)\(/.test(view), false);
     assert.match(view, /window\.tcModal/);
     assert.deepEqual([...new Set([...view.matchAll(/rpc\('([a-z_]+)'/g)].map((m) => m[1]))].sort(),
-        ['sa_create_setting', 'sa_list_audit', 'sa_list_org_agro_users', 'sa_list_settings', 'sa_search_orgs', 'sa_set_org_feature', 'sa_set_org_plan', 'sa_set_setting', 'sa_set_user_agro']);
+        ['sa_create_setting', 'sa_list_audit', 'sa_list_org_agro_users', 'sa_list_settings', 'sa_search_orgs', 'sa_set_org_contract', 'sa_set_org_feature', 'sa_set_org_plan', 'sa_set_setting', 'sa_set_user_agro']);
     assert.equal(/\.from\(/.test(view), false, 'таблиць напряму не читаємо');
     assert.match(read('src/lib/superadmin.js'), /AUDIT_PAGE = 50/);
 });

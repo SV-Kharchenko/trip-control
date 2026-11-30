@@ -25,7 +25,7 @@ function fixtures() {
         before: i % 2 ? { own_fleet: false } : { enabled: false }, after: i % 2 ? { own_fleet: true } : { enabled: true }, total: 120,
     }));
     const orgs = [
-        { id: ORG_A, name: 'Агро Північ ТОВ', edrpou: '90909091', legal_form: 'ТОВ', members: 7, features: { own_fleet: true }, plan: 'control_plus', total: 3 },
+        { id: ORG_A, name: 'Агро Північ ТОВ', edrpou: '90909091', legal_form: 'ТОВ', members: 7, features: { own_fleet: true }, plan: 'control_plus', kp_contract_access: false, total: 3 },
         { id: ORG_B, name: 'Транс Захід ФОП із дуже довгою назвою для перевірки переносу рядків', edrpou: null, legal_form: 'ФОП', members: 1, features: {}, plan: 'company', total: 3 },
         // База вважає «увімкнено» і булеве true, і рядок "true" (features ->> key = 'true').
         { id: ORG_C, name: 'Рядковий прапорець', edrpou: '12345678', legal_form: 'ТОВ', members: 2, features: { own_fleet: 'true' }, plan: 'company', total: 3 },
@@ -50,6 +50,10 @@ const supabase = {
         calls.push([name, args || null]);
         if (name === 'sa_list_settings') return { data: settings, error: null };
         if (name === 'sa_search_orgs') return { data: orgs.map((o) => ({ ...o })), error: null };
+        if (name === 'sa_set_org_contract') {
+            orgs.find((x) => x.id === args.p_org).kp_contract_access = args.p_enabled;
+            return { data: {}, error: null };
+        }
         if (name === 'sa_set_org_plan') {
             if (window.__planError) return { data: null, error: { message: window.__planError } };
             const o = orgs.find((x) => x.id === args.p_org);
@@ -310,4 +314,27 @@ test('тариф: помилка бази показується через supe
         assert.equal(await noOverflow(page), true);
         await shot(page, 'superadmin-plan-390.png');
     });
+});
+
+test('договір: блок лише в компанії Контроль+; увімкнення й вимкнення через підтвердження та sa_set_org_contract; кнопка за вмістом на 390–1920', async (t) => {
+    for (const [width, height] of [[390, 844], [1024, 768], [1366, 800], [1920, 1080]]) {
+        await run(t, GLOBAL_OFF, { width, height }, async (page) => {
+            const block = `.kpsa-org[data-org="${ORG_A}"] .kpsa-contract`;
+            assert.equal(await page.locator(`.kpsa-org[data-org="${ORG_B}"] .kpsa-contract`).count(), 0, 'на «Сайті» договору немає');
+            assert.equal(await page.getAttribute(block, 'data-contract'), 'false');
+            const sizes = await page.$eval(block, (el) => [el.querySelector('[data-act="contract"]').getBoundingClientRect().width, el.getBoundingClientRect().width]);
+            assert.ok(sizes[0] < sizes[1] * 0.8, 'кнопка не на всю ширину: ' + sizes);
+            await page.evaluate(() => { window.__answer = false; });
+            await page.click(block + ' [data-act="contract"]');
+            assert.equal((await callsOf(page, 'sa_set_org_contract')).length, 0);
+            await page.evaluate(() => { window.__answer = true; });
+            await page.click(block + ' [data-act="contract"]');
+            await page.waitForSelector(block + '[data-contract="true"]');
+            await page.click(block + ' [data-act="contract"]');
+            await page.waitForSelector(block + '[data-contract="false"]');
+            assert.deepEqual(await callsOf(page, 'sa_set_org_contract'), [{ p_org: ORG_A, p_enabled: true }, { p_org: ORG_A, p_enabled: false }]);
+            assert.equal(await noOverflow(page), true);
+            await shot(page, 'superadmin-contract-' + width + '.png');
+        });
+    }
 });

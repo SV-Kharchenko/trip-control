@@ -2,7 +2,7 @@ import { enforceRateLimit, LIMIT_AUTHED_POI } from '../lib/rate-limit.js';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { USER_BLOCKED_ERROR, userIsBlocked } from '../lib/account-block.js';
-import { isDemoAccess, loadPaidUntil } from '../lib/billing/access.js';
+import { isDemoAccess, loadPaidUntil, withManualAccess } from '../lib/billing/access.js';
 
 // Клієнт Supabase створюємо лише на шляху POI (перший виклик), а не при імпорті модуля: режими geocode / route
 // не потребують секретів і працюють навіть там, де SUPABASE_* не задані (напр., Preview на Vercel).
@@ -822,6 +822,7 @@ export default async function handler(req, res) {
             return res.status(403).json({ code: 'MEMBER_DISABLED', error: 'Доступ до компанії відключено.' });
         }
         // Повний доступ: ручне схвалення (is_approved) або оплачена компанія — як у api/calculate.js.
+        if (profile) Object.assign(profile, await withManualAccess(admin, profile.org_id, profile)); // Контроль+: ручний доступ = договір
         if (!profile || isDemoAccess(profile, profile.is_approved ? null : await loadPaidUntil(admin, profile.org_id))) {
             return res.status(403).json({ error: 'Акаунт очікує підтвердження адміністратора.' });
         }

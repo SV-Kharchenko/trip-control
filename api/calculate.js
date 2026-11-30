@@ -1,9 +1,13 @@
 import { enforceRateLimit } from '../lib/rate-limit.js';
 import { createClient } from '@supabase/supabase-js';
 import { USER_BLOCKED_ERROR, userIsBlocked } from '../lib/account-block.js';
-import { isDemoAccess, isOrgReadOnly, loadPaidUntil } from '../lib/billing/access.js';
+import { isDemoAccess, isOrgReadOnly, loadOrgContract, loadPaidUntil, withManualAccess } from '../lib/billing/access.js';
 
 const TRIAL_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Оплатіть тариф, щоб створювати розрахунки.';
+const CONTRACT_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Замовте договір, щоб створювати розрахунки.';
+async function trialExpiredText(supabase, orgId) {
+    return (await loadOrgContract(supabase, orgId)) === null ? TRIAL_EXPIRED_TEXT : CONTRACT_EXPIRED_TEXT;
+}
 import { composeTripFact } from '../lib/trip-fact.js';
 
 const supabase = createClient(
@@ -884,7 +888,7 @@ async function tripFactRequest(req, res) {
             return fail(403, 'ORG_BLOCKED', 'Доступ компанії заблоковано адміністратором.');
         }
 
-        if (await isOrgReadOnly(supabase, profile.org_id, profile)) return fail(403, 'TRIAL_EXPIRED', TRIAL_EXPIRED_TEXT);
+        if (await isOrgReadOnly(supabase, profile.org_id, profile)) return fail(403, 'TRIAL_EXPIRED', await trialExpiredText(supabase, profile.org_id));
 
         const { data: calc, error: calcError } = await supabase
             .from('calculations')
@@ -1069,8 +1073,9 @@ export default async function handler(req, res) {
         // Клієнтський isDemo / ?preview ігнорується. Без таблиці оплат (міграція не застосована) — як раніше.
         // Тріал скінчився без оплати — лише читання: новий розрахунок не робимо (те саме в БД: 42501 TRIAL_EXPIRED).
         if (await isOrgReadOnly(supabase, profile.org_id, profile)) {
-            return res.status(403).json({ code: 'TRIAL_EXPIRED', error: TRIAL_EXPIRED_TEXT });
+            return res.status(403).json({ code: 'TRIAL_EXPIRED', error: await trialExpiredText(supabase, profile.org_id) });
         }
+        Object.assign(profile, await withManualAccess(supabase, profile.org_id, profile)); // Контроль+: ручний доступ = договір
         const isDemo = isDemoAccess(profile, profile.is_approved ? null : await loadPaidUntil(supabase, profile.org_id));
         let demoInfo = null;
         if (isDemo) {

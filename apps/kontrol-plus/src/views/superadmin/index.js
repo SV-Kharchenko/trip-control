@@ -4,7 +4,7 @@ import '../../kp-superadmin.css';
 import { renderActivity } from './activity.js';
 import { h, clear, notice, spinner, toast } from '../../ui.js';
 import {
-    AGRO_CHOICES, AUDIT_PAGE, MODULES, ORGS_PAGE, PLANS, PLAN_MODULES_HINT, actionLabel, agroChoiceArg, agroChoiceValue, agroEffectiveText, auditTarget, auditValue, formatWhen, featureOn, moduleInfo, orgModuleNote, planConfirm, planLabel, settingRows, superadminErrorText,
+    AGRO_CHOICES, AUDIT_PAGE, CONTRACT_HINT, MODULES, ORGS_PAGE, PLANS, PLAN_MODULES_HINT, actionLabel, agroChoiceArg, agroChoiceValue, agroEffectiveText, auditTarget, auditValue, contractConfirm, contractStateText, formatWhen, featureOn, moduleInfo, orgModuleNote, planConfirm, planLabel, settingRows, superadminErrorText,
 } from '../../lib/superadmin.js';
 
 // Підтвердження — діалог сайту (tcModal); без нього дію НЕ виконуємо.
@@ -152,6 +152,27 @@ export function renderSuperadmin(app) {
         return h('details', { class: 'kpsa-agro', ontoggle: (e) => { if (e.target.open && !loaded) { loaded = true; load(); } } },
             h('summary', null, 'Доступ до Park-Control для користувачів'), body);
     }
+    // Договір Контроль+: постійний повний доступ компанії вмикається й вимикається лише тут (sa_set_org_contract).
+    async function setOrgContract(org, enabled) {
+        const confirm = contractConfirm(org.name, enabled);
+        const answer = await confirmDialog({ title: confirm.title, text: confirm.text, confirmText: confirm.confirmText, danger: !enabled });
+        if (!answer || !answer.ok) return;
+        const { error } = await rpc('sa_set_org_contract', { p_org: org.id, p_enabled: enabled });
+        if (error) { toast(superadminErrorText(error), 'error'); return; }
+        toast('Збережено', 'ok');
+        await Promise.all([loadOrgs(), loadAudit()]);
+    }
+    // Не на Контроль+ або без колонки у відповіді (міграція ще не застосована) — блока немає.
+    function contractBlock(org) {
+        if (org.plan !== 'control_plus' || typeof org.kp_contract_access !== 'boolean') return null;
+        const on = org.kp_contract_access;
+        return h('div', { class: 'kpsa-plan kpsa-contract', 'data-contract': String(on) },
+            h('span', { class: 'kpsa-plan-title' }, 'Договір'),
+            h('span', { class: 'kpsa-state kpsa-state-' + (on ? 'on' : 'off') }, contractStateText(on)),
+            h('button', { type: 'button', class: 'btn' + (on ? ' btn-danger' : ''), 'data-act': 'contract', 'aria-label': (on ? 'Вимкнути доступ: ' : 'Увімкнути доступ: ') + (org.name || ''),
+                onclick: () => setOrgContract(org, !on) }, on ? 'Вимкнути доступ' : 'Увімкнути доступ'),
+            h('div', { class: 'muted small kpsa-plan-hint' }, CONTRACT_HINT));
+    }
     function orgRow(org) {
         const modules = MODULES.map((m) => {
             const on = featureOn(org.features, m.key);
@@ -167,6 +188,7 @@ export function renderSuperadmin(app) {
             h('div', { class: 'kpsa-cell', 'data-label': 'Тип' }, org.legal_form || '—'),
             h('div', { class: 'kpsa-cell', 'data-label': 'Користувачів' }, String(org.members ?? 0)),
             planBlock(org),
+            contractBlock(org),
             h('div', { class: 'kpsa-mods', 'data-label': 'Модулі' }, modules),
             agroUsersBlock(org));
     }

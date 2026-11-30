@@ -13,7 +13,7 @@ export function moduleInfo(key) {
     return MODULES.find((m) => m.key === key) || { key, label: key, desc: 'Модуль без опису.' };
 }
 
-const ACTIONS = { 'setting.set': 'Глобальний перемикач', 'setting.create': 'Створено рядок перемикача', 'org.feature.set': 'Модуль компанії', 'org.plan.set': 'Тариф компанії', 'user.agro.set': 'Доступ до Park-Control (користувач)' };
+const ACTIONS = { 'setting.set': 'Глобальний перемикач', 'setting.create': 'Створено рядок перемикача', 'org.feature.set': 'Модуль компанії', 'org.plan.set': 'Тариф компанії', 'org.contract.set': 'Договір Контроль+', 'user.agro.set': 'Доступ до Park-Control (користувач)' };
 
 // «Доступ до AGRO для користувачів» у картці компанії: перевизначення (null — як у компанії) і причина ефективного стану (agro_access_for).
 export const AGRO_CHOICES = [['', 'Як у компанії'], ['true', 'Дозволено'], ['false', 'Заборонено']];
@@ -44,6 +44,17 @@ export function planConfirm(name, plan) {
     return plan === 'control_plus'
         ? { title: 'Увімкнути тариф Контроль+ для ' + n + '?', text: '' }
         : { title: 'Перевести ' + n + ' на тариф Сайт?', text: 'Розділи Контроль+ (клієнти, GPS, ремонти, документи, план/факт) стануть недоступні, дані не видаляються.' };
+}
+export const CONTRACT_HINT = 'Постійний повний доступ Контроль+ дає лише договір: ручне схвалення користувача його не замінює.';
+export function contractStateText(on) {
+    return on ? 'Увімкнено: повний доступ' : 'Вимкнено: тріал або «лише читання»';
+}
+// Текст підтвердження договору для tcModal.
+export function contractConfirm(name, enabled) {
+    const n = '«' + (name || 'компанії') + '»';
+    return enabled
+        ? { title: 'Увімкнути доступ за договором для ' + n + '?', text: 'Компанія отримає постійний повний доступ, доки ви його не вимкнете.', confirmText: 'Увімкнути' }
+        : { title: 'Вимкнути доступ за договором для ' + n + '?', text: 'Якщо тріал ще триває, лишиться тріал. Інакше без чинної оплати акаунт перейде в «лише читання». Дані не видаляються.', confirmText: 'Вимкнути' };
 }
 export function actionLabel(action) {
     return ACTIONS[action] || String(action || '');
@@ -88,6 +99,7 @@ export function auditValue(obj) {
     const keys = Object.keys(obj);
     if (!keys.length) return '—';
     if (keys.includes('plan')) return planLabel(obj.plan);
+    if (keys.includes('kp_contract_access')) return YES(obj.kp_contract_access);
     return keys.map((k) => YES(obj[k])).join(', ');
 }
 export function auditTarget(row) {
@@ -95,7 +107,7 @@ export function auditTarget(row) {
     if (row.target_type === 'user') return 'Користувач ' + String(row.target_id || '').slice(0, 8) + ' · Park-Control';
     if (row.target_type === 'organization') {
         const keys = Object.keys(row.after || {});
-        return 'Компанія ' + String(row.target_id || '').slice(0, 8) + (keys.length ? ' · ' + (keys[0] === 'plan' ? 'Тариф' : moduleInfo(keys[0]).label) : '');
+        return 'Компанія ' + String(row.target_id || '').slice(0, 8) + (keys.length ? ' · ' + (keys[0] === 'plan' ? 'Тариф' : keys[0] === 'kp_contract_access' ? 'Договір' : moduleInfo(keys[0]).label) : '');
     }
     return String(row.target_id || '');
 }
@@ -106,6 +118,7 @@ const BY_MESSAGE = [
     [/SA_ALREADY_EXISTS/, 'Рядок перемикача вже існує. Оновіть сторінку.'],
     [/SA_ORG_NOT_FOUND/, 'Компанію не знайдено.'],
     [/SA_USER_NOT_FOUND/, 'Користувача не знайдено.'],
+    [/SA_NOT_CONTROL_PLUS/, 'Договір можна увімкнути лише на тарифі Контроль+.'],
     [/SA_INVALID/, 'Некоректне значення.'],
 ];
 export function superadminErrorText(error) {
