@@ -191,10 +191,10 @@ function bannerWorld(extra = {}) {
         Date: FixedDate, Intl, Number, Math, window: { open: (url) => opened.urls.push(url) },
         document: { getElementById: (id) => els[id] || null, body: els.body },
         isKP: () => false, kpDirectorActive: () => false, currentOrgRole: 'owner',
-        billingTrialEndsAt: null, billingOrgReadOnly: null, billingExpiredShown: false, billingManualAccess: false, billingPaidUntil: null, billingEnabled: true, billingAutoRenewOn: false,
+        billingOrgPlan: null, billingTrialEndsAt: null, billingOrgReadOnly: null, billingExpiredShown: false, billingManualAccess: false, billingPaidUntil: null, billingEnabled: true, billingAutoRenewOn: false,
         openBillingModal: () => { opened.billing += 1; }, billingDate: () => '01.01.2027', ...extra,
     });
-    vm.runInContext(['billingPaidActive', 'billingKyivDay', 'billingTrial', 'billingReadOnly', 'billingDaysText', 'openTrialContract', 'syncTrialBanner', 'syncBillingBanner'].map(fnSource).join('\n'), ctx);
+    vm.runInContext(['billingPaidActive', 'billingKyivDay', 'billingTrial', 'billingReadOnly', 'billingDaysText', 'openTrialContract', 'contractBilling', 'syncTrialBanner', 'syncBillingBanner'].map(fnSource).join('\n'), ctx);
     return { ctx, els, opened, sync: () => vm.runInContext('syncBillingBanner()', ctx) };
 }
 

@@ -8617,7 +8617,7 @@
             const verb = meta.decision === 'cancelled' ? 'скасовано' : (meta.decision === 'rejected' ? 'відхилено' : 'прийнято');
             return 'Заявку ' + verb + (meta.registry_no ? ' № ' + meta.registry_no : '') + (meta.name ? ': «' + meta.name + '»' : '') + (meta.reason ? '. Причина: ' + meta.reason : '');
         },
-        trial_day5: function (note) { return 'Тріал: ' + billingDaysText((note.meta && note.meta.days_left) || 3) + '. Оплатіть тариф, щоб не втратити можливість створювати розрахунки й документи.'; },
+        trial_day5: function (note) { return 'Тріал: ' + billingDaysText((note.meta && note.meta.days_left) || 3) + (contractBilling() ? '. Замовте договір' : '. Оплатіть тариф') + ', щоб не втратити можливість створювати розрахунки й документи.'; },
         trial_day7: function () { return 'Сьогодні останній день тріалу. Далі акаунт перейде в режим «лише читання».'; },
         approval_pending: function (note) { return 'Заявка чекає погодження' + (note.meta && note.meta.name ? ': «' + note.meta.name + '»' : ''); },
         doc_emailed: function (note) {
@@ -9230,9 +9230,9 @@
             showBlockingMessage('⛔ Доступ вашої компанії <b>заблоковано адміністратором</b>.');
         } else {
             // Доступ є: повний (ручне is_approved або оплачена компанія) або демо. Лише для UI — сервер перевіряє сам.
-            billingManualAccess = !!profile.is_approved;
+            await loadOrgBilling(profile.org_id, profile.is_approved);
             billingPaidUntil = await loadOrgPaidUntil(profile.org_id);
-            isDemo = !(profile.is_approved || billingPaidActive(billingPaidUntil) || billingTrial().active);
+            isDemo = !(billingManualAccess || billingPaidActive(billingPaidUntil) || billingTrial().active);
             isAdmin = profile.role === 'admin';
             currentOrgRole = profile.org_role || 'owner';
             currentWorkMode = (profile.organizations && profile.organizations.work_mode) || 'solo';
@@ -9506,6 +9506,7 @@
     let billingExpiredShown = false;
     let billingOrgReadOnly = null;   // current_org_readonly(): те саме правило, що в БД (org_readonly по компанії); null — ще не відомо
     let billingManualAccess = false;
+    let billingOrgPlan = null;       // organizations.plan компанії користувача
     let billingSummary = null;
     let billingReturnFocus = null;
     let billingPolling = false;
@@ -9522,6 +9523,24 @@
         created: 'Створено', pending: 'Очікує оплати', success: 'Оплачено', failure: 'Не оплачено',
         expired: 'Прострочено', reversed: 'Скасовано', refunded: 'Повернено'
     };
+    // Контроль+ (збірка або тариф компанії) — за договором: жодної оплати карткою в інтерфейсі.
+    function contractBilling() {
+        return isKP() || billingOrgPlan === 'control_plus';
+    }
+    // Тариф і ручний доступ компанії. Для control_plus ручний доступ — договір (kp_contract_access), не is_approved профілю.
+    // Колонки ще може не бути (міграція не застосована) — тоді як раніше.
+    async function loadOrgBilling(orgId, profileApproved) {
+        billingOrgPlan = null;
+        billingManualAccess = !!profileApproved;
+        if (!orgId) return;
+        try {
+            let res = await supabaseClient.from('organizations').select('plan, kp_contract_access').eq('id', orgId).maybeSingle();
+            if (res.error) res = await supabaseClient.from('organizations').select('plan').eq('id', orgId).maybeSingle();
+            if (res.error || !res.data) return;
+            billingOrgPlan = res.data.plan || null;
+            if (billingOrgPlan === 'control_plus' && typeof res.data.kp_contract_access === 'boolean') billingManualAccess = res.data.kp_contract_access;
+        } catch (e) { /* лишаємо is_approved */ }
+    }
     function billingPaidActive(until) {
         const at = Date.parse(until || '');
         return Number.isFinite(at) && at > Date.now();
@@ -9727,7 +9746,7 @@
         if (source) slot.appendChild(source.cloneNode(true));
     }
     function setBillingEnabled(on) {
-        billingEnabled = !!on;
+        billingEnabled = !!on && !contractBilling();
         const item = document.getElementById('tc-menu-billing');
         if (item) item.hidden = !billingEnabled;
         syncBillingBanner();
@@ -9895,6 +9914,8 @@
             const rest = params.toString();
             history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
         }
+        // Контроль+: екрана оплати немає, але вже ввімкнене автопродовження можна скасувати (блок у кабінеті).
+        if (mode === 'auto-renew' && contractBilling()) { showCabinetAutoRenew(); return; }
         if (!billingEnabled) return;
         if (mode === 'pay') openBillingModal();
         else if (mode === 'auto-renew') showCabinetAutoRenew();
@@ -9932,7 +9953,7 @@
         text.textContent = readOnly
             ? 'Тріал закінчився. Акаунт у режимі «лише читання»: дані й експорт CSV доступні, нові розрахунки, заявки й документи створювати не можна.'
             : (trial.last ? 'Тріал: сьогодні останній день.' : 'Тріал: ' + billingDaysText(trial.days) + '.');
-        if (isKP()) {
+        if (contractBilling()) {
             btn.hidden = false;
             btn.textContent = 'Замовити договір';
             btn.onclick = openTrialContract;

@@ -96,7 +96,7 @@ test('manual is_approved stays permanent full access; a paid company is full acc
 
 test('POI search (api/poi.js) lets a paid company in, same rule as /api/calculate', () => {
     const source = read('api/poi.js');
-    assert.match(source, /import \{ isDemoAccess, loadPaidUntil \} from '\.\.\/lib\/billing\/access\.js';/);
+    assert.match(source, /import \{ isDemoAccess, loadPaidUntil, withManualAccess \} from '\.\.\/lib\/billing\/access\.js';/);
     assert.match(source, /\.select\('is_approved, org_id, member_status, organizations\(status\)'\)/);
     assert.match(source, /if \(!profile \|\| isDemoAccess\(profile, profile\.is_approved \? null : await loadPaidUntil\(admin, profile\.org_id\)\)\) \{/);
     assert.equal(/!profile\.is_approved\)/.test(source), false);
