@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tripcontrol.app",
+      "sha256_cert_fingerprints": [
+        "36:26:1B:43:39:D0:92:5C:B7:71:6C:42:79:64:D4:02:D4:B2:B5:E0:CB:5A:5F:45:18:11:18:24:6A:4C:6E:AC"
+      ]
+    }
+  }
+]
