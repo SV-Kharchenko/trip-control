@@ -1,20 +1,18 @@
 // Браузерна перевірка вікон Контроль+ (справжні стилі сайту й Контроль+, справжній менеджер вікон): діалог над вікном, «брудна» форма від справжнього
-// введення, зміна розміру за краї й кути, мінімум 480×320, розгорнуте вікно не ресайзиться. Без playwright-core / його Chromium — пропуск.
-import { test } from 'node:test';
+// введення, зміна розміру за краї й кути, мінімум 480×320, розгорнуте вікно не ресайзиться. Без playwright-core / його Chromium — пропуск (з повідомленням у stderr).
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
+import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = fs.readFileSync(path.join(APP, '../../index.html'), 'utf8');
 
-async function launch() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; } // власний Chromium Playwright, не системний Chrome
-}
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright, не системний Chrome
+after(() => fixture.close());
 
 const siteCss = [...SITE.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
 const PAGE = `<!doctype html><html lang="uk" data-app="kp"><head><meta charset="utf-8">
@@ -23,7 +21,6 @@ const PAGE = `<!doctype html><html lang="uk" data-app="kp"><head><meta charset="
 <script type="module">
 import { createWindowManager } from '/src/kp-windows.js';
 import { h } from '/src/ui.js';
-import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 window.tcModal = (o) => new Promise((resolve) => {
     const el = document.createElement('div'); el.className = 'tc-modal';
     el.innerHTML = '<div class="tc-modal-card"><h3></h3><div class="tc-modal-actions"><button type="button" class="btn" data-act="cancel">Скасувати</button><button type="button" class="btn btn-danger" data-act="ok">Закрити</button></div></div>';
@@ -46,9 +43,9 @@ window.__ready = true;
 </script></body></html>`;
 
 async function withPage(t, fn, viewport = { width: 1366, height: 768 }) {
-    const browser = await launch();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chromium'); return; }
-    const server = createServer((req, res) => {
+    const origin = await fixture.server('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE); return; }
@@ -58,13 +55,12 @@ async function withPage(t, fn, viewport = { width: 1366, height: 768 }) {
         res.writeHead(200, { 'content-type': path.extname(file) === '.css' ? 'text/css' : 'text/javascript; charset=utf-8' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({ viewport });
     try {
-        const page = await browser.newPage({ viewport });
-        await page.goto('http://127.0.0.1:' + server.address().port + '/');
+        await fixture.goto(page, origin + '/');
         await page.waitForFunction(() => window.__ready === true);
         await fn(page);
-    } finally { await browser.close(); server.close(); }
+    } finally { await page.close(); }
 }
 
 test('браузер: діалог «Закрити вікно?» над вікном і панеллю задач; фон напівпрозорий; Esc = «Скасувати»', async (t) => {

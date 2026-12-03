@@ -150,10 +150,10 @@ async function bootDom(presetSection, mobile, legacyMenu, errors) {
             w.ResizeObserver = class { observe() {} };
             w.matchMedia = (q) => ({ matches: !!mobile && q.includes('max-width: 900px'), addEventListener() {}, addListener() {} });
             w.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
-            runInNewContext(FAKE_CONFIG_JS, w);
+            w.eval(FAKE_CONFIG_JS);
             if (presetSection) w.localStorage.setItem('tc.calc.section', presetSection);
             // calc-menu.js підключається через <script src>, якого jsdom без resources не завантажить: підкладаємо готовий.
-            runInNewContext(menuSrc, w);
+            w.eval(menuSrc);
             // Старий calc-menu.js із кешу (до #144): без bindHeight і roomHeight
             if (legacyMenu) { delete w.TCCalcMenu.bindHeight; delete w.TCCalcMenu.roomHeight; }
             if (errors) w.addEventListener('error', (e) => errors.push(String(e.message)));

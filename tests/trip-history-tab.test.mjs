@@ -1,10 +1,11 @@
-import { after, test } from 'node:test';
+import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createBrowserFixture } from './helpers/browser.mjs';
+import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { handleFakeConfig } from './helpers/fake-config.mjs';
 
 const fixture = createBrowserFixture();
+before(() => fixture.warmUp());
 after(() => fixture.close());
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -69,7 +70,7 @@ test('history toggle is inert in the history view', () => {
 test('browser: #saved-section is sized and usable in history, hidden in calc/overview', async (t) => {
     const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
-    const origin = await fixture.server('html', (req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
+    const origin = await fixture.server('html', (req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(localizeHtml(html)); });
     {
         for (const width of [1280, 1440, 390]) {
             const page = await browser.newPage({ viewport: { width, height: 800 } });

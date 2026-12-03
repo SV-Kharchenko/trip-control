@@ -1,11 +1,11 @@
 // «Скасувати сторно» (UI): кнопка лише для ролей з правом, модалка підтвердження над вікном, після дії ремонт активний, тост, помилки.
 // RPC repair_unstorno перевіряє pgTAP (supabase/tests/repairs_unstorno.sql, запускає db/check-db.mjs).
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import { repairsAccess, repairErrorText } from '../src/lib/repairs.js';
 import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
@@ -37,19 +37,16 @@ test('міграція: repair_unstorno, статус до сторно, жур�
     assert.match(read('db/check-db.mjs'), /repairs_unstorno\.sql/);
 });
 
-async function launch() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; }
-}
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright, спільний на файл
+after(() => fixture.close());
 const siteCss = [...fs.readFileSync(path.join(APP, '../../index.html'), 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
 const CSS = ['crm', 'kp-shell', 'kp-registry', 'kp-win-scope', 'kp-windows', 'kp-calc', 'kp-dashboard', 'kp-report', 'kp-mobile'];
 const PAGE = `<!doctype html><html lang="uk" data-app="kp"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/site.css">${CSS.map((c) => `<link rel="stylesheet" href="/src/${c}.css">`).join('')}</head><body><script type="module" src="/tests/helpers/kp-mobile-view.js"></script></body></html>`;
 
 async function withBrowser(t, fn) {
-    const browser = await launch();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chromium'); return; }
-    const server = createServer((req, res) => {
+    const origin = await fixture.server('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE); return; }
@@ -59,19 +56,18 @@ async function withBrowser(t, fn) {
         res.writeHead(200, { 'content-type': path.extname(file) === '.css' ? 'text/css' : 'text/javascript; charset=utf-8' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const base = 'http://127.0.0.1:' + server.address().port + '/';
+    const base = origin + '/';
     const open = async (w, h, role, theme = 'light') => {
         const page = await browser.newPage({ viewport: { width: w, height: h } });
         page.errors = [];
         page.on('pageerror', (e) => page.errors.push(String(e)));
-        await page.goto(base + `?view=repairs&role=${role}&theme=${theme}`);
+        await fixture.goto(page, base + `?view=repairs&role=${role}&theme=${theme}`);
         await page.waitForFunction(() => window.__ready === true);
         await page.waitForSelector('.kpr-cards tbody tr');
         await page.waitForTimeout(500); // список перемальовується після завантаження авто
         return page;
     };
-    try { await fn({ open, shots: process.env.KP_SHOTS_DIR || null }); } finally { await browser.close(); server.close(); }
+    try { await fn({ open, shots: process.env.KP_SHOTS_DIR || null }); } finally { await fixture.closePages(); }
 }
 
 test('браузер: кнопку «Скасувати сторно» видно лише owner і repair_manager, поруч із «Створити копію»', async (t) => {

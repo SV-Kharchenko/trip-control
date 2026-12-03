@@ -1,28 +1,23 @@
 // Браузерна перевірка підказок «?» у справжній формі (рядок вантажу) у справжньому вікні Контроль+: підказка — окремий шар над усіма полями,
-// у межах вікна браузера на 1366 і 390, відкрита лише одна, Esc / скрол / повторний клік закривають. Без playwright-core / його Chromium — пропуск.
+// у межах вікна браузера на 1366 і 390, відкрита лише одна, Esc / скрол / повторний клік закривають. Без playwright-core / його Chromium — пропуск (з повідомленням у stderr).
 // Скріни (за бажанням): KP_HINT_SHOTS=<тека> node --test tests/kp-hint-layer.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { after } from 'node:test';
+import { createBrowserFixture, buildEntry } from '../../../tests/helpers/browser.mjs';
+import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = fs.readFileSync(path.join(APP, '../../index.html'), 'utf8');
 const siteCss = [...SITE.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
 
-async function launch() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; }
-}
-
 const ENTRY = `
 import { createWindowManager } from './src/kp-windows.js';
 import { MIN_WIDE } from './src/lib/windows-core.js';
 import { renderTtnForm } from './src/views/docs-ttn-form.js';
-import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 const chain = () => { const p = new Proxy(function () {}, { get: (_, k) => (k === 'then' ? (res) => res({ data: [{ id: 'c1', name: 'Клієнт Тест', archived_at: null }], error: null }) : p), apply: () => p }); return p; };
 const supabase = {
     rpc: async (name) => ({ data: name === 'kp_requisites_get' ? [{ edrpou: '12345678', name: 'ТОВ Тест' }] : [], error: null }),
@@ -45,15 +40,17 @@ const PAGE = (theme) => `<!doctype html><html lang="uk" data-app="kp"><head><met
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/src/crm.css"><link rel="stylesheet" href="/src/kp-shell.css"><link rel="stylesheet" href="/src/kp-win-scope.css"><link rel="stylesheet" href="/src/kp-windows.css">
 </head><body class="layout-studio kp-shell-on" data-theme="${theme}"><script type="module" src="/entry.js"></script></body></html>`;
 
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright
+after(() => fixture.close());
+let bundle = null;
+
 async function withPage(t, theme, viewport, fn) {
-    const browser = await launch();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chromium'); return; }
-    let esbuild;
-    try { esbuild = await import('esbuild'); } catch { await browser.close(); t.skip('no esbuild'); return; }
-    const built = await esbuild.build({ stdin: { contents: ENTRY, resolveDir: APP, sourcefile: 'entry.js' }, bundle: true, format: 'esm', write: false, absWorkingDir: APP, logLevel: 'silent' });
-    const js = built.outputFiles[0].text;
-    esbuild.stop();
-    const server = createServer((req, res) => {
+    bundle ??= buildEntry({ contents: ENTRY, resolveDir: APP });
+    const js = await bundle;
+    if (!js) { t.skip('no esbuild'); return; }
+    const origin = await fixture.server('app-' + theme, (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE(theme)); return; }
@@ -64,12 +61,11 @@ async function withPage(t, theme, viewport, fn) {
         res.writeHead(200, { 'content-type': path.extname(file) === '.css' ? 'text/css' : 'text/javascript; charset=utf-8' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({ viewport });
     try {
-        const page = await browser.newPage({ viewport });
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        await page.goto('http://127.0.0.1:' + server.address().port + '/');
+        await fixture.goto(page, origin + '/');
         await page.waitForFunction(() => window.__ready === true);
         await page.waitForSelector('#t-client', { timeout: 5000 }).catch(async (e) => { throw new Error(e.message + ' | ' + errors.join(';') + ' | ' + (await page.evaluate(() => document.body.innerHTML.slice(0, 600)))); });
         await page.selectOption('#t-client', 'c1');
@@ -77,7 +73,7 @@ async function withPage(t, theme, viewport, fn) {
         await page.waitForSelector('.kpt-line .kp-hint-btn', { timeout: 5000 }).catch(async (e) => { throw new Error(e.message + ' | ' + errors.join(';') + ' | ' + (await page.evaluate(() => document.body.innerText.slice(0, 1500)))); });
         await fn(page);
         assert.deepEqual(errors, []);
-    } finally { await browser.close(); server.close(); }
+    } finally { await page.close(); }
 }
 
 // Відкрита підказка: у центрі й кутах її самої — вона сама (над усіма полями), у межах вікна браузера, у body.

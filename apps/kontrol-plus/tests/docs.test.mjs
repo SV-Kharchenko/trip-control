@@ -301,7 +301,10 @@ test('dependencies: pdf-lib and @pdf-lib/fontkit (4a) and fflate (4b), pinned; f
     assert.equal(pkg.dependencies['pdf-lib'], '1.17.1');
     assert.equal(pkg.dependencies['@pdf-lib/fontkit'], '1.1.1');
     assert.deepEqual(Object.keys(pkg.dependencies).sort(), ['@pdf-lib/fontkit', '@supabase/supabase-js', 'fflate', 'leaflet', 'pdf-lib']);
-    assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@electric-sql/pglite', 'vite']);
+    // esbuild і playwright-core — лише для браузерних тестів (збірка ENTRY і Chromium), точні версії; у продакшн-збірку не входять.
+    assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@electric-sql/pglite', 'esbuild', 'playwright-core', 'vite']);
+    assert.match(pkg.devDependencies.esbuild, /^\d+\.\d+\.\d+$/);
+    assert.match(pkg.devDependencies['playwright-core'], /^\d+\.\d+\.\d+$/);
     const lock = JSON.parse(read('package-lock.json'));
     assert.equal(lock.packages['node_modules/pdf-lib'].version, '1.17.1');
     assert.equal(lock.packages['node_modules/pdf-lib'].license, 'MIT');

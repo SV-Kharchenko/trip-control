@@ -121,6 +121,8 @@ npm run check:scope             # поза apps/kontrol-plus/ немає змі�
 npm run check:db                # усі міграції + Контроль+ і GPS на PGlite, supabase/tests/kontrol_plus.sql і gps_integrations.sql
 ```
 
+Браузерні тести потребують Chromium: `npx playwright install chromium` (не входить у `npm install`). Без `playwright-core` / Chromium вони пропускаються з рядком у stderr `SKIPPED browser tests: no playwright-core/Chromium`; подробиці — `docs/TESTING.md`.
+
 На localhost SW не реєструється (код сайту). Карта Google на localhost працює лише якщо ключ дозволяє цей referrer.
 
 ## Vercel

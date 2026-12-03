@@ -1,11 +1,13 @@
 // Браузерна перевірка «?» у картці авто (спільний cardField): підказка над сусідніми полями й у межах вікна на 1366 і 390, light / dark.
-// Без playwright-core / його Chromium — пропуск.
+// Без playwright-core / його Chromium — пропуск (з повідомленням у stderr).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { after } from 'node:test';
+import { createBrowserFixture, buildEntry } from '../../../tests/helpers/browser.mjs';
+import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = fs.readFileSync(path.join(APP, '../../index.html'), 'utf8');
@@ -15,7 +17,6 @@ const ENTRY = `
 import { cardField, cardLayout } from './src/views/registry.js';
 import { VEHICLE_FIELDS } from './src/lib/registry.js';
 import { h } from './src/ui.js';
-import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 document.body.setAttribute('data-kp-view', 'fleet');
 const main = document.createElement('main'); main.id = 'kp-crm'; document.body.append(main);
 const rows = VEHICLE_FIELDS.map((spec) => (spec.section ? h('h3', { class: 'kpc-section' }, spec.section) : cardField(spec, '', { options: [] }).row));
@@ -26,15 +27,17 @@ const PAGE = (theme) => `<!doctype html><html lang="uk" data-app="kp"><head><met
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/src/crm.css"><link rel="stylesheet" href="/src/kp-shell.css">
 </head><body class="layout-studio kp-shell-on" data-theme="${theme}"><script type="module" src="/entry.js"></script></body></html>`;
 
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright
+after(() => fixture.close());
+let bundle = null;
+
 async function run(t, theme, viewport, fn) {
-    let pw; let esbuild;
-    try { pw = await import('playwright-core'); esbuild = await import('esbuild'); } catch { t.skip('no playwright-core / esbuild'); return; }
-    let browser;
-    try { browser = await pw.chromium.launch({ headless: true }); } catch { t.skip('no Chromium'); return; }
-    const built = await esbuild.build({ stdin: { contents: ENTRY, resolveDir: APP, sourcefile: 'entry.js' }, bundle: true, format: 'esm', write: false, absWorkingDir: APP, logLevel: 'silent' });
-    const js = built.outputFiles[0].text;
-    esbuild.stop();
-    const server = createServer((req, res) => {
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chromium'); return; }
+    bundle ??= buildEntry({ contents: ENTRY, resolveDir: APP });
+    const js = await bundle;
+    if (!js) { t.skip('no esbuild'); return; }
+    const origin = await fixture.server('app-' + theme, (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE(theme)); return; }
@@ -45,16 +48,15 @@ async function run(t, theme, viewport, fn) {
         res.writeHead(200, { 'content-type': 'text/css' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({ viewport });
     try {
-        const page = await browser.newPage({ viewport });
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        await page.goto('http://127.0.0.1:' + server.address().port + '/');
+        await fixture.goto(page, origin + '/');
         await page.waitForFunction(() => window.__ready === true);
         await fn(page);
         assert.deepEqual(errors, []);
-    } finally { await browser.close(); server.close(); }
+    } finally { await page.close(); }
 }
 
 for (const [name, viewport] of [['1366', { width: 1366, height: 768 }], ['390', { width: 390, height: 844 }]]) {

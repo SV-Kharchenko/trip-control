@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { after, test } from 'node:test';
-import { createBrowserFixture } from './helpers/browser.mjs';
-import { handleFakeConfig } from './helpers/fake-config.mjs';
+import { after, before, test } from 'node:test';
+import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
+import { FAKE_CONFIG_JS, handleFakeConfig } from './helpers/fake-config.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const menuSrc = readFileSync(new URL('../assets/calc-menu.js', import.meta.url), 'utf8');
 
 function sliceBetween(source, startMark, endMark) {
     const start = source.indexOf(startMark);
@@ -93,6 +94,8 @@ async function bootDom() {
         pretendToBeVisual: true,
         beforeParse(w) {
             const deep = () => new Proxy(function () {}, { get: (_t, k) => (k === 'then' ? undefined : deep()), apply: () => deep() });
+            w.eval(FAKE_CONFIG_JS);   // замість /api/config: без нього сторінка кидає «TC_CONFIG is missing»
+            w.eval(menuSrc);          // <script src="/assets/calc-menu.js"> jsdom без resources не завантажить
             w.supabase = { createClient: () => deep() };
             w.ResizeObserver = class { observe() {} };
             w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
@@ -173,12 +176,13 @@ test('jsdom: history table renders 6 cells per row with a status chip and the re
 // ---------- браузер (скіп без playwright-core/Chrome) ----------
 
 const fixture = createBrowserFixture();
+before(() => fixture.warmUp());
 after(() => fixture.close());
 
 async function withPage(t, widths, fn) {
     const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
-    const origin = await fixture.server('html', (req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
+    const origin = await fixture.server('html', (req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(localizeHtml(html)); });
     const url = origin + '/index.html?preview=1';
     for (const width of widths) {
         for (const theme of ['light', 'dark']) {

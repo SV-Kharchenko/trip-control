@@ -1,11 +1,11 @@
 // Мобільна версія Контроль+ (PR 5 з 5): шторка, «← Назад», картки замість вікон, ⋯ і «Фільтри (N)», форми 40px / 16px, без горизонтального скролу на 390,
 // чистка (мертвий код, тексти ролей, кольори лише змінними). Браузерні перевірки — у власному Chromium Playwright (не Chrome); без нього пропуск.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import { CARDS_MAX, MOBILE_MAX, backFallback, filterCount, isBackRoute, swipeAction } from '../src/lib/mobile-core.js';
 import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
@@ -81,19 +81,16 @@ test('підключення: kp-mobile.css і kp-mobile.js лише в Конт
 });
 
 // ---- браузер ----
-async function launch() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; }
-}
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright, спільний на файл
+after(() => fixture.close());
 const siteCss = [...fs.readFileSync(path.join(APP, '../../index.html'), 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
 const CSS = ['crm', 'kp-shell', 'kp-registry', 'kp-win-scope', 'kp-windows', 'kp-calc', 'kp-dashboard', 'kp-report', 'kp-mobile'];
 const PAGE = `<!doctype html><html lang="uk" data-app="kp"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/site.css">${CSS.map((c) => `<link rel="stylesheet" href="/src/${c}.css">`).join('')}</head><body><script type="module" src="/tests/helpers/kp-mobile-view.js"></script></body></html>`;
 
 async function withBrowser(t, fn) {
-    const browser = await launch();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chromium'); return; }
-    const server = createServer((req, res) => {
+    const origin = await fixture.server('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE); return; }
@@ -103,20 +100,19 @@ async function withBrowser(t, fn) {
         res.writeHead(200, { 'content-type': path.extname(file) === '.css' ? 'text/css' : 'text/javascript; charset=utf-8' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const base = 'http://127.0.0.1:' + server.address().port + '/';
+    const base = origin + '/';
     const shots = process.env.KP_SHOTS_DIR || null;
     const open = async (w, h, view, theme = 'light') => {
         const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: w < 900 });
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        await page.goto(base + `?view=${view}&theme=${theme}`);
+        await fixture.goto(page, base + `?view=${view}&theme=${theme}`);
         await page.waitForFunction(() => window.__ready === true);
         await page.waitForTimeout(250);
         page.errors = errors;
         return page;
     };
-    try { await fn({ open, shots }); } finally { await browser.close(); server.close(); }
+    try { await fn({ open, shots }); } finally { await fixture.closePages(); }
 }
 
 test('браузер: на 390 і 768 немає горизонтального скролу ключових сторінок (світла й темна)', async (t) => {
