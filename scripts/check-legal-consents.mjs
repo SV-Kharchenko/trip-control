@@ -185,6 +185,23 @@ await db.exec('DROP TRIGGER boom ON public.legal_consents; DROP FUNCTION public.
     check(unknown.ok && (await consentsOf(unknown.id)).length === 0, 'edition 2026-11-10: no row, insert does not fail');
 }
 
+// 9. Edition 2026-12-03 (20261203090000_legal_version_2026_12_03.sql, twice): four editions accepted.
+{
+    const next = fs.readFileSync(new URL('../supabase/migrations/20261203090000_legal_version_2026_12_03.sql', import.meta.url), 'utf8');
+    const before = await signup({ company_name: 'До 12-03', consent_offer_version: '2026-12-03', consent_privacy_version: '2026-12-03' });
+    check(before.ok && (await consentsOf(before.id)).length === 0, 'before the edition 2026-12-03 migration: 2026-12-03 is not recorded');
+    await db.exec(next);
+    await db.exec(next);
+    const fresh = await signup({ company_name: 'Нова 12-03', consent_offer_version: '2026-12-03', consent_privacy_version: '2026-12-03' });
+    const freshRows = await consentsOf(fresh.id);
+    check(fresh.ok && freshRows.length === 1 && freshRows[0].offer_version === '2026-12-03' && freshRows[0].privacy_version === '2026-12-03',
+        'edition 2026-12-03: signup consent recorded');
+    const prev = await signup({ company_name: 'Попередня 11-09', consent_offer_version: '2026-11-09', consent_privacy_version: '2026-11-09' });
+    check(prev.ok && (await consentsOf(prev.id)).length === 1, 'edition 2026-11-09 still accepted after the 2026-12-03 migration');
+    const unknown = await signup({ consent_offer_version: '2026-12-04', consent_privacy_version: '2026-12-04' });
+    check(unknown.ok && (await consentsOf(unknown.id)).length === 0, 'edition 2026-12-04: no row, insert does not fail');
+}
+
 if (failed) {
     console.log(failed + ' check(s) failed');
     process.exit(1);

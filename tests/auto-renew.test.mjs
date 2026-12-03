@@ -103,13 +103,13 @@ test('legal version: 2026-10-18, 2026-10-20 and the current one accepted during 
     assert.equal(old.statusCode, 200, 'a tab opened before the deploy does not get CONSENT_REQUIRED');
     const prev = await w.invoice({ legal_version: '2026-10-20' });
     assert.equal(prev.statusCode, 200, 'the previous edition is still accepted');
-    assert.equal(LEGAL_VERSION, '2026-11-09');
+    assert.equal(LEGAL_VERSION, '2026-12-03');
     const fresh = await w.invoice({ legal_version: LEGAL_VERSION });
     assert.equal(fresh.statusCode, 200);
     const consentOf = (id) => w.store.db.consents.find((c) => c.payment_id === id && c.kind === 'payment');
     assert.deepEqual([consentOf(old.body.payment_id).offer_version, consentOf(old.body.payment_id).privacy_version], ['2026-10-18', '2026-10-18']);
     assert.deepEqual([consentOf(prev.body.payment_id).offer_version, consentOf(prev.body.payment_id).privacy_version], ['2026-10-20', '2026-10-20']);
-    assert.deepEqual([consentOf(fresh.body.payment_id).offer_version, consentOf(fresh.body.payment_id).privacy_version], ['2026-11-09', '2026-11-09']);
+    assert.deepEqual([consentOf(fresh.body.payment_id).offer_version, consentOf(fresh.body.payment_id).privacy_version], ['2026-12-03', '2026-12-03']);
     for (const bad of ['2026-10-19', '2020-01-01', '', undefined]) {
         const res = await w.invoice({ legal_version: bad });
         assert.equal(res.statusCode, 400, String(bad));
@@ -1228,7 +1228,7 @@ test('client: CREATE_INVOICE fallback (auto_renew false) — owner is told it is
         },
         location,
         uiPreview: false,
-        LEGAL_VERSION: '2026-11-09',
+        LEGAL_VERSION: '2026-12-03',
         BILLING_PROVIDER_LABEL: {},
         billingOneOffUrl: null,
         billingAutoRenewTicked: () => true,
