@@ -1,7 +1,11 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createBrowserFixture } from './helpers/browser.mjs';
 import { handleFakeConfig } from './helpers/fake-config.mjs';
+
+const fixture = createBrowserFixture();
+after(() => fixture.close());
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
@@ -63,18 +67,14 @@ test('history toggle is inert in the history view', () => {
 
 // Реальний браузер: потрібні playwright-core і Chrome (PLAYWRIGHT_CHROME або стандартний шлях); інакше тест пропускається.
 test('browser: #saved-section is sized and usable in history, hidden in calc/overview', async (t) => {
-    let chromium;
-    try { ({ chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core')); } catch { t.skip('playwright-core is not installed'); return; }
-    const exe = process.env.PLAYWRIGHT_CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find((p) => fs.existsSync(p));
-    if (!exe) { t.skip('no Chrome'); return; }
-    const http = await import('node:http');
-    const server = http.createServer((req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
-    const browser = await chromium.launch({ executablePath: exe });
-    try {
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chrome'); return; }
+    const origin = await fixture.server('html', (req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
+    {
         for (const width of [1280, 1440, 390]) {
             const page = await browser.newPage({ viewport: { width, height: 800 } });
-            await page.goto('http://localhost:' + server.address().port + '/?preview=1', { waitUntil: 'domcontentloaded' });
+            try {
+            await fixture.goto(page, origin + '/?preview=1');
             await page.waitForFunction(() => document.body.classList.contains('layout-studio') && document.getElementById('saved-section'));
             await page.waitForTimeout(2500);
             const probe = (view) => page.evaluate((v) => {
@@ -98,7 +98,7 @@ test('browser: #saved-section is sized and usable in history, hidden in calc/ove
             });
             if (width >= 1280) assert.equal(fit.navFits, true, 'nav fits without scroll @' + width);
             assert.equal(fit.tableFits, true, 'history table fits @' + width);
-            await page.close();
+            } finally { await page.close(); }
         }
-    } finally { await browser.close(); server.close(); }
+    }
 });

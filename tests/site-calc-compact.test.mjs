@@ -67,7 +67,8 @@ test('у видимих текстах немає слова «калькуля�
 });
 
 // ---- Браузерні перевірки сайту: демо-режим на localhost (?preview=1), власний Chromium Playwright (не Chrome); без нього пропуск ----
-import { createServer } from 'node:http';
+import { after } from 'node:test';
+import { createBrowserFixture } from './helpers/browser.mjs';
 import { existsSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,12 +77,13 @@ import { handleFakeConfig } from './helpers/fake-config.mjs';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json', '.jpg': 'image/jpeg' };
 
+const fixture = createBrowserFixture({ bundled: true });   // як і було: власний Chromium Playwright, не Chrome
+after(() => fixture.close());
+
 async function withSite(t, fn) {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { t.skip('no playwright-core'); return; }
-    let browser;
-    try { browser = await pw.chromium.launch({ headless: true }); } catch { t.skip('no Chromium'); return; }
-    const server = createServer((req, res) => {
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chrome'); return; }
+    const origin = await fixture.server('site', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         let p = new URL(req.url, 'http://x').pathname;
         if (p === '/') p = '/index.html';
@@ -90,17 +92,18 @@ async function withSite(t, fn) {
         res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' });
         res.end(readFileSync(f));
     });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const open = async (w, h, theme = 'light') => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 });
         const page = await ctx.newPage();
         await page.addInitScript((th) => { try { localStorage.setItem('tc_theme', th); } catch { /* приватний режим */ } }, theme);
-        await page.goto('http://127.0.0.1:' + server.address().port + '/?preview=1', { waitUntil: 'load' });
+        await fixture.goto(page, origin + '/?preview=1', { waitUntil: 'load' });
         await page.waitForFunction(() => document.body.dataset.studioView === 'calc' && document.querySelector('#tc-op .tc-in'));
         await page.waitForTimeout(700);
         return page;
     };
-    try { await fn(open); } finally { await browser.close(); server.close(); }
+    const contexts = [];
+    const track = async (...args) => { const page = await open(...args); contexts.push(page.context()); return page; };
+    try { await fn(track); } finally { for (const ctx of contexts) await ctx.close().catch(() => {}); }
 }
 // Стан «після оплати / без першого запуску»: без демо-блоків і банера першого рейсу (у демо кнопка «Розрахувати відстань» прихована).
 const realState = (page) => page.evaluate(() => { document.body.classList.remove('demo-mode'); const b = document.getElementById('onboard-banner'); if (b) b.remove(); });
