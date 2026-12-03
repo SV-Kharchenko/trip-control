@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+import { createBrowserFixture } from './helpers/browser.mjs';
 import { handleFakeConfig } from './helpers/fake-config.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -172,35 +172,25 @@ test('jsdom: history table renders 6 cells per row with a status chip and the re
 
 // ---------- браузер (скіп без playwright-core/Chrome) ----------
 
-async function loadBrowser() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
-    for (const executablePath of candidates) {
-        try { return await pw.chromium.launch({ executablePath, headless: true }); } catch { /* наступний */ }
-    }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; }
-}
+const fixture = createBrowserFixture();
+after(() => fixture.close());
 
 async function withPage(t, widths, fn) {
-    const browser = await loadBrowser();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
-    const server = createServer((req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const url = 'http://localhost:' + server.address().port + '/index.html?preview=1';
-    try {
-        for (const width of widths) {
-            for (const theme of ['light', 'dark']) {
-                const page = await browser.newPage({ viewport: { width, height: width < 600 ? 844 : 900 } });
-                await page.goto(url + '&theme=' + theme, { waitUntil: 'domcontentloaded' });
+    const origin = await fixture.server('html', (req, res) => { if (handleFakeConfig(req, res)) return; res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
+    const url = origin + '/index.html?preview=1';
+    for (const width of widths) {
+        for (const theme of ['light', 'dark']) {
+            const page = await browser.newPage({ viewport: { width, height: width < 600 ? 844 : 900 } });
+            try {
+                await fixture.goto(page, url + '&theme=' + theme);
                 await page.waitForSelector('#tc-kpi-bar', { timeout: 15000 });
                 await fn(page, width, theme);
+            } finally {
                 await page.close();
             }
         }
-    } finally {
-        await browser.close();
-        server.close();
     }
 }
 
