@@ -177,26 +177,38 @@ test('signUp sends consent_* = LEGAL_VERSION for both branches; one version ever
     assert.match(inviteBranch, /invite_id: invite\.info\.invite_id/);
     assert.match(ownerBranch, /company_name: company/);
     const version = html.match(/const LEGAL_VERSION = '([\d-]+)';/)[1];
-    assert.equal(version, '2026-11-09');
+    assert.equal(version, '2026-12-03');
     assert.match(read('lib/legal.js'), new RegExp("export const LEGAL_VERSION = '" + version + "';"));
-    assert.match(read('lib/legal.js'), /export const ACCEPTED_LEGAL_VERSIONS = Object\.freeze\(\['2026-10-18', '2026-10-20', LEGAL_VERSION\]\);/);
-    // The latest migration with record_signup_consent() accepts the new edition and keeps the previous one.
-    const migration = read('supabase/migrations/20261126090000_legal_version_2026_11_09.sql');
-    assert.match(migration, new RegExp("v_allowed constant text\\[\\] := ARRAY\\['2026-10-18', '2026-10-20', '" + version + "'\\]"));
+    assert.match(read('lib/legal.js'), /export const ACCEPTED_LEGAL_VERSIONS = Object\.freeze\(\['2026-10-18', '2026-10-20', '2026-11-09', LEGAL_VERSION\]\);/);
+    // The latest migration with record_signup_consent() accepts the new edition and keeps the previous ones.
+    const migration = read('supabase/migrations/20261203090000_legal_version_2026_12_03.sql');
+    assert.match(migration, new RegExp("v_allowed constant text\\[\\] := ARRAY\\['2026-10-18', '2026-10-20', '2026-11-09', '" + version + "'\\]"));
+    assert.match(read('supabase/migrations/20261126090000_legal_version_2026_11_09.sql'), /v_allowed constant text\[\] := ARRAY\['2026-10-18', '2026-10-20', '2026-11-09'\]/);
     assert.match(read('supabase/migrations/20261020190000_legal_version_2026_10_20.sql'), /v_allowed constant text\[\] := ARRAY\['2026-10-18', '2026-10-20'\]/);
     assert.match(read('supabase/migrations/20261018100000_legal_consents.sql'), /v_allowed constant text\[\] := ARRAY\['2026-10-18'\]/);
     // Edition date in the documents matches; it takes effect 10 days later (offer 14.1).
-    // Оферта, політика й сторінка оплати — редакція 09.11.2026, чинна з 19.11.2026; LEGAL_VERSION дорівнює цій даті (її приймає БД після міграції 20261126090000).
-    assert.match(read('legal/privacy.html'), /<strong>Редакція від 09\.11\.2026\. Набирає чинності: 19\.11\.2026\.<\/strong> До цієї дати діє редакція від 20\.10\.2026\./);
-    assert.match(read('legal/offer.html'), /<strong>Редакція від 09\.11\.2026\. Набирає чинності: 19\.11\.2026\.<\/strong> До цієї дати діє редакція від 20\.10\.2026\./);
-    assert.match(read('legal/payment-refund.html'), /<strong>Редакція від 09\.11\.2026, набирає чинності 19\.11\.2026\.<\/strong>/);
+    // Оферта, політика й сторінка оплати — редакція 03.12.2026, чинна з 13.12.2026 (тріал 14 днів); LEGAL_VERSION дорівнює цій даті (її приймає БД після міграції 20261203090000).
+    assert.match(read('legal/privacy.html'), /<strong>Редакція від 03\.12\.2026\. Набирає чинності: 13\.12\.2026\.<\/strong> До цієї дати діє редакція від 09\.11\.2026\./);
+    assert.match(read('legal/offer.html'), /<strong>Редакція від 03\.12\.2026\. Набирає чинності: 13\.12\.2026\.<\/strong> До цієї дати діє редакція від 09\.11\.2026\./);
+    assert.match(read('legal/payment-refund.html'), /<strong>Редакція від 03\.12\.2026, набирає чинності 13\.12\.2026\.<\/strong>/);
     for (const file of ['offer', 'payment-refund', 'privacy']) {
         const text = read('legal/' + file + '.html');
         assert.equal(/Демо-доступ|Демо-режим|до 5 \(п’яти\) розрахунків|до 5 розрахунків/.test(text), false, file);
     }
-    assert.match(read('legal/offer.html'), /<strong>Тріал<\/strong> — безкоштовний період повного доступу[^<]*7 \(сім\) календарних днів/);
+    assert.match(read('legal/offer.html'), /<strong>Тріал<\/strong> — безкоштовний період повного доступу[^<]*14 \(чотирнадцять\) календарних днів/);
+    assert.match(read('legal/offer.html'), /Тріал надається одразу після реєстрації та підтвердження email і діє 14 календарних днів\./);
     assert.match(read('legal/offer.html'), /<strong>Режим лише для читання \(read-only\)<\/strong>/);
-    assert.match(read('legal/payment-refund.html'), /Тріал 7 днів \(повний доступ\)<\/td>\s*<td>безкоштовно/);
+    assert.match(read('legal/payment-refund.html'), /Тріал 14 днів \(повний доступ\)<\/td>\s*<td>безкоштовно/);
+});
+
+test('legal/: тріал 7 днів ніде не лишився; інші строки (повернення 14 днів, запрошення 7 днів) на місці', () => {
+    for (const file of ['offer', 'payment-refund', 'privacy', 'support']) {
+        const text = read('legal/' + file + '.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        assert.equal(/(тріал|пробн)[^.]{0,80}(?<![\d(])7\s*(\(сім\)\s*)?(календарних\s+)?дн/i.test(text), false, file + ': тріал 7 днів');
+        assert.equal(/(?<![\d(])7\s*(\(сім\)\s*)?(календарних\s+)?дн[^.]{0,80}(тріал|пробн)/i.test(text), false, file + ': 7 днів тріалу');
+    }
+    assert.match(read('legal/offer.html'), /8\.2\. Користувач має право на <strong>повне повернення<\/strong> коштів, якщо звернувся протягом <strong>14 календарн/);
+    assert.match(read('legal/support.html'), /Посилання-запрошення діє 7 днів\./);
 });
 
 test('legal_consents migration: new table, RLS, no IP, separate trigger, handle_new_tripcontrol_user untouched', () => {
@@ -257,7 +269,11 @@ test('legal_consents on Postgres (PGlite)', async (t) => {
         'edition 2026-11-09: signup consent recorded',
         'edition 2026-10-20 still accepted after the 2026-11-09 migration',
         'edition 2026-10-18 still accepted after the 2026-11-09 migration',
-        'edition 2026-11-10: no row, insert does not fail'
+        'edition 2026-11-10: no row, insert does not fail',
+        'before the edition 2026-12-03 migration: 2026-12-03 is not recorded',
+        'edition 2026-12-03: signup consent recorded',
+        'edition 2026-11-09 still accepted after the 2026-12-03 migration',
+        'edition 2026-12-04: no row, insert does not fail'
     ]) {
         assert.ok(run.stdout.includes('PASS ' + line), line);
     }

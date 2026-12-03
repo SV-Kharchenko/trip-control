@@ -2,6 +2,7 @@
 // gps_read_token (Supabase Vault). Помилки бази не прокидаємо назовні з деталями: лише загальна помилка.
 // Методи карти (2c) — лише service_role і завжди з явним фільтром org_id.
 import { addDays } from './map.js';
+import { effectivePlan, loadTrialEnds } from '../trial.js';
 
 const INTEGRATION_COLUMNS = 'id, org_id, provider, host_kind, api_host, token_secret_id, token_hint, status, provider_account, '
     + 'units_total, consecutive_failures, last_checked_at, last_ok_at, last_error_code, last_error_at, lock_until';
@@ -30,7 +31,8 @@ export function createSupabaseStore(supabase) {
                 .maybeSingle(), 'profile');
             if (!data) return null;
             const org = data.organizations || {};
-            return { org_id: data.org_id, org_role: data.org_role, member_status: data.member_status, org_status: org.status, org_plan: org.plan };
+            const trial = await loadTrialEnds(supabase, [data.org_id]);
+            return { org_id: data.org_id, org_role: data.org_role, member_status: data.member_status, org_status: org.status, org_plan: effectivePlan(org.plan, trial.get(data.org_id)) };
         },
         async getIntegration(orgId, provider) {
             return must(await supabase.from('gps_integrations').select(INTEGRATION_COLUMNS)
@@ -79,7 +81,8 @@ export function createSupabaseStore(supabase) {
         async directorOrg(userId) {
             const rows = must(await supabase.from('org_directors').select('org_id, created_at, organizations(plan, status)')
                 .eq('user_id', userId).order('created_at', { ascending: true }).limit(10), 'directors') || [];
-            const row = rows.find((r) => r.organizations && r.organizations.plan === 'control_plus' && r.organizations.status !== 'blocked');
+            const trial = await loadTrialEnds(supabase, rows.map((r) => r.org_id));
+            const row = rows.find((r) => r.organizations && effectivePlan(r.organizations.plan, trial.get(r.org_id)) === 'control_plus' && r.organizations.status !== 'blocked');
             return row ? row.org_id : null;
         },
         // Лок оновлення карти (2c): атомарно бере gps_integrations.lock_until, лише якщо він вільний або минув.
