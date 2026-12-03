@@ -1228,6 +1228,7 @@ test('client: CREATE_INVOICE fallback (auto_renew false) — owner is told it is
         },
         location,
         uiPreview: false,
+        isAndroidApp: () => false,
         LEGAL_VERSION: '2026-12-03',
         BILLING_PROVIDER_LABEL: {},
         billingOneOffUrl: null,
@@ -1256,6 +1257,13 @@ test('client: CREATE_INVOICE fallback (auto_renew false) — owner is told it is
     ctx.billingFetch = async () => ({ payment_id: 'p2', url: 'https://secure.wayforpay.com/page?vkh=1', auto_renew: true });
     await ctx.startBillingPayment();
     assert.equal(location.href, 'https://secure.wayforpay.com/page?vkh=1');
+    // Android TWA: те саме тіло, але оплата не стартує — ні запиту, ні переходу на сторінку мерчанта.
+    const twaCtx = { ...ctx, isAndroidApp: () => true, location: { href: '/app' } };
+    twaCtx.billingFetch = async () => { throw new Error('billingFetch must not be called in the Android app'); };
+    vm.createContext(twaCtx);
+    vm.runInContext(src + '\nthis.startBillingPayment = startBillingPayment;', twaCtx);
+    await twaCtx.startBillingPayment();
+    assert.equal(twaCtx.location.href, '/app');
     // Зміна тарифу / способу скидає разовий рахунок.
     assert.match(html.slice(html.indexOf('function syncBillingPayButton()'), html.indexOf('function syncBillingAutoRenew()')), /billingOneOffUrl = null;/);
     assert.match(html, /if \(providers\) providers\.addEventListener\('change', syncBillingPayButton\);/);

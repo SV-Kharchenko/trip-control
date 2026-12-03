@@ -4,6 +4,7 @@
 import { h, svgEl, clear, uniqueId } from '../ui.js';
 import { fmtDate, kyivDate, STATUS_LABELS, daysBetween } from '../lib/format.js';
 import { isMissingFeature } from '../lib/docs.js';
+import { isAndroidApp } from '../lib/android-app.js';
 import { errorText, isPlanError } from '../lib/errors.js';
 import {
     LIST_ROWS, MAX_CUSTOM_DAYS, MAX_PAGES, PAGE_SIZE, PERIODS, aggregateByDay, chartGeometry, fmtSum, dashboardAccess, delta, docGaps, fmtDelta, fmtShort, mainCurrency,
@@ -12,7 +13,9 @@ import {
 
 const storage = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } };
 
-export const READ_ONLY_HINT = 'Лише перегляд: ваша роль або тариф не дозволяють створювати. Тариф — на trip-control.com.';
+// У Android TWA — без згадки сайту й тарифу (кермування на оплату заборонене політикою Google Play).
+export const readOnlyHint = (android) => (android ? 'Лише перегляд: ваша роль або тариф не дозволяють створювати.' : 'Лише перегляд: ваша роль або тариф не дозволяють створювати. Тариф — на trip-control.com.');
+export const READ_ONLY_HINT = readOnlyHint(isAndroidApp());
 
 // rpc без винятків: { data, error }.
 async function call(app, name, args) {
