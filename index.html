@@ -2006,6 +2006,10 @@
         .tc-billing-history th { color: var(--muted); font-weight: 700; }
         .tc-billing-refund { margin: 14px 0 0; font-size: 0.84rem; }
         .tc-billing-footer .tc-legal-footer { margin-top: 14px; }
+        /* Android TWA: без логотипів і тексту про оплату карткою та без сторінки з цінами (політика Google Play); оферта й політика лишаються. */
+        html[data-android-app="1"] .tc-legal-footer__pay,
+        html[data-android-app="1"] .tc-legal-footer a[href$="/payment-refund"],
+        html[data-android-app="1"] .tc-billing-refund { display: none !important; }
         .tc-billing-banner {
             display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
             margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-card);
@@ -8532,6 +8536,9 @@
     // Нова адреса — #/cabinet/<вкладка>. Працює і на сайті, і в Контроль+ (де ці hash раніше були окремими розділами).
     // Контроль+ ставить на <html> data-app="kp" ще при збірці (scripts/site-html.mjs); на сайті атрибута немає.
     function isKP() { return document.documentElement.dataset.app === 'kp'; }
+    // Android TWA «Контроль+» (com.tripcontrol.app): прапорець ставить apps/kontrol-plus/public/kp-entry.js (html[data-android-app="1"]) ще до цього коду.
+    // На сайті й у веб-Контроль+ його немає. У TWA немає оплати, цін і посилань на оплату / лендинг (політика Google Play: лише Play Billing).
+    function isAndroidApp() { return document.documentElement.getAttribute('data-android-app') === '1'; }
     const CABINET_REDIRECTS = {
         '#/company': 'requisites', '#/docs/requisites': 'requisites', '#/team': 'team', '#/stats': 'stats',
         '#/notifications': 'notifications', '#/cabinet': 'company'
@@ -8617,7 +8624,7 @@
             const verb = meta.decision === 'cancelled' ? 'скасовано' : (meta.decision === 'rejected' ? 'відхилено' : 'прийнято');
             return 'Заявку ' + verb + (meta.registry_no ? ' № ' + meta.registry_no : '') + (meta.name ? ': «' + meta.name + '»' : '') + (meta.reason ? '. Причина: ' + meta.reason : '');
         },
-        trial_day5: function (note) { return 'Тріал: ' + billingDaysText((note.meta && note.meta.days_left) || 3) + (contractBilling() ? '. Замовте договір' : '. Оплатіть тариф') + ', щоб не втратити можливість створювати розрахунки й документи.'; },
+        trial_day5: function (note) { return 'Тріал: ' + billingDaysText((note.meta && note.meta.days_left) || 3) + (isAndroidApp() ? '.' : (contractBilling() ? '. Замовте договір' : '. Оплатіть тариф') + ', щоб не втратити можливість створювати розрахунки й документи.'); },
         trial_day7: function () { return 'Сьогодні останній день тріалу. Далі акаунт перейде в режим «лише читання».'; },
         approval_pending: function (note) { return 'Заявка чекає погодження' + (note.meta && note.meta.name ? ': «' + note.meta.name + '»' : ''); },
         doc_emailed: function (note) {
@@ -9747,6 +9754,7 @@
     }
     function setBillingEnabled(on) {
         billingEnabled = !!on && !contractBilling();
+        if (isAndroidApp()) billingEnabled = false;   // TWA: оплати немає ніколи
         const item = document.getElementById('tc-menu-billing');
         if (item) item.hidden = !billingEnabled;
         syncBillingBanner();
@@ -9767,6 +9775,7 @@
     async function openBillingModal() {
         const modal = document.getElementById('tc-billing-modal');
         if (!modal || !billingEnabled) return;
+        if (isAndroidApp()) return;
         closeUserMenu();
         ensureBillingFooter();
         billingReturnFocus = document.activeElement;
@@ -9806,6 +9815,7 @@
         closeBillingModal();
     });
     async function startBillingPayment() {
+        if (isAndroidApp()) return;   // TWA: жодної оплати й переходу на сторінку мерчанта
         const consent = document.getElementById('billing-consent');
         if (!consent || !consent.checked) {
             setBillingMessage('Потрібна згода з Публічною офертою та Політикою конфіденційності.', 'error');
@@ -9928,6 +9938,7 @@
     // у Контроль+ ще директору КП); логіст після кінця бачить лише «зверніться до директора». У Контроль+ замість оплати карткою —
     // «Замовити договір» (форма лідів на /kontrol-plus#demo, POST /api/kp-lead). Інакше — банер за ≤ 3 дні до кінця оплати.
     function openTrialContract() {
+        if (isAndroidApp()) return;   // TWA: лендинг із цінами заборонений
         window.open('https://trip-control.com/kontrol-plus#demo', '_blank', 'noopener');
     }
     function syncTrialBanner(banner) {
@@ -9953,6 +9964,13 @@
         text.textContent = readOnly
             ? 'Тріал закінчився. Акаунт у режимі «лише читання»: дані й експорт CSV доступні, нові розрахунки, заявки й документи створювати не можна.'
             : (trial.last ? 'Пробний період: сьогодні останній день.' : 'Пробний період: ' + billingDaysText(trial.days) + '.');
+        if (isAndroidApp()) {
+            // TWA: без кнопки оплати / договору, без ціни і без посилання — лише статус і нейтральний рядок.
+            btn.hidden = true;
+            btn.onclick = null;
+            text.textContent += ' Керування підпискою доступне у веб-версії.';
+            return;
+        }
         if (contractBilling()) {
             btn.hidden = false;
             btn.textContent = 'Замовити договір';
@@ -10181,6 +10199,16 @@
         return document.documentElement.getAttribute('data-entry') === 'landing';
     }
     function showLanding() {
+        if (isAndroidApp()) {
+            // TWA: лендинг із цінами (#pricing) не показуємо — лише екран входу.
+            document.documentElement.setAttribute('data-entry', 'app');
+            leaveLanding();
+            const authScreenTwa = document.getElementById('auth-screen');
+            const mainAppTwa = document.getElementById('main-app');
+            if (authScreenTwa) authScreenTwa.style.display = 'flex';
+            if (mainAppTwa) mainAppTwa.style.display = 'none';
+            return;
+        }
         document.documentElement.setAttribute('data-screen', 'landing');
         const landing = document.getElementById('landing-screen');
         if (landing) landing.hidden = false;

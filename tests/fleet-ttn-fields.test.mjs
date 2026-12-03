@@ -116,6 +116,8 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     if (changedLines.every((l) => /lp-nav-product|href="\/(kontrol-plus|park-control)"|landing\.css\?v=/.test(l))) return;
     // Пробний період Контроль+ (supabase/migrations/*_kp_full_trial.sql): тривалість тріалу 14 днів у текстах лендингу й текст банера — не картка авто.
     if (changedLines.every((l) => /14 днів|7 днів|Пробний період|Тріал: |Тріал 14 днів|trial_days|тріал 14 днів|const LEGAL_VERSION = '\d{4}-\d{2}-\d{2}';/.test(l))) return;
+    // Android TWA (public/kp-entry.js → html[data-android-app="1"]): без оплати, цін і посилань на оплату / лендинг (політика Google Play) — не картка авто.
+    if (changedLines.every((l) => /TWA|isAndroidApp|data-android-app|trial_day5|tc-billing-refund \{ display: none|btn\.hidden = true;|btn\.onclick = null;|text\.textContent \+= ' Керування|authScreenTwa|mainAppTwa|leaveLanding\(\);|setAttribute\('data-entry', 'app'\)|^[+-]\s*return;$|^[+-]\s*\}$/.test(l))) return;
     // Нова редакція згоди (LEGAL_VERSION, tests/legal-pages.test.mjs) — не картка авто.
     if (changedLines.every((l) => /const LEGAL_VERSION = '\d{4}-\d{2}-\d{2}';/.test(l))) return;
     const lines = html.split('\n');

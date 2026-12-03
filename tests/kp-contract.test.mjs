@@ -143,7 +143,7 @@ function fnSource(name) {
 function ui(extra) {
     const item = { hidden: true };
     const ctx = vm.createContext({
-        isKP: () => false, billingOrgPlan: null, billingManualAccess: false, billingEnabled: false,
+        isKP: () => false, isAndroidApp: () => false, billingOrgPlan: null, billingManualAccess: false, billingEnabled: false,
         document: { getElementById: (id) => (id === 'tc-menu-billing' ? item : null) }, syncBillingBanner: () => {}, ...extra,
     });
     vm.runInContext(['contractBilling', 'setBillingEnabled', 'loadOrgBilling'].map(fnSource).join('\n'), ctx);
@@ -198,4 +198,13 @@ test('міграція: ручне застосування, одноразов�
     assert.ok(sql.indexOf('IF NOT EXISTS (SELECT 1 FROM information_schema.columns') < sql.indexOf('SET kp_contract_access = true'));
     for (const part of ['kp_contract_access boolean NOT NULL DEFAULT false', "WHERE o.plan = 'control_plus'", 'CONTRACT_SUPERADMIN_ONLY',
         "sa_audit('org.contract.set'", 'IF NOT public.is_platform_superadmin() THEN', "RAISE EXCEPTION 'SA_NOT_CONTROL_PLUS'"]) assert.ok(sql.includes(part), part);
+});
+
+test('UI: Android TWA — пункт «Тариф і оплата» схований і оплата вимкнена навіть на «Сайті» й для компанії без договору', () => {
+    for (const extra of [{}, { billingOrgPlan: 'company' }, { billingOrgPlan: 'control_plus' }, { isKP: () => true }]) {
+        const w = ui({ ...extra, isAndroidApp: () => true });
+        w.run('setBillingEnabled(true)');
+        assert.equal(w.item.hidden, true);
+        assert.equal(w.run('billingEnabled'), false);
+    }
 });

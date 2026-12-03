@@ -178,7 +178,7 @@ class FixedDate extends Date {
     constructor(...args) { if (args.length) super(...args); else super(FIXED); }
     static now() { return FIXED; }
 }
-function bannerWorld(extra = {}) {
+function bannerWorld({ android = false, ...extra } = {}) {
     const els = {};
     const make = (id) => (els[id] = {
         id, hidden: true, textContent: '', onclick: null, classes: new Set(),
@@ -189,12 +189,12 @@ function bannerWorld(extra = {}) {
     const opened = { billing: 0, urls: [] };
     const ctx = vm.createContext({
         Date: FixedDate, Intl, Number, Math, window: { open: (url) => opened.urls.push(url) },
-        document: { getElementById: (id) => els[id] || null, body: els.body },
+        document: { getElementById: (id) => els[id] || null, body: els.body, documentElement: { getAttribute: (name) => (name === 'data-android-app' && android ? '1' : null) } },
         isKP: () => false, kpDirectorActive: () => false, currentOrgRole: 'owner',
         billingOrgPlan: null, billingTrialEndsAt: null, billingOrgReadOnly: null, billingExpiredShown: false, billingManualAccess: false, billingPaidUntil: null, billingEnabled: true, billingAutoRenewOn: false,
         openBillingModal: () => { opened.billing += 1; }, billingDate: () => '01.01.2027', ...extra,
     });
-    vm.runInContext(['billingPaidActive', 'billingKyivDay', 'billingTrial', 'billingReadOnly', 'billingDaysText', 'openTrialContract', 'contractBilling', 'syncTrialBanner', 'syncBillingBanner'].map(fnSource).join('\n'), ctx);
+    vm.runInContext(['billingPaidActive', 'billingKyivDay', 'billingTrial', 'billingReadOnly', 'billingDaysText', 'openTrialContract', 'contractBilling', 'isAndroidApp', 'syncTrialBanner', 'syncBillingBanner'].map(fnSource).join('\n'), ctx);
     return { ctx, els, opened, sync: () => vm.runInContext('syncBillingBanner()', ctx) };
 }
 
@@ -399,4 +399,62 @@ test('trialInfo: 14-денний тріал — у день реєстрації
     assert.equal(at('2026-12-15T21:59:59Z').active, true);
     assert.equal(at('2026-12-15T22:00:00Z').expired, true);
     assert.match(html, /'Пробний період: ' \+ billingDaysText\(trial\.days\)/);
+});
+
+// Android TWA «Контроль+» (com.tripcontrol.app, html[data-android-app="1"]): жодної оплати, ціни, «Замовити договір» і посилання на лендинг (політика Google Play).
+test('банер: веб-Контроль+ — «Замовити договір» на #demo; Android TWA — без кнопки, посилання й ціни, лише статус і нейтральний рядок', () => {
+    const web = bannerWorld({ isKP: () => true, android: false });
+    web.ctx.billingTrialEndsAt = TRIAL_END;
+    web.ctx.billingEnabled = false;
+    web.sync();
+    assert.equal(web.els['billing-banner-btn'].textContent, 'Замовити договір');
+    assert.equal(web.els['billing-banner-btn'].hidden, false);
+    web.els['billing-banner-btn'].onclick();
+    assert.deepEqual(web.opened.urls, ['https://trip-control.com/kontrol-plus#demo']);
+
+    for (const org of [{ isKP: () => true }, {}]) {
+        const twa = bannerWorld({ ...org, android: true });
+        twa.ctx.billingTrialEndsAt = TRIAL_END;
+        twa.sync();
+        const text = twa.els['billing-banner-text'].textContent;
+        assert.equal(twa.els['billing-banner'].hidden, false, 'статус тріалу лишається');
+        assert.equal(text, 'Пробний період: залишилось 3 дні. Керування підпискою доступне у веб-версії.');
+        assert.equal(twa.els['billing-banner-btn'].hidden, true, 'кнопки оплати / договору немає');
+        assert.equal(twa.els['billing-banner-btn'].onclick, null);
+        assert.equal(/грн|₴|Оплат|договір|trip-control/i.test(text), false, 'без ціни й посилань');
+        assert.equal(twa.opened.billing, 0);
+        assert.deepEqual(twa.opened.urls, []);
+        // Тріал скінчився: «лише читання» без модалки оплати.
+        const done = bannerWorld({ ...org, android: true });
+        done.ctx.billingTrialEndsAt = '2026-10-17T21:00:00.000Z';
+        done.sync();
+        assert.match(done.els['billing-banner-text'].textContent, /лише читання/);
+        assert.equal(done.els['billing-banner-btn'].hidden, true);
+        assert.equal(done.opened.billing, 0, 'модалка оплати не відкривається');
+    }
+    // openTrialContract у TWA нічого не відкриває, навіть якщо його викликали напряму.
+    const direct = bannerWorld({ android: true });
+    vm.runInContext('openTrialContract()', direct.ctx);
+    assert.deepEqual(direct.opened.urls, []);
+});
+
+test('Android TWA: оплата вимкнена на всіх входах — setBillingEnabled, openBillingModal, startBillingPayment, showLanding, футери, trial_day5', () => {
+    assert.ok(html.includes("function isAndroidApp() { return document.documentElement.getAttribute('data-android-app') === '1'; }"));
+    assert.match(fnSource('setBillingEnabled'), /billingEnabled = !!on && !contractBilling\(\);\s+if \(isAndroidApp\(\)\) billingEnabled = false;/);
+    assert.match(fnSource('openBillingModal'), /if \(!modal \|\| !billingEnabled\) return;\s+if \(isAndroidApp\(\)\) return;/);
+    assert.match(fnSource('startBillingPayment'), /^[^{]*\{\s*if \(isAndroidApp\(\)\) return;/);
+    assert.match(fnSource('openTrialContract'), /^[^{]*\{\s*if \(isAndroidApp\(\)\) return;/);
+    const landing = fnSource('showLanding');
+    const guard = landing.slice(0, landing.indexOf('return;'));
+    assert.match(guard, /if \(isAndroidApp\(\)\) \{/);
+    assert.ok(guard.includes("style.display = 'flex'"), 'у TWA показується екран входу');
+    assert.equal(guard.includes('landing.hidden = false'), false, 'лендинг із цінами не відкривається');
+    // Футери: блок оплати й лінк «Оплата та повернення» (суми) ховаються в TWA; оферта й політика лишаються.
+    assert.ok(html.includes('html[data-android-app="1"] .tc-legal-footer__pay,'));
+    assert.ok(html.includes('html[data-android-app="1"] .tc-legal-footer a[href$="/payment-refund"],'));
+    assert.ok(html.includes('html[data-android-app="1"] .tc-billing-refund { display: none !important; }'));
+    assert.equal(html.includes('data-android-app="1"] .tc-legal-footer a[href$="/offer"]'), false);
+    assert.equal(html.includes('data-android-app="1"] .tc-legal-footer a[href$="/privacy"]'), false);
+    // trial_day5: у TWA без «Оплатіть тариф» / «Замовте договір».
+    assert.ok(html.includes("(isAndroidApp() ? '.' : (contractBilling() ? '. Замовте договір' : '. Оплатіть тариф') + ', щоб не втратити"));
 });
