@@ -1,12 +1,13 @@
 // «Власний парк»: справжній інтерфейс у браузері (справжні стилі, менеджер вікон, lazy-модуль views/own-fleet/) на макеті Supabase.
 // Дошка, список, фільтри, лічильники, вікно заявки, призначення з попередженням, вигляд замовника; без горизонтального скролу
-// на 390 / 1024 / 1366 / 1920. Без playwright-core / його Chromium — пропуск. Скріни: KP_OF_SHOTS=<тека> node --test tests/own-fleet-ui.test.mjs
-import { test } from 'node:test';
+// на 390 / 1024 / 1366 / 1920. Без playwright-core / його Chromium — пропуск (з повідомленням у stderr). Скріни: KP_OF_SHOTS=<тека> node --test tests/own-fleet-ui.test.mjs
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture, buildEntry } from '../../../tests/helpers/browser.mjs';
+import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = fs.readFileSync(path.join(APP, '../../index.html'), 'utf8');
@@ -65,7 +66,6 @@ function fixtures(now) {
 const ENTRY = `
 import { renderOwnFleet, renderOwnFleetCard, renderRequestersBlock } from './src/views/own-fleet/index.js';
 import { createWindowManager } from './src/kp-windows.js';
-import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 const cfg = window.__cfg;
 const fx = window.__fx;
 const calls = [];
@@ -140,20 +140,23 @@ const PAGE = (cfg, fx) => `<!doctype html><html lang="uk" data-app="kp"><head><m
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/src/crm.css"><link rel="stylesheet" href="/src/kp-shell.css"><link rel="stylesheet" href="/src/kp-win-scope.css"><link rel="stylesheet" href="/src/kp-windows.css"><link rel="stylesheet" href="/src/kp-own-fleet.css">
 </head><body class="layout-studio kp-shell-on" data-theme="${cfg.theme}"><script>window.__cfg = ${JSON.stringify(cfg)}; window.__fx = ${JSON.stringify(fx)};</script><script type="module" src="/entry.js"></script></body></html>`;
 
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright
+after(() => fixture.close());
+let bundle = null;
+let current = null;   // { cfg, fx } поточного тесту: сервер один на файл, сторінка збирається з нього
+
 async function run(t, cfg, viewport, fn) {
-    let pw; let esbuild;
-    try { pw = await import('playwright-core'); esbuild = await import('esbuild'); } catch { t.skip('no playwright-core / esbuild'); return; }
-    let browser;
-    try { browser = await pw.chromium.launch({ headless: true }); } catch { t.skip('no Chromium'); return; }
-    const built = await esbuild.build({ stdin: { contents: ENTRY, resolveDir: APP, sourcefile: 'entry.js' }, bundle: true, format: 'esm', write: false, absWorkingDir: APP,
-        loader: { '.css': 'empty' }, logLevel: 'silent' });
-    esbuild.stop();
-    const js = built.outputFiles[0].text;
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chromium'); return; }
+    bundle ??= buildEntry({ contents: ENTRY, resolveDir: APP, options: { loader: { '.css': 'empty' } } });
+    const js = await bundle;
+    if (!js) { t.skip('no esbuild'); return; }
     const fx = fixtures(Date.now());
-    const server = createServer((req, res) => {
+    current = { cfg, fx };
+    const origin = await fixture.server('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
-        if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE(cfg, fx)); return; }
+        if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE(current.cfg, current.fx)); return; }
         if (url.pathname === '/site.css') { res.writeHead(200, { 'content-type': 'text/css' }); res.end(siteCss); return; }
         if (url.pathname === '/entry.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); res.end(js); return; }
         const file = path.join(APP, decodeURIComponent(url.pathname));
@@ -161,16 +164,15 @@ async function run(t, cfg, viewport, fn) {
         res.writeHead(200, { 'content-type': 'text/css' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({ viewport });
     try {
-        const page = await browser.newPage({ viewport });
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        await page.goto('http://127.0.0.1:' + server.address().port + '/');
+        await fixture.goto(page, origin + '/');
         await page.waitForFunction(() => window.__ready === true);
         await fn(page, fx);
         assert.deepEqual(errors, []);
-    } finally { await browser.close(); server.close(); }
+    } finally { await page.close(); }
 }
 
 const shot = async (page, name) => {

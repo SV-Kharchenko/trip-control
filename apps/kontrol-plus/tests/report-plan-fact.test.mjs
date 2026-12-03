@@ -1,11 +1,11 @@
 // Звіт «План/факт»: одна база для плану й факту (рейси з фактом), «Усі рейси» окремо, CSV = таблиця, без «Разом» для одного рядка,
 // без скролу на 390 / 1024 / 1366 / 1920, лише змінні тем, ролі «Директор» / «Менеджер».
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import {
     COLUMNS, DIRECTION_HINT, columnTitle, devPct, directionHint, noFactNote, reportCards, reportCsv, showTotal, totals,
 } from '../src/lib/report.js';
@@ -134,15 +134,8 @@ test('дашборд: «Розрахунок рейсу» у режимі лиш
 });
 
 // ---------------- Браузер ----------------
-async function loadBrowser() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
-    for (const executablePath of candidates) {
-        try { return await pw.chromium.launch({ executablePath, headless: true }); } catch { /* наступний */ }
-    }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; }
-}
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright, спільний на файл
+after(() => fixture.close());
 const MIME = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8' };
 const PAGE = `<!doctype html><html lang="uk" data-app="kp"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/src/crm.css"><link rel="stylesheet" href="/src/kp-dashboard.css"><link rel="stylesheet" href="/src/kp-report.css">
@@ -162,9 +155,9 @@ window.__ready = true;
 </script></body></html>`;
 
 async function withReport(t, fn) {
-    const browser = await loadBrowser();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
-    const server = createServer((req, res) => {
+    const origin = await fixture.server('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': MIME['.html'] }); res.end(PAGE); return; }
@@ -173,9 +166,8 @@ async function withReport(t, fn) {
         res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const base = 'http://127.0.0.1:' + server.address().port + '/';
-    try { await fn(browser, base); } finally { await browser.close(); server.close(); }
+    const base = origin + '/';
+    try { await fn(browser, base); } finally { await fixture.closePages(); }
 }
 const SHOTS = process.env.KP_SHOTS_DIR || null;
 
@@ -186,7 +178,7 @@ test('браузер: 390 / 1024 / 1366 / 1920 × світла / темна — 
                 const page = await browser.newPage({ viewport: { width: w, height: hgt } });
                 const errors = [];
                 page.on('pageerror', (e) => errors.push(String(e)));
-                await page.goto(base + '?theme=' + theme);
+                await fixture.goto(page, base + '?theme=' + theme);
                 await page.waitForSelector('.kpq tbody tr');
                 const m = await page.evaluate(() => {
                     const vis = (el) => el.getClientRects().length > 0;
@@ -229,20 +221,20 @@ test('браузер: 390 / 1024 / 1366 / 1920 × світла / темна — 
 test('браузер: один рядок — без «Разом»; 0 фактів — «—» і підказка; напрямки без шаблонів — пояснення; розгортання рядка', async (t) => {
     await withReport(t, async (browser, base) => {
         const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?s=one');
+        await fixture.goto(page, base + '?s=one');
         await page.waitForSelector('.kpq tbody tr');
         assert.equal(await page.locator('.kpq tfoot').count(), 0);
-        await page.goto(base + '?s=nofact');
+        await fixture.goto(page, base + '?s=nofact');
         await page.waitForSelector('.kpq tbody tr');
         assert.deepEqual(await page.locator('.kpq-card .stat-value').allInnerTexts(), ['—', '—', '—']);
         assert.match(await page.locator('.kpq-note').first().innerText(), /Внесіть факт по рейсах, щоб побачити відхилення/);
         assert.equal(await page.locator('.kpq-exp').count(), 0, 'без факту розгортання немає');
-        await page.goto(base + '?s=none');
+        await fixture.goto(page, base + '?s=none');
         await page.waitForSelector('.kpq tbody tr');
         await page.getByRole('radio', { name: 'Напрямки (шаблони)' }).click();
         await page.waitForFunction(() => document.querySelector('.kpq-hint'));
         assert.match(await page.locator('.kpq-hint').innerText(), /Шаблонів маршрутів немає/);
-        await page.goto(base + '?s=oct');
+        await fixture.goto(page, base + '?s=oct');
         await page.waitForSelector('.kpq tbody tr');
         const pos = await page.evaluate(() => {
             const p = (el) => (getComputedStyle(el).position === 'sticky' && getComputedStyle(el).left === '0px' ? 'sticky' : 'free'); // липкість по горизонталі (th шапки лишаються липкими лише зверху)

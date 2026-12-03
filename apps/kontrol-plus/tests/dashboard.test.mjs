@@ -1,10 +1,10 @@
 // Дашборд Контроль+ (PR 4 з 5): період, агрегація по днях (Київ), порівняння, ролі, лише наявні RPC, кольори тільки з тем, вікна PR 3, браузерний рендер.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import {
     DASHBOARD_RPCS, MAX_CUSTOM_DAYS, clampToToday, fmtSum, PERIOD_KEY, aggregateByDay, chartGeometry, dashboardAccess, delta, docGaps, fmtDelta, fmtShort, mainCurrency, niceCeil,
     normalizePeriod, overdueDebts, periodRange, prevRange, readPeriod, recentRequests, registryFilters, rowDay, sumDebts, writePeriod,
@@ -292,15 +292,8 @@ test('сайт не змінено: index.html у цьому PR не чіпал�
 });
 
 // ---------------- Браузерна перевірка рендеру (без playwright-core / Chrome — пропуск) ----------------
-async function loadBrowser() {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
-    const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
-    for (const executablePath of candidates) {
-        try { return await pw.chromium.launch({ executablePath, headless: true }); } catch { /* наступний */ }
-    }
-    try { return await pw.chromium.launch({ headless: true }); } catch { return null; }
-}
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright, спільний на файл
+after(() => fixture.close());
 
 const MIME = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8' };
 const PAGE = `<!doctype html><html lang="uk" data-app="kp"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -324,9 +317,9 @@ window.__ready = true;
 </script></body></html>`;
 
 async function withDashboard(t, fn) {
-    const browser = await loadBrowser();
+    const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
-    const server = createServer((req, res) => {
+    const origin = await fixture.server('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': MIME['.html'] }); res.end(PAGE); return; }
@@ -335,11 +328,12 @@ async function withDashboard(t, fn) {
         res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const base = 'http://127.0.0.1:' + server.address().port + '/';
-    try { await fn(browser, base); } finally { await browser.close(); server.close(); }
+    const base = origin + '/';
+    try { await fn(browser, base); } finally { await fixture.closePages(); }
 }
 
+// goto завершується на DOMContentLoaded, а сторінка рендериться модульним скриптом із await: чекаємо __ready, і лише тоді — стан завантаження.
+const openAt = async (page, url) => { await fixture.goto(page, url); await page.waitForFunction(() => window.__ready === true); };
 const SHOTS = process.env.KP_SHOTS_DIR || null;
 
 test('браузер: skeleton → дані, без горизонтального скролу, числа не обрізані (1920, 1366, 1024, 390; світла й темна)', async (t) => {
@@ -349,7 +343,7 @@ test('браузер: skeleton → дані, без горизонтальног
                 const page = await browser.newPage({ viewport: { width: w, height: hgt } });
                 const errors = [];
                 page.on('pageerror', (e) => errors.push(String(e)));
-                await page.goto(base + '?theme=' + theme + '&delay=250');
+                await openAt(page, base + '?theme=' + theme + '&delay=250');
                 await page.waitForFunction(() => window.__ready === true);
                 assert.ok(await page.locator('.kpd-skel').count() > 0, 'skeleton до даних (' + w + ')');
                 await page.waitForFunction(() => document.querySelectorAll('.kpd-skel').length === 0 && document.querySelectorAll('[aria-busy="true"]').length === 0, null, { timeout: 8000 });
@@ -382,7 +376,7 @@ test('браузер: skeleton → дані, без горизонтальног
 test('браузер: тултіп на hover і фокус, період зберігається в kp.dashboard.period, свій період перевіряється', async (t) => {
     await withDashboard(t, async (browser, base) => {
         const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base);
+        await openAt(page, base);
         await page.waitForSelector('.kpd-bar');
         assert.equal(await page.locator('.kpd-tip').isHidden(), true);
         await page.locator('.kpd-bar').nth(4).hover();
@@ -407,7 +401,7 @@ test('браузер: тултіп на hover і фокус, період збе
 test('браузер: помилка однієї RPC — тиха картка, решта працює; порожній стан з дією; ролі й read-only', async (t) => {
     await withDashboard(t, async (browser, base) => {
         let page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?fail=kp_client_debts,registry_documents');
+        await openAt(page, base + '?fail=kp_client_debts,registry_documents');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.ok(await page.locator('.kpd-bar').count() > 0, 'графік працює, хоча дебіторка впала');
         assert.match(await page.locator('[data-kpi="debt"]').innerText(), /Не вдалося|—/);
@@ -415,14 +409,14 @@ test('браузер: помилка однієї RPC — тиха картка,
         await page.close();
 
         page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?fail=registry_totals,registry_list');
+        await openAt(page, base + '?fail=registry_totals,registry_list');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.equal(await page.locator('.kpd-bar').count(), 0);
         assert.ok(await page.locator('.kpd-soft-error').count() >= 3);
         await page.close();
 
         page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?empty=1');
+        await openAt(page, base + '?empty=1');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.match(await page.locator('.kpd-card-chart').innerText(), /Ще немає заявок за період/);
         await page.getByRole('button', { name: 'Розрахувати рейс' }).first().click();
@@ -431,7 +425,7 @@ test('браузер: помилка однієї RPC — тиха картка,
 
         // Директор (перегляд): фінанси є, кнопки створення disabled з підказкою, «Новий рахунок» немає.
         page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?role=director');
+        await openAt(page, base + '?role=director');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.equal(await page.locator('[data-kpi="debt"]').count(), 1);
         assert.equal(await page.locator('#kpd-calc').isDisabled(), true);
@@ -442,7 +436,7 @@ test('браузер: помилка однієї RPC — тиха картка,
 
         // Власник: усе доступно, швидкі дії ведуть у розділи.
         page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base);
+        await openAt(page, base);
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.equal(await page.locator('#kpd-calc').isDisabled(), false);
         assert.equal(await page.locator('#kpd-new-invoice').getAttribute('href'), '#/docs/new/invoice');
@@ -454,7 +448,7 @@ test('браузер: помилка однієї RPC — тиха картка,
 
         // Без тарифу (тріал закінчився) і роль без доступу до документів: фінансових карток немає і RPC документів не викликаються.
         page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?plan=0');
+        await openAt(page, base + '?plan=0');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.equal(await page.locator('[data-kpi="debt"]').count(), 0);
         assert.equal(await page.locator('#kpd-calc').isDisabled(), true);
@@ -467,7 +461,7 @@ test('браузер: помилка однієї RPC — тиха картка,
 test('браузер: усі суми в одному форматі; свій період у майбутнє — графік до сьогодні', async (t) => {
     await withDashboard(t, async (browser, base) => {
         const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?custom=2026-11-10,2026-11-25');
+        await openAt(page, base + '?custom=2026-11-10,2026-11-25');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         const text = await page.evaluate(() => document.querySelector('.kpd').innerText);
         assert.doesNotMatch(text, /грн|\d,\d\d\b/, 'без «грн» і копійок');
@@ -484,7 +478,7 @@ test('браузер: усі суми в одному форматі; свій �
 test('браузер: понад 1000 заявок — «агреговано за перші N», сторінки по 200', async (t) => {
     await withDashboard(t, async (browser, base) => {
         const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-        await page.goto(base + '?rows=1300');
+        await openAt(page, base + '?rows=1300');
         await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0);
         assert.match(await page.locator('.kpd-note').innerText(), /Агреговано за перші 1000 із 1300/);
         const lists = await page.evaluate(() => window.__calls.filter((c) => c.name === 'registry_list').map((c) => [c.args.p_limit, c.args.p_offset]));

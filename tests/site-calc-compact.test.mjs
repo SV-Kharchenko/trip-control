@@ -67,8 +67,8 @@ test('у видимих текстах немає слова «калькуля�
 });
 
 // ---- Браузерні перевірки сайту: демо-режим на localhost (?preview=1), власний Chromium Playwright (не Chrome); без нього пропуск ----
-import { after } from 'node:test';
-import { createBrowserFixture } from './helpers/browser.mjs';
+import { after, before } from 'node:test';
+import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { existsSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +78,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json', '.jpg': 'image/jpeg' };
 
 const fixture = createBrowserFixture({ bundled: true });   // як і було: власний Chromium Playwright, не Chrome
+before(() => fixture.warmUp());
 after(() => fixture.close());
 
 async function withSite(t, fn) {
@@ -90,7 +91,7 @@ async function withSite(t, fn) {
         const f = join(ROOT, decodeURIComponent(p));
         if (!f.startsWith(ROOT) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404); res.end(); return; }
         res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' });
-        res.end(readFileSync(f));
+        res.end(f.endsWith('index.html') ? localizeHtml(readFileSync(f, 'utf8')) : readFileSync(f));
     });
     const open = async (w, h, theme = 'light') => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 });
@@ -108,7 +109,7 @@ async function withSite(t, fn) {
 // Стан «після оплати / без першого запуску»: без демо-блоків і банера першого рейсу (у демо кнопка «Розрахувати відстань» прихована).
 const realState = (page) => page.evaluate(() => { document.body.classList.remove('demo-mode'); const b = document.getElementById('onboard-banner'); if (b) b.remove(); });
 
-test('браузер 1366×768: «Розрахувати відстань» і крок 1 видно без скролу; поля 30px / 13px, підписи 12px, кнопки 28px (light і dark)', async (t) => {
+test('браузер 1366×768: «Розрахувати відстань» і крок 1 видно без скролу; поля 30px / 13px, підписи 12px, «Розрахувати відстань» 36px, «Очистити» 38px (light і dark)', async (t) => {
     await withSite(t, async (open) => {
         for (const theme of ['light', 'dark']) {
             const page = await open(1366, 768, theme);
@@ -118,16 +119,18 @@ test('браузер 1366×768: «Розрахувати відстань» і �
                 const r = (s) => document.querySelector(s).getBoundingClientRect();
                 const cs = (s) => getComputedStyle(document.querySelector(s));
                 return {
-                    btn: r('#route-calc-btn'), btnVisible: r('#route-calc-btn').height > 0, step1: r('#tc-acc-route'), scroll: window.scrollY, vh: innerHeight,
+                    btn: r('#route-calc-btn'), btnVisible: r('#route-calc-btn').height > 0, panel: r('#studio-left'), scroll: window.scrollY, vh: innerHeight,
                     field: Math.round(r('#tc-op .tc-in').height), fieldFs: cs('#tc-op .tc-in > input').fontSize, label: cs('#tc-op .form-row > label').fontSize,
-                    btnH: Math.round(r('#route-calc-btn').height), clearH: Math.round(r('#tc-op .tc-panel-clear').height), kpi: Math.round(r('.tc-kpi-bar').height),
+                    btnH: Math.round(r('#route-calc-btn').height), clearH: Math.round(r('#tc-clear').height), kpi: Math.round(r('.tc-kpi-bar').height),
                     cols: cs('#tc-op .tc-sec-body:has(.tc-f-podacha)').gridTemplateColumns.split(' ').length, over: document.documentElement.scrollWidth - innerWidth,
                 };
             });
             assert.equal(m.scroll, 0);
             assert.ok(m.btnVisible && m.btn.top >= 0 && m.btn.bottom <= m.vh, theme + ': кнопка в межах екрана ' + JSON.stringify(m.btn));
-            assert.ok(m.step1.bottom <= m.vh, theme + ': крок 1 цілком на екрані: ' + m.step1.bottom);
-            assert.deepEqual([m.field, m.fieldFs, m.label, m.btnH, m.clearH], [30, '13px', '12px', 28, 28], theme);
+            // Панель — окрема колонка зі своїм скролом (#studio-left, висота = --lm-room): вона в межах вікна, а кнопка — всередині неї.
+            assert.ok(m.panel.bottom <= m.vh && m.btn.bottom <= m.panel.bottom, theme + ': панель у вікні, кнопка в панелі: ' + JSON.stringify({ panel: m.panel, btn: m.btn }));
+            // Після редизайну «ліве меню» (#143/#144): «Розрахувати відстань» у панелі — 36px, «Очистити» (#tc-clear у меню) — 38px; поля й підписи — як були.
+            assert.deepEqual([m.field, m.fieldFs, m.label, m.btnH, m.clearH], [30, '13px', '12px', 36, 38], theme);
             assert.ok(m.kpi <= 64, 'KPI — тонка смужка: ' + m.kpi);
             assert.equal(m.cols, 2, 'короткі поля парами');
             assert.ok(m.over <= 0);
@@ -136,21 +139,22 @@ test('браузер 1366×768: «Розрахувати відстань» і �
     });
 });
 
-test('браузер: під мапою немає порожнечі — в кінці сторінки низ мапи ≈ низ колонки форми (1366 і 1920)', async (t) => {
+test('браузер: меню, панель і мапа однієї висоти (--lm-room), низи на одній лінії; у кінці сторінки під мапою немає порожнечі відносно колонки (1366 і 1920)', async (t) => {
     await withSite(t, async (open) => {
         for (const [w, h] of [[1366, 768], [1920, 1080]]) {
             const page = await open(w, h);
             await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
             await page.waitForTimeout(400);
             const m = await page.evaluate(() => {
-                const map = document.querySelector('.tc-map-frame').getBoundingClientRect();
-                const left = document.getElementById('studio-left').getBoundingClientRect();
-                const room = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cc-room'));
-                return { mapBottom: Math.round(map.bottom), leftBottom: Math.round(left.bottom), mapH: Math.round(map.height), mapTop: Math.round(map.top), room };
+                const r = (s) => document.querySelector(s).getBoundingClientRect();
+                const room = parseFloat(document.documentElement.style.getPropertyValue('--lm-room'));
+                return { map: [Math.round(r('.tc-map-frame').top), Math.round(r('.tc-map-frame').bottom)], left: [Math.round(r('#studio-left').top), Math.round(r('#studio-left').bottom)],
+                    nav: [Math.round(r('#tc-calc-nav').top), Math.round(r('#tc-calc-nav').bottom)], mapH: Math.round(r('.tc-map-frame').height), room };
             });
-            assert.ok(Math.abs(m.mapBottom - m.leftBottom) <= 14, w + ': низ мапи ' + m.mapBottom + ' ≈ низ колонки форми ' + m.leftBottom);
-            assert.ok(m.mapH <= m.room + 1 && m.mapH >= 360, w + ': висота мапи в межах --cc-room');
-            // На початку сторінки мапа sticky: займає видиму висоту, а не лишає порожнє поле під собою у вікні.
+            assert.ok(Math.abs(m.map[1] - m.left[1]) <= 1 && Math.abs(m.nav[1] - m.left[1]) <= 1, w + ': низи мапи, панелі й меню на одній лінії: ' + JSON.stringify(m));
+            assert.ok(Math.abs(m.map[0] - m.left[0]) <= 1 && Math.abs(m.nav[0] - m.left[0]) <= 1, w + ': верхи на одній лінії: ' + JSON.stringify(m));
+            assert.ok(Math.abs(m.mapH - m.room) <= 1 && m.mapH >= 360, w + ': висота мапи = --lm-room: ' + JSON.stringify(m));
+            // На початку сторінки колонки в межах вікна: низ мапи не нижче вікна.
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(300);
             const top = await page.evaluate(() => { const b = document.querySelector('.tc-map-frame').getBoundingClientRect(); return [Math.round(b.bottom), innerHeight]; });
@@ -160,7 +164,7 @@ test('браузер: під мапою немає порожнечі — в к�
     });
 });
 
-test('браузер 390: без горизонтального скролу; поля 40px і 16px (iOS не зумить), одна колонка, мапа ≈ 40vh; те саме на 1024 і 1920', async (t) => {
+test('браузер 390: без горизонтального скролу; поля 40px і 16px (iOS не зумить), одна колонка, мапа 320px; те саме на 1024 і 1920', async (t) => {
     await withSite(t, async (open) => {
         for (const theme of ['light', 'dark']) {
             const page = await open(390, 844, theme);
@@ -174,7 +178,7 @@ test('браузер 390: без горизонтального скролу; п
             });
             assert.ok(m.over <= 0, theme + ': горизонтальний скрол ' + m.over);
             assert.deepEqual([m.fs, m.h, m.cols], ['16px', 40, 1], theme);
-            assert.ok(Math.abs(m.map - 0.4 * m.vh) <= 2, theme + ': мапа ' + m.map + ' ≈ 40vh ' + 0.4 * m.vh);
+            assert.equal(m.map, 320, theme + ': на ≤900px мапа 320px (а не 40vh) — index.html, медіа-запит max-width: 900px');
             await page.close();
         }
         for (const [w, h] of [[1024, 768], [1920, 1080]]) {
@@ -197,7 +201,7 @@ test('браузер: перемикач «покроково / усе одра�
     });
 });
 
-test('браузер: ДЕМО-стан (банер першого запуску + демо-блоки) 1366×768 light/dark — останнє поле кроку 1 і «Підставити демо-рейс» без скролу; банер тонкий; 390 без h-скролу', async (t) => {
+test('браузер: ДЕМО-стан (банер першого запуску + демо-блоки) 1366×768 light/dark — «Підставити демо-рейс» і панель без скролу сторінки; банер — компактна картка в панелі; 390 без h-скролу', async (t) => {
     await withSite(t, async (open) => {
         for (const theme of ['light', 'dark']) {
             const page = await open(1366, 768, theme);
@@ -205,14 +209,14 @@ test('браузер: ДЕМО-стан (банер першого запуск�
                 const r = (s) => document.querySelector(s).getBoundingClientRect();
                 const list = document.getElementById('setup-checks');
                 return {
-                    demo: document.body.classList.contains('demo-mode'), bannerVisible: r('#onboard-banner').height > 0, banner: Math.round(r('#onboard-banner').height),
+                    demo: document.body.classList.contains('demo-mode'), bannerVisible: r('#onboard-banner').height > 0, banner: Math.round(r('#onboard-banner').height), bannerInPanel: !!document.querySelector('#studio-left #onboard-banner'),
                     action: r('#onboard-banner .btn'), close: r('#onboard-banner .hint-close'), truck: r('#tc-op .tc-f-truck'), scroll: window.scrollY, vh: innerHeight,
                     chipsFit: [...list.children].every((c) => c.getBoundingClientRect().right <= list.getBoundingClientRect().right + 1),
                     note: getComputedStyle(document.getElementById('tc-demo-fields-note')).display !== 'none', over: document.documentElement.scrollWidth - innerWidth,
                 };
             });
             assert.equal(m.demo, true);
-            assert.ok(m.bannerVisible && m.banner <= 64, theme + ': банер — тонкий блок: ' + m.banner);
+            assert.ok(m.bannerVisible && m.banner <= 96 && m.bannerInPanel, theme + ': банер — компактна картка всередині панелі (≈80px): ' + m.banner);
             assert.ok(m.action.top >= 0 && m.action.bottom <= m.vh && m.action.height >= 24, theme + ': «Підставити демо-рейс» видно ' + JSON.stringify(m.action));
             assert.ok(m.close.bottom <= m.vh, theme + ': хрестик на місці');
             assert.ok(m.truck.bottom <= m.vh, theme + ': останнє поле кроку 1 без скролу: ' + m.truck.bottom);
@@ -231,44 +235,42 @@ test('браузер: ДЕМО-стан (банер першого запуск�
     });
 });
 
-test('браузер: мапа доходить до низу вікна на будь-якому скролі (room() перераховується на scroll); у кінці — до низу лівої колонки', async (t) => {
+test('браузер: меню, панель і мапа завжди однієї висоти й у межах вікна (room() перераховується на scroll); на початку — до низу вікна, у кінці — низ мапи = низ колонки', async (t) => {
     await withSite(t, async (open) => {
         const geo = (page) => page.evaluate(() => {
-            const m = document.querySelector('.tc-map-frame').getBoundingClientRect();
-            return { top: Math.round(m.top), bottom: Math.round(m.bottom), kpi: Math.round(document.getElementById('tc-kpi-bar').getBoundingClientRect().bottom), left: Math.round(document.getElementById('studio-left').getBoundingClientRect().bottom), vh: innerHeight };
+            const b = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+            return { map: b('.tc-map-frame'), left: b('#studio-left'), nav: b('#tc-calc-nav'), kpi: b('#tc-kpi-bar').bottom, vh: innerHeight };
         });
         const scrollTo = async (page, y) => { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(450); };
-        for (const [w, h] of [[1366, 768], [1280, 600]]) {
+        const aligned = (g, at) => {
+            for (const part of ['top', 'bottom']) {
+                assert.ok(Math.abs(g.map[part] - g.left[part]) <= 1 && Math.abs(g.nav[part] - g.left[part]) <= 1, at + ': ' + part + ' мапи, панелі й меню на одній лінії ' + JSON.stringify(g));
+            }
+            assert.ok(g.map.bottom <= g.vh, at + ': низ мапи ' + g.map.bottom + ' у межах вікна ' + g.vh);
+        };
+        for (const [w, h] of [[1366, 768], [1280, 600], [1920, 1080]]) {
             for (const theme of ['light', 'dark']) {
                 const page = await open(w, h, theme);
-                await scrollTo(page, 300);
-                const g = await geo(page);
-                assert.ok(g.bottom >= g.vh - 16, w + 'x' + h + ' ' + theme + ': низ мапи ' + g.bottom + ' ≥ ' + (g.vh - 16) + ' (порожнечі під нею немає)');
-                assert.ok(g.top >= g.kpi, w + 'x' + h + ': верх мапи ' + g.top + ' не під KPI-смугою ' + g.kpi);
+                const at = w + 'x' + h + ' ' + theme;
+                // Початок: колонки під KPI-смугою й доходять до низу вікна (мінус відступ 16px).
+                await scrollTo(page, 0);
+                const g0 = await geo(page);
+                aligned(g0, at + ' scroll 0');
+                assert.ok(g0.map.top >= g0.kpi, at + ': верх мапи ' + g0.map.top + ' не під KPI-смугою ' + g0.kpi);
+                assert.ok(g0.map.bottom >= g0.vh - 18, at + ': мапа доходить до низу вікна: ' + g0.map.bottom + ' ≥ ' + (g0.vh - 18));
+                // Посередині й у кінці: висоти не розходяться (мапа = панель = меню), нічого не виходить нижче вікна.
+                await scrollTo(page, 200);
+                aligned(await geo(page), at + ' scroll 200');
+                await scrollTo(page, 99999);
+                aligned(await geo(page), at + ' кінець');
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, at + ': без горизонтального скролу');
                 await page.close();
             }
         }
-        // Початок сторінки: мапа в межах вікна; кінець: низ мапи ≈ низ лівої колонки (±14px).
-        for (const [w, h] of [[1366, 768], [1920, 1080]]) {
-            const page = await open(w, h);
-            await scrollTo(page, 0);
-            const g0 = await geo(page);
-            assert.ok(g0.bottom <= g0.vh, w + ': на скролі 0 мапа в межах вікна: ' + g0.bottom);
-            await scrollTo(page, 99999);
-            const g1 = await geo(page);
-            assert.ok(Math.abs(g1.bottom - g1.left) <= 14, w + ': у кінці низ мапи ' + g1.bottom + ' ≈ низ колонки ' + g1.left);
-            await page.close();
-        }
-        // 1920×1080 не зламався: посередині мапа не виходить за вікно і не заходить нижче колонки; без горизонтального скролу.
-        const page = await open(1920, 1080);
-        await scrollTo(page, 300);
-        const g = await geo(page);
-        assert.ok(g.bottom <= g.vh && g.bottom <= g.left + 14 && g.top >= g.kpi, '1920 посередині: ' + JSON.stringify(g));
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
-        // Телефон: нічого не змінилось — мапа 40vh і після прокрутки.
+        // Телефон: мапа 320px і після прокрутки.
         const phone = await open(390, 844);
         await scrollTo(phone, 300);
         const mh = await phone.evaluate(() => Math.round(document.querySelector('.tc-map-frame').getBoundingClientRect().height));
-        assert.ok(Math.abs(mh - 0.4 * 844) <= 2, '390: мапа 40vh: ' + mh);
+        assert.equal(mh, 320, '390: мапа 320px');
     });
 });

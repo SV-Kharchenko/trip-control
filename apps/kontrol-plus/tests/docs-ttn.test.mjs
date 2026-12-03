@@ -476,7 +476,9 @@ test('package.json: fflate is a dependency (exact version, MIT, no dependencies 
         const added = Object.keys(pkg.dependencies).filter((k) => !(k in before.dependencies));
         assert.ok('fflate' in before.dependencies, 'fflate is already in main');
         assert.deepEqual(added.filter((k) => k !== 'fflate'), [], 'no new dependencies besides fflate');
-        assert.deepEqual(pkg.devDependencies, before.devDependencies, 'dev dependencies unchanged');
+        // Браузерні тести: esbuild і playwright-core додано в devDependencies (точні версії); решта dev-залежностей — як у main.
+        const testTools = ['esbuild', 'playwright-core'];
+        assert.deepEqual(Object.fromEntries(Object.entries(pkg.devDependencies).filter(([k]) => !testTools.includes(k))), before.devDependencies, 'dev dependencies unchanged besides the browser-test tools');
         for (const [k, v] of Object.entries(before.dependencies)) assert.equal(pkg.dependencies[k], v, k + ' unchanged');
     }
 });

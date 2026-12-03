@@ -110,8 +110,8 @@
 
 /* Дошка: перемикач «Дошка / Список», «+ Нова заявка» і «Оновити» — одна висота, один ряд, по центру; на вузькому екрані перемикач у своєму ряду, кнопки поруч. */
 .kpof-actions { --kpof-ctl-h: 38px; align-items: center; }
-#kp-crm .kpof-actions .btn, .kpof-actions .btn { min-height: var(--kpof-ctl-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
-#kp-crm .kpof-actions .segmented, .kpof-actions .segmented { margin: 0; padding: 3px; min-height: var(--kpof-ctl-h); box-sizing: border-box; flex-wrap: nowrap; align-items: stretch; }
+#kp-crm .kpof-actions .btn, .kpof-actions .btn { height: var(--kpof-ctl-h); min-height: var(--kpof-ctl-h); padding-top: 0; padding-bottom: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
+#kp-crm .kpof-actions .segmented, .kpof-actions .segmented { margin: 0; padding: 3px; height: var(--kpof-ctl-h); min-height: var(--kpof-ctl-h); box-sizing: border-box; flex-wrap: nowrap; align-items: stretch; }
 #kp-crm .kpof-actions .segmented button, .kpof-actions .segmented button { padding: 0 14px; min-height: 0; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 560px) {
     #kp-crm .kpof-actions .segmented, .kpof-actions .segmented { flex: 1 1 100%; }

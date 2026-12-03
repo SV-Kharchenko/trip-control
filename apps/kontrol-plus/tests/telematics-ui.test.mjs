@@ -2,12 +2,12 @@
 // Огляд (таблиця / картки, зливи підсвічені, фільтри), імпорт .csv і .xlsx з мапінгом і звітом, тестові дані лише для mock-джерела,
 // зіставлення техніки, дрібні фікси (підказка «Центр витрат», панель дошки). Без playwright-core / Chromium — пропуск.
 // Скріни: KP_TM_SHOTS=<тека> node --test tests/telematics-ui.test.mjs
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture, buildEntry } from '../../../tests/helpers/browser.mjs';
 import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 import { buildXlsx } from '../src/lib/xlsx.js';
 
@@ -116,17 +116,18 @@ const PAGE = (cfg, fx) => `<!doctype html><html lang="uk" data-app="kp"><head><m
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/src/crm.css"><link rel="stylesheet" href="/src/kp-shell.css"><link rel="stylesheet" href="/src/kp-win-scope.css"><link rel="stylesheet" href="/src/kp-own-fleet.css">
 </head><body class="layout-studio kp-shell-on" data-theme="${cfg.theme}"><script>window.__cfg = ${JSON.stringify(cfg)}; window.__fx = ${JSON.stringify(fx)};</script><script type="module" src="/entry.js"></script></body></html>`;
 
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright
+after(() => fixture.close());
+let bundle = null;
+
 async function run(t, cfg, viewport, fn) {
-    let pw; let esbuild;
-    try { pw = await import('playwright-core'); esbuild = await import('esbuild'); } catch { t.skip('no playwright-core / esbuild'); return; }
-    let browser;
-    try { browser = await pw.chromium.launch({ headless: true }); } catch { t.skip('no Chromium'); return; }
-    const built = await esbuild.build({ stdin: { contents: ENTRY, resolveDir: APP, sourcefile: 'entry.js' }, bundle: true, format: 'esm', write: false, absWorkingDir: APP,
-        loader: { '.css': 'empty' }, logLevel: 'silent' });
-    esbuild.stop();
-    const js = built.outputFiles[0].text;
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chromium'); return; }
+    bundle ??= buildEntry({ contents: ENTRY, resolveDir: APP, options: { loader: { '.css': 'empty' } } });
+    const js = await bundle;
+    if (!js) { t.skip('no esbuild'); return; }
     const fx = { ...fixtures(), ...(cfg.fx || {}) };
-    const server = createServer((req, res) => {
+    const origin = await fixture.serve('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE(cfg, fx)); return; }
@@ -137,16 +138,15 @@ async function run(t, cfg, viewport, fn) {
         res.writeHead(200, { 'content-type': 'text/css' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({ viewport });
     try {
-        const page = await browser.newPage({ viewport });
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        await page.goto('http://127.0.0.1:' + server.address().port + '/');
+        await fixture.goto(page, origin + '/');
         await page.waitForFunction(() => window.__ready === true);
         await fn(page, fx);
         assert.deepEqual(errors, []);
-    } finally { await browser.close(); server.close(); }
+    } finally { await page.close(); }
 }
 
 const shot = async (page, name) => {
@@ -364,9 +364,14 @@ for (const [name, viewport] of VIEWPORTS) {
     test(`дошка ${name}: перемикач, «+ Нова заявка» й «Оновити» — однакова висота, один ряд (на 390 перемикач окремим рядом), по центру`, async (t) => {
         await run(t, { theme: 'light', sub: 'board' }, viewport, async (page) => {
             await page.waitForSelector('.kpof-actions .segmented');
-            const boxes = await page.$$eval('.kpof-actions .segmented, .kpof-actions > a.btn, .kpof-actions > button.btn', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: r.top, h: r.height, mid: r.top + r.height / 2 }; }));
+            const measure = () => page.$$eval('.kpof-actions .segmented, .kpof-actions > a.btn, .kpof-actions > button.btn', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: r.top, h: r.height, mid: r.top + r.height / 2 }; }));
+            const boxes = await measure();
             assert.equal(boxes.length, 3);
             assert.ok(boxes.every((b) => Math.abs(b.h - boxes[0].h) < 1.5), 'однакова висота: ' + boxes.map((b) => b.h).join(', '));
+            // Висота не залежить від шрифту: на машині з іншим шрифтом (вища «normal» міжрядкова відстань) кнопки раніше росли до 40px, а перемикач лишався 38px.
+            await page.addStyleTag({ content: '.kpof-actions { line-height: 26px; } .kpof-actions .btn, .kpof-actions .segmented button { line-height: 26px; }' });
+            const tall = await measure();
+            assert.ok(tall.every((b) => Math.abs(b.h - tall[0].h) < 1.5), 'однакова висота при вищому шрифті: ' + tall.map((b) => b.h).join(', '));
             if (name === '390') {
                 assert.ok(boxes[1].top > boxes[0].top + boxes[0].h - 1, 'на телефоні перемикач у своєму ряду');
                 assert.ok(Math.abs(boxes[1].mid - boxes[2].mid) < 1.5, 'кнопки поруч в одному ряду');

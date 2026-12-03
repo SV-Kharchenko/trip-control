@@ -1,12 +1,12 @@
 // #/gps у справжньому браузері (реальні стилі, справжній Leaflet, макет Supabase і /api/gps/*): випадні списки поверх карти на 390 / 1024 / 1366 / 1920,
 // закриття по кліку поза списком і Esc, одна висота поля пошуку й кнопок, фільтри таблиці на 721 юніті, оновлення каталогу після sync без F5.
-// Без playwright-core / esbuild / Chromium — пропуск (CHROME_PATH=<chrome.exe> вказує браузер).
-import { test } from 'node:test';
+// Без playwright-core / esbuild / Chromium — пропуск (з повідомленням у stderr).
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createBrowserFixture, buildEntry } from '../../../tests/helpers/browser.mjs';
 import { handleFakeConfig } from '../../../tests/helpers/fake-config.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,17 +87,18 @@ const PAGE = (fx, seed) => `<!doctype html><html lang="uk" data-app="kp"><head><
 try { for (const [k, v] of Object.entries(${JSON.stringify(seed || {})})) localStorage.setItem(k, v); } catch (e) {}
 window.__fx = ${JSON.stringify(fx)};</script><script type="module" src="/entry.js"></script></body></html>`;
 
+const fixture = createBrowserFixture({ bundled: true });   // власний Chromium Playwright
+after(() => fixture.close());
+let bundle = null;
+
 async function run(t, viewport, fn, seed, early = false) {
-    let pw; let esbuild;
-    try { pw = await import('playwright-core'); esbuild = await import('esbuild'); } catch { t.skip('no playwright-core / esbuild'); return; }
-    let browser;
-    try { browser = await pw.chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined }); } catch { t.skip('no Chromium'); return; }
-    const built = await esbuild.build({ stdin: { contents: ENTRY, resolveDir: APP, sourcefile: 'entry.js' }, bundle: true, format: 'esm', write: false, absWorkingDir: APP,
-        loader: { '.css': 'empty' }, logLevel: 'silent', splitting: false });
-    esbuild.stop();
-    const js = built.outputFiles[0].text;
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chromium'); return; }
+    bundle ??= buildEntry({ contents: ENTRY, resolveDir: APP, options: { loader: { '.css': 'empty' }, splitting: false } });
+    const js = await bundle;
+    if (!js) { t.skip('no esbuild'); return; }
     const fx = fixtures();
-    const server = createServer((req, res) => {
+    const origin = await fixture.serve('app', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         const url = new URL(req.url, 'http://x');
         if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE(fx, seed)); return; }
@@ -109,13 +110,12 @@ async function run(t, viewport, fn, seed, early = false) {
         res.writeHead(200, { 'content-type': 'text/css' });
         res.end(fs.readFileSync(file));
     });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({ viewport });
     try {
-        const page = await browser.newPage({ viewport });
         await page.route('**/*openstreetmap.org/**', (route) => route.abort());
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        await page.goto('http://127.0.0.1:' + server.address().port + '/');
+        await fixture.goto(page, origin + '/');
         await page.waitForFunction(() => window.__ready === true);
         await page.waitForSelector('.gps-units tbody tr');
         if (!early) {
@@ -124,8 +124,14 @@ async function run(t, viewport, fn, seed, early = false) {
         }
         await fn(page);
         assert.deepEqual(errors.filter((e) => !/tile|openstreetmap/i.test(e)), []);
-    } finally { await browser.close(); server.close(); }
+    } finally { await page.close(); }
 }
+
+// Обробник Esc multiPick (gps-map.js) ставиться на асинхронну подію «toggle» details: клікаємо по summary й чекаємо саме її, а не пауз.
+const openAndSettle = (multi) => multi.evaluate((d) => new Promise((resolve) => {
+    d.addEventListener('toggle', () => resolve(d.open), { once: true });
+    d.querySelector('summary').click();
+}));
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const countText = (page) => page.textContent('.gps-tcount');
@@ -175,8 +181,7 @@ for (const [width, height] of [[390, 844], [1024, 768], [1366, 800], [1920, 1080
                 // Клік поза списком закриває; Esc теж.
                 await page.click('.gps-map-section h2');
                 assert.equal(await multi.evaluate((d) => d.open), false, 'клік поза списком закриває');
-                await multi.locator('summary').click();
-                assert.equal(await multi.evaluate((d) => d.open), true);
+                assert.equal(await openAndSettle(multi), true, 'список відкрито');
                 await page.keyboard.press('Escape');
                 assert.equal(await multi.evaluate((d) => d.open), false, 'Esc закриває');
             }
