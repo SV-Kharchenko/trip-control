@@ -22,15 +22,15 @@ SELECT is((SELECT count(*)::integer FROM information_schema.columns
   'fleet_vehicles: eight new nullable columns');
 SELECT is((SELECT string_agg(policyname || ':' || cmd || ':' || permissive, ',' ORDER BY policyname) FROM pg_policies
            WHERE schemaname = 'public' AND tablename = 'fleet_vehicles'),
-  'fleet_vehicles_delete:DELETE:PERMISSIVE,fleet_vehicles_insert:INSERT:PERMISSIVE,fleet_vehicles_not_blocked_delete:DELETE:RESTRICTIVE,fleet_vehicles_not_blocked_insert:INSERT:RESTRICTIVE,fleet_vehicles_not_blocked_update:UPDATE:RESTRICTIVE,fleet_vehicles_select:SELECT:PERMISSIVE,fleet_vehicles_update:UPDATE:PERMISSIVE',
-  'fleet_vehicles: the site policies are unchanged');
+  'fleet_vehicles_delete:DELETE:PERMISSIVE,fleet_vehicles_insert:INSERT:PERMISSIVE,fleet_vehicles_not_blocked_delete:DELETE:RESTRICTIVE,fleet_vehicles_not_blocked_insert:INSERT:RESTRICTIVE,fleet_vehicles_not_blocked_update:UPDATE:RESTRICTIVE,fleet_vehicles_select:SELECT:PERMISSIVE,fleet_vehicles_select_director:SELECT:PERMISSIVE,fleet_vehicles_update:UPDATE:PERMISSIVE',
+  'fleet_vehicles: the site policies are unchanged (+ fleet_vehicles_select_director, 20261114090000_registry_directors)');
 SELECT ok(has_table_privilege('authenticated', 'public.fleet_vehicles', 'SELECT') AND has_table_privilege('authenticated', 'public.fleet_vehicles', 'UPDATE')
   AND has_table_privilege('authenticated', 'public.fleet_vehicles', 'INSERT') AND has_table_privilege('authenticated', 'public.fleet_vehicles', 'DELETE')
   AND NOT has_table_privilege('anon', 'public.fleet_vehicles', 'SELECT'),
   'fleet_vehicles: the site grants are unchanged (authenticated CRUD under RLS, anon nothing)');
 SELECT ok((SELECT tgenabled = 'O' FROM pg_trigger WHERE tgname = 'trg_fleet_vehicles_guard')
-  AND (SELECT string_agg(tgname, ',' ORDER BY tgname) FROM pg_trigger WHERE tgrelid = 'public.fleet_vehicles'::regclass AND NOT tgisinternal) = 'trg_fleet_vehicles_guard,trg_fleet_vehicles_guard_driver,trg_fleet_vehicles_member_guard,trg_fleet_vehicles_trailer_sync',
-  'fleet_vehicles: the guard trigger (still enabled), the driver-org, the trailer mirror (20261028095429) and the member-permission (20261028155128) triggers only');
+  AND (SELECT string_agg(tgname, ',' ORDER BY tgname) FROM pg_trigger WHERE tgrelid = 'public.fleet_vehicles'::regclass AND NOT tgisinternal AND tgname <> '_trial_readonly') = 'trg_fleet_vehicles_guard,trg_fleet_vehicles_guard_driver,trg_fleet_vehicles_member_guard,trg_fleet_vehicles_trailer_sync',
+  'fleet_vehicles: the guard trigger (still enabled), the driver-org, the trailer mirror (20261028095429) and the member-permission (20261028155128) triggers only (the trial read-only trigger _trial_readonly, 20261117090000, is ignored)');
 
 -- T: control_plus (owner e001, logist e002, директор e009, менеджер з ремонтів e005); U: control_plus (owner e008);
 -- V: тариф «Компанія» (owner e007).

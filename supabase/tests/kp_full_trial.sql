@@ -38,10 +38,10 @@ $$;
 
 -- a: нова компанія з тріалом; b: нова компанія без тріалу (той самий ЄДРПОУ-claim не потрібен — прибираємо вручну); c: тріал + заблокована; d: control_plus без тріалу.
 CREATE TEMP TABLE orgs AS SELECT
-  pg_temp.signup('00000000-0000-0000-0000-0000000000f1', 'full.trial.a@example.com') AS a,
-  pg_temp.signup('00000000-0000-0000-0000-0000000000f2', 'full.trial.b@example.com') AS b,
-  pg_temp.signup('00000000-0000-0000-0000-0000000000f3', 'full.trial.c@example.com') AS c,
-  pg_temp.signup('00000000-0000-0000-0000-0000000000f4', 'full.trial.d@example.com') AS d;
+  pg_temp.signup('00000000-0000-0000-0000-0000000fe7a1', 'full.trial.a@example.com') AS a,
+  pg_temp.signup('00000000-0000-0000-0000-0000000fe7a2', 'full.trial.b@example.com') AS b,
+  pg_temp.signup('00000000-0000-0000-0000-0000000fe7a3', 'full.trial.c@example.com') AS c,
+  pg_temp.signup('00000000-0000-0000-0000-0000000fe7a4', 'full.trial.d@example.com') AS d;
 UPDATE public.org_subscriptions SET trial_ends_at = NULL WHERE org_id = (SELECT b FROM orgs);
 UPDATE public.organizations SET status = 'blocked' WHERE id = (SELECT c FROM orgs);
 SELECT public.set_org_plan((SELECT d FROM orgs), 'control_plus');
@@ -57,16 +57,16 @@ SELECT is(public.trial_end_for('2026-12-02 10:00:00+00'::timestamptz), '2026-12-
 -- Під час тріалу: повний доступ — і для меню (kp_context), і для сервера (kp_can_write / org_has_plan / current_org_is_control_plus).
 SELECT is((SELECT plan FROM public.organizations WHERE id = (SELECT a FROM orgs)), 'company', '4: тариф лишається «Компанія» — договору немає');
 SELECT ok(public.org_has_plan((SELECT a FROM orgs), 'control_plus'), '5: org_has_plan(control_plus) під час тріалу');
-SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$SELECT control_plus::text || ':' || role FROM public.kp_context()$q$), 'true:owner', '6: kp_context: control_plus = true, роль owner (меню відкрито)');
-SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$SELECT public.kp_can_write()::text$q$), 'true', '7: сервер: kp_can_write() = true — ті самі права, що й меню');
-SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$SELECT public.current_org_is_control_plus()::text$q$), 'true', '8: current_org_is_control_plus() = true');
+SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$SELECT control_plus::text || ':' || role FROM public.kp_context()$q$), 'true:owner', '6: kp_context: control_plus = true, роль owner (меню відкрито)');
+SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$SELECT public.kp_can_write()::text$q$), 'true', '7: сервер: kp_can_write() = true — ті самі права, що й меню');
+SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$SELECT public.current_org_is_control_plus()::text$q$), 'true', '8: current_org_is_control_plus() = true');
 SELECT ok(NOT public.org_has_plan((SELECT a FROM orgs), 'company_xx'), '9: інші значення plan тріал не відкриває');
 
 -- Тріал минув: поведінка як раніше.
 UPDATE public.org_subscriptions SET trial_ends_at = now() - interval '1 hour' WHERE org_id = (SELECT a FROM orgs);
 SELECT ok(NOT public.org_has_plan((SELECT a FROM orgs), 'control_plus'), '10: після тріалу org_has_plan(control_plus) = false');
-SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$SELECT control_plus::text FROM public.kp_context()$q$), 'false', '11: після тріалу меню Контроль+ знову закрите (paywall)');
-SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$SELECT public.kp_can_write()::text$q$), 'false', '12: після тріалу сервер відмовляє так само');
+SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$SELECT control_plus::text FROM public.kp_context()$q$), 'false', '11: після тріалу меню Контроль+ знову закрите (paywall)');
+SELECT is(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$SELECT public.kp_can_write()::text$q$), 'false', '12: після тріалу сервер відмовляє так само');
 
 -- Без тріалу, заблокована, договір.
 SELECT ok(NOT public.org_has_plan((SELECT b FROM orgs), 'control_plus'), '13: компанія без тріалу (наявна) — без змін');
@@ -74,8 +74,8 @@ SELECT ok(NOT public.org_has_plan((SELECT c FROM orgs), 'control_plus'), '14: з
 SELECT ok(public.org_has_plan((SELECT d FROM orgs), 'control_plus'), '15: plan = control_plus без тріалу — як і було');
 
 -- Клієнт не може ні змінити тривалість, ні подовжити тріал.
-SELECT is(left(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$SELECT public.trial_days()::text$q$), 5), '42501', '16: trial_days() клієнтам недоступна');
-SELECT ok(coalesce(pg_temp.as_user('00000000-0000-0000-0000-0000000000f1', $q$UPDATE public.org_subscriptions SET trial_ends_at = now() + interval '365 days' WHERE org_id = public.current_org_id() RETURNING 'ok'$q$), 'none') <> 'ok', '17: клієнт не може подовжити тріал самостійно');
+SELECT is(left(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$SELECT public.trial_days()::text$q$), 5), '42501', '16: trial_days() клієнтам недоступна');
+SELECT ok(coalesce(pg_temp.as_user('00000000-0000-0000-0000-0000000fe7a1', $q$UPDATE public.org_subscriptions SET trial_ends_at = now() + interval '365 days' WHERE org_id = public.current_org_id() RETURNING 'ok'$q$), 'none') <> 'ok', '17: клієнт не може подовжити тріал самостійно');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -66,6 +66,8 @@ GRANT EXECUTE ON FUNCTION pg_temp.t_err(text) TO PUBLIC;
 
 -- Рейси (фіксовані дати вересня 2026). Разовий рейс dist 100 на одне авто = 100 км.
 -- c_two: циклічний dist 100 — a1 50 т (вантажність 25 → 2 ходки = 300 км), a2 25 т (1 ходка = 100 км).
+-- Тригер погодження (20261027140559_calc_approvals) змушує нові заявки від користувача бути 'draft': фікстурам потрібні готові статуси, тож на час вставки його вимкнено.
+ALTER TABLE public.calculations DISABLE TRIGGER trg_calculations_enforce_approval;
 INSERT INTO public.calculations (id, org_id, user_id, name, inputs, results, status, trip_date)
 SELECT ('72000000-0000-0000-0000-0000000000' || k)::uuid, '70000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000f1',
        'RM ' || k, inputs::jsonb, '{}'::jsonb, st, d::date
@@ -89,6 +91,7 @@ FROM (VALUES
   ('18', 'accepted', '2026-09-18', '{"returnMode":"разовий","dist":"100","podachaDist":"25"}'),
   ('19', 'accepted', '2026-09-19', '{"returnMode":"разовий","dist":"100","podachaDist":"25"}')
 ) AS t(k, st, d, inputs);
+ALTER TABLE public.calculations ENABLE TRIGGER trg_calculations_enforce_approval;
 INSERT INTO public.calc_vehicles (calc_id, vehicle_id, tonnage, snapshot)
 SELECT ('72000000-0000-0000-0000-0000000000' || c)::uuid, ('71000000-0000-0000-0000-0000000000' || v)::uuid, tons, snap::jsonb
 FROM (VALUES
