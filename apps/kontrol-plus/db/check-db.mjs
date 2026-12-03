@@ -1592,7 +1592,9 @@ for (const [index, [name, extra]] of planCases.entries()) {
     check((await service(`SELECT count(*)::int AS n FROM public.org_notifications WHERE kind = 'approval_pending'`)).rows[0].n === 1, 'director cabinet: a repeated write of the same status does not duplicate the notification');
 
     // Читання сповіщень: лише директор своєї організації; клієнт нічого не пише.
-    check((await user(OA)(`SELECT count(*)::int AS n FROM public.org_notifications`)).rows[0].n === 2, 'director cabinet RLS: the owner reads the notifications of its organisation');
+    // Директор бачить усі сповіщення своєї організації (разом із approval_decided від пізніших міграцій), а не лише два види з першої версії.
+    const orgNotes = (await service(`SELECT count(*)::int AS n FROM public.org_notifications WHERE org_id = $1`, [A])).rows[0].n;
+    check(orgNotes >= 2 && (await user(OA)(`SELECT count(*)::int AS n FROM public.org_notifications`)).rows[0].n === orgNotes, 'director cabinet RLS: the owner reads the notifications of its organisation');
     check((await user(LA)(`SELECT count(*)::int AS n FROM public.org_notifications`)).rows[0].n === 0, 'director cabinet RLS: a logist sees no notifications');
     check((await user(OC)(`SELECT count(*)::int AS n FROM public.org_notifications`)).rows[0].n === 0, 'director cabinet RLS: another organisation sees no notifications');
     for (const [label, sql] of [
@@ -1615,8 +1617,18 @@ for (const [index, [name, extra]] of planCases.entries()) {
 // Відправка документів на пошту (20261030080530): контекст перевірок, журнал, сповіщення директору.
 {
     const emailSql = fs.readFileSync(new URL('20261030080530_kp_doc_email.sql', DIR), 'utf8');
+    // Повторне застосування старої міграції (перевірка ідемпотентності) перестворює org_notifications_kind_check зі старим списком видів, а пізніші
+    // міграції (approval_decided, trial_day5 / trial_day7) його розширили і рядки цих видів уже є. На проді міграції застосовуються один раз і по порядку,
+    // тож це артефакт стенда: на час повтору відкладаємо «нові» рядки, а після — повертаємо актуальне обмеження й рядки.
+    const kindDef = (await db.query("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = 'org_notifications_kind_check'")).rows[0].d;
+    await db.exec(`CREATE TABLE public._notif_stash AS SELECT * FROM public.org_notifications WHERE kind NOT IN ('approval_pending', 'signature_used', 'doc_emailed');
+        DELETE FROM public.org_notifications WHERE kind NOT IN ('approval_pending', 'signature_used', 'doc_emailed')`);
     await db.exec(emailSql);
     await db.exec(emailSql);
+    await db.exec(`ALTER TABLE public.org_notifications DROP CONSTRAINT org_notifications_kind_check;
+        ALTER TABLE public.org_notifications ADD CONSTRAINT org_notifications_kind_check ${kindDef};
+        INSERT INTO public.org_notifications SELECT * FROM public._notif_stash;
+        DROP TABLE public._notif_stash`);
     check(/^-- Apply manually after review\. This file is not applied to production by the agent\./.test(emailSql) && /РУЧНИЙ ВІДКАТ/.test(emailSql),
         'doc email: migration re-applied (idempotent), manual-apply header and manual rollback');
     const denied = (r) => !r.ok && r.code === '42501' && /MEMBER_PERMISSION_DENIED/.test(r.message);

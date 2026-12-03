@@ -61,10 +61,13 @@ VALUES ('40000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000
 INSERT INTO public.clients (id, org_id, name, legal_form, edrpou)
 VALUES ('41000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000000a', 'Client A', 'tov', '12345678'),
        ('41000000-0000-0000-0000-000000000003', '40000000-0000-0000-0000-00000000000c', 'Client C', 'fop', NULL);
+-- Тригер погодження (20261027140559_calc_approvals) змушує нові заявки від користувача бути 'draft': фікстурам потрібні готові статуси, тож на час вставки його вимкнено.
+ALTER TABLE public.calculations DISABLE TRIGGER trg_calculations_enforce_approval;
 INSERT INTO public.calculations (id, org_id, user_id, name, inputs, results, status)
 VALUES ('42000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000000a',
         '00000000-0000-0000-0000-0000000000c2', 'KP trip', '{}'::jsonb,
         '{"grossIncome":"1000","netProfit":"200"}'::jsonb, 'accepted');
+ALTER TABLE public.calculations ENABLE TRIGGER trg_calculations_enforce_approval;
 INSERT INTO public.calculation_clients (calculation_id, client_id)
 VALUES ('42000000-0000-0000-0000-000000000001', '41000000-0000-0000-0000-000000000001');
 
