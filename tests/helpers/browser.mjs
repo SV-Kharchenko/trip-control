@@ -8,6 +8,20 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// Імпорт пакета спершу від каталогів, які передали (пакет, що викликає: process.cwd() або resolveDir), потім від кореня репо (де лежить цей хелпер).
+// Звичайний import('pkg') резолвиться лише від кореня, тож залежність, встановлена тільки в apps/kontrol-plus, не знаходилась і файли мовчки скіпались.
+export async function importPackage(name, fromDirs = [process.cwd()]) {
+    const bases = [...fromDirs.map((dir) => join(dir, 'package.json')), import.meta.url];
+    for (const base of bases) {
+        let resolved;
+        try { resolved = createRequire(base).resolve(name); } catch { continue; }
+        // require-резолв дає CJS-вхід пакета: його іменовані експорти беремо з default (як у звичайного import() через exports → ESM).
+        const mod = await import(pathToFileURL(resolved).href);
+        return { ...(mod.default && typeof mod.default === 'object' ? mod.default : {}), ...mod };
+    }
+    return null;
+}
+
 export const GOTO_TIMEOUT = 30000;   // страховка; справжній фікс — адреса без IPv6-обхідного шляху і послідовний запуск браузерних файлів
 
 const SKIP_MESSAGE = 'SKIPPED browser tests: no playwright-core/Chromium';
@@ -25,8 +39,8 @@ async function launchBrowser(options = {}) {
 }
 
 async function launchRaw({ bundled = false } = {}) {
-    let pw;
-    try { pw = await import('playwright-core'); } catch { return null; }
+    const pw = await importPackage('playwright-core');
+    if (!pw) return null;
     // bundled: власний Chromium Playwright (не встановлений Chrome) — для тестів, відкаліброваних під його метрики.
     if (bundled) { try { return await pw.chromium.launch({ headless: true }); } catch { return null; } }
     const candidates = [process.env.CHROME_PATH, process.env.PLAYWRIGHT_CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
@@ -86,8 +100,8 @@ function isolateNetwork(browser) {
 // Збірка esbuild для тестів зі своїм ENTRY: esbuild береться з пакета, якому належить resolveDir (apps/kontrol-plus), а сервіс esbuild
 // зупиняється завжди — навіть якщо збірка впала (інакше живий сервіс не дає node завершитись). Немає esbuild → null (тест пропускається).
 export async function buildEntry({ contents, resolveDir, sourcefile = 'entry.js', options = {} }) {
-    let esbuild;
-    try { esbuild = await import(pathToFileURL(createRequire(join(resolveDir, 'package.json')).resolve('esbuild')).href); } catch { process.stderr.write('SKIPPED browser tests: no esbuild\n'); return null; }
+    const esbuild = await importPackage('esbuild', [resolveDir]);
+    if (!esbuild) { process.stderr.write('SKIPPED browser tests: no esbuild\n'); return null; }
     try {
         const built = await esbuild.build({ stdin: { contents, resolveDir, sourcefile }, bundle: true, format: 'esm', write: false, absWorkingDir: resolveDir, logLevel: 'silent', ...options });
         return built.outputFiles[0].text;
