@@ -1,3 +1,4 @@
+import { effectivePlan, loadTrialEnds } from '../trial.js';
 // Дані запрошень repair_manager для API (клієнт Supabase зі service_role). Запис — лише RPC з міграції
 // *_repairs_stock.sql (kp_repair_invite_*), з явною організацією. Помилки бази назовні — лише код (без деталей).
 const INVITE_COLUMNS = 'id, org_id, email, expires_at, accepted_at, revoked_at, declined_at, created_at, last_sent_at';
@@ -22,12 +23,14 @@ export function createRepairsStore(supabase) {
                 .eq('id', userId).maybeSingle(), 'profile');
             if (!data) return null;
             const org = data.organizations || {};
-            return { org_id: data.org_id, org_role: data.org_role, member_status: data.member_status, org_status: org.status, org_plan: org.plan };
+            const trial = await loadTrialEnds(supabase, [data.org_id]);
+            return { org_id: data.org_id, org_role: data.org_role, member_status: data.member_status, org_status: org.status, org_plan: effectivePlan(org.plan, trial.get(data.org_id)) };
         },
         async directorOrg(userId) {
             const rows = must(await supabase.from('org_directors').select('org_id, created_at, organizations(plan, status)')
                 .eq('user_id', userId).order('created_at', { ascending: true }).limit(10), 'directors') || [];
-            const row = rows.find((r) => r.organizations && r.organizations.plan === 'control_plus' && r.organizations.status !== 'blocked');
+            const trial = await loadTrialEnds(supabase, rows.map((r) => r.org_id));
+            const row = rows.find((r) => r.organizations && effectivePlan(r.organizations.plan, trial.get(r.org_id)) === 'control_plus' && r.organizations.status !== 'blocked');
             return row ? row.org_id : null;
         },
         async orgName(orgId) {

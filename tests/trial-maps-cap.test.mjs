@@ -23,13 +23,13 @@ function functionSource(source, name) {
     throw new Error('unclosed ' + name);
 }
 
-test('лендинг: 7 днів повного доступу замість «демо: 5 розрахунків на добу»', () => {
-    assert.match(landing, /<li>7 днів повного доступу після реєстрації<\/li>/, 'hero');
-    assert.match(landing, /<p>Реєстрація займає хвилину\. Після підтвердження email — 7 днів повного доступу безкоштовно\.<\/p>/, 'CTA');
-    assert.match(landing, /Після реєстрації компанія отримує 7 днів повного доступу, далі можна обрати місяць або рік\./, 'тарифи');
+test('лендинг: 14 днів повного доступу замість «демо: 5 розрахунків на добу»', () => {
+    assert.match(landing, /<li>14 днів повного доступу після реєстрації<\/li>/, 'hero');
+    assert.match(landing, /<p>Реєстрація займає хвилину\. Після підтвердження email — 14 днів повного доступу безкоштовно\.<\/p>/, 'CTA');
+    assert.match(landing, /Після реєстрації компанія отримує 14 днів повного доступу, далі можна обрати місяць або рік\./, 'тарифи');
     assert.match(landing, /<h2>Почни безкоштовно\. Плати, коли знадобиться більше<\/h2>/);
     assert.match(landing, /<summary>Що я отримую безкоштовно після реєстрації\?<\/summary>/);
-    assert.match(landing, /<summary>Що буде, коли закінчаться 7 днів\?<\/summary>/);
+    assert.match(landing, /<summary>Що буде, коли закінчаться 14 днів\?<\/summary>/);
     assert.match(landing, /Підказки адрес на тріалі беремо з OpenStreetMap\. Карта Google і побудова маршруту доступні до 20 на добу на компанію, далі відстань рахується через OpenStreetMap, і число можна виправити\. Після оплати ліміту Google немає\./);
     assert.match(landing, /Якщо не оплатити, компанія переходить у режим лише для читання: дані лишаються, а нові розрахунки й документи не створюються\. Після оплати повний доступ повертається\./);
     assert.match(landing, /<li>Карта Google і маршрут: до 20 на добу на компанію<\/li>/);
@@ -43,8 +43,8 @@ test('лендинг: старого «5 розрахунків на добу» 
         assert.equal(/Демо безкоштовн/.test(part), false);
         assert.equal(/безкоштовному демо/.test(part), false);
     }
-    assert.match(html.slice(0, html.indexOf('</head>')), /<meta name="description" content="[^"]*7 днів повного доступу після реєстрації\.">/);
-    assert.match(authScreen, /Після реєстрації — <b>7 днів повного доступу<\/b>/);
+    assert.match(html.slice(0, html.indexOf('</head>')), /<meta name="description" content="[^"]*14 днів повного доступу після реєстрації\.">/);
+    assert.match(authScreen, /Після реєстрації — <b>14 днів повного доступу<\/b>/);
     // Гостьовий калькулятор: відстань через OSM, решта — після оплати.
     assert.match(landing, /id="t-dist-hint">Відстань за OpenStreetMap, можна виправити<\/p>/);
     assert.match(landing, /lp-osm-only">Обери адресу з підказок[^<]*<small class="lp-osm-attr">© OpenStreetMap contributors/);

@@ -198,12 +198,12 @@ function bannerWorld(extra = {}) {
     return { ctx, els, opened, sync: () => vm.runInContext('syncBillingBanner()', ctx) };
 }
 
-test('банер сайту: «Тріал: залишилось N днів» + «Оплатити»; в останній день жовтий; після кінця — модалка й «лише читання»', () => {
+test('банер сайту: «Пробний період: залишилось N днів» + «Оплатити»; в останній день жовтий; після кінця — модалка й «лише читання»', () => {
     const w = bannerWorld();
     w.ctx.billingTrialEndsAt = TRIAL_END; // NOW = 18.10 → 3 дні
     w.sync();
     assert.equal(w.els['billing-banner'].hidden, false);
-    assert.equal(w.els['billing-banner-text'].textContent, 'Тріал: залишилось 3 дні.');
+    assert.equal(w.els['billing-banner-text'].textContent, 'Пробний період: залишилось 3 дні.');
     assert.equal(w.els['billing-banner-btn'].textContent, 'Оплатити');
     assert.equal(w.els['billing-banner-btn'].hidden, false);
     assert.equal(w.els['billing-banner'].classes.has('is-warn'), false);
@@ -387,4 +387,16 @@ test('міграція: _trial_readonly (спрацьовує першим), see
         assert.equal(GUARDED.includes(service), false, service + ' не блокується');
     }
     assert.ok(read('supabase/migrations/20261017090000_invite_flow.sql').includes('IF NOT public.is_service_role() THEN'), 'accept_org_invite — лише service_role, тригер її пропускає');
+});
+
+// Тривалість задає SQL trial_days() (20261202090000_kp_full_trial.sql, 14 днів); фронт рахує лише з trial_ends_at, тож «залишилось N днів» працює для будь-якої.
+test('trialInfo: 14-денний тріал — у день реєстрації 14, на 12-й день 3, в останній 1 (жовтий), далі — кінець', () => {
+    const end = '2026-12-15T22:00:00.000Z';   // реєстрація 02.12 → початок 16.12 за Києвом
+    const at = (iso) => trialInfo(end, Date.parse(iso));
+    assert.equal(at('2026-12-02T08:00:00Z').daysLeft, 14);
+    assert.equal(at('2026-12-13T08:00:00Z').daysLeft, 3);
+    assert.deepEqual([at('2026-12-15T08:00:00Z').daysLeft, at('2026-12-15T08:00:00Z').lastDay], [1, true]);
+    assert.equal(at('2026-12-15T21:59:59Z').active, true);
+    assert.equal(at('2026-12-15T22:00:00Z').expired, true);
+    assert.match(html, /'Пробний період: ' \+ billingDaysText\(trial\.days\)/);
 });

@@ -16,7 +16,9 @@ const GPS = all.find((f) => /^\d{14}_gps_integrations\.sql$/.test(f));
 const GPS_GROUPS = all.find((f) => /^\d{14}_kp_gps_groups\.sql$/.test(f));
 if (!GPS_GROUPS) throw new Error('немає міграції *_kp_gps_groups.sql');
 // Міграція груп залежить від таблиць GPS: застосовується одразу після GPS-міграції (нижче), а не серед later.
-const later = all.filter((f) => f > OURS[1] && f !== GPS && f !== GPS_GROUPS);
+// Повний тріал Контроль+ (*_kp_full_trial.sql) змінює org_has_plan: його застосовуємо в самому кінці (окремий блок нижче), щоб фікстури «компанія без тарифу» лишались такими.
+const FULL_TRIAL = all.find((f) => /^\d{14}_kp_full_trial\.sql$/.test(f));
+const later = all.filter((f) => f > OURS[1] && f !== GPS && f !== GPS_GROUPS && f !== FULL_TRIAL);
 if (!GPS) throw new Error('немає міграції *_gps_integrations.sql');
 const db = new PGlite();
 
@@ -2040,6 +2042,24 @@ for (const [index, [name, extra]] of planCases.entries()) {
     const sTap = (await db.query(`SELECT ok, label FROM extensions.tap ORDER BY n`)).rows.slice(sBefore);
     for (const row of sTap) check(row.ok, 'pgTAP kp_launch_security.sql: ' + row.label);
     check(sTap.length === sPlanned, `pgTAP kp_launch_security.sql: ran ${sTap.length} of plan(${sPlanned})`);
+}
+// Контроль+: повний пробний період — ПІСЛЯ усіх повторних прогонів (вони повертають старі org_has_plan / trial_end_for): двічі, потім pgTAP.
+{
+    const FT = FULL_TRIAL;
+    if (!FT) throw new Error('немає міграції *_kp_full_trial.sql');
+    const ftSql = fs.readFileSync(new URL(FT, DIR), 'utf8');
+    await db.exec(ftSql);
+    await db.exec(ftSql);
+    check(/^-- Apply manually after review\. This file is not applied to any database by the agent\./.test(ftSql) && !/CREATE EXTENSION/i.test(ftSql) && !/^\s*(UPDATE|DELETE|INSERT)\b/im.test(ftSql),
+        'kp_full_trial: ' + FT + ' applied twice, manual-apply header, no data changes');
+    const ftTapSql = fs.readFileSync(new URL('../../../supabase/tests/kp_full_trial.sql', import.meta.url), 'utf8')
+        .replace(/^CREATE EXTENSION.*$/m, '').replace(/^ROLLBACK;\s*$/m, 'COMMIT;');
+    const ftPlanned = Number((ftTapSql.match(/SELECT plan\((\d+)\)/) || [])[1]);
+    const ftBefore = (await db.query('SELECT count(*)::int AS n FROM extensions.tap')).rows[0].n;
+    await db.exec(ftTapSql);
+    const ftTap = (await db.query('SELECT ok, label FROM extensions.tap ORDER BY n')).rows.slice(ftBefore);
+    for (const row of ftTap) check(row.ok, 'pgTAP kp_full_trial.sql: ' + row.label);
+    check(ftTap.length === ftPlanned, 'pgTAP kp_full_trial.sql: ran ' + ftTap.length + ' of plan(' + ftPlanned + ')');
 }
 await db.query(`SELECT set_config('request.jwt.claims', '', false)`);
 
