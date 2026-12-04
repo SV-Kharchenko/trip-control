@@ -7,6 +7,7 @@
 | Публічна оферта | `legal/offer.html` | https://trip-control.com/offer |
 | Політика конфіденційності | `legal/privacy.html` | https://trip-control.com/privacy |
 | Оплата та повернення коштів | `legal/payment-refund.html` | https://trip-control.com/payment-refund |
+| Видалення акаунта (Google Play) | `legal/account-deletion.html` | https://trip-control.com/account-deletion (також `/delete-account` → 301) |
 
 Кожен файл — повна сторінка-обгортка (head, тема, стилі, футер). Сам текст документа — тільки всередині
 `<article class="legal-doc">…</article>`. Обгортку при правці тексту не чіпайте.
@@ -16,6 +17,7 @@
 ## Адреси
 
 - `vercel.json` → `rewrites`: `/offer`, `/privacy`, `/payment-refund` віддають відповідні `legal/*.html`.
+- `/account-deletion` віддає `legal/account-deletion.html`; `/delete-account` → 301 на `/account-deletion` (сайт і app).
 - Старі адреси `/legal/offer.html`, `/legal/privacy.html` працюють як і раніше; `canonical` на сторінках веде на короткі.
 - `sitemap.xml` містить лише короткі адреси.
 - У застосунку всі посилання — на короткі адреси.
@@ -39,6 +41,10 @@
 Платіжні логотипи: поки в `assets/payments/` немає офіційних SVG, показуються текстові бейджі «VISA» / «Mastercard».
 Коли з'являться `assets/payments/visa.svg` і `assets/payments/mastercard.svg` (офіційні, з brand-гайдів Visa / Mastercard),
 замініть бейджі на `<img>` в усіх місцях з футером.
+
+## Видалення акаунта
+
+Сторінка `/account-deletion` статична: кнопка `mailto:support@trip-control.com`, без форм і API. Те саме є в застосунку: меню профілю → «Видалити акаунт» (діалог у `index.html`, `openDeleteAccountDialog`) і посилання «Видалити акаунт» у кожному футері. Нічого не видаляється з коду. Строки на сторінці беруться з § 6 і § 7 політики.
 
 ## Згода при реєстрації
 

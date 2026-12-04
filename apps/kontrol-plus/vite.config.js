@@ -8,7 +8,7 @@ import { injectSite } from './scripts/site-html.mjs';
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BRIDGE = path.join(APP_DIR, 'src/site-bridge.js');
 // Ті самі rewrites, що в корені для сайту (vercel.json → rewrites).
-export const LEGAL_REWRITES = { '/offer': '/legal/offer.html', '/privacy': '/legal/privacy.html', '/payment-refund': '/legal/payment-refund.html' };
+export const LEGAL_REWRITES = { '/offer': '/legal/offer.html', '/privacy': '/legal/privacy.html', '/payment-refund': '/legal/payment-refund.html', '/account-deletion': '/legal/account-deletion.html' };
 // /api — на trip-control.com (як rewrite у vercel.json на Vercel): той самий origin для браузера, без CORS.
 const API_PROXY = { '/api': { target: 'https://trip-control.com', changeOrigin: true, secure: true } };
 

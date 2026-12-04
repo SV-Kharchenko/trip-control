@@ -230,9 +230,10 @@ test('дубль сторінки: /landing/kontrol-plus.html → 301 на /kont
     const vercel = JSON.parse(read('vercel.json'));
     assert.deepEqual(vercel.redirects.filter((r) => !r.source.startsWith('/lib/')), [
         { source: '/landing/kontrol-plus.html', destination: '/kontrol-plus', statusCode: 301 },
-        { source: '/landing/park-control.html', destination: '/park-control', statusCode: 301 }
+        { source: '/landing/park-control.html', destination: '/park-control', statusCode: 301 },
+        { source: '/delete-account', destination: '/account-deletion', statusCode: 301 }
     ]); // правило /lib/ — tests/lib-private.test.mjs
-    assert.equal(vercel.rewrites.length, 6); // + /park-control
+    assert.equal(vercel.rewrites.length, 7); // + /park-control, /account-deletion
     assert.deepEqual(vercel.rewrites.find((r) => r.source === '/kontrol-plus'), { source: '/kontrol-plus', destination: '/landing/kontrol-plus.html' });
 });
 

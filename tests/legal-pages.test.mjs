@@ -64,6 +64,7 @@ test('vercel.json: rewrites to legal/*.html, headers and CSP untouched', () => {
         { source: '/privacy', destination: '/legal/privacy.html' },
         { source: '/payment-refund', destination: '/legal/payment-refund.html' },
         { source: '/support', destination: '/legal/support.html' },
+        { source: '/account-deletion', destination: '/legal/account-deletion.html' },
         { source: '/kontrol-plus', destination: '/landing/kontrol-plus.html' },
         { source: '/park-control', destination: '/landing/park-control.html' }
     ]);
