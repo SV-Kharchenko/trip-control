@@ -76,7 +76,8 @@ test('privacy.html: id у всіх заголовків розділів, пос
     assert.match(privacy, /<td>Підпис і печатка<\/td>/);
     assert.match(privacy, /<td>GPS-дані автомобілів \(Wialon\)<\/td>/);
     assert.match(privacy, /<td>Wialon \(Gurtam/);
-    assert.match(privacy, /<td>GPS-точки автомобілів \(Wialon\)<\/td>\s*<td>14 днів/);
+    assert.match(privacy, /<td>GPS-точки автомобілів \(Wialon\)<\/td>\s*<td>збираються лише якщо директор підключив Wialon;[^<]*видаляються при видаленні акаунта чи інтеграції/);
+    assert.ok(!/GPS-точки автомобілів \(Wialon\)<\/td>\s*<td>14 днів/.test(privacy), 'no invented 14-day retention');
     assert.match(privacy, /Google Tag Manager \(контейнер GTM-TCNFWFRZ\)/);
     assert.match(privacy, /sign_up/);
     assert.doesNotMatch(privacy, /Ми не використовуємо рекламних чи аналітичних cookies/);

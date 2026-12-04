@@ -17,6 +17,7 @@
 ## Адреси
 
 - `vercel.json` → `rewrites`: `/offer`, `/privacy`, `/payment-refund` віддають відповідні `legal/*.html`.
+- `/account-deletion` віддає `legal/account-deletion.html`; `/delete-account` → 301 на `/account-deletion` (сайт і app).
 - Старі адреси `/legal/offer.html`, `/legal/privacy.html` працюють як і раніше; `canonical` на сторінках веде на короткі.
 - `sitemap.xml` містить лише короткі адреси.
 - У застосунку всі посилання — на короткі адреси.
