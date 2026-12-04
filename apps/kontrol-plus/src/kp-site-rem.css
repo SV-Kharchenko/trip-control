@@ -1,0 +1,1021 @@
+/* Згенеровано scripts/gen-site-rem.mjs з <style> сайту (index.html) — не редагувати руками (npm run gen:site-rem).
+   Розміри сайту з px у rem, щоб їх масштабував базовий font-size на <html> (src/ui-scale.js). :where() — специфічність як у сайту. */
+:where(html[data-app="kp"]) { --glass: blur(0.875rem); }
+:where(html[data-app="kp"]) [data-theme="light"] { --blk-shadow: 0 1px 0.1875rem rgba(13, 42, 40, 0.10); --radius-card: 0.875rem; --radius-control: 0.625rem; }
+:where(html[data-app="kp"]) [data-theme="dark"] { --blk-shadow: 0 1px 0.1875rem rgba(0, 0, 0, 0.45); --radius-card: 0.875rem; --radius-control: 0.625rem; --glass: blur(0.75rem); }
+:where(html[data-app="kp"]) body { padding: 0.875rem 1.125rem 2.25rem; }
+:where(html[data-app="kp"]) .container { max-width: 95rem; }
+:where(html[data-app="kp"]) .tc-topbar { gap: 0.75rem; border-radius: 0.75rem; padding: 0.625rem 1rem; margin-bottom: 0.625rem; min-height: 4.25rem; }
+:where(html[data-app="kp"]) .tc-topbar::before { width: 0.1875rem; }
+:where(html[data-app="kp"]) .tc-topbar::after { right: -2.5rem; top: -2.5rem; width: 7.5rem; height: 7.5rem; }
+:where(html[data-app="kp"]) .tc-meta { padding-right: 18.75rem; }
+:where(html[data-app="kp"]) .tc-rates-strip { border-radius: 0.625rem; padding: 0 0.125rem; }
+:where(html[data-app="kp"]) .tc-rates-item { gap: 0.1875rem; padding: 0.375rem 0.4375rem; }
+:where(html[data-app="kp"]) .tc-rates-item .rate-delta { margin-left: 0.125rem; }
+:where(html[data-app="kp"]) .tc-rates-item input,
+:where(html[data-app="kp"]) .tc-rates-item select { padding: 0 0.125rem; }
+:where(html[data-app="kp"]) .tc-rates-item input { width: 2.5rem; }
+:where(html[data-app="kp"]) .tc-brand { gap: 0.625rem; border-radius: 0.625rem; max-width: min(30rem, 56vw); }
+:where(html[data-app="kp"]) .tc-lockup--auth { margin: 0 auto 0.875rem; gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-lockup--crm .tc-crm-mark { height: 2rem; width: 2rem; }
+:where(html[data-app="kp"]) .tc-icon-btn { width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #sticky-top { padding-top: 0.125rem; padding-bottom: 0.375rem; margin: 0 -1.125rem; padding-left: 1.125rem; padding-right: 1.125rem; }
+:where(html[data-app="kp"]) .actions-bar { gap: 0.625rem; margin-bottom: 1rem; }
+:where(html[data-app="kp"]) .btn { padding: 0.625rem 0.875rem; border-radius: 0.625rem; gap: 0.375rem; }
+:where(html[data-app="kp"]) .actions-bar .btn { min-width: 9.375rem; }
+:where(html[data-app="kp"]) .tc-kpi { left: 0.75rem; right: 3.5rem; top: 0.75rem; gap: 0.5rem; }
+:where(html[data-app="kp"]) .kpi-chip { border-radius: 0.75rem; padding: 0.5rem 0.625rem 1.375rem; }
+:where(html[data-app="kp"]) .kpi-head { gap: 0.375rem; margin-bottom: 0.25rem; }
+:where(html[data-app="kp"]) .kpi-ico { width: 1.125rem; height: 1.125rem; border-radius: 0.3125rem; }
+:where(html[data-app="kp"]) .kpi-sub { margin-top: 0.125rem; }
+:where(html[data-app="kp"]) .tc-route-bar { gap: 0.625rem; border-radius: 0.625rem; padding: 0.625rem 0.75rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-route-bar .route-track { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-route-bar .route-node { width: 1.125rem; height: 1.125rem; }
+:where(html[data-app="kp"]) .tc-route-bar .route-line { width: 1.75rem; height: 0.125rem; border-radius: 0.125rem; background: repeating-linear-gradient(90deg, var(--steel) 0 0.375rem, transparent 0.375rem 0.625rem); }
+:where(html[data-app="kp"]) .tc-hero { margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-hero > .card { padding-top: 0.75rem; }
+:where(html[data-app="kp"]) .tc-deck { gap: 0.75rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-work { gap: 0.75rem; }
+:where(html[data-app="kp"]) .tc-route-tools { gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-route-tools .lock-ph { min-height: 4.5rem; padding: 0.75rem; }
+:where(html[data-app="kp"]) .tc-maps-box,
+:where(html[data-app="kp"]) .tc-route-tools .poi-box { border-radius: 0.875rem; padding: 0.75rem 0.75rem 0.75rem 0.875rem; }
+:where(html[data-app="kp"]) .tc-maps-box::before,
+:where(html[data-app="kp"]) .tc-route-tools .poi-box::before { width: 0.1875rem; border-radius: 0.875rem 0 0 0.875rem; }
+:where(html[data-app="kp"]) .tc-maps-box .tc-tools-title,
+:where(html[data-app="kp"]) .tc-route-tools .poi-box .tc-tools-title { margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .tc-route-tools .form-row { margin-bottom: 0.25rem !important; gap: 0.125rem; }
+:where(html[data-app="kp"]) .tc-place-field { border-radius: 0.375rem; min-height: 2.125rem; }
+:where(html[data-app="kp"]) .tc-place-field gmp-place-autocomplete { min-height: 2.125rem !important; border-radius: 0.375rem !important; }
+:where(html[data-app="kp"]) .tc-place-field gmp-place-autocomplete::part(input) { padding: 0.375rem 0.5rem; min-height: 2rem; }
+:where(html[data-app="kp"]) .tc-place-field gmp-place-autocomplete::part(prediction-list) { border-radius: 0.5rem; margin-top: 0.25rem; max-height: min(17.5rem, 50vh); }
+:where(html[data-app="kp"]) .tc-route-tools .btn,
+:where(html[data-app="kp"]) .tc-route-tools .preset-btn { padding: 0.3125rem 0.625rem; }
+:where(html[data-app="kp"]) .tc-route-tools .poi-checks { gap: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .tc-route-tools .poi-checks label { gap: 0.25rem; }
+:where(html[data-app="kp"]) .tc-route-tools #poi-results { max-height: 8.75rem; }
+:where(html[data-app="kp"]) .tc-costs-visual { margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-costs-visual .tc-costs-body { gap: 0.75rem; }
+:where(html[data-app="kp"]) .tc-costs-visual .cost-scale-bar { height: 1.125rem; border-radius: 0.5625rem; }
+:where(html[data-app="kp"]) .tc-costs-visual .donut-legend { gap: 0.5rem 0.875rem; }
+:where(html[data-app="kp"]) .tc-costs-visual .tc-costs-table-wrap { margin-top: 0.875rem; padding-top: 0.75rem; }
+:where(html[data-app="kp"]) .tc-map-alts { left: 0.625rem; top: 0.625rem; width: min(13.75rem, 42%); gap: 0.375rem; max-height: calc(100% - 1.25rem); }
+:where(html[data-app="kp"]) .tc-map-alt { border-radius: 0.625rem; padding: 0.5rem 0.625rem; }
+:where(html[data-app="kp"]) .tc-lower { margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-fuel-compact { gap: 0.625rem 0.875rem; }
+:where(html[data-app="kp"]) .tc-fuel-compact .form-row,
+:where(html[data-app="kp"]) .tc-fuel-compact .form-row.two-cols { gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-costs-rows .tc-costs-group { gap: 0.375rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-costs-rows .form-row,
+:where(html[data-app="kp"]) body.layout-studio .tc-costs-rows .form-row { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-costs-rows .form-row > label,
+:where(html[data-app="kp"]) body.layout-studio .tc-costs-rows .form-row > label { flex: 0 0 11.875rem; }
+:where(html[data-app="kp"]) .tc-costs-rows .form-row .tc-in,
+:where(html[data-app="kp"]) .tc-costs-rows .form-row > select { flex: 0 0 9.375rem; width: 9.375rem; }
+:where(html[data-app="kp"]) #driver-km-box .form-row + .form-row { margin-top: 0.375rem; }
+@media (max-width: 560px) {
+  :where(html[data-app="kp"]) .tc-costs-rows .form-row .tc-in,
+  :where(html[data-app="kp"]) .tc-costs-rows .form-row > select { flex-basis: 8.125rem; width: 8.125rem; }
+}
+:where(html[data-app="kp"]) .tc-costs-body { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem 1rem; }
+:where(html[data-app="kp"]) .tc-map-frame { height: min(52vh, 32.5rem); min-height: 20rem; border-radius: 0.75rem; }
+:where(html[data-app="kp"]) .tc-map-frame::before,
+:where(html[data-app="kp"]) .tc-map-frame::after { width: 1.125rem; height: 1.125rem; }
+:where(html[data-app="kp"]) .tc-map-frame::before { top: 0.625rem; left: 0.625rem; }
+:where(html[data-app="kp"]) .tc-map-frame::after { bottom: 0.625rem; right: 0.625rem; }
+:where(html[data-app="kp"]) .tc-map-overlay { padding: 0.75rem; }
+:where(html[data-app="kp"]) .tc-map-hud { gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-map-badge { gap: 0.4375rem; padding: 0.375rem 0.625rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-map-badge .dot { width: 0.4375rem; height: 0.4375rem; }
+:where(html[data-app="kp"]) .tc-map-controls { gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-map-btn { width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-map-legend { gap: 0.625rem; padding: 0.4375rem 0.6875rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-map-legend i { width: 1.125rem; height: 0.1875rem; border-radius: 0.125rem; margin-right: 0.25rem; }
+:where(html[data-app="kp"]) .tc-route-progress { gap: 0.5rem; margin: 0.625rem 0 0.75rem; padding: 0.625rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-route-progress .rp-node { width: 1.375rem; height: 1.375rem; }
+:where(html[data-app="kp"]) .tc-route-progress .rp-node.fuel { min-width: 1.375rem; padding: 0 0.4375rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-route-progress .rp-line { min-width: 1.125rem; height: 0.125rem; border-radius: 0.125rem; background: repeating-linear-gradient(90deg, var(--steel) 0 0.3125rem, transparent 0.3125rem 0.5625rem); }
+:where(html[data-app="kp"]) .tc-map-frame.tc-map-expanded { inset: 1.125rem; border-radius: 1rem; }
+:where(html[data-app="kp"]) .tc-map-frame .lock-ph { gap: 0.5rem; background:
+                linear-gradient(160deg, rgba(12,14,18,0.35), rgba(12,14,18,0.72)),
+                radial-gradient(ellipse at 30% 40%, rgba(125,211,252,0.12), transparent 45%),
+                radial-gradient(ellipse at 70% 60%, rgba(245,158,11,0.1), transparent 40%),
+                repeating-linear-gradient(0deg, transparent, transparent 1.6875rem, rgba(42,49,64,0.35) 1.75rem),
+                repeating-linear-gradient(90deg, transparent, transparent 1.6875rem, rgba(42,49,64,0.35) 1.75rem); padding: 1.25rem; }
+:where(html[data-app="kp"]) .tc-map-frame .lock-ph .map-art { width: min(17.5rem, 78%); margin-bottom: 0.375rem; }
+:where(html[data-app="kp"]) .badge { padding: 0.125rem 0.5rem; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) .card { border-radius: 0.875rem; padding: 0.75rem 0.75rem 0.75rem 0.875rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .card::before { width: 0.1875rem; }
+:where(html[data-app="kp"]) .card h2 { margin-bottom: 0.625rem; padding-bottom: 0.5rem; gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-sec-ico { width: 1.5rem; height: 1.5rem; border-radius: 0.4375rem; }
+:where(html[data-app="kp"]) .form-row { grid-template-columns: minmax(0, 1fr) 8rem 2.25rem; gap: 0.375rem 0.5rem; margin-bottom: 0.375rem; }
+:where(html[data-app="kp"]) .form-row.two-cols { grid-template-columns: minmax(6.875rem, 36%) minmax(0, 1fr); }
+:where(html[data-app="kp"]) input,
+:where(html[data-app="kp"]) select { padding: 0.375rem 0.5rem; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) input[type="checkbox"],
+:where(html[data-app="kp"]) input[type="radio"] { width: 1rem; height: 1rem; min-width: 1rem; max-width: 1rem; flex: 0 0 1rem; border-radius: 0.1875rem; }
+:where(html[data-app="kp"]) gmp-place-autocomplete { border-radius: 0.375rem !important; min-height: 2.125rem !important; }
+:where(html[data-app="kp"]) .lock-ph { border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 0.625rem; }
+:where(html[data-app="kp"]) .lock-ph b { margin-bottom: 0.125rem; }
+:where(html[data-app="kp"]) #cabinet-screen { padding: 1.75rem 1rem 3rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-wrap { max-width: 65rem; border-radius: 1.25rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-head { gap: 0.625rem; padding: 1.125rem 1.375rem 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-brand { gap: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-cab-mark { height: 1.75rem; width: 2.25rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-close { width: 2.25rem; height: 2.25rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-tabs { gap: 1.375rem; padding: 0.5rem 1.375rem 0; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-tab { min-height: 2.75rem; padding: 0.625rem 0; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-panel { padding: 0.875rem 1.125rem 0; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-card { border-radius: 1rem; padding: 1rem 1.125rem 0.875rem; margin-bottom: 0.875rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-card-title { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-num { width: 1.375rem; height: 1.375rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-note { margin: 0.25rem 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-costs-line { gap: 0.375rem 0.75rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-costs-actions { gap: 0.625rem; margin-top: 0.875rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-overhead-sum { gap: 0.75rem; margin-top: 0.875rem; padding-top: 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-card-head { gap: 0.625rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-autosave { gap: 0.3125rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-grid { gap: 0.75rem 0.875rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-field { gap: 0.3125rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-input { gap: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-field input,
+:where(html[data-app="kp"]) #cabinet-screen .cab-field select { padding: 0.5rem 0.625rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-hint-head { gap: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-actions { gap: 0.625rem; padding: 0.75rem 1.125rem; margin-top: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-company-head { gap: 0.25rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-company-grid input,
+:where(html[data-app="kp"]) #cabinet-screen .cab-company-grid select,
+:where(html[data-app="kp"]) #cabinet-screen .tc-mode-row select { min-height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #admin-screen { padding: 1.5rem 0.75rem 3rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-wrap { max-width: 60rem; border-radius: 1rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-head { gap: 0.75rem; padding: 1rem 1.125rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-body { padding: 0.875rem 1.125rem 1.25rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-tabs { gap: 0.5rem; margin-bottom: 0.875rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-tab { border-radius: 0.5rem; padding: 0.375rem 0.75rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-table th,
+:where(html[data-app="kp"]) #admin-screen .adm-table td { padding: 0.5rem 0.375rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-actions { gap: 0.375rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-actions button { padding: 0.25rem 0.5rem; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-user { gap: 0.375rem 0.5rem; margin: 0 0 0.375rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-status { min-height: 2.25rem; padding: 0.25rem 0.5rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) #admin-screen .adm-msg { margin: 0.5rem 0; }
+:where(html[data-app="kp"]) #admin-screen .adm-badge { padding: 0.125rem 0.375rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .auth-tabs { margin: 0 0 1rem; padding: 0.1875rem; border-radius: 0.6875rem; }
+:where(html[data-app="kp"]) .auth-tabs button { border-radius: 0.5rem; padding: 0.5rem 0.625rem; min-height: 2.5rem; }
+:where(html[data-app="kp"]) .auth-invite { margin: 0 0 1rem; padding: 0.875rem; border-radius: 0.75rem; }
+:where(html[data-app="kp"]) .auth-invite-title { margin-top: 0.25rem; }
+:where(html[data-app="kp"]) .auth-invite-text { margin: 0.375rem 0 0; }
+:where(html[data-app="kp"]) .auth-invite-actions { gap: 0.5rem; margin-top: 0.75rem; }
+:where(html[data-app="kp"]) .auth-mode-title { margin: 0.125rem 0 0.5rem; }
+:where(html[data-app="kp"]) .auth-mode-grid { gap: 0.5rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .auth-mode-card { gap: 0.25rem; min-height: 5.375rem; padding: 0.6875rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-role-badge { border-radius: 62.4375rem; padding: 0.1875rem 0.4375rem; }
+:where(html[data-app="kp"]) .tc-history-toggle { gap: 0.5rem; min-height: 2.75rem; margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-history-export { margin-top: 0.75rem; }
+:where(html[data-app="kp"]) .tc-migrate-box { margin: 0 0 0.75rem; padding: 0.625rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-migrate-box .link-btn { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-history-tools { gap: 0.5rem; margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-history-tools input,
+:where(html[data-app="kp"]) .tc-history-tools select { min-height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) body.team-mode .tc-history-tools label.team-feature { gap: 0.375rem; }
+:where(html[data-app="kp"]) #fact-alert-label { gap: 0.375rem; }
+:where(html[data-app="kp"]) #fact-alert-label button { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-template-box { margin: 0 0 0.75rem; padding: 0.75rem 0.875rem; border-radius: 0.875rem; }
+:where(html[data-app="kp"]) .tc-template-head,
+:where(html[data-app="kp"]) .tc-template-form { gap: 0.5rem; margin-bottom: 0.625rem; }
+:where(html[data-app="kp"]) .tc-template-head .btn { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-template-form .btn { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-template-form input[type="text"] { flex: 1 1 11.25rem; min-height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-template-form label { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-template-list .tc-recent { border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-template-list .tc-recent button { min-height: 2.5rem; padding: 0 0.875rem; font: 600 0.8125rem/1.2 Manrope, sans-serif; }
+:where(html[data-app="kp"]) .tc-template-list .tc-recent button + button { padding: 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-template-form label { gap: 0.375rem; }
+:where(html[data-app="kp"]) #vehicle-split { gap: 0.375rem; margin: 0 0 0.5rem; }
+:where(html[data-app="kp"]) .tc-vehicle-pick { gap: 0.5rem; flex: 1 1 16.25rem; }
+:where(html[data-app="kp"]) #vehicle-breakdown { margin-top: 0.25rem; }
+:where(html[data-app="kp"]) .tc-cost-warn { margin: 0.5rem 0; padding: 0.625rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-cost-warn .link-btn { margin: 0.375rem 0.875rem 0 0; }
+:where(html[data-app="kp"]) #vehicle-breakdown th,
+:where(html[data-app="kp"]) #vehicle-breakdown td { padding: 0.25rem 0.375rem; }
+@container vehicles (max-width: 640px) {
+  :where(html[data-app="kp"]) #vehicle-breakdown tr { gap: 0.125rem 0.625rem; padding: 0.5rem 0; }
+  :where(html[data-app="kp"]) #vehicle-breakdown td { gap: 0.5rem; padding: 0.125rem 0; }
+}
+:where(html[data-app="kp"]) .tc-vehicle-label { gap: 0.375rem; margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .tc-info { width: 1.375rem; height: 1.375rem; }
+:where(html[data-app="kp"]) .tc-has-tip > label .tc-info { margin-left: 0.25rem; }
+:where(html[data-app="kp"]) .tc-tip { top: calc(100% + 0.25rem); width: min(17.5rem, 100%); padding: 0.5rem 0.625rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) .tc-segment { margin: 0 0 0.625rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) .tc-vehicle-combo { margin: 0 0 0.5rem; }
+:where(html[data-app="kp"]) .tc-vehicle-face { gap: 0.375rem; min-height: 2.5rem; padding: 0.375rem 1.75rem 0.375rem 0.5rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) .tc-vehicle-caret { right: 0.5rem; }
+:where(html[data-app="kp"]) .tc-vehicle-chip { gap: 0.125rem; padding: 0.125rem 0.125rem 0.125rem 0.5rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-vehicle-chip-x { padding: 0 0.25rem; }
+:where(html[data-app="kp"]) .tc-vehicle-panel { margin-top: 0.25rem; padding: 0.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #vehicle-search { margin: 0 0 0.375rem; }
+:where(html[data-app="kp"]) #vehicle-norm-list { max-height: 17.5rem; }
+:where(html[data-app="kp"]) .tc-vehicle-option { grid-template-columns: 1.125rem minmax(4.5rem, 0.9fr) minmax(0, 1.2fr) auto; gap: 0.375rem; padding: 0.375rem 0.25rem; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) .tc-vehicle-empty { padding: 0.5rem 0.25rem; }
+:where(html[data-app="kp"]) #vehicle-tons { gap: 0.375rem; margin: 0 0 0.5rem; }
+:where(html[data-app="kp"]) .tc-template-list { gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-status { border-radius: 62.4375rem; padding: 0.125rem 0.5rem; }
+:where(html[data-app="kp"]) #fact-editor { gap: 0.5rem; margin: 0 0 0.75rem; padding: 0.625rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #fact-editor label { gap: 0.25rem; }
+:where(html[data-app="kp"]) #fact-editor textarea { min-height: 3.5rem; padding: 0.5rem 0.625rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #fact-editor .tc-history-actions { margin-top: 0.125rem; }
+:where(html[data-app="kp"]) .tc-fact-head { gap: 0.375rem 0.625rem; }
+:where(html[data-app="kp"]) .tc-fact-form { grid-template-columns: repeat(auto-fit, minmax(11.875rem, 1fr)); gap: 0.625rem 0.75rem; }
+:where(html[data-app="kp"]) .tc-fact-fixed { margin: -0.125rem 0 0; }
+:where(html[data-app="kp"]) .tc-fact-note { gap: 0.375rem; padding: 0.5rem 0.625rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-fact-preview { gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-fact-table th,
+:where(html[data-app="kp"]) .tc-fact-table td { padding: 0.3125rem 0.375rem; }
+:where(html[data-app="kp"]) .tc-fact-chips { gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-fact-chips span { border-radius: 62.4375rem; padding: 0.1875rem 0.5625rem; }
+@media (max-width: 560px) {
+  :where(html[data-app="kp"]) .tc-fact-table th,
+  :where(html[data-app="kp"]) .tc-fact-table td { padding: 0.3125rem 0.1875rem; }
+}
+:where(html[data-app="kp"]) .tc-history-actions { gap: 0.25rem; }
+:where(html[data-app="kp"]) .tc-history-actions button { border-radius: 0.625rem; min-height: 2.5rem; padding: 0.375rem 0.625rem; }
+:where(html[data-app="kp"]) .tc-history-actions select { min-height: 2.5rem; padding: 0.375rem 0.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #saved-table th,
+:where(html[data-app="kp"]) #saved-table td { height: 2.5rem; }
+:where(html[data-app="kp"]) #saved-table td.tc-history-route { min-width: 8.75rem; }
+:where(html[data-app="kp"]) .tc-history-card { border-radius: 0.625rem; padding: 0.625rem; gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-history-pager { gap: 0.5rem; margin-top: 0.5rem; }
+@media (max-width: 720px) {
+  :where(html[data-app="kp"]) .tc-history-cards { gap: 0.5rem; }
+}
+:where(html[data-app="kp"]) #cabinet-screen .tc-mode-row { gap: 0.625rem 0.875rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-mode-row .cab-note { margin: 0.125rem 0 0; }
+:where(html[data-app="kp"]) #cabinet-screen #cab-mode-btn,
+:where(html[data-app="kp"]) #cabinet-screen .tc-report-actions .btn,
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-toolbar .btn { min-height: 2.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-report-box { gap: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-report-box pre { max-height: 15rem; padding: 0.625rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-report-actions { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-note { margin: 0 0 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen #fleet-warn-label { gap: 0.5rem; margin: 0 0 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen #fleet-warn-label input { width: 4.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-add { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-add input { flex: 1 1 10rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-card { gap: 0.5rem; margin-top: 0.625rem; padding: 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-tools { gap: 0.5rem 1rem; margin: 0 0 0.25rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-tools button { padding: 0.25rem 0; text-underline-offset: 0.125rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-toggle { gap: 0.5rem; min-height: 2.5rem; padding: 0.125rem 0; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-toggle:focus-visible { border-radius: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-body { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-docs { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-docs label { gap: 0.25rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-actions { gap: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-actions button { border-radius: 0.375rem; padding: 0.375rem 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-ttn-title { margin: 0.25rem 0 0; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-docs-block { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-docs-toggle { gap: 0.5rem; padding: 0.5rem 0.625rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-fleet-docs-badge { min-width: 1.25rem; padding: 0 0.375rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-toolbar { gap: 0.5rem; margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-toolbar .cab-field { flex: 1 1 11.25rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-toolbar input { min-height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-head h3 { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-badge { min-height: 1.375rem; padding: 0 0.5rem; border-radius: 62.4375rem; font: 600 0.75rem/1 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-summary { gap: 0.5rem; margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-seat-count,
+:where(html[data-app="kp"]) .tc-overview-seats { border-radius: 62.4375rem; padding: 0.25rem 0.5625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-check { gap: 0.5rem; min-height: 2.5rem; margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-check input { width: 1.125rem; height: 1.125rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-solo-invite { margin-top: 0.875rem; padding: 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-solo-invite p { margin: 0 0 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-team-list { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-row { grid-template-columns: minmax(0, 1.6fr) 8.75rem 11.875rem auto; gap: 0.625rem; padding: 0.625rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-who { gap: 0.25rem 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-role select { min-height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-role-badge,
+:where(html[data-app="kp"]) #cabinet-screen .tc-state-chip { min-height: 1.375rem; padding: 0 0.5625rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-actions { gap: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-perms { gap: 0.375rem 1rem; padding-top: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-perms label { gap: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-tab-badge { margin-left: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-notes-list { gap: 0.5rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-note-row { gap: 0.625rem; padding: 0.625rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-note-text { gap: 0.125rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-note-actions { gap: 0.375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-note-actions .btn,
+:where(html[data-app="kp"]) #cabinet-screen .tc-note-actions button { min-height: 2.25rem; padding: 0 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-card-head .btn { min-height: 2.25rem; padding: 0 0.75rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-member-actions button,
+:where(html[data-app="kp"]) #cabinet-screen .tc-invite-link button { min-height: 2.5rem; padding: 0.375rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-invite-link { gap: 0.375rem; margin-top: 0.4375rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-invite-link input { min-height: 2.5rem; padding: 0.375rem 0.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .auth-legal { margin: 0.75rem 0 0; }
+:where(html[data-app="kp"]) .auth-legal label { gap: 0.625rem; }
+:where(html[data-app="kp"]) .auth-legal input[type="checkbox"] { margin-top: 0.125rem; }
+:where(html[data-app="kp"]) #cab-message { margin: 0.5rem 1.125rem 0; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-autorenew { gap: 0.5rem 0.875rem; margin: 0.625rem 1.375rem 0.25rem; padding: 0.75rem 0.875rem; }
+:where(html[data-app="kp"]) #cabinet-screen .cab-autorenew-text { flex: 1 1 15rem; }
+@media (max-width: 520px) {
+  :where(html[data-app="kp"]) #cabinet-screen .tc-fleet-toggle { gap: 0.375rem; }
+}
+:where(html[data-app="kp"]) #missing-hint,
+:where(html[data-app="kp"]) #cab-warning,
+:where(html[data-app="kp"]) #onboard-banner { gap: 0.625rem; border-radius: 0.5rem; padding: 0.5rem 0.625rem 0.5rem 0.875rem; margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .hint-close { width: 1.75rem; height: 1.75rem; margin: -0.125rem 0 0 auto; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) #demo-banner { gap: 0.75rem; border-radius: 0.5rem; padding: 0.5rem 2.5rem 0.5rem 0.875rem; margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) #demo-banner > .hint-close { top: 0.375rem; right: 0.375rem; }
+:where(html[data-app="kp"]) .preset-bar-label { margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .preset-btn { padding: 0.25rem 0.625rem; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) .donut-legend { gap: 0.4375rem; }
+:where(html[data-app="kp"]) .donut-legend-row { grid-template-columns: 0.5rem minmax(0, 1fr); gap: 0.5rem 0.5rem; }
+:where(html[data-app="kp"]) .donut-legend-row .dot { width: 0.5rem; height: 0.5rem; border-radius: 0.125rem; margin-top: 0.3125rem; }
+:where(html[data-app="kp"]) .donut-legend-row .meta { gap: 0.125rem; }
+:where(html[data-app="kp"]) .donut-legend-row .nums { gap: 0.5rem; }
+:where(html[data-app="kp"]) table { margin-top: 0.5rem; }
+:where(html[data-app="kp"]) th,
+:where(html[data-app="kp"]) td { padding: 0.4375rem 0.5rem; }
+:where(html[data-app="kp"]) .tc-route-tools .poi-box #poi-results { max-height: 8.75rem; }
+:where(html[data-app="kp"]) .auth-card { padding: 1.75rem 1.75rem 1.375rem; border-radius: 1.125rem; max-width: 25rem; -webkit-backdrop-filter: blur(0.875rem); }
+:where(html[data-app="kp"]) .auth-tagline { margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .auth-tagline-sub { margin-bottom: 1rem; }
+:where(html[data-app="kp"]) .auth-divider { margin: 0 auto 1rem; }
+:where(html[data-app="kp"]) .auth-divider::after { width: 0.375rem; height: 0.375rem; }
+:where(html[data-app="kp"]) .auth-forgot { margin: -0.375rem 0 0.875rem; }
+:where(html[data-app="kp"]) .auth-email-hint { margin: -0.25rem 0 0.75rem; }
+:where(html[data-app="kp"]) #auth-form input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill,
+:where(html[data-app="kp"]) #auth-form input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill:hover,
+:where(html[data-app="kp"]) #auth-form input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill:focus,
+:where(html[data-app="kp"]) #auth-recovery-form input:-webkit-autofill,
+:where(html[data-app="kp"]) #auth-recovery-form input:-webkit-autofill:hover,
+:where(html[data-app="kp"]) #auth-recovery-form input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 62.5rem var(--input-bg) inset; }
+:where(html[data-app="kp"]) #auth-recovery-form .form-row { margin-bottom: 0.625rem; }
+:where(html[data-app="kp"]) #auth-login-btn { border-radius: 0.75rem; min-height: 2.875rem; }
+:where(html[data-app="kp"]) .tc-pass input { padding-right: 3rem !important; }
+:where(html[data-app="kp"]) .tc-pass-eye { right: 0.25rem; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) .tc-pass-eye svg { width: 1.25rem; height: 1.25rem; }
+:where(html[data-app="kp"]) .auth-pass-match { margin: 0.375rem 0.125rem 0; }
+:where(html[data-app="kp"]) .tc-footer { margin-top: 1rem; }
+:where(html[data-app="kp"]) .tc-demo-badge { padding: 0.1875rem 0.5rem; border-radius: 0.375rem; }
+:where(html[data-app="kp"]) .rate-mode-box { gap: 0.25rem; margin: -0.125rem 0 0.625rem; }
+:where(html[data-app="kp"]) .rate-mode-box select { max-width: 13.75rem; }
+:where(html[data-app="kp"]) .rate-delta { margin-left: 0.25rem; }
+@media (min-width: 1025px) {
+  :where(html[data-app="kp"]) .tc-work .form-row,
+  :where(html[data-app="kp"]) .tc-deck .form-row,
+  :where(html[data-app="kp"]) .tc-lower .form-row { grid-template-columns: minmax(0, 1fr) 8.75rem 2.5rem; }
+  :where(html[data-app="kp"]) .tc-work .form-row.two-cols,
+  :where(html[data-app="kp"]) .tc-deck .form-row.two-cols,
+  :where(html[data-app="kp"]) .tc-lower .form-row.two-cols { grid-template-columns: minmax(7.5rem, 34%) minmax(0, 1fr); }
+  :where(html[data-app="kp"]) .tc-hero .form-row.two-cols { grid-template-columns: 7.5rem minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  :where(html[data-app="kp"]) .tc-kpi { right: 0.75rem; }
+}
+@media (max-width: 1024px) {
+  :where(html[data-app="kp"]) .tc-map-frame { height: min(42vh, 22.5rem); min-height: 16.25rem; }
+  :where(html[data-app="kp"]) .tc-kpi { margin: 0.625rem 0 0; }
+}
+@media (max-width: 700px) {
+  :where(html[data-app="kp"]) .form-row { grid-template-columns: minmax(0, 1fr) 6.75rem 2.125rem; }
+  :where(html[data-app="kp"]) .tc-map-frame { height: 15rem; min-height: 13.75rem; }
+}
+:where(html[data-app="kp"]) #main-app { grid-template-columns: minmax(0, 1fr) 21.25rem; column-gap: 0.875rem; }
+:where(html[data-app="kp"]) .tc-result-dock { top: var(--tc-dock-top, 0.75rem); gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-profit-hero { border-radius: 0.875rem; padding: 0.875rem 0.875rem 0.75rem; }
+:where(html[data-app="kp"]) .tc-profit-kicker { margin-bottom: 0.25rem; }
+:where(html[data-app="kp"]) .tc-profit-value { font-size: 2.25rem; }
+:where(html[data-app="kp"]) .tc-unit-row { gap: 0.5rem 0.625rem; margin-top: 0.75rem; }
+:where(html[data-app="kp"]) .tc-unit-row span { margin-top: 0.125rem; }
+:where(html[data-app="kp"]) .tc-result-dock .kpi-chip { padding: 0.5rem 0.625rem; }
+:where(html[data-app="kp"]) #res-breakeven-gap.tc-gap-pill { margin-top: 0.375rem; padding: 0.125rem 0.5rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) details.tc-more { margin-top: 0.5rem; border-radius: 0.625rem; padding: 0.5rem 0.625rem; }
+:where(html[data-app="kp"]) details.tc-more[open] summary { margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .tc-recent { gap: 0.375rem; margin: 0.375rem 0; }
+:where(html[data-app="kp"]) .tc-recent button { border-radius: 62.4375rem; padding: 0.25rem 0.5rem; }
+:where(html[data-app="kp"]) .setup-list { gap: 0.375rem; margin-top: 0.5rem; }
+:where(html[data-app="kp"]) .setup-item { border-radius: 62.4375rem; padding: 0.1875rem 0.5rem; }
+:where(html[data-app="kp"]) #tc-toast { bottom: 1.125rem; transform: translateX(-50%) translateY(0.5rem); border-radius: 0.625rem; padding: 0.625rem 0.875rem; max-width: min(92vw, 27.5rem); }
+:where(html[data-app="kp"]) .tc-modal { padding: 1rem; }
+:where(html[data-app="kp"]) .tc-modal-card { width: min(100%, 26.25rem); max-height: calc(100vh - 2rem); padding: 1.125rem 1.125rem 1.25rem; }
+:where(html[data-app="kp"]) .tc-modal-head { gap: 0.75rem; margin-bottom: 0.375rem; }
+:where(html[data-app="kp"]) .tc-modal-close { width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-modal-lead { margin: 0 0 0.875rem; }
+:where(html[data-app="kp"]) .tc-delete-card { width: min(100%, 28.75rem); }
+:where(html[data-app="kp"]) .tc-delete-list { margin: 0 0 0.875rem; padding-left: 1.25rem; }
+:where(html[data-app="kp"]) .tc-delete-list li { margin: 0 0 0.375rem; }
+:where(html[data-app="kp"]) .tc-delete-actions { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-review-card { width: min(100%, 47.5rem); }
+:where(html[data-app="kp"]) .tc-review-map { margin-bottom: 0.75rem; }
+:where(html[data-app="kp"]) .tc-review-map #tc-review-map { height: 21.25rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-review-sum { gap: 0.375rem; margin-bottom: 0.875rem; }
+:where(html[data-app="kp"]) .tc-review-sum > div { gap: 0.75rem; padding: 0.375rem 0.625rem; border-radius: 0.5rem; }
+:where(html[data-app="kp"]) .tc-review-card .tc-modal-actions { gap: 0.5rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) .tc-review-map .tc-map-alts { margin: 0 0 0.5rem; }
+}
+:where(html[data-app="kp"]) .tc-help-rows { gap: 0.625rem; margin-bottom: 1rem; }
+:where(html[data-app="kp"]) .tc-help-row { gap: 0.125rem; padding: 0.625rem 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-help-links { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-help-link { min-height: 2.75rem; padding: 0 0.625rem; }
+@media (max-width: 480px) {
+  :where(html[data-app="kp"]) .tc-modal-card { border-radius: 1rem 1rem 0 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+}
+:where(html[data-app="kp"]) .tc-billing-card { width: min(100%, 35rem); }
+:where(html[data-app="kp"]) .tc-billing-status { gap: 0.625rem; padding: 0.625rem 0.75rem; margin: 0.25rem 0 0.875rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-billing-fieldset { margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-billing-fieldset legend { margin-bottom: 0.375rem; }
+:where(html[data-app="kp"]) .tc-billing-options { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-billing-option > span { gap: 0.125rem; min-height: 3.625rem; padding: 0.625rem 0.75rem; }
+:where(html[data-app="kp"]) .tc-billing-logo { min-height: 1.5rem; }
+:where(html[data-app="kp"]) .tc-billing-logo .tc-pay-logo { height: 1.375rem; }
+:where(html[data-app="kp"]) .tc-billing-note { margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-billing-consent { gap: 0.625rem; margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-billing-consent input { margin-top: 0.1875rem; }
+:where(html[data-app="kp"]) .tc-billing-pay { min-height: 2.875rem; }
+:where(html[data-app="kp"]) .tc-billing-msg { margin: 0.5rem 0 0; }
+:where(html[data-app="kp"]) .tc-billing-return { padding: 0.625rem 0.75rem; margin: 0 0 0.75rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-billing-history { margin-top: 1rem; }
+:where(html[data-app="kp"]) .tc-billing-history h3 { margin: 0 0 0.5rem; }
+:where(html[data-app="kp"]) .tc-billing-history th,
+:where(html[data-app="kp"]) .tc-billing-history td { padding: 0.375rem 0.5rem; }
+:where(html[data-app="kp"]) .tc-billing-refund { margin: 0.875rem 0 0; }
+:where(html[data-app="kp"]) .tc-billing-footer .tc-legal-footer { margin-top: 0.875rem; }
+:where(html[data-app="kp"]) .tc-billing-banner { gap: 0.625rem; margin: 0 0 0.75rem; padding: 0.625rem 0.875rem; }
+:where(html[data-app="kp"]) .tc-billing-banner .btn { padding: 0.375rem 1rem; }
+:where(html[data-app="kp"]) .auth-blocked-help { margin-top: 0.625rem; }
+:where(html[data-app="kp"]) .auth-blocked-help .auth-forgot { margin: 0.625rem auto 0; }
+@media (max-width: 600px) {
+  :where(html[data-app="kp"]) #admin-screen .adm-table tr { padding: 0.625rem 0; }
+  :where(html[data-app="kp"]) #admin-screen .adm-table td { padding: 0.25rem 0; }
+  :where(html[data-app="kp"]) #admin-screen .adm-user { gap: 0.25rem; }
+}
+:where(html[data-app="kp"]) body.layout-studio { padding: 0 0 2.25rem; }
+:where(html[data-app="kp"]) body.layout-studio #main-app { max-width: 92.5rem; padding: 0 1.375rem 2rem; column-gap: 1.125rem; row-gap: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio #sticky-top { margin: 0 -1.375rem 0; }
+:where(html[data-app="kp"]) body.layout-studio .tc-topbar { gap: 0.75rem; min-height: 3.625rem; margin: 0 0 0.875rem; padding: 0.5rem 1.375rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-theme="light"] #studio-columns,
+:where(html[data-app="kp"]) body.layout-studio[data-theme="dark"] #studio-columns { grid-template-columns: minmax(18.75rem, 25rem) minmax(0, 1fr); }
+:where(html[data-app="kp"]) body.layout-studio[data-theme="light"] #studio-right,
+:where(html[data-app="kp"]) body.layout-studio[data-theme="dark"] #studio-right { grid-template-columns: minmax(0, 1fr) minmax(15rem, 20.625rem); gap: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-theme="light"] #studio-right > .tc-map-frame,
+:where(html[data-app="kp"]) body.layout-studio[data-theme="dark"] #studio-right > .tc-map-frame { min-height: 16.25rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-map-btn { font-size: 1.125rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-studio-nav { gap: 0.25rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-studio-nav button { font-size: 0.8125rem; padding: 0.5rem 0.875rem; border-radius: 0.5rem; min-height: 2.25rem; }
+:where(html[data-app="kp"]) body.layout-studio #studio-columns { grid-template-columns: minmax(18.75rem, 26.25rem) minmax(0, 1fr); gap: 1.125rem; }
+:where(html[data-app="kp"]) body.layout-studio #studio-left,
+:where(html[data-app="kp"]) body.layout-studio #studio-right { gap: 0.875rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-result-dock { border-radius: 0.875rem; padding: 1rem 1.125rem; gap: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .card,
+:where(html[data-app="kp"]) body.layout-studio .tc-profit-hero { border-radius: 0.875rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-profit-kicker { font-size: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-profit-value { font-size: 3.25rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-unit-row > div { border-radius: 0.625rem; padding: 0.5rem 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-map-frame { min-height: 13.75rem; border-radius: 0.875rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-work > .card h2::before { width: 1.375rem; height: 1.375rem; margin-right: 0.5rem; font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #saved-section,
+:where(html[data-app="kp"]) body.layout-studio .actions-bar { margin-top: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="history"] #saved-table .tc-history-actions { min-width: 9.375rem; max-width: 15rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="history"] #saved-table th,
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="history"] #saved-table td { padding-left: 0.375rem; padding-right: 0.375rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="history"] #saved-table td.tc-history-route { min-width: 6.875rem; }
+:where(html[data-app="kp"]) .tc-registry-head { gap: 0.625rem; margin-bottom: 0.625rem; }
+:where(html[data-app="kp"]) .tc-registry-totals { grid-template-columns: repeat(auto-fit, minmax(8.125rem, 1fr)); gap: 0.5rem; margin: 0.625rem 0; }
+:where(html[data-app="kp"]) .tc-registry-totals > div { border-radius: 0.625rem; padding: 0.5rem 0.625rem; }
+:where(html[data-app="kp"]) #registry-table th,
+:where(html[data-app="kp"]) #registry-table td { height: 2.5rem; padding-left: 0.375rem; padding-right: 0.375rem; }
+:where(html[data-app="kp"]) #registry-table td.tc-history-route { min-width: 9.375rem; }
+:where(html[data-app="kp"]) #registry-table .tc-history-actions { min-width: 7.5rem; }
+@media (max-width: 720px) {
+  :where(html[data-app="kp"]) .tc-registry-filter-toggle { margin-bottom: 0.5rem; }
+}
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio #main-app { padding: 0 0.75rem 8.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-topbar { padding: 0.5rem 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame #map,
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame .lock-ph { height: 12.5rem !important; min-height: 11.25rem; flex: 0 0 12.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-alts { margin: 0 0 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-alt { max-width: 13.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-overlay { height: 12.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-result-dock { border-radius: 0.875rem 0.875rem 0 0; padding: 0.5rem 0.875rem calc(0.625rem + env(safe-area-inset-bottom)); }
+  :where(html[data-app="kp"]) body.layout-studio .tc-profit-kicker { font-size: 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-profit-value { font-size: 1.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-unit-row { gap: 0.25rem; margin-top: 0.25rem; padding-bottom: 0.125rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-unit-row b { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-unit-row span { font-size: 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio .form-row input,
+  :where(html[data-app="kp"]) body.layout-studio .form-row select,
+  :where(html[data-app="kp"]) body.layout-studio .btn,
+  :where(html[data-app="kp"]) body.layout-studio .tc-studio-nav button { min-height: 2.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio gmp-place-autocomplete { min-height: 2.75rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio details.tc-more summary { min-height: 2.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio #tc-toast { bottom: 9.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="overview"] #main-app { padding-bottom: 1.75rem; }
+}
+@media (max-width: 360px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-brand { row-gap: 0.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-studio-nav button { padding: 0.5rem 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-profit-value { font-size: 1.25rem; }
+}
+:where(html[data-app="kp"]) body.layout-studio .poi-box { border-radius: 0.875rem; padding: 0.875rem 1rem; }
+:where(html[data-app="kp"]) body.layout-studio .poi-box .tc-tools-title { margin-bottom: 0.625rem; }
+:where(html[data-app="kp"]) body.layout-studio .poi-checks { gap: 0.5rem 0.875rem; margin-bottom: 0.625rem; }
+:where(html[data-app="kp"]) body.layout-studio .poi-checks label { gap: 0.5rem; }
+:where(html[data-app="kp"]) body.layout-studio .poi-checks input[type="checkbox"] { width: 1rem !important; height: 1rem !important; min-width: 1rem; max-width: 1rem; flex: 0 0 1rem; }
+:where(html[data-app="kp"]) body.layout-studio select { background-position: calc(100% - 0.875rem) 55%, calc(100% - 0.5625rem) 55%; background-size: 0.3125rem 0.3125rem, 0.3125rem 0.3125rem; padding-right: 1.375rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-rates-item input,
+:where(html[data-app="kp"]) body.layout-studio .tc-rates-item select { padding-right: 0.125rem; }
+:where(html[data-app="kp"]) body.layout-studio #kpi-breakeven-chip { padding: 0.625rem 0 0; }
+:where(html[data-app="kp"]) body.layout-studio .tc-studio-sum { gap: 0.5rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-studio-sum div { border-radius: 0.625rem; padding: 0.5rem 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-studio-sum span { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-studio-sum b { margin-top: 0.125rem; font-size: 0.875rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-map-frame > .tc-map-alts { left: 0.625rem; top: 0.625rem; width: min(13.75rem, calc(100% - 4rem)); max-height: calc(100% - 4.375rem); }
+:where(html[data-app="kp"]) body.layout-studio .tc-map-alts .tc-map-alt.active,
+:where(html[data-app="kp"]) body.layout-studio .tc-map-alts .tc-map-alt[aria-pressed="true"] { padding: 0.4375rem 0.5625rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame > .tc-map-alts { padding: 0.5rem 0.75rem; }
+}
+:where(html[data-app="kp"]) body.layout-studio .tc-costs-visual .tc-costs-table-wrap table { font-size: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-costs-visual th,
+:where(html[data-app="kp"]) body.layout-studio .tc-costs-visual td { padding: 0.375rem 0.25rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-costs-visual .tc-costs-table-wrap table { font-size: 0.6875rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-costs-visual th,
+  :where(html[data-app="kp"]) body.layout-studio .tc-costs-visual td { padding: 0.3125rem 0.125rem; }
+}
+:where(html[data-app="kp"]) body.layout-studio #cabinet-screen { padding: 1rem 0.75rem 2rem; }
+:where(html[data-app="kp"]) body.layout-studio #cabinet-screen .cab-wrap,
+:where(html[data-app="kp"]) body.layout-studio #admin-screen .adm-wrap { max-width: min(65rem, 100%); }
+:where(html[data-app="kp"]) .tc-logo-svg { height: 2rem; }
+:where(html[data-app="kp"]) .tc-lockup--auth .tc-logo-svg { height: 3.25rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-topbar { gap: 0.625rem 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-head-end { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-icon-btn,
+:where(html[data-app="kp"]) .tc-avatar { width: 2.5rem; height: 2.5rem; min-width: 2.5rem; min-height: 2.5rem; border-radius: 62.4375rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-theme-ico::before { font-size: 1rem; }
+:where(html[data-app="kp"]) .tc-view-switch { border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-view-switch button { font: 600 0.75rem/1 Manrope, sans-serif; padding: 0 0.75rem; min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-menu-wrap { flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-menu-wrap > .tc-avatar { width: 2.5rem; height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-user-menu { top: calc(100% + 0.5rem); width: min(20rem, calc(100vw - 1.5rem)); border-radius: 0.875rem; padding: 0.5rem; }
+:where(html[data-app="kp"]) .tc-menu-id { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.25rem 0.625rem; padding: 0.375rem 0.5rem 0.625rem; margin-bottom: 0.375rem; }
+:where(html[data-app="kp"]) .tc-menu-email,
+:where(html[data-app="kp"]) .tc-menu-company,
+:where(html[data-app="kp"]) .tc-menu-demo { font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-role-pill { border-radius: 62.4375rem; padding: 0.125rem 0.5rem; font-size: 0.6875rem; }
+:where(html[data-app="kp"]) #tc-user-menu .tc-menu-item { gap: 0.5rem; min-height: 2.5rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem; font: 600 0.875rem/1.2 Manrope, sans-serif; }
+:where(html[data-app="kp"]) #tc-user-menu .tc-menu-meta { font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-menu-badge { min-width: 1.25rem; height: 1.25rem; padding: 0 0.375rem; border-radius: 62.4375rem; font: 700 0.75rem/1.25rem Manrope, sans-serif; }
+:where(html[data-app="kp"]) .tc-menu-foot { gap: 0.375rem; padding: 0.5rem 0.5rem 0.25rem; margin-top: 0.25rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-menu-foot .tc-legal-footer { padding: 0.625rem 0.5rem 0.375rem; font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-menu-foot .tc-legal-footer__links a { padding: 0.25rem 0; }
+:where(html[data-app="kp"]) .tc-user-menu:has(.tc-legal-footer) { max-height: calc(100vh - 6rem); }
+:where(html[data-app="kp"]) .tc-footer .tc-legal-footer { margin-top: 0.25rem; }
+:where(html[data-app="kp"]) #main-app > .tc-legal-footer { margin-top: 1.125rem; }
+:where(html[data-app="kp"]) #cabinet-screen .tc-legal-footer { margin-top: 1.125rem; }
+:where(html[data-app="kp"]) body.layout-studio #demo-banner { margin: 0 0 0.875rem; padding: 0.375rem 2.5rem 0.375rem 1.375rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-topbar { padding: 0.5rem 0.75rem; }
+}
+@media (max-width: 720px) {
+  :where(html[data-app="kp"]) .tc-topbar .tc-logo-symbol { width: 2rem; height: 2rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-view-switch button { padding: 0 0.5rem; font-size: 0.6875rem; }
+  :where(html[data-app="kp"]) body.layout-studio #demo-banner { padding-left: 0.75rem; }
+}
+:where(html[data-app="kp"]) #tc-step-strip { margin: 0 0 0.875rem; }
+:where(html[data-app="kp"]) .tc-step-tab { gap: 0.125rem; min-height: 4rem; padding: 0.5rem 0.75rem 0.625rem; font: 600 0.8125rem/1.2 Manrope, sans-serif; }
+:where(html[data-app="kp"]) .tc-step-tab-head { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-step-tab i { width: 1.375rem; height: 1.375rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-step-sum { font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-step-head { gap: 0.75rem; margin: 0 0 0.875rem; }
+:where(html[data-app="kp"]) .tc-step-kicker { font-size: 0.8125rem; }
+:where(html[data-app="kp"]) #tc-step-panel-1 .poi-box { margin-top: 0.75rem; }
+:where(html[data-app="kp"]) .tc-recent-toggle { min-height: 2.75rem; margin: 0 0 0.25rem; font: 600 0.8125rem/1.2 Manrope, sans-serif; }
+:where(html[data-app="kp"]) #tc-recent-panel { margin: 0 0 0.5rem; }
+:where(html[data-app="kp"]) #tc-step-nav { gap: 0.5rem; margin-top: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-step-nav .btn { min-width: 6rem; min-height: 2.75rem; padding: 0.625rem 1.125rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-work > #onboard-banner { border-radius: 0.875rem; padding: 0.875rem 1rem; margin: 0 0 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-work > #onboard-banner .btn { min-height: 2.5rem; }
+:where(html[data-app="kp"]) #tc-result-empty { font-size: 0.875rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result.is-empty,
+:where(html[data-app="kp"]) body.layout-studio #studio-right > #dispatcher-result.is-empty { padding: 0.875rem 1rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-profit-hero { gap: 0.75rem 1.75rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-profit-kicker { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-profit-value { font-size: 2.75rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-unit-row { gap: 0.5rem 1.375rem; flex: 1 1 17.5rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-unit-row b { font-size: 1.125rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-unit-row span { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) #kpi-breakeven-chip { gap: 0.25rem; max-width: 15rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-be-label { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) #res-breakeven-full { font-size: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) #res-breakeven-op { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) #res-breakeven-gap.tc-gap-pill { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-theme="light"] #studio-right > .tc-map-frame,
+:where(html[data-app="kp"]) body.layout-studio[data-theme="dark"] #studio-right > .tc-map-frame { min-height: 17.5rem; }
+:where(html[data-app="kp"]) .tc-cascade-row { gap: 0.75rem; padding: 0.4375rem 0; font-size: 0.8125rem; }
+:where(html[data-app="kp"]) .tc-cascade-note { margin-top: 0.125rem; font-size: 0.6875rem; }
+:where(html[data-app="kp"]) .tc-cascade-empty { font-size: 0.875rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-cascade .tc-costs-body { margin-top: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-cascade .cost-scale-bar { height: 0.625rem; border-radius: 0.3125rem; gap: 0.125rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-cascade .donut-legend { gap: 0.25rem 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-cascade .donut-legend-row { gap: 0.3125rem; font-size: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-cascade .donut-legend-row .meta { gap: 0.375rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-cascade .donut-legend-row .nums { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-cost-head { gap: 0.75rem; margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) .tc-cost-note { margin-top: 0.125rem; }
+:where(html[data-app="kp"]) #donut-total { font-size: 0.9375rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-profit-value { font-size: 1.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-unit-row b { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) #kpi-breakeven-chip { gap: 0.375rem 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio #main-app { padding-bottom: calc(10.5rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 720px) {
+  :where(html[data-app="kp"]) .tc-step-tab { flex: 1 0 9.25rem; max-width: 13.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio #tc-step-nav .btn { padding: 0.625rem 0.75rem; }
+}
+:where(html[data-app="kp"]) .tc-map-hud .tc-map-btn.tc-map-poi-btn { height: 2.5rem; padding: 0 0.75rem; gap: 0.375rem; font-size: 0.8125rem; }
+:where(html[data-app="kp"]) .tc-map-poi-panel { top: 3.75rem; right: 3.875rem; width: min(18.75rem, calc(100% - 4.625rem)); max-height: calc(100% - 4.5rem); padding: 0.75rem 0.875rem; border-radius: 0.875rem; }
+:where(html[data-app="kp"]) .tc-map-poi-head { gap: 0.5rem; margin-bottom: 0.25rem; }
+:where(html[data-app="kp"]) .tc-map-poi-close { width: 2.5rem; height: 2.5rem; margin: -0.5rem -0.625rem -0.5rem 0; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-map-poi-panel .poi-checks { gap: 0 0.875rem; margin-bottom: 0.5rem; }
+:where(html[data-app="kp"]) body.layout-studio .tc-map-poi-panel .poi-checks label { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-map-poi-panel #poi-results { max-height: 11.25rem; }
+:where(html[data-app="kp"]) .tc-map-poi-panel .btn { min-height: 2.5rem; }
+:where(html[data-app="kp"]) .tc-map-overlay > .tc-map-foot { left: 0.75rem; bottom: 1.875rem; gap: 0.375rem; max-width: calc(100% - 4.75rem); }
+:where(html[data-app="kp"]) .tc-map-route-label { gap: 0.5rem; padding: 0.4375rem 0.75rem; border-radius: 0.625rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-map-route-label .rl-path b { margin-right: 0.25rem; }
+:where(html[data-app="kp"]) .tc-map-route-label .rl-arrow { margin: 0 0.5rem; }
+:where(html[data-app="kp"]) .tc-map-osm { padding: 0.125rem 0.375rem; border-radius: 0.375rem; font-size: 0.625rem; }
+@media (min-width: 901px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame:has(.tc-map-legend:not([hidden]), .tc-map-osm:not([hidden]), .tc-map-route-label:not([hidden])) > .tc-map-alts { max-height: calc(100% - 8.125rem); }
+}
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame #map,
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame .lock-ph { height: 17.5rem !important; flex: 0 0 17.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-overlay { height: 17.5rem; }
+}
+:where(html[data-app="kp"]) #map .gm-style .gm-style-iw-c { border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-ov-head { gap: 0.75rem 1rem; margin: 0.25rem 0 1.125rem; }
+:where(html[data-app="kp"]) .tc-ov-kicker { margin: 0 0 0.25rem; font-size: 0.8125rem; }
+:where(html[data-app="kp"]) #studio-overview .tc-ov-title { font-size: 1.875rem; }
+:where(html[data-app="kp"]) .tc-ov-period { gap: 0.125rem; padding: 0.1875rem; border-radius: 0.75rem; }
+:where(html[data-app="kp"]) .tc-ov-period button { min-height: 2.5rem; padding: 0 1rem; border-radius: 0.5625rem; font: 600 0.875rem Manrope, sans-serif; }
+:where(html[data-app="kp"]) #studio-overview .tc-ov-card { border-radius: 0.875rem; padding: 1.125rem 1.25rem; }
+:where(html[data-app="kp"]) .tc-ov-card-head { gap: 0.625rem; margin-bottom: 0.875rem; }
+:where(html[data-app="kp"]) #studio-overview .tc-ov-card-head h3 { font-size: 0.9375rem; }
+:where(html[data-app="kp"]) .tc-ov-card-head h3 small { margin-left: 0.5rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-ov-unit { font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-ov-kpis { gap: 0.875rem; margin-bottom: 1.125rem; }
+:where(html[data-app="kp"]) .tc-ov-kpi .l { font-size: 0.7813rem; }
+:where(html[data-app="kp"]) .tc-ov-kpi .v { margin-top: 0.5rem; font: 600 1.75rem/1.1 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) .tc-ov-kpi .d { margin-top: 0.5rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-ov-row { gap: 1.125rem; margin-bottom: 1.125rem; }
+:where(html[data-app="kp"]) .tc-ov-stack { gap: 1.125rem; }
+:where(html[data-app="kp"]) .tc-ov-bars { gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-ov-bar-plot { height: 11.25rem; }
+:where(html[data-app="kp"]) .tc-ov-bar-val { margin-bottom: 0.375rem; font: 500 0.6875rem 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) .tc-ov-bar i { border-radius: 0.25rem 0.25rem 0 0; }
+:where(html[data-app="kp"]) .tc-ov-bar-wk { margin-top: 0.5rem; font: 500 0.6875rem 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) .tc-ov-fleet-bar { height: 0.625rem; border-radius: 62.4375rem; gap: 0.125rem; }
+:where(html[data-app="kp"]) .tc-ov-fleet-stats { gap: 0.625rem; margin: 0.875rem 0 0.25rem; }
+:where(html[data-app="kp"]) .tc-ov-fleet-stats b { font: 600 1.625rem/1.1 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) .tc-ov-fleet-stats span { font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-ov-sub { margin: 0.875rem 0 0.25rem; padding-top: 0.75rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-ov-list-row { gap: 0.75rem; padding: 0.5625rem 0; font-size: 0.8125rem; }
+:where(html[data-app="kp"]) .tc-ov-list-row b { font: 600 0.75rem 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) .tc-ov-note { font-size: 0.8125rem; }
+:where(html[data-app="kp"]) .tc-ov-note + .btn,
+:where(html[data-app="kp"]) .tc-ov-empty .btn { margin-top: 0.75rem; min-height: 2.5rem; padding: 0 1rem; }
+:where(html[data-app="kp"]) .tc-ov-table-wrap { margin: 0 -0.25rem; padding: 0 0.25rem; }
+:where(html[data-app="kp"]) .tc-ov-table { font-size: 0.8125rem; }
+:where(html[data-app="kp"]) .tc-ov-table th { font-size: 0.75rem; padding: 0 0.5rem 0.625rem; }
+:where(html[data-app="kp"]) .tc-ov-table td { padding: 0.6875rem 0.5rem; }
+:where(html[data-app="kp"]) .tc-ov-table small { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) .tc-ov-logists { min-width: 22.5rem; }
+:where(html[data-app="kp"]) .tc-ov-saved { min-width: 40rem; }
+:where(html[data-app="kp"]) .tc-ov-saved td { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+:where(html[data-app="kp"]) .tc-ov-open { min-height: 2.5rem; font: 700 0.8125rem Manrope, sans-serif; }
+:where(html[data-app="kp"]) .tc-ov-open:focus-visible { border-radius: 0.25rem; }
+:where(html[data-app="kp"]) .tc-ov-badge { padding: 0.125rem 0.4375rem; border-radius: 0.375rem; font: 600 0.75rem 'JetBrains Mono', ui-monospace, monospace; }
+:where(html[data-app="kp"]) .tc-ov-empty h3 { margin: 0 0 0.375rem; font-size: 1rem; }
+@media (max-width: 1180px) {
+  :where(html[data-app="kp"]) .tc-ov-kpi .v { font-size: 1.375rem; }
+}
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) #studio-overview .tc-ov-title { font-size: 1.5rem; }
+  :where(html[data-app="kp"]) .tc-ov-period button { padding: 0 0.5rem; }
+  :where(html[data-app="kp"]) .tc-ov-kpis { gap: 0.625rem; }
+  :where(html[data-app="kp"]) #studio-overview .tc-ov-card { padding: 0.875rem 0.875rem; }
+  :where(html[data-app="kp"]) .tc-ov-bars { gap: 0.25rem; }
+  :where(html[data-app="kp"]) .tc-ov-bar-plot { height: 9.375rem; }
+  :where(html[data-app="kp"]) .tc-ov-bar-val,
+  :where(html[data-app="kp"]) .tc-ov-bar-wk { font-size: 0.5938rem; }
+  :where(html[data-app="kp"]) .tc-ov-fleet-stats b { font-size: 1.375rem; }
+}
+:where(html[data-app="kp"]) .tc-burger-ico { width: 1.125rem; height: 0.125rem; border-radius: 0.125rem; }
+:where(html[data-app="kp"]) .tc-burger[aria-expanded="true"] .tc-burger-ico::before,
+:where(html[data-app="kp"]) .tc-burger[aria-expanded="true"] .tc-burger-ico::after { width: 1.125rem; height: 0.125rem; border-radius: 0.125rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-dock-toggle { top: 0.25rem; right: 0.375rem; width: 2.75rem; height: 2.75rem; min-height: 2.75rem; border-radius: 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-dock-toggle span::before { font-size: 1.125rem; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-empty) .tc-profit-hero { padding-right: 3rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-open) .tc-profit-hero { gap: 1rem; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-open) .tc-cost-warn { margin: 0.375rem 0 0; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result:not(.is-open) .tc-cost-warn-short { min-height: 2rem; padding: 0.375rem 0.625rem; border-radius: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result.is-open { max-height: calc(100dvh - 1.5rem) !important; }
+  :where(html[data-app="kp"]) body.layout-studio #dispatcher-result.is-open:not(.is-empty) .tc-dock-cascade { margin-top: 0.625rem; padding-top: 0.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio #main-app { padding-bottom: calc(var(--tc-dock-h, 6rem) + 1.5rem + env(safe-area-inset-bottom)); }
+  :where(html[data-app="kp"]) body.layout-studio .tc-map-frame { --tc-map-h: clamp(17.5rem, 55vh, 35rem); }
+}
+@media (max-width: 768px) {
+  :where(html[data-app="kp"]) body.layout-studio .tc-topbar { gap: 0.5rem; padding: 0.5rem 0.75rem; min-height: 3.5rem; }
+  :where(html[data-app="kp"]) .tc-topbar .tc-logo-symbol { width: 2.25rem; height: 2.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-topbar .tc-brand { min-width: 2.75rem; min-height: 2.75rem; gap: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-head-end { gap: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-nav-panel { top: calc(100% + 0.375rem); left: 0.75rem; right: 0.75rem; gap: 0.625rem; padding: 0.625rem; border-radius: 0.875rem; max-height: calc(100dvh - 5.625rem); }
+  :where(html[data-app="kp"]) body.layout-studio .tc-nav-panel .tc-studio-nav { gap: 0.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-nav-panel .tc-studio-nav button { min-height: 2.75rem; padding: 0 0.75rem; border-radius: 0.625rem; font-size: 0.9375rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-nav-panel .tc-rates-item { min-height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-nav-panel .tc-rates-item a { min-height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-nav-panel .tc-view-switch button { min-height: 2.75rem; font-size: 0.875rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-user-menu { top: calc(100% + 0.375rem); right: 0.75rem; width: min(20rem, calc(100vw - 1.5rem)); }
+  :where(html[data-app="kp"]) body.layout-studio .tc-menu-foot a { min-height: 2.5rem; }
+  :where(html[data-app="kp"]) .tc-step-tabs { gap: 0.125rem; }
+  :where(html[data-app="kp"]) .tc-step-tab { min-height: 3rem; gap: 0.75rem; padding: 0.375rem 0.75rem; border-radius: 0 0.625rem 0.625rem 0; }
+  :where(html[data-app="kp"]) body.layout-studio :is(button, .btn, select, summary, [role="tab"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])) { min-height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio button { min-width: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio :is(input, select, textarea) { font-size: 1rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio input:is([type="checkbox"], [type="radio"]) { width: 1.25rem; height: 1.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio label:has(> input:is([type="checkbox"], [type="radio"])) { gap: 0.5rem; min-height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio #cabinet-screen .tc-team-check { min-height: 2.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio #cabinet-screen .tc-team-check input { width: 1.375rem; height: 1.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio .link-btn { min-height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .hint-close { min-width: 2.5rem; min-height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-info { width: 2.5rem; height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio #cabinet-screen .cab-close { width: 2.5rem; height: 2.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio .tc-template-list .tc-recent button + button { min-width: 2.75rem; }
+}
+:where(html[data-app="kp"]) .tc-update-bar { right: 1.125rem; bottom: 1.125rem; gap: 0.625rem; max-width: calc(100vw - 2.25rem); padding: 0.625rem 0.625rem 0.625rem 1rem; border-radius: 0.875rem; }
+:where(html[data-app="kp"]) .tc-update-bar button { min-height: 2.25rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-update-bar .tc-update-go { padding: 0 0.875rem; }
+:where(html[data-app="kp"]) .tc-update-bar .tc-update-close { width: 2.25rem; }
+@media (max-width: 720px) {
+  :where(html[data-app="kp"]) .tc-update-bar { right: 0.75rem; left: 0.75rem; top: 0.75rem; }
+}
+@media (display-mode: window-controls-overlay) {
+  :where(html[data-app="kp"]) { --tc-wco-h: env(titlebar-area-height, 2.0625rem); }
+  :where(html[data-app="kp"]) .tc-wco-title { gap: 0.5rem; padding: 0 0.75rem; font: 600 0.75rem/1 Manrope, system-ui, sans-serif; }
+  :where(html[data-app="kp"]) .tc-wco-title img { width: 1rem; height: 1rem; }
+  :where(html[data-app="kp"]) .tc-map-frame.tc-map-expanded { top: calc(var(--tc-wco-h) + 1.125rem); }
+}
+:where(html[data-app="kp"]) body.layout-studio { --tc-fs: clamp(0.875rem, 0.35vw + 0.6563rem, 1rem); --tc-fs-s: clamp(0.75rem, 0.2vw + 0.625rem, 0.8438rem); --tc-pad: clamp(0.75rem, 2vw, 2rem); --tc-h: clamp(2.5rem, 2.4vw + 0.625rem, 2.875rem); }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"] #main-app > :not(#sticky-top):not(#studio-columns):not(#tc-kpi-bar):not(script) { width: min(100% - 2 * var(--tc-pad), 115rem); }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"] #tc-kpi-bar,
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"] #studio-columns { max-width: 115rem; }
+:where(html[data-app="kp"]) .tc-kpi-bar { gap: clamp(0.625rem, 1.5vw, 1.75rem); padding-block: 0.625rem; }
+:where(html[data-app="kp"]) .tc-kpi-bar::before { inset: 0.625rem var(--tc-pad); }
+:where(html[data-app="kp"]) .tc-kpi-bar { padding-inline: calc(var(--tc-pad) + clamp(0.75rem, 1.5vw, 1.5rem)); }
+:where(html[data-app="kp"]) .tc-kb-m b { font-size: clamp(0.9375rem, 1.1vw, 1.25rem); }
+:where(html[data-app="kp"]) .tc-kb-main b { font-size: clamp(1.125rem, 1.6vw, 1.75rem); }
+:where(html[data-app="kp"]) .tc-kb-detail { min-height: 2.75rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns { gap: clamp(0.75rem, 1.2vw, 1.25rem); }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { top: calc(var(--tc-sticky-h, 0px) + var(--tc-strip-h, 4.125rem)); height: var(--tc-map-h, calc(100vh - var(--tc-sticky-h, 0px) - var(--tc-strip-h, 4.125rem) - var(--tc-pad))) !important; min-height: 20rem !important; }
+:where(html[data-app="kp"]) .tc-op-pills { left: 0.625rem; bottom: 0.625rem; gap: 0.375rem; max-width: calc(100% - 5.625rem); }
+:where(html[data-app="kp"]) .tc-op-pill { padding: 0.25rem 0.75rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-panel-head { padding: 1rem clamp(0.875rem, 1.3vw, 1.375rem); }
+:where(html[data-app="kp"]) .tc-panel-eyebrow { font-size: 0.6875rem; }
+:where(html[data-app="kp"]) .tc-panel-title { font-size: clamp(1.0625rem, 1.2vw, 1.375rem); }
+:where(html[data-app="kp"]) .tc-acc-head { gap: 0.625rem; min-height: 3.25rem; padding: 0.875rem clamp(0.875rem, 1.3vw, 1.375rem); }
+:where(html[data-app="kp"]) .tc-acc-n { width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-acc-body { padding: 0.125rem clamp(0.875rem, 1.3vw, 1.375rem) 1.125rem; }
+:where(html[data-app="kp"]) .tc-sec-body { gap: 0.75rem; }
+:where(html[data-app="kp"]) .tc-acc-body .tc-fuel-compact { gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.125rem), 1fr)); }
+:where(html[data-app="kp"]) .tc-sg { gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.125rem), 1fr)); }
+:where(html[data-app="kp"]) .tc-sg.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr)); }
+:where(html[data-app="kp"]) .tc-f { gap: 0.3125rem; }
+:where(html[data-app="kp"]) .tc-f-truck .tc-segment { gap: 0.1875rem; padding: 0.1875rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-f-truck .tc-segment .preset-btn { padding: 0 0.25rem; border-radius: 0.4375rem; }
+:where(html[data-app="kp"]) .tc-f-truck #vehicle-face { margin-top: 0.375rem; }
+:where(html[data-app="kp"]) .tc-vehicle-more { gap: 0.5rem; }
+:where(html[data-app="kp"]) #tc-op .form-row { gap: 0.3125rem; }
+:where(html[data-app="kp"]) .tc-in { border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-in > input,
+:where(html[data-app="kp"]) .tc-in > select { padding: 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-in > .unit { padding-right: 0.75rem; }
+:where(html[data-app="kp"]) .tc-in > select.cur { padding: 0 0.5rem; }
+:where(html[data-app="kp"]) #tc-op .tc-f-hint { font-size: 0.75rem; }
+:where(html[data-app="kp"]) .tc-op-badge { padding: 0.125rem 0.625rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-acc-hint { gap: 0.125rem; }
+:where(html[data-app="kp"]) #tc-op .tc-recent-list { gap: 0.125rem; }
+:where(html[data-app="kp"]) #tc-op .tc-recent-list .tc-rr { padding: 0.5rem 0.625rem; border-radius: 0.5rem; min-height: 2.25rem; }
+:where(html[data-app="kp"]) #tc-op .tc-recent-list .tc-rr-more { padding: 0.25rem 0.625rem; }
+:where(html[data-app="kp"]) #tc-det-back { min-height: 2.75rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right { gap: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame { height: 27.5rem !important; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame #map,
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame .lock-ph { height: 27.5rem !important; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > #tc-det-side { gap: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-costs-visual { gap: 1rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-calc-detail="1"] .tc-costs-body { gap: 0.5rem; }
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"] #main-app { padding-bottom: 1.5rem; }
+  :where(html[data-app="kp"]) .tc-kpi-bar { gap: 0.375rem 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { height: 16.25rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"]:not([data-calc-detail="1"]) .tc-map-frame #map,
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"]:not([data-calc-detail="1"]) .tc-map-frame .lock-ph { height: 16.25rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame,
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame #map,
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame .lock-ph { height: 20rem !important; }
+}
+@media (max-width: 480px) {
+  :where(html[data-app="kp"]) .tc-kpi-bar { padding-inline: calc(var(--tc-pad) + 0.625rem); }
+}
+:where(html[data-app="kp"]) .tc-in > select.cur { min-width: 5.25rem; }
+:where(html[data-app="kp"]) .tc-in > .ic { padding-left: 0.75rem; }
+:where(html[data-app="kp"]) .tc-in.is-addr .tc-ac > input { padding: 0 0.75rem 0 0.5rem; }
+:where(html[data-app="kp"]) .tc-panel-head { gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-panel-clear { min-height: 2.75rem; }
+:where(html[data-app="kp"]) #tc-op .tc-recent-list .tc-rr { gap: 0.625rem; }
+:where(html[data-app="kp"]) .tc-kpi-bar { padding-block: 1.25rem; }
+:where(html[data-app="kp"]) .tc-kpi-bar::before { inset: 0.625rem var(--tc-pad); }
+:where(html[data-app="kp"]) .tc-kb-m { gap: 0.125rem; }
+:where(html[data-app="kp"]) .tc-in > .tc-switch { gap: 0.625rem; padding: 0 0.75rem; }
+:where(html[data-app="kp"]) .tc-switch .knob { width: 2.25rem; height: 1.25rem; border-radius: 62.4375rem; }
+:where(html[data-app="kp"]) .tc-switch .knob::after { top: 0.125rem; left: 0.125rem; width: 1rem; height: 1rem; }
+:where(html[data-app="kp"]) .tc-switch[aria-checked="true"] .knob::after { transform: translateX(1rem); }
+:where(html[data-app="kp"]) #tc-op .tc-op-sub { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.875rem), 1fr)); }
+:where(html[data-app="kp"]) .tc-in > select.cur { min-width: 4.75rem; }
+:where(html[data-app="kp"]) .tc-f-rate .tc-in > input { min-width: 4.375rem; }
+:where(html[data-app="kp"]) body.layout-studio { --tc-gap: clamp(0.75rem, 1.3vw, 1.5rem); }
+:where(html[data-app="kp"]) .tc-in > select.cur { min-width: 5.25rem; }
+:where(html[data-app="kp"]) .tc-addr { gap: 0.5rem; }
+:where(html[data-app="kp"]) .tc-badge { border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-in.is-addr .tc-ac > input { padding-left: 0.75rem; }
+:where(html[data-app="kp"]) .tc-in.is-addr gmp-place-autocomplete { padding-left: 0.25rem; }
+:where(html[data-app="kp"]) #tc-op .form-row:has(> .tc-in > input[type="number"]) { gap: 0.75rem; }
+:where(html[data-app="kp"]) #tc-op .form-row:has(> .tc-in > input[type="number"]) > .tc-in { width: clamp(7.5rem, 9vw, 10rem); }
+:where(html[data-app="kp"]) #tc-op .tc-f-rate .form-row > .tc-in { width: clamp(10rem, 10.5vw, 10.625rem); }
+:where(html[data-app="kp"]) #tc-op .tc-sg.trip .form-row:has(> .tc-in > input[type="number"]) { gap: 0.1875rem; }
+:where(html[data-app="kp"]) #tc-op .tc-sg.trip .tc-in > select.cur { padding-inline: 0.25rem 0.125rem; }
+:where(html[data-app="kp"]) #tc-op .form-row.tc-name-row { gap: 0.5rem; }
+@media (max-width: 480px) {
+  :where(html[data-app="kp"]) #tc-op .form-row.tc-name-row { gap: 0.3125rem; }
+}
+:where(html[data-app="kp"]) #tc-op .tc-f-rate .tc-in > input[type="number"] { min-width: 4.375rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right { grid-template-columns: minmax(0, 1.55fr) minmax(22.5rem, 1fr); }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame { min-height: 22.5rem !important; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > #tc-det-side { gap: 1rem; padding: 1.25rem; }
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #tc-det-side > .actions-bar { gap: 0.625rem; }
+@media (max-width: 1180px) {
+  :where(html[data-app="kp"]) body.layout-studio[data-studio-view="calc"][data-calc-detail="1"] #studio-right > .tc-map-frame { min-height: 20rem !important; }
+}
+:where(html[data-app="kp"]) .tc-history-reason { margin-top: 0.1875rem; }
+:where(html[data-app="kp"]) body.layout-studio #saved-table th,
+:where(html[data-app="kp"]) body.layout-studio #saved-table td,
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="history"] #saved-table th,
+:where(html[data-app="kp"]) body.layout-studio[data-studio-view="history"] #saved-table td { padding: 0.5625rem 0.625rem; }
+:where(html[data-app="kp"]) body.layout-studio #saved-table .tc-history-actions button { min-height: 2.125rem; padding: 0.25rem 0.5rem; }
+:where(html[data-app="kp"]) .tc-modal { padding: 1rem; }
+:where(html[data-app="kp"]) .tc-modal-card { width: min(100%, 26.25rem); padding: 1.25rem; gap: 0.75rem; }
+:where(html[data-app="kp"]) .tc-modal-field { gap: 0.375rem; }
+:where(html[data-app="kp"]) .tc-modal-field textarea { padding: 0.5rem 0.625rem; border-radius: 0.625rem; }
+:where(html[data-app="kp"]) .tc-modal-actions { gap: 0.5rem; }
+@media (min-width: 901px) {
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] { --tc-fs: 0.8125rem; --tc-fs-s: 0.75rem; --tc-h: 1.875rem; --kpc-kpi-h: var(--tc-strip-h, 3.0625rem); --kpc-gap: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op { font-size: 0.8125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-in { height: 1.875rem; border-radius: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-in > input,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-in > select { padding: 0 0.5rem; font-size: 0.8125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .form-row > label,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-f-lab { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-f { gap: 0.1875rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-sec-body { gap: 0.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-sg { gap: 0.375rem 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-panel-head { padding: 0.5rem 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-acc-head { min-height: 2.125rem; padding: 0.375rem 0.75rem; gap: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-acc-n { width: 1.25rem; height: 1.25rem; font-size: 0.6875rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-acc-body { padding: 0.125rem 0.75rem 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-acc-body .tc-fuel-compact { gap: 0.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .btn,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op button.btn-ghost,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-panel-clear,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .preset-btn { min-height: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-f-truck .tc-segment { height: 1.875rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-f-truck #vehicle-face { min-height: 1.75rem; margin-top: 0.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op #podacha-info { font-size: 0.75rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-sec-body:has(.tc-f-podacha) { gap: 0.375rem 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op #route-fields-slot div:has(> #swap-ab-btn) { gap: 0.375rem; margin-bottom: 0.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op #route-fields-slot #swap-ab-btn { padding-inline: 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .form-row:has(> .tc-in > input[type="number"]) { gap: 0.1875rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .form-row:has(> .tc-in > input[type="number"]) > label,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-op-sub .form-row > label { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .form-row:has(> .tc-in > input[type="number"]) > .tc-in,
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-f-rate .form-row > .tc-in { max-width: 11.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-in > .unit { padding-right: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-in > select.cur { min-width: 4.875rem; padding: 0 0.375rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-ac:not(.tc-in > .tc-ac) > input { height: 1.875rem; min-height: 1.875rem; font-size: 0.8125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-place-field { min-height: 1.875rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-place-field gmp-place-autocomplete { min-height: 1.875rem !important; font-size: 0.8125rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] #tc-op .tc-place-field gmp-place-autocomplete::part(input) { padding: 0 0.5rem; min-height: 1.75rem; font-size: 0.8125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] .tc-kpi-bar { padding-block: 0.6875rem; gap: 0.25rem 1rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] .tc-kpi-bar::before { inset: 0.25rem var(--tc-pad); }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] .tc-kb-m small { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] .tc-kb-m b { font-size: 1.125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] .tc-kb-main b { font-size: 1.125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme] .tc-kb-detail { height: 1.75rem; min-height: 1.75rem; font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns { grid-template-columns: clamp(23.75rem, 34vw, 30rem) minmax(0, 1fr); gap: 0.75rem; padding-bottom: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { min-height: 22.5rem !important; }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { min-height: 20rem !important; }
+}
+@media (min-width: 901px) {
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner { gap: 0.5rem; padding: 0.375rem 0.375rem 0.375rem 0.75rem; font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .hint-text { gap: 0.25rem 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .hint-text > b { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .btn { min-height: 1.5rem; height: 1.5rem; padding: 0 0.625rem !important; font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .setup-list { max-width: calc(100% - 6.5rem); gap: 0.125rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .link-btn { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .setup-item { padding: 0 0.25rem; font-size: 0.6875rem; line-height: 1rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .hint-close { width: 1.5rem; height: 1.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op #tc-demo-fields-note { padding: 0.375rem 0.625rem !important; font-size: 0.75rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op #tc-demo-fields-note > div { margin: 0 0.25rem 0 0 !important; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op .tc-panel-head { padding-block: 0.25rem; }
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] #tc-op > .tc-acc .tc-acc-head { min-height: 1.875rem; padding-block: 0.25rem; }
+}
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { min-height: 13.75rem !important; }
+}
+:where(html[data-app="kp"]) body.layout-studio #tc-op > .tc-acc { gap: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-op .tc-acc-row { border-radius: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-op .tc-acc-row::before { width: 0.25rem; border-radius: 0.75rem 0 0 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-op .tc-acc-head { padding-left: calc(clamp(0.875rem, 1.3vw, 1.375rem) + 0.25rem); border-radius: 0.6875rem; }
+:where(html[data-app="kp"]) body.layout-studio #tc-op .tc-acc-row.is-open > .tc-acc-head { border-radius: 0.6875rem 0.6875rem 0 0; }
+:where(html[data-app="kp"]) body.layout-studio #tc-op .tc-acc-body { padding-top: 0.75rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-title { padding: 1rem 1.125rem 0.5rem; font-size: 0.6875rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-list { gap: 0.125rem; padding: 0.25rem 0; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-item { gap: 0.75rem; min-height: 3.375rem; padding: 0.5rem 0.875rem 0.5rem 1.125rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-ico { width: 1.375rem; height: 1.375rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-text { gap: 0.125rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-name { font-size: 0.8438rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-sum { font-size: 0.7188rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-dot { width: 0.5rem; height: 0.5rem; }
+:where(html[data-app="kp"]) #tc-calc-nav .tc-nav-actions { gap: 0.5rem; padding: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions .btn { min-height: 2.375rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.8125rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-op #route-calc-btn { height: 2.25rem; min-height: 2.25rem; font-size: 0.8125rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-studio-view="calc"] #tc-kpi-bar { padding-inline: calc(var(--tc-pad) + 1.25rem); }
+@media (min-width: 901px) and (max-width: 1099px) {
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-studio-view="calc"] #tc-kpi-bar { padding-inline: calc(var(--tc-pad) + 1rem); }
+}
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-studio-view="calc"] #tc-kpi-bar { padding-inline: calc(var(--tc-pad) + 0.75rem); }
+}
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-op .tc-panel-head { padding: 1rem 1rem 0.5rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-op .tc-panel-title { font-size: 1rem; }
+:where(html[data-app="kp"]) #tc-op .tc-sec-sub { margin-top: 0.125rem; font-size: 0.75rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-op .tc-acc-body { padding: 0.25rem 1rem 1.25rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-op .tc-vehicle-body { gap: 0.625rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .hint-text { gap: 0.25rem 0.625rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .hint-text > b { flex: 1 1 12.5rem; }
+:where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"] #tc-op > #onboard-banner .hint-text > div:not(.setup-list) { gap: 0.25rem 0.625rem; }
+:where(html[data-app="kp"]) body[data-theme="light"] .tc-map-frame .lock-ph { background:
+                repeating-linear-gradient(0deg, transparent, transparent 1.6875rem, var(--border-soft) 1.75rem),
+                repeating-linear-gradient(90deg, transparent, transparent 1.6875rem, var(--border-soft) 1.75rem),
+                var(--surface); }
+@media (min-width: 901px) {
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) { --lm-top: calc(var(--cc-off, var(--tc-sticky-h, 0px)) + var(--tc-strip-h, 3.0625rem) + 0.5rem); --lm-h: calc(100vh - var(--lm-top) - 1rem); }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns { grid-template-columns: 15rem minmax(23.75rem, min(34%, 32.5rem)) minmax(0, 1fr); gap: 0.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #tc-calc-nav { min-height: 22.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { min-height: 22.5rem !important; }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-left { min-height: 22.5rem; }
+}
+@media (min-width: 901px) and (max-width: 1099px) {
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns { grid-template-columns: 4rem minmax(21.25rem, 42%) minmax(0, 1fr); }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-list { padding-top: 0.5rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-item { min-height: 3.25rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-dot { top: 0.625rem; right: 0.75rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-tip { left: calc(100% + 0.625rem); max-width: 16.25rem; gap: 0.125rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-tip b { font-size: 0.8125rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-tip small { font-size: 0.7188rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-actions { padding: 0.5rem; }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions .btn { min-height: 2.5rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-actions .btn::before { width: 1.25rem; height: 1.25rem; }
+}
+@media (max-width: 900px) {
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #main-app { padding-bottom: 4.75rem; }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns { gap: 0.625rem; }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame,
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) .tc-map-frame #map,
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) .tc-map-frame .lock-ph { height: 20rem !important; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-list { gap: 0.375rem; padding: 0.5rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-list.is-scroll-r { -webkit-mask-image: linear-gradient(90deg, black calc(100% - 1.75rem), transparent); mask-image: linear-gradient(90deg, black calc(100% - 1.75rem), transparent); }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-list.is-scroll-l { -webkit-mask-image: linear-gradient(90deg, transparent, black 1.75rem); mask-image: linear-gradient(90deg, transparent, black 1.75rem); }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-list.is-scroll-l.is-scroll-r { -webkit-mask-image: linear-gradient(90deg, transparent, black 1.75rem, black calc(100% - 1.75rem), transparent); mask-image: linear-gradient(90deg, transparent, black 1.75rem, black calc(100% - 1.75rem), transparent); }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-item { min-height: 3.25rem; padding: 0.375rem 0.625rem; gap: 0.1875rem; border-radius: 0.625rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-ico { width: 1.25rem; height: 1.25rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-name::before { font-size: 0.75rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-dot { top: 0.375rem; right: 0.375rem; }
+  :where(html[data-app="kp"]) #tc-calc-nav .tc-nav-actions { gap: 0.5rem; padding: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom, 0px)); }
+  :where(html[data-app="kp"]) body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions .btn { min-height: 2.75rem; }
+}

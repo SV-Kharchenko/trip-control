@@ -36,7 +36,7 @@ test('реквізити: одна кнопка «Зберегти» звича�
     assert.equal(/grid-2/.test(source), false, 'окремих карток підпису / печатки більше немає');
     assert.match(css, /\.kpr-req \.form \.actions \.btn \{ width: auto; flex: 0 0 auto; \}/);
     assert.match(css, /\.kpr-req \.form \.actions \{ justify-content: flex-end;/);
-    assert.match(css, /\.kpr-req \.kpr-asset \{ display: grid; grid-template-columns: 160px auto;/);
+    assert.match(css, /\.kpr-req \.kpr-asset \{ display: grid; grid-template-columns: 10rem auto;/);
 });
 
 test('документи: фільтри компактні inline, кнопки створення лише раз угорі, у порожньому стані — підказка', () => {
@@ -47,8 +47,8 @@ test('документи: фільтри компактні inline, кнопки
     assert.match(empty, /Створіть документ кнопками вгорі/);
     assert.match(docs, /const labeled = \(text, control\) => h\('label', \{ class: 'kpd-f' \}, h\('span', null, text\), control\);/);
     assert.match(docs, /h\('div', \{ class: 'toolbar kpd-filters' \}, labeled\('Період з', from\)/);
-    assert.match(css, /\.kpd-f input \{ width: 150px; flex: 0 0 auto; \}/);
-    assert.match(css, /\.kpd-f select \{ width: auto; max-width: 200px;/);
+    assert.match(css, /\.kpd-f input \{ width: 9.375rem; flex: 0 0 auto; \}/);
+    assert.match(css, /\.kpd-f select \{ width: auto; max-width: 12.5rem;/);
 });
 
 test('заголовок звіту — «План/факт» (як у меню)', () => {
@@ -69,8 +69,8 @@ test('шапка сайту в кабінеті: без «Розрахунок �
 });
 
 test('статистика: значення KPI не переносяться', () => {
-    assert.match(css, /\.kps-tile b \{ white-space: nowrap; font-size: clamp\(15px, 0\.9vw \+ 8px, 22px\); \}/);
-    assert.match(css, /\.kps-tiles \{ grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 150px\), 1fr\)\); \}/);
+    assert.match(css, /\.kps-tile b \{ white-space: nowrap; font-size: clamp\(0.9375rem, 0\.9vw \+ 0.5rem, 1.375rem\); \}/);
+    assert.match(css, /\.kps-tiles \{ grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 9.375rem\), 1fr\)\); \}/);
     assert.match(read('src/views/stats.js'), /'Дохід на км'/);
     assert.match(read('src/views/stats.js'), /' грн\/км'/);
 });
@@ -90,8 +90,8 @@ test('вкладки «Розрахунок / Заявки» вставляют�
 });
 
 test('історія заявок і огляд мають той самий бічний відступ від меню, що й розрахунок рейсу', () => {
-    assert.match(css, /body\.kp-nav-on\.layout-studio #main-app \{ max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: calc\(var\(--kp-nav-w, 224px\) \+ var\(--kp-gap, 24px\)\) !important;/);
-    assert.match(css, /body\.kp-nav-on\.layout-studio #sticky-top \{ margin-left: calc\(-1 \* \(var\(--kp-nav-w, 224px\) \+ var\(--kp-gap, 24px\)\)\) !important;/);
+    assert.match(css, /body\.kp-nav-on\.layout-studio #main-app \{ max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: calc\(var\(--kp-nav-w, 14rem\) \+ var\(--kp-gap, 1.5rem\)\) !important;/);
+    assert.match(css, /body\.kp-nav-on\.layout-studio #sticky-top \{ margin-left: calc\(-1 \* \(var\(--kp-nav-w, 14rem\) \+ var\(--kp-gap, 1.5rem\)\)\) !important;/);
     assert.match(bridge, /\}\)\.observe\(document\.body, \{ attributes: true, attributeFilter: \['data-studio-view', 'data-theme'\] \}\);\n    syncNav\(\);\n    return true;/, 'підсвітка при першому рендері');
     assert.match(bridge, /leave\(\);\n        syncNav\(\);\n    \}\)/, 'syncNav після кожної зміни розділу сайту');
 });

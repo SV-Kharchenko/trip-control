@@ -77,20 +77,20 @@ test('меню: порядок, підписи, іконки inline SVG, зго�
     const icons = read('src/nav-icons.js');
     assert.match(icons, /svgEl\('svg', \{ viewBox: '0 0 16 16', width: 16, height: 16, fill: 'none', stroke: 'currentColor'/);
     assert.equal(/[▦∑⛟☺▤⇄◔☰]/.test(icons), false, 'символів шрифту немає');
-    assert.match(css, /@media \(max-width: 1024px\) \{\s+body\.kp-nav-on \{ --kp-nav-w: 60px; \}/);
+    assert.match(css, /@media \(max-width: 1024px\) \{\s+body\.kp-nav-on \{ --kp-nav-w: 3.75rem; \}/);
     assert.match(css, /#kp-side \.kp-nav button \.lb \{ display: none; \}/);
     assert.match(bridge, /title: label/, 'підказки title на кнопках меню');
 });
 
 test('реквізити компанії: рядки grid 160px auto, поле одразу за підписом, ширини за змістом, картка по центру', () => {
-    assert.match(css, /\.kpr-req \.form \{ display: block; max-width: 640px; margin-inline: auto;/);
-    assert.match(css, /\.kpr-req \.form \.field \{ display: grid; grid-template-columns: 160px auto; column-gap: 12px;[^}]*justify-content: start;/);
+    assert.match(css, /\.kpr-req \.form \{ display: block; max-width: 40rem; margin-inline: auto;/);
+    assert.match(css, /\.kpr-req \.form \.field \{ display: grid; grid-template-columns: 10rem auto; column-gap: 0.75rem;[^}]*justify-content: start;/);
     const block = css.slice(css.indexOf('/* ===== Реквізити компанії'), css.indexOf('/* ===== Статистика'));
     assert.equal(/space-between|margin-left: auto/.test(block), false);
-    assert.match(block, /input#q-iban \{ width: 300px; \}/);
-    assert.match(block, /input#q-edrpou[^{]*\{ width: 140px; \}/);
-    assert.match(block, /input#q-legal_name[^{]*\{ width: 360px; \}/);
-    assert.match(block, /\.field > select \{ width: 100px; \}/);
+    assert.match(block, /input#q-iban \{ width: 18.75rem; \}/);
+    assert.match(block, /input#q-edrpou[^{]*\{ width: 8.75rem; \}/);
+    assert.match(block, /input#q-legal_name[^{]*\{ width: 22.5rem; \}/);
+    assert.match(block, /\.field > select \{ width: 6.25rem; \}/);
     assert.match(block, /text-align: left;/);
     assert.match(block, /\.form \.actions \{ justify-content: flex-end;/);
     const company = read('src/views/company.js');

@@ -135,9 +135,9 @@ test('server: the migration lists accepted requests, links documents to requests
 
 test('layout: compact tabs, buttons by text size, full width only through .btn-block', () => {
     const css = read('src/crm.css');
-    assert.match(css, /#kp-crm \.kpr-tabs \{ display: flex; gap: 4px; flex-wrap: wrap;/, 'tabs wrap, they are not stretched');
-    assert.match(css, /#kp-crm \.kpd-req \.kpd-req-select \{ width: auto; max-width: min\(100%, 460px\)/);
-    assert.match(css, /@media \(max-width: 560px\) \{\n    #kp-crm \.kpr-tab \{ padding: 6px 10px; \}/);
+    assert.match(css, /#kp-crm \.kpr-tabs \{ display: flex; gap: 0.25rem; flex-wrap: wrap;/, 'tabs wrap, they are not stretched');
+    assert.match(css, /#kp-crm \.kpd-req \.kpd-req-select \{ width: auto; max-width: min\(100%, 28.75rem\)/);
+    assert.match(css, /@media \(max-width: 560px\) \{\n    #kp-crm \.kpr-tab \{ padding: 0.375rem 0.625rem; \}/);
     for (const file of ['docs-request-picker.js', 'docs.js']) assert.doesNotMatch(read('src/views/' + file), /btn-block/, file);
 });
 
@@ -176,7 +176,7 @@ test('buttons in Documents are content-sized, even the one in the waybill form o
     for (const part of [/justify-self: start/, /align-self: start/, /width: auto/, /flex: 0 0 auto/]) assert.match(fillRule[1], part);
     const delRule = css.match(/(#kp-crm \.kpd-page \.btn\.kpt-line-del[^{]*)\{([^}]*)\}/);
     assert.ok(delRule, 'правило .kpt-line-del');
-    for (const part of [/justify-self: start/, /min-width: 30px/, /(^|[^-])width: 30px/, /padding: 0[;\s]/, /flex: 0 0 auto/]) assert.match(delRule[2], part);
+    for (const part of [/justify-self: start/, /min-width: 1.875rem/, /(^|[^-])width: 1.875rem/, /padding: 0[;\s]/, /flex: 0 0 auto/]) assert.match(delRule[2], part);
     // Специфічність: (id, класи + псевдокласи) не нижча за загальне `.kpd-page .btn:not(.btn-block)` (1,3,0), інакше width:auto перебиває 30px.
     const spec = (sel) => [sel.split('#').length - 1, sel.split('.').length - 1];
     const general = spec('#kp-crm .kpd-page .btn:not(.btn-block)');

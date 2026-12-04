@@ -259,8 +259,8 @@ test('report: dates are compact and side by side, export button is not full widt
     assert.match(view, /class: 'page kp-report'/);
     assert.match(view, /h\('div', \{ class: 'dates' \}, h\('label', \{ for: 'r-from' \}, 'З'\), from, h\('label', \{ for: 'r-to' \}, 'по'\), to\)/);
     const css = fs.readFileSync(new URL('../src/crm.css', import.meta.url), 'utf8');
-    assert.match(css, /\.kp-report \.toolbar \.dates input\[type="date"\] \{ flex: 0 0 auto; width: 160px;/);
-    assert.match(css, /\.kp-report \.toolbar \.dates \{ display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; \}/);
+    assert.match(css, /\.kp-report \.toolbar \.dates input\[type="date"\] \{ flex: 0 0 auto; width: 10rem;/);
+    assert.match(css, /\.kp-report \.toolbar \.dates \{ display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; \}/);
     assert.match(css, /\.kp-report \.page-head > \.btn \{ flex: 0 0 auto; width: auto; \}/);
 });
 

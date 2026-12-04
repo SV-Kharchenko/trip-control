@@ -30,7 +30,7 @@ test('kp-calc.css підключає site-bridge.js (збірка Контрол
     assert.match(read('src/site-bridge.js'), /import '\.\/kp-calc\.css';/);
     assert.match(read('src/site-bridge.js'), /watchCalcMap\(\);/);
     for (const s of selectors(kpCss)) assert.match(s, /^body\.kp-shell-on[.\s[:]/, s);
-    assert.match(kpCss, /--cc-off: calc\(var\(--kp-strip-h, 0px\) \+ var\(--kp-top-h, 52px\)\)/);
+    assert.match(kpCss, /--cc-off: calc\(var\(--kp-strip-h, 0px\) \+ var\(--kp-top-h, 3.25rem\)\)/);
     assert.equal(/max-width:\s*900px/.test(kpCss), false);
 });
 

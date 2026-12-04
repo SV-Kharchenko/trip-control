@@ -324,7 +324,7 @@ const STRICT_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; fon
 const dropGoogleScript = (lines) => lines.map((l) => l.split(' https://script.google.com https://script.googleusercontent.com').join('')); // chore/launch-polish: Google Таблицю прибрано з CSP
 test('vercel.json: CSP unchanged (same strings as main); no blob: in the strict img-src, no new domains', () => {
     const cfg = JSON.parse(read('vercel.json'));
-    const now = cspLines(cfg).map((l) => l.split('account-deletion$|').join('').split('|account-deletion').join('')); // /account-deletion — лише у джерелах правил, політики ті самі
+    const now = cspLines(cfg); // порівнюємо з origin/main однаково, без нормалізування
     assert.equal(now.length, 2);
     assert.ok(now.some((line) => line.endsWith(' => ' + STRICT_CSP)), 'strict CSP as before');
     let main = null;

@@ -533,3 +533,20 @@ npm run check:db                # усі міграції + Контроль+ і
 додано `index.html` (уже був для 4b) і `tests/trip-history-tab.test.mjs`; решта файлів сайту (`api/`, `lib/`, `assets/`,
 `vercel.json`) закриті. Міст лише знімає `.on` з `#studio-nav-history`, поки відкрита CRM-вкладка; MutationObserver на
 `data-studio-view` уже закриває CRM при перемиканні на «Історію рейсів».
+
+## Масштаб інтерфейсу (kp.uiScale)
+
+Контрол «−  100%  +» у шапці (лівіше «Park-Control»): крок 5%, діапазон 80–130%, поповер із повзунком, «Авто (N%)» і «Скинути (100%)».
+Масштаб — це `--ui-scale` і базовий `font-size: calc(16px * var(--ui-scale))` на `<html>` (без `zoom` і `transform`), тож усе в rem росте разом
+і карти (Leaflet, Google Maps), попапи, sticky й друк не ламаються. Після зміни йде `window resize` — карти перемальовуються.
+
+- `localStorage` `kp.uiScale` = `{ mode: 'auto' | 'manual', value }`; нові користувачі — «Авто». Ручна зміна вимикає «Авто» до наступного натискання «Авто».
+- «Авто» за `innerWidth` (перераховується на resize, debounce 150 мс): <1280 → 85%; 1280–1439 → 90%; 1440–1799 → 95%; 1800–2199 → 100%; 2200–2799 → 110%; ≥2800 → 120%.
+- Ширина < 768 (телефон, TWA): контролу немає, масштаб завжди 100%, мобільна верстка не змінюється.
+- Масштаб застосовує блокуючий `public/kp-entry.js` у `<head>` (до першого кадру, без стрибка); логіка продубльована з `src/lib/ui-scale.js`
+  (тест звіряє їх на всіх порогах). DOM контрола — `src/ui-scale.js`, у шапці його монтує `src/shell.js`.
+- Друк завжди 100%: `@media print { html[data-app="kp"] { font-size: 16px !important; } }` (PDF документів — pdf-lib, DOM не читає).
+- **Нові стилі пишемо в rem/em**, не в px (рамки, тіні й хейрлайни < 2px — можна в px). `scripts/px-to-rem.mjs` точно (÷16) переводить файл;
+  тест `ui-scale.test.mjs` падає на непереведених px у стилях Контроль+. Виняток: `kp-mobile.css` (телефон завжди 100%) і медіа-запити (лишаються в px).
+- Стилі сайту (`index.html`, у px) не змінюються: `scripts/gen-site-rem.mjs` (prebuild/predev, `npm run gen:site-rem`) генерує `src/kp-site-rem.css` —
+  лише px-декларації сайту в rem під `:where(html[data-app="kp"])` (специфічність і каскад як у сайту). Замінило стару «щільність» `kp-density.css`.

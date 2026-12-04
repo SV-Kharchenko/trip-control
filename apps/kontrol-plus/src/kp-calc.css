@@ -5,10 +5,10 @@
 
 @media (min-width: 901px) {
     body.kp-shell-on.layout-studio {
-        --tc-fs: 13px;
-        --tc-fs-s: 12px;
-        --tc-h: 30px;
-        --cc-off: calc(var(--kp-strip-h, 0px) + var(--kp-top-h, 52px));
+        --tc-fs: 0.8125rem;
+        --tc-fs-s: 0.75rem;
+        --tc-h: 1.875rem;
+        --cc-off: calc(var(--kp-strip-h, 0px) + var(--kp-top-h, 3.25rem));
     }
 }
 

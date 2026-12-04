@@ -136,10 +136,10 @@ test('стилі: лише для data-app="kp" / .kp-shell-*, старі вкл
     // Старі горизонтальні вкладки й старе меню лишаються в DOM, але приховані.
     for (const old of ['#kp-side', '#kp-calc-tabs', '.tc-studio-nav', '#sticky-top .tc-topbar']) assert.ok(css.includes(old), old);
     assert.match(css, /display: none !important;/);
-    assert.match(css, /--kp-side-w: 232px;/);
-    assert.match(css, /--kp-side-w: 64px;/);
-    assert.match(css, /--kp-top-h: 52px;/);
-    assert.match(css, /--kp-strip-h: 30px;/);
+    assert.match(css, /--kp-side-w: 14.5rem;/);
+    assert.match(css, /--kp-side-w: 4rem;/);
+    assert.match(css, /--kp-top-h: 3.25rem;/);
+    assert.match(css, /--kp-strip-h: 1.875rem;/);
     assert.match(css, /--kp-side-bg: #0D2A29;/);
     assert.match(css, /--kp-side-gold: #B08A4C;/);
     assert.match(css, /Manrope/);

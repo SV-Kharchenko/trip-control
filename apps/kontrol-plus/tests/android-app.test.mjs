@@ -66,7 +66,8 @@ test('детекція: негативні кейси — порожній refer
 test('детекція: sessionStorage недоступний — прапорець лише на цій сторінці, без винятку; localStorage не використовується', () => {
     const r = boot({ referrer: 'android-app://com.tripcontrol.app', storageBroken: true });
     assert.equal(r.android, true);
-    assert.equal(/localStorage/.test(entrySource.replace(/\/\/.*$/gm, '')), false);
+    // Детекція TWA — до блоку масштабу (kp.uiScale читає localStorage, але до прапорця не причетний).
+    assert.equal(/localStorage/.test(entrySource.split('// Масштаб інтерфейсу')[0].replace(/\/\/.*$/gm, '')), false);
 });
 
 test('kp-entry.js: стара поведінка (landing → app) збережена, скрипт підключається в <head> збірки', () => {

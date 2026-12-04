@@ -1,34 +1,34 @@
 /* Звіт «План/факт» (Контроль+): компактно, без горизонтального скролу. Кольори — лише змінні тем (світла / темна). Числа — var(--font-mono), tabular-nums.
    Груповання — легкий segment (.kpd-periods / .kpd-chip з дашборда), вкладки План/факт | Борги — без рамок. */
 
-#kp-crm .kp-report { min-width: 0; max-width: 100%; font-size: 13px; }
-#kp-crm .kp-report .kpr-tabs { margin: 0 0 10px; gap: 0; }
-#kp-crm .kp-report .kpr-tab { padding: 6px 12px; font-size: 13px; }
-#kp-crm .kp-report .kpq-groups { margin: 0 0 12px; border: 0; background: transparent; padding: 0; }
+#kp-crm .kp-report { min-width: 0; max-width: 100%; font-size: 0.8125rem; }
+#kp-crm .kp-report .kpr-tabs { margin: 0 0 0.625rem; gap: 0; }
+#kp-crm .kp-report .kpr-tab { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
+#kp-crm .kp-report .kpq-groups { margin: 0 0 0.75rem; border: 0; background: transparent; padding: 0; }
 .kpq-mono { font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 
 /* Картки: одна база — рейси з фактом */
-#kp-crm .kp-report .kpq-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
-#kp-crm .kp-report .kpq-card { padding: 8px 12px; min-width: 0; }
-#kp-crm .kp-report .kpq-card .stat-value { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+#kp-crm .kp-report .kpq-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.375rem; }
+#kp-crm .kp-report .kpq-card { padding: 0.5rem 0.75rem; min-width: 0; }
+#kp-crm .kp-report .kpq-card .stat-value { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
 #kp-crm .kp-report .kpq-card .stat-value.pos, #kp-crm .kp-report .kpq .pos { color: var(--positive); }
 #kp-crm .kp-report .kpq-card .stat-value.neg, #kp-crm .kp-report .kpq .neg { color: var(--negative); }
-#kp-crm .kp-report .kpq-note { margin: 0 0 6px; font-size: 12px; }
-#kp-crm .kp-report .kpq-hint { margin: 6px 0 10px; font-size: 12.5px; }
+#kp-crm .kp-report .kpq-note { margin: 0 0 0.375rem; font-size: 0.75rem; }
+#kp-crm .kp-report .kpq-hint { margin: 0.375rem 0 0.625rem; font-size: 0.7813rem; }
 
 /* Таблиця: щільні рядки, перша колонка липка, без прокрутки */
-#kp-crm .kp-report .kpq-wrap { overflow: visible; margin: 8px 0 0; }
-#kp-crm .kp-report .kpq { font-size: 12.5px; table-layout: auto; }
-#kp-crm .kp-report .kpq th, #kp-crm .kp-report .kpq td { padding: 5px 8px; vertical-align: middle; }
-#kp-crm .kp-report .kpq thead th { white-space: normal; text-align: right; font-size: 11px; line-height: 1.25; }
+#kp-crm .kp-report .kpq-wrap { overflow: visible; margin: 0.5rem 0 0; }
+#kp-crm .kp-report .kpq { font-size: 0.7813rem; table-layout: auto; }
+#kp-crm .kp-report .kpq th, #kp-crm .kp-report .kpq td { padding: 0.3125rem 0.5rem; vertical-align: middle; }
+#kp-crm .kp-report .kpq thead th { white-space: normal; text-align: right; font-size: 0.6875rem; line-height: 1.25; }
 #kp-crm .kp-report .kpq thead th.text { text-align: left; }
 #kp-crm .kp-report .kpq thead th.kpq-grp { text-align: center; border-bottom: 1px solid var(--border-soft); color: var(--text); }
 #kp-crm .kp-report .kpq th.text { white-space: normal; overflow-wrap: anywhere; }
 #kp-crm .kp-report .kpq .kpq-name { vertical-align: middle; }
-#kp-crm .kp-report .kpq-exp { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; width: 18px; padding: 0; margin-right: 2px; cursor: pointer; transition: transform 0.12s; }
+#kp-crm .kp-report .kpq-exp { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; width: 1.125rem; padding: 0; margin-right: 0.125rem; cursor: pointer; transition: transform 0.12s; }
 #kp-crm .kp-report .kpq-exp[aria-expanded="true"] { transform: rotate(90deg); }
 #kp-crm .kp-report .kpq-exp:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#kp-crm .kp-report .kpq tr.kpq-detail td { text-align: left; white-space: normal; background: var(--bg); color: var(--muted); font-size: 12px; }
+#kp-crm .kp-report .kpq tr.kpq-detail td { text-align: left; white-space: normal; background: var(--bg); color: var(--muted); font-size: 0.75rem; }
 #kp-crm .kp-report .kpq tr.kpq-detail[hidden] { display: none; }
 
 /* Перша колонка липка (на телефоні — разом із прокруткою всередині таблиці) */
@@ -49,6 +49,6 @@
 @media (max-width: 720px) {
     #kp-crm .kp-report .kpq-cards { grid-template-columns: minmax(0, 1fr); }
     #kp-crm .kp-report .kpq-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-soft); border-radius: var(--radius-card); background: var(--surface); }
-    #kp-crm .kp-report .kpq { min-width: 560px; }
-    #kp-crm .kp-report .kpq th.text, #kp-crm .kp-report .kpq tbody th { min-width: 120px; max-width: 150px; }
+    #kp-crm .kp-report .kpq { min-width: 35rem; }
+    #kp-crm .kp-report .kpq th.text, #kp-crm .kp-report .kpq tbody th { min-width: 7.5rem; max-width: 9.375rem; }
 }

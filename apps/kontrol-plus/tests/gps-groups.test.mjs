@@ -590,7 +590,7 @@ test('layout: buttons of the map filter and the GPS tab are content-sized (no .b
     const css = read('../src/crm.css');
     const block = css.slice(css.indexOf('#kp-crm .gps-filter, #kp-crm .gps-tfilter {'), css.indexOf('.kp-marker.is-unlinked'));
     assert.equal(/(^|[\s;{])width:\s*100%/.test(block.replace(/[^\n]*\.gps-unit-(search|result|pick)[^\n]*/g, '')), false, 'only the search field and the rows of the result list fill their cell');
-    assert.match(css, /@media \(max-width: 600px\) \{\s*\/\* Телефон[^\n]*\n\s*#kp-crm \.gps-filter-row \{ gap: 8px; \}/);
+    assert.match(css, /@media \(max-width: 600px\) \{\s*\/\* Телефон[^\n]*\n\s*#kp-crm \.gps-filter-row \{ gap: 0.5rem; \}/);
     assert.match(read('../src/cabinet-slot.css'), /\.gps-filter-row/, 'the generated slot copy has the new rules');
 });
 

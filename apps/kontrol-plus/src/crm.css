@@ -16,7 +16,7 @@ body[data-kp-view] #cab-warning { display: none !important; }
     --accent: #0D2A29; --on-accent: #F4EFE5; --accent-hover: #081c1b;
     --gold: #B08A4C; --warn: #8A6420; --warn-bg: #FBF3E2;
     --positive: #1F6F4D; --negative: #C2453F; --negative-bg: #FBEAE8; --negative-text: #8E2B26; --info-bg: #E8F0EE;
-    --radius-card: 14px; --radius-control: 10px;
+    --radius-card: 0.875rem; --radius-control: 0.625rem;
     --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
 }
 body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-theme="dark"] #kp-side, body[data-theme="dark"].kp-shell-on .kp-win, body[data-theme="dark"].kp-shell-on .tc-modal {
@@ -30,45 +30,45 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 }
 
 #kp-crm, #kp-crm * { box-sizing: border-box; }
-#kp-crm { color: var(--text); padding: 8px 0 32px; }
+#kp-crm { color: var(--text); padding: 0.5rem 0 2rem; }
 #kp-crm:focus { outline: none; }
 .tc-studio-nav #kp-nav-clients, .tc-studio-nav #kp-nav-report { white-space: nowrap; }
-#kp-crm .kp-who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font-size: 13px; }
+#kp-crm .kp-who { display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap; margin: 0 0 0.875rem; font-size: 0.8125rem; }
 #kp-crm .kp-brand { font-weight: 800; }
 #kp-crm .kp-brand b { color: var(--gold); }
 #kp-crm .kp-who .org { font-weight: 700; }
 #kp-crm a { color: var(--accent); }
-#kp-crm h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; }
-#kp-crm h2 { font-size: 17px; margin: 0 0 12px; }
-#kp-crm p { margin: 0 0 10px; }
+#kp-crm h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.25rem; }
+#kp-crm h2 { font-size: 1.0625rem; margin: 0 0 0.75rem; }
+#kp-crm p { margin: 0 0 0.625rem; }
 #kp-crm .muted { color: var(--muted); }
-#kp-crm .small { font-size: 13px; }
+#kp-crm .small { font-size: 0.8125rem; }
 #kp-crm .mono { font-family: var(--mono); font-size: 0.95em; }
 #kp-crm .pre { white-space: pre-wrap; }
 #kp-crm :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* Шапка */
-#kp-crm .badge { padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); font-weight: 600; }
+#kp-crm .badge { padding: 0.125rem 0.5rem; border-radius: 62.4375rem; background: var(--bg); border: 1px solid var(--border); font-weight: 600; }
 #kp-crm .badge-director { background: var(--warn-bg); border-color: var(--kp-warn-line); color: var(--warn); }
 
 /* Сторінки */
-#kp-crm .page.narrow { max-width: 760px; margin: 0; }
-#kp-crm .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-#kp-crm .section-title { margin-top: 28px; }
-#kp-crm .back { display: inline-block; margin-bottom: 12px; text-decoration: none; color: var(--muted); font-weight: 600; }
+#kp-crm .page.narrow { max-width: 47.5rem; margin: 0; }
+#kp-crm .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+#kp-crm .section-title { margin-top: 1.75rem; }
+#kp-crm .back { display: inline-block; margin-bottom: 0.75rem; text-decoration: none; color: var(--muted); font-weight: 600; }
 #kp-crm .back:hover { color: var(--text); }
-#kp-crm .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; }
-#kp-crm .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-#kp-crm .empty { padding: 32px 0; text-align: center; }
-#kp-crm .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-#kp-crm .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-#kp-crm .toolbar .grow { flex: 1 1 260px; }
-#kp-crm .toolbar .quick { display: flex; gap: 4px; flex-wrap: wrap; }
+#kp-crm .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.25rem; }
+#kp-crm .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+#kp-crm .empty { padding: 2rem 0; text-align: center; }
+#kp-crm .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+#kp-crm .toolbar { display: flex; gap: 0.625rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.875rem; }
+#kp-crm .toolbar .grow { flex: 1 1 16.25rem; }
+#kp-crm .toolbar .quick { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 
 /* Кнопки й поля */
 #kp-crm .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 38px; padding: 8px 16px; border-radius: var(--radius-control);
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+    min-height: 2.375rem; padding: 0.5rem 1rem; border-radius: var(--radius-control);
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
@@ -79,49 +79,49 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 #kp-crm .btn-ghost { background: transparent; }
 #kp-crm .btn-danger { color: var(--negative); border-color: var(--kp-bad-line); background: transparent; }
 #kp-crm .btn-danger.is-armed { background: var(--negative); color: var(--kp-on-strong); border-color: var(--negative); }
-#kp-crm .btn-sm { min-height: 30px; padding: 4px 10px; font-size: 13px; }
+#kp-crm .btn-sm { min-height: 1.875rem; padding: 0.25rem 0.625rem; font-size: 0.8125rem; }
 #kp-crm .btn-block { width: 100%; }
 #kp-crm input, #kp-crm select, #kp-crm textarea {
     font: inherit; color: var(--text); background: var(--input);
-    border: 1px solid var(--border); border-radius: var(--radius-control); padding: 8px 10px; min-height: 38px;
+    border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0.5rem 0.625rem; min-height: 2.375rem;
 }
 #kp-crm textarea { resize: vertical; width: 100%; }
-#kp-crm input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; accent-color: var(--accent); vertical-align: -3px; }
+#kp-crm input[type="checkbox"] { min-height: 0; width: 1.125rem; height: 1.125rem; accent-color: var(--accent); vertical-align: -0.1875rem; }
 #kp-crm input[aria-invalid] { border-color: var(--negative); }
-#kp-crm .check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+#kp-crm .check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
 
 /* Форма клієнта */
-#kp-crm .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
-#kp-crm .form .form-section { grid-column: 1 / -1; margin: 10px 0 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+#kp-crm .form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
+#kp-crm .form .form-section { grid-column: 1 / -1; margin: 0.625rem 0 0; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 #kp-crm .form .form-section:first-child { margin-top: 0; }
-#kp-crm .field { display: grid; gap: 4px; align-content: start; }
-#kp-crm .field label { font-weight: 600; font-size: 13px; }
+#kp-crm .field { display: grid; gap: 0.25rem; align-content: start; }
+#kp-crm .field label { font-weight: 600; font-size: 0.8125rem; }
 #kp-crm .field input, #kp-crm .field select { width: 100%; }
 #kp-crm .field[data-key="name"], #kp-crm .field[data-key="legal_name"], #kp-crm .field[data-key="notes"], #kp-crm .field[data-key="legal_address"], #kp-crm .field[data-key="postal_address"] { grid-column: 1 / -1; }
-#kp-crm .field-check { align-content: end; padding-bottom: 8px; }
-#kp-crm .field-check label { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
-#kp-crm .field-check input[type="checkbox"] { width: 18px; flex: none; }
+#kp-crm .field-check { align-content: end; padding-bottom: 0.5rem; }
+#kp-crm .field-check label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; cursor: pointer; }
+#kp-crm .field-check input[type="checkbox"] { width: 1.125rem; flex: none; }
 #kp-crm .field.is-dim { opacity: 0.6; }
 #kp-crm .req { color: var(--negative); }
-#kp-crm .hint { font-size: 12px; min-height: 0; }
+#kp-crm .hint { font-size: 0.75rem; min-height: 0; }
 #kp-crm .hint-error { color: var(--negative); }
 #kp-crm .hint-warn { color: var(--warn); }
 #kp-crm .form > div[aria-live], #kp-crm .form .actions { grid-column: 1 / -1; }
 
 /* Повідомлення */
-#kp-crm .notice { padding: 10px 14px; border-radius: var(--radius-control); margin: 0 0 12px; border: 1px solid; }
+#kp-crm .notice { padding: 0.625rem 0.875rem; border-radius: var(--radius-control); margin: 0 0 0.75rem; border: 1px solid; }
 #kp-crm .notice-error { background: var(--negative-bg); border-color: var(--kp-bad-line); color: var(--negative-text); }
 #kp-crm .notice-info { background: var(--info-bg); border-color: var(--kp-info-line); color: var(--text); }
-#kp-crm .loading { display: flex; align-items: center; gap: 10px; padding: 20px 0; color: var(--muted); }
-#kp-crm .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: kp-spin 0.8s linear infinite; }
+#kp-crm .loading { display: flex; align-items: center; gap: 0.625rem; padding: 1.25rem 0; color: var(--muted); }
+#kp-crm .spin { width: 1.125rem; height: 1.125rem; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: kp-spin 0.8s linear infinite; }
 @keyframes kp-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #kp-crm .spin { animation-duration: 3s; } }
 
 /* Таблиці */
 #kp-crm .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
-#kp-crm .table { width: 100%; border-collapse: collapse; font-size: 14px; }
-#kp-crm .table th, #kp-crm .table td { padding: 9px 12px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
-#kp-crm .table thead th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
+#kp-crm .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+#kp-crm .table th, #kp-crm .table td { padding: 0.5625rem 0.75rem; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+#kp-crm .table thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
 #kp-crm .table tbody tr:hover { background: var(--row-hover); }
 #kp-crm .table tbody tr:last-child td, #kp-crm .table tbody tr:last-child th { border-bottom: 0; }
 #kp-crm .table-num td, #kp-crm .table-num th { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -131,7 +131,7 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 #kp-crm .report tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--border-soft); }
 #kp-crm .report thead tr > :first-child { z-index: 2; background: var(--bg); }
 #kp-crm .report tfoot tr > :first-child { background: var(--bg); }
-#kp-crm .table-wrap + p { margin-top: 10px; }
+#kp-crm .table-wrap + p { margin-top: 0.625rem; }
 #kp-crm .is-none th { color: var(--muted); font-style: italic; }
 #kp-crm .is-archived td { color: var(--muted); }
 /* Сторнований ремонт: рядок приглушений, сума закреслена, плашка «сторно» з поясненням у title */
@@ -141,70 +141,70 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 #kp-crm .kpr-void-tag { cursor: help; text-transform: lowercase; color: var(--negative-text); background: var(--negative-bg); border-color: var(--negative); }
 #kp-crm .pos { color: var(--positive); }
 #kp-crm .neg { color: var(--negative); }
-#kp-crm .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--muted); vertical-align: 2px; }
+#kp-crm .tag { display: inline-block; margin-left: 0.375rem; padding: 0 0.375rem; border-radius: 0.375rem; font-size: 0.6875rem; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--muted); vertical-align: 0.125rem; }
 #kp-crm .tag-vat { color: var(--positive); }
-#kp-crm .status { font-size: 12px; font-weight: 600; }
+#kp-crm .status { font-size: 0.75rem; font-weight: 600; }
 #kp-crm .status-accepted { color: var(--positive); }
 #kp-crm .status-done { color: var(--accent); }
 #kp-crm .status-rejected { color: var(--negative); }
 
 /* Картка клієнта */
-#kp-crm dl { margin: 0; display: grid; gap: 8px; }
-#kp-crm .kv { display: grid; grid-template-columns: 160px 1fr; gap: 12px; }
-#kp-crm dt { color: var(--muted); font-size: 13px; }
+#kp-crm dl { margin: 0; display: grid; gap: 0.5rem; }
+#kp-crm .kv { display: grid; grid-template-columns: 10rem 1fr; gap: 0.75rem; }
+#kp-crm dt { color: var(--muted); font-size: 0.8125rem; }
 #kp-crm dd { margin: 0; overflow-wrap: anywhere; }
-#kp-crm .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-#kp-crm .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px 14px; }
-#kp-crm .stat-label { font-size: 12px; color: var(--muted); }
-#kp-crm .stat-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#kp-crm .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.625rem, 1fr)); gap: 0.625rem; margin-bottom: 0.875rem; }
+#kp-crm .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 0.75rem 0.875rem; }
+#kp-crm .stat-label { font-size: 0.75rem; color: var(--muted); }
+#kp-crm .stat-value { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Звіт */
-#kp-crm .segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); margin-bottom: 16px; }
-#kp-crm .segmented button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+#kp-crm .segmented { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); margin-bottom: 1rem; }
+#kp-crm .segmented button { border: 0; background: transparent; padding: 0.4375rem 0.875rem; border-radius: 0.5rem; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
 #kp-crm .segmented button.is-on { background: var(--accent); color: var(--on-accent); }
 
 /* Екран тарифу */
-#kp-crm .paywall .card { display: grid; gap: 10px; justify-items: start; }
-#kp-crm .ticks { margin: 0 0 8px; padding-left: 20px; }
-#kp-crm .ticks li { margin: 4px 0; }
+#kp-crm .paywall .card { display: grid; gap: 0.625rem; justify-items: start; }
+#kp-crm .ticks { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+#kp-crm .ticks li { margin: 0.25rem 0; }
 
 @media (max-width: 760px) {
     #kp-crm .grid-2, #kp-crm .form { grid-template-columns: 1fr; }
     #kp-crm .kv { grid-template-columns: 1fr; gap: 0; }
-    #kp-crm h1 { font-size: 21px; }
+    #kp-crm h1 { font-size: 1.3125rem; }
 }
 
 #kp-toast {
-    position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-    padding: 10px 16px; border-radius: var(--radius-control); background: var(--accent); color: var(--on-accent);
-    transition: opacity 0.2s, transform 0.2s; z-index: 50; max-width: calc(100vw - 32px);
+    position: fixed; left: 50%; bottom: 1.25rem; transform: translate(-50%, 1.25rem); opacity: 0; pointer-events: none;
+    padding: 0.625rem 1rem; border-radius: var(--radius-control); background: var(--accent); color: var(--on-accent);
+    transition: opacity 0.2s, transform 0.2s; z-index: 50; max-width: calc(100vw - 2rem);
 }
 #kp-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 #kp-toast.toast-error { background: var(--negative); color: var(--kp-on-strong); }
 /* Підказка запрошення відповідального за ремонти — на сторінках сайту (поза #kp-crm). */
 #kp-invite-hint {
-    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 32px));
-    display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px;
-    background: var(--kp-invite-bg); color: var(--kp-invite-ink); box-shadow: 0 4px 16px var(--kp-toast-shadow); font-size: 14px; line-height: 1.4;
+    position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 60; width: min(35rem, calc(100vw - 2rem));
+    display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem 0.875rem; border-radius: 0.625rem;
+    background: var(--kp-invite-bg); color: var(--kp-invite-ink); box-shadow: 0 4px 16px var(--kp-toast-shadow); font-size: 0.875rem; line-height: 1.4;
 }
 #kp-invite-hint.kp-invite-hint-error { background: var(--kp-invite-bad-bg); color: var(--kp-on-strong); }
 #kp-invite-hint span { flex: 1 1 auto; }
-#kp-invite-hint .kp-invite-hint-close { flex: 0 0 auto; font: inherit; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+#kp-invite-hint .kp-invite-hint-close { flex: 0 0 auto; font: inherit; font-weight: 600; padding: 0.375rem 0.75rem; border-radius: 0.5rem;
     border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
 
 /* GPS (етап 2a) */
-#kp-crm .gps-status { margin-bottom: 8px; }
-#kp-crm .gps-form h2, #kp-crm .gps-card h2 { margin: 0 0 12px; font-size: 18px; }
-#kp-crm .gps-kind { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
-#kp-crm .gps-steps { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; }
-#kp-crm .gps-steps .field { margin-top: 6px; max-width: 360px; }
-#kp-crm .gps-link { display: block; margin-top: 6px; padding: 6px 8px; border-radius: var(--radius-control); background: var(--bg); border: 1px solid var(--border-soft); overflow-wrap: anywhere; font-size: 12px; }
-#kp-crm .gps-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; margin-bottom: 12px; }
-#kp-crm .gps-row { display: grid; gap: 2px; font-size: 13px; }
-#kp-crm .gps-row b { font-size: 15px; overflow-wrap: anywhere; }
+#kp-crm .gps-status { margin-bottom: 0.5rem; }
+#kp-crm .gps-form h2, #kp-crm .gps-card h2 { margin: 0 0 0.75rem; font-size: 1.125rem; }
+#kp-crm .gps-kind { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+#kp-crm .gps-steps { margin: 0 0 1rem; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+#kp-crm .gps-steps .field { margin-top: 0.375rem; max-width: 22.5rem; }
+#kp-crm .gps-link { display: block; margin-top: 0.375rem; padding: 0.375rem 0.5rem; border-radius: var(--radius-control); background: var(--bg); border: 1px solid var(--border-soft); overflow-wrap: anywhere; font-size: 0.75rem; }
+#kp-crm .gps-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.625rem 1rem; margin-bottom: 0.75rem; }
+#kp-crm .gps-row { display: grid; gap: 0.125rem; font-size: 0.8125rem; }
+#kp-crm .gps-row b { font-size: 0.9375rem; overflow-wrap: anywhere; }
 #kp-crm .gps-badge.gps-active { color: var(--positive); border-color: currentColor; }
 #kp-crm .gps-badge.gps-error, #kp-crm .gps-badge.gps-error_auth { color: var(--negative); border-color: currentColor; }
-#kp-crm .gps-units select { min-width: 180px; max-width: 100%; }
+#kp-crm .gps-units select { min-width: 11.25rem; max-width: 100%; }
 #kp-crm .tag-suggest { color: var(--positive); border-color: currentColor; }
 @media (max-width: 760px) {
     #kp-crm .gps-units select { min-width: 0; width: 100%; }
@@ -212,75 +212,75 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 }
 
 /* GPS — карта (етап 2c) */
-#kp-crm .gps-map-section { margin-bottom: 8px; }
+#kp-crm .gps-map-section { margin-bottom: 0.5rem; }
 #kp-crm .gps-map-section .page-head { align-items: center; }
-#kp-crm .gps-map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; align-items: stretch; }
+#kp-crm .gps-map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 0.75rem; align-items: stretch; }
 /* Карта — окремий контекст накладання: z-index панелей Leaflet (до 1000) лишаються всередині й не лізуть над списками фільтрів. */
-#kp-crm .gps-map { position: relative; z-index: 0; isolation: isolate; height: 520px; min-height: 320px; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; background: var(--bg); }
-#kp-crm .gps-map-list { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; display: grid; gap: 6px; align-content: start; }
-#kp-crm .gps-map-item { width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 8px 10px;
+#kp-crm .gps-map { position: relative; z-index: 0; isolation: isolate; height: 32.5rem; min-height: 20rem; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; background: var(--bg); }
+#kp-crm .gps-map-list { list-style: none; margin: 0; padding: 0; max-height: 32.5rem; overflow-y: auto; display: grid; gap: 0.375rem; align-content: start; }
+#kp-crm .gps-map-item { width: 100%; display: flex; gap: 0.625rem; align-items: flex-start; text-align: left; padding: 0.5rem 0.625rem;
     border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
 #kp-crm .gps-map-item:disabled { cursor: default; opacity: 0.75; }
 #kp-crm .gps-map-item:not(:disabled):hover { border-color: var(--accent); }
-#kp-crm .gps-map-main { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-#kp-crm .gps-map-item .dot { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--positive); }
+#kp-crm .gps-map-main { display: grid; gap: 0.125rem; min-width: 0; overflow-wrap: anywhere; }
+#kp-crm .gps-map-item .dot { flex: none; width: 0.625rem; height: 0.625rem; margin-top: 0.3125rem; border-radius: 50%; background: var(--positive); }
 #kp-crm .gps-map-item.is-nosignal .dot { background: var(--muted); }
-#kp-crm .gps-to-form { margin-left: 8px; }
+#kp-crm .gps-to-form { margin-left: 0.5rem; }
 /* Вибір на карті: групи, окремі юніти, тип. Кнопки — за розміром вмісту (повна ширина лише класом .btn-block). */
 /* Одна висота керування в рядку фільтрів: --gps-ctl-h. Випадні списки (Групи, Тип, результати пошуку) — над картою: --gps-pop-z вище за панелі Leaflet (до 1000);
    жоден предок списку не має overflow, що обрізає. */
-#kp-crm .gps-filter, #kp-crm .gps-tfilter { --gps-ctl-h: 34px; --gps-pop-z: 1100; overflow: visible; backdrop-filter: none; position: relative; z-index: var(--gps-pop-z); display: grid; gap: 8px; margin-bottom: 10px; padding: 10px 12px; }
+#kp-crm .gps-filter, #kp-crm .gps-tfilter { --gps-ctl-h: 2.125rem; --gps-pop-z: 1100; overflow: visible; backdrop-filter: none; position: relative; z-index: var(--gps-pop-z); display: grid; gap: 0.5rem; margin-bottom: 0.625rem; padding: 0.625rem 0.75rem; }
 #kp-crm .gps-tfilter[hidden] { display: none; }
 /* Сторінка GPS — власний контекст накладання (z-index: 0): списки з z-index 1100 не перекривають шапку й меню оболонки (z-index 35…60) і вікна. */
 #kp-crm .gps-page { position: relative; z-index: 0; isolation: isolate; }
 #kp-crm .gps-filter .btn, #kp-crm .gps-tfilter .btn, #kp-crm .gps-multi > summary, #kp-crm .gps-unit-search, #kp-crm .gps-tfilter select {
-    box-sizing: border-box; height: var(--gps-ctl-h); min-height: var(--gps-ctl-h); padding-top: 0; padding-bottom: 0; line-height: 1.2; font-size: 13px; }
+    box-sizing: border-box; height: var(--gps-ctl-h); min-height: var(--gps-ctl-h); padding-top: 0; padding-bottom: 0; line-height: 1.2; font-size: 0.8125rem; }
 #kp-crm .gps-filter .btn, #kp-crm .gps-tfilter .btn, #kp-crm .gps-multi > summary { display: inline-flex; align-items: center; justify-content: center; width: auto; white-space: nowrap; }
 #kp-crm .gps-tfilter select { width: auto; max-width: 100%; }
-#kp-crm .gps-tfilter .gps-unit-search { width: 260px; max-width: 100%; }
+#kp-crm .gps-tfilter .gps-unit-search { width: 16.25rem; max-width: 100%; }
 #kp-crm .gps-tcount { white-space: nowrap; }
-#kp-crm .gps-filter-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-#kp-crm .gps-filter-row .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#kp-crm .gps-filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+#kp-crm .gps-filter-row .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 #kp-crm .gps-multi { position: relative; }
 #kp-crm .gps-multi > summary { list-style: none; width: max-content; max-width: 100%; }
 #kp-crm .gps-multi > summary::-webkit-details-marker { display: none; }
-#kp-crm .gps-multi-list { position: absolute; z-index: var(--gps-pop-z, 1100); top: calc(100% + 4px); left: 0; display: grid; gap: 4px; min-width: 240px; max-width: min(360px, 90vw);
-    max-height: 260px; overflow-y: auto; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); box-shadow: 0 4px 14px var(--kp-marker-shadow); }
-#kp-crm .gps-multi-list .check { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; overflow-wrap: anywhere; }
-#kp-crm .gps-unit-pick { position: relative; width: 260px; max-width: 100%; }
+#kp-crm .gps-multi-list { position: absolute; z-index: var(--gps-pop-z, 1100); top: calc(100% + 0.25rem); left: 0; display: grid; gap: 0.25rem; min-width: 15rem; max-width: min(22.5rem, 90vw);
+    max-height: 16.25rem; overflow-y: auto; padding: 0.5rem 0.625rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); box-shadow: 0 4px 14px var(--kp-marker-shadow); }
+#kp-crm .gps-multi-list .check { display: flex; gap: 0.375rem; align-items: flex-start; font-size: 0.8125rem; overflow-wrap: anywhere; }
+#kp-crm .gps-unit-pick { position: relative; width: 16.25rem; max-width: 100%; }
 #kp-crm .gps-unit-search { width: 100%; }
-#kp-crm .gps-unit-results { position: absolute; z-index: var(--gps-pop-z, 1100); top: calc(100% + 2px); left: 0; right: 0; list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto;
+#kp-crm .gps-unit-results { position: absolute; z-index: var(--gps-pop-z, 1100); top: calc(100% + 0.125rem); left: 0; right: 0; list-style: none; margin: 0; padding: 0; max-height: 15rem; overflow-y: auto;
     border-radius: var(--radius-control); background: var(--surface); }
 #kp-crm .gps-unit-results:not(:empty) { border: 1px solid var(--border); box-shadow: 0 4px 14px var(--kp-marker-shadow); }
-#kp-crm .gps-unit-result { display: block; width: 100%; padding: 6px 10px; text-align: left; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+#kp-crm .gps-unit-result { display: block; width: 100%; padding: 0.375rem 0.625rem; text-align: left; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 0.8125rem; cursor: pointer; overflow-wrap: anywhere; }
 #kp-crm .gps-unit-result:hover:not(:disabled) { background: var(--bg); }
 #kp-crm .gps-unit-result:disabled { opacity: 0.5; cursor: default; }
-#kp-crm .gps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#kp-crm .gps-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 #kp-crm .gps-chips:empty { display: none; }
-#kp-crm .gps-chip { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
-#kp-crm .gps-chip-x { border: 0; background: transparent; color: inherit; font: inherit; line-height: 1; cursor: pointer; padding: 0 2px; }
+#kp-crm .gps-chip { display: inline-flex; gap: 0.375rem; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
+#kp-crm .gps-chip-x { border: 0; background: transparent; color: inherit; font: inherit; line-height: 1; cursor: pointer; padding: 0 0.125rem; }
 #kp-crm .gps-filter-hint { margin: 0; }
-#kp-crm .gps-sync { margin: 0 0 8px; color: var(--muted); overflow-wrap: anywhere; }
-#kp-crm .gps-provider .field { max-width: 320px; margin-bottom: 8px; }
-#kp-crm .gps-agro-form { max-width: 420px; margin-top: 12px; }
+#kp-crm .gps-sync { margin: 0 0 0.5rem; color: var(--muted); overflow-wrap: anywhere; }
+#kp-crm .gps-provider .field { max-width: 20rem; margin-bottom: 0.5rem; }
+#kp-crm .gps-agro-form { max-width: 26.25rem; margin-top: 0.75rem; }
 #kp-crm .kp-marker.is-unlinked { background: var(--kp-marker-off); }
-#kp-crm .kp-marker .kp-marker-order { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+#kp-crm .kp-marker .kp-marker-order { max-width: 13.75rem; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) {
     /* Телефон: списки розкриваються в потоці сторінки, без виходу за край екрана. */
-    #kp-crm .gps-filter-row { gap: 8px; }
+    #kp-crm .gps-filter-row { gap: 0.5rem; }
     #kp-crm .gps-unit-pick, #kp-crm .gps-tfilter .gps-unit-search { width: 100%; }
-    #kp-crm .gps-multi-list, #kp-crm .gps-unit-results { position: static; max-width: none; box-shadow: none; margin-top: 4px; }
+    #kp-crm .gps-multi-list, #kp-crm .gps-unit-results { position: static; max-width: none; box-shadow: none; margin-top: 0.25rem; }
 }
 /* Маркери (L.divIcon): мітка над точкою; тайли не інвертуємо в темній темі. */
 #kp-crm .kp-marker-wrap { background: none; border: 0; }
-#kp-crm .kp-marker { transform: translate(-50%, -100%); display: grid; gap: 1px; padding: 3px 7px; border-radius: 8px; white-space: nowrap;
-    font: 600 12px/1.2 var(--font-ui, sans-serif); color: var(--kp-on-strong); background: var(--kp-marker-bg); box-shadow: 0 1px 4px var(--kp-marker-shadow); border: 2px solid var(--kp-on-strong); }
-#kp-crm .kp-marker span { font-weight: 500; font-size: 11px; opacity: 0.95; }
+#kp-crm .kp-marker { transform: translate(-50%, -100%); display: grid; gap: 1px; padding: 0.1875rem 0.4375rem; border-radius: 0.5rem; white-space: nowrap;
+    font: 600 0.75rem/1.2 var(--font-ui, sans-serif); color: var(--kp-on-strong); background: var(--kp-marker-bg); box-shadow: 0 1px 4px var(--kp-marker-shadow); border: 2px solid var(--kp-on-strong); }
+#kp-crm .kp-marker span { font-weight: 500; font-size: 0.6875rem; opacity: 0.95; }
 #kp-crm .kp-marker.is-nosignal { background: var(--kp-marker-off); }
-#kp-crm .kp-popup { display: grid; gap: 3px; font-size: 13px; min-width: 200px; color: var(--kp-map-ink); }
+#kp-crm .kp-popup { display: grid; gap: 0.1875rem; font-size: 0.8125rem; min-width: 12.5rem; color: var(--kp-map-ink); }
 #kp-crm .kp-popup .muted { color: var(--kp-map-muted); }
 #kp-crm .kp-nosignal { color: var(--kp-map-warn); font-weight: 600; }
-#kp-crm .kp-popup-order { margin-top: 4px; }
+#kp-crm .kp-popup-order { margin-top: 0.25rem; }
 #kp-crm .leaflet-container { font: inherit; }
 @media (max-width: 767px) {
     #kp-crm .gps-map-wrap { grid-template-columns: 1fr; }
@@ -295,38 +295,38 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 
 /* Ремонти і склад (етап 3a). */
 .tc-studio-nav #kp-nav-repairs { white-space: nowrap; }
-#kp-crm .kpr-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 16px; border-bottom: 1px solid var(--border); }
-#kp-crm .kpr-tab { padding: 8px 14px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#kp-crm .kpr-tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; margin: 0 0 1rem; border-bottom: 1px solid var(--border); }
+#kp-crm .kpr-tab { padding: 0.5rem 0.875rem; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 #kp-crm .kpr-tab:hover { color: var(--text); }
 #kp-crm .kpr-tab.on { color: var(--text); border-bottom-color: var(--gold); }
-#kp-crm .kpr-panel:not(:empty) { margin-bottom: 16px; }
+#kp-crm .kpr-panel:not(:empty) { margin-bottom: 1rem; }
 #kp-crm .kpr-wide { grid-column: 1 / -1; }
-#kp-crm .kpr-lines { display: grid; gap: 8px; margin: 0 0 10px; }
-#kp-crm .kpr-line { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(180px, 2fr) 110px auto; gap: 8px; align-items: center;
-    padding: 8px; border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--bg); }
+#kp-crm .kpr-lines { display: grid; gap: 0.5rem; margin: 0 0 0.625rem; }
+#kp-crm .kpr-line { display: grid; grid-template-columns: minmax(8.75rem, 1fr) minmax(11.25rem, 2fr) 6.875rem auto; gap: 0.5rem; align-items: center;
+    padding: 0.5rem; border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--bg); }
 #kp-crm .kpr-line .hint { grid-column: 1 / -1; margin: 0; }
-#kp-crm .kpr-totals { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); padding: 10px 0; }
+#kp-crm .kpr-totals { display: flex; gap: 1.125rem; flex-wrap: wrap; font-family: var(--mono); padding: 0.625rem 0; }
 #kp-crm .kpr-totals b { font-size: 1.1em; }
-#kp-crm .kpr-sticky { position: sticky; bottom: 0; z-index: 3; padding: 10px 0; background: var(--surface); border-top: 1px solid var(--border-soft); }
-#kp-crm .kpr-errors { margin: 0; padding-left: 18px; }
-#kp-crm .kpr-works { max-width: 340px; white-space: pre-line; }
+#kp-crm .kpr-sticky { position: sticky; bottom: 0; z-index: 3; padding: 0.625rem 0; background: var(--surface); border-top: 1px solid var(--border-soft); }
+#kp-crm .kpr-errors { margin: 0; padding-left: 1.125rem; }
+#kp-crm .kpr-works { max-width: 21.25rem; white-space: pre-line; }
 #kp-crm .kpr-page td.mono, #kp-crm .kpr-page td b { white-space: nowrap; }
 #kp-crm .kpr-label { font-weight: 600; }
 #kp-crm .kpr-page input:not([type="number"]), #kp-crm .kpr-page textarea, #kp-crm .kpr-page select { text-align: left; }
 #kp-crm .kpr-page input[type="number"] { text-align: right; }
 #kp-crm .kpr-page .toolbar > .btn, #kp-crm .kpr-page .toolbar > .check { flex: 0 0 auto; width: auto; }
-#kp-crm .kpr-page .toolbar > select, #kp-crm .kpr-page .toolbar > input:not(.grow) { flex: 0 1 340px; width: auto; min-width: 0; }
-#kp-crm .kpr-page .toolbar > input[type="date"] { flex: 0 0 auto; width: 160px; }
+#kp-crm .kpr-page .toolbar > select, #kp-crm .kpr-page .toolbar > input:not(.grow) { flex: 0 1 21.25rem; width: auto; min-width: 0; }
+#kp-crm .kpr-page .toolbar > input[type="date"] { flex: 0 0 auto; width: 10rem; }
 #kp-crm .table tbody tr.kpr-error-row, #kp-crm .table tbody tr.kpr-error-row:hover { background: var(--negative-bg); }
 #kp-crm .kpr-error-row td { color: var(--negative-text); }
 #kp-crm .kpr-invite-sent { color: var(--positive); }
 #kp-crm .kpr-invite-expired, #kp-crm .kpr-invite-revoked { color: var(--warn); }
 /* ТО і вартість на км (етап 3b). Бейдж — у навігації сайту (поза #kp-crm), тому кольори явні. */
-.tc-studio-nav #kp-nav-repairs .kpr-nav-badge { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px;
-    font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; vertical-align: 1px; }
+.tc-studio-nav #kp-nav-repairs .kpr-nav-badge { display: inline-block; min-width: 1.125rem; margin-left: 0.375rem; padding: 0 0.3125rem; border-radius: 62.4375rem;
+    font-size: 0.6875rem; font-weight: 800; line-height: 1.125rem; text-align: center; vertical-align: 1px; }
 .tc-studio-nav #kp-nav-repairs .kpr-nav-badge-red { background: var(--kp-badge-red-bg); color: var(--kp-badge-red-ink); }
 .tc-studio-nav #kp-nav-repairs .kpr-nav-badge-yellow { background: var(--kp-badge-yellow-bg); color: var(--kp-badge-yellow-ink); }
-#kp-crm .kpr-st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); white-space: nowrap; }
+#kp-crm .kpr-st { display: inline-block; padding: 1px 0.5rem; border-radius: 62.4375rem; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border); white-space: nowrap; }
 #kp-crm .kpr-st-red { background: var(--negative-bg); color: var(--negative-text); border-color: var(--negative); }
 #kp-crm .kpr-st-yellow { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
 #kp-crm .kpr-st-ok { color: var(--positive); }
@@ -334,24 +334,24 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 #kp-crm .kpr-why { font-weight: 700; }
 #kp-crm .kpr-row-red td.kpr-why { color: var(--negative-text); }
 #kp-crm .kpr-row-yellow td.kpr-why { color: var(--warn); }
-#kp-crm .kpr-done-to { display: block; margin-top: 2px; }
-#kp-crm .kpr-to { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0; }
-#kp-crm .kpr-override { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#kp-crm .kpr-override input[type="number"] { width: 110px; }
+#kp-crm .kpr-done-to { display: block; margin-top: 0.125rem; }
+#kp-crm .kpr-to { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin: 0.25rem 0; }
+#kp-crm .kpr-override { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+#kp-crm .kpr-override input[type="number"] { width: 6.875rem; }
 #kp-crm .kpr-page tfoot td { font-weight: 700; border-top: 2px solid var(--border); }
 @media (max-width: 767px) {
-    #kp-crm .kpr-line { grid-template-columns: 1fr 100px; }
+    #kp-crm .kpr-line { grid-template-columns: 1fr 6.25rem; }
     #kp-crm .kpr-line > :first-child, #kp-crm .kpr-line select { grid-column: 1 / -1; }
     /* Таблиці — картками, без горизонтального скролу. */
     #kp-crm .kpr-cards { overflow-x: visible; border: 0; background: transparent; }
     #kp-crm .kpr-cards table, #kp-crm .kpr-cards tbody, #kp-crm .kpr-cards tr, #kp-crm .kpr-cards td { display: block; width: 100%; }
     #kp-crm .kpr-cards thead { display: none; }
-    #kp-crm .kpr-cards tr { margin: 0 0 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+    #kp-crm .kpr-cards tr { margin: 0 0 0.625rem; padding: 0.5rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
     #kp-crm .kpr-cards tr.kpr-error-row { background: var(--negative-bg); }
-    #kp-crm .kpr-cards td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); overflow-wrap: anywhere; }
+    #kp-crm .kpr-cards td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; padding: 0.3125rem 0; border-bottom: 1px solid var(--border-soft); overflow-wrap: anywhere; }
     #kp-crm .kpr-cards td > * { max-width: 100%; }
     #kp-crm .kpr-cards td:last-child { border-bottom: 0; }
-    #kp-crm .kpr-cards td::before { content: attr(data-label); flex: 0 0 38%; font-family: system-ui, sans-serif; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    #kp-crm .kpr-cards td::before { content: attr(data-label); flex: 0 0 38%; font-family: system-ui, sans-serif; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
     #kp-crm .kpr-cards td[data-label=""]::before { display: none; }
     #kp-crm .kpr-works { max-width: none; }
     #kp-crm .kpr-cards td .actions { flex: 1 1 100%; }
@@ -361,97 +361,97 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 }
 /* Документи (етап 4a): рахунки, акти, оплати, борги, реквізити. */
 .tc-studio-nav #kp-nav-docs { white-space: nowrap; }
-#kp-crm .kpd-st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); white-space: nowrap; vertical-align: 2px; }
+#kp-crm .kpd-st { display: inline-block; padding: 1px 0.5rem; border-radius: 62.4375rem; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border); white-space: nowrap; vertical-align: 0.125rem; }
 #kp-crm .kpd-st-issued { color: var(--text); background: var(--bg); }
 #kp-crm .kpd-st-partial { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
 #kp-crm .kpd-st-paid { color: var(--positive); border-color: var(--positive); }
 #kp-crm .kpd-st-overdue { color: var(--negative-text); background: var(--negative-bg); border-color: var(--negative); }
 #kp-crm .kpd-st-cancelled { color: var(--muted); text-decoration: line-through; }
 #kp-crm .kpd-center { justify-content: center; }
-#kp-crm .kpd-cancel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-#kp-crm .kpd-cancel input { min-width: 180px; }
-#kp-crm .kpd-form { display: grid; gap: 12px; }
-#kp-crm .kpd-form .form-section { margin: 12px 0 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-#kp-crm .kpd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
-#kp-crm .kpd-rate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px 16px; align-items: end; }
+#kp-crm .kpd-cancel { display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+#kp-crm .kpd-cancel input { min-width: 11.25rem; }
+#kp-crm .kpd-form { display: grid; gap: 0.75rem; }
+#kp-crm .kpd-form .form-section { margin: 0.75rem 0 0; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+#kp-crm .kpd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; }
+#kp-crm .kpd-rate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0.5rem 1rem; align-items: end; }
 #kp-crm .kpd-rate[hidden] { display: none; }
 #kp-crm .kpd-rate > .hint { grid-column: 1 / -1; }
-#kp-crm .kpd-vat-field { display: grid; gap: 6px; }
+#kp-crm .kpd-vat-field { display: grid; gap: 0.375rem; }
 #kp-crm .kpd-vat { margin-bottom: 0; }
-#kp-crm .kpd-lines { display: grid; gap: 6px; }
+#kp-crm .kpd-lines { display: grid; gap: 0.375rem; }
 #kp-crm .kpd-lines > .btn { justify-self: start; }
 /* Рядки рахунку / акта: таблиця (Найменування | Од. | К-сть | Ціна | Сума | смітничок), підказка про рейс — дрібним рядком під рядком. */
 #kp-crm .kpd-lines-wrap { overflow-x: auto; }
 #kp-crm .kpd-lines-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-#kp-crm .kpd-lines-table thead th { padding: 4px 6px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); text-align: left; white-space: nowrap; background: transparent; }
-#kp-crm .kpd-lines-table td { padding: 4px 6px; border-bottom: 0; vertical-align: middle; }
-#kp-crm .kpd-lines-table .kpd-c-unit { width: 84px; }
-#kp-crm .kpd-lines-table .kpd-c-num { width: 90px; text-align: right; }
-#kp-crm .kpd-lines-table .kpd-c-sum { width: 124px; text-align: right; }
-#kp-crm .kpd-lines-table .kpd-c-del { width: 44px; text-align: center; }
+#kp-crm .kpd-lines-table thead th { padding: 0.25rem 0.375rem; border-bottom: 1px solid var(--border); font-size: 0.75rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); text-align: left; white-space: nowrap; background: transparent; }
+#kp-crm .kpd-lines-table td { padding: 0.25rem 0.375rem; border-bottom: 0; vertical-align: middle; }
+#kp-crm .kpd-lines-table .kpd-c-unit { width: 5.25rem; }
+#kp-crm .kpd-lines-table .kpd-c-num { width: 5.625rem; text-align: right; }
+#kp-crm .kpd-lines-table .kpd-c-sum { width: 7.75rem; text-align: right; }
+#kp-crm .kpd-lines-table .kpd-c-del { width: 2.75rem; text-align: center; }
 #kp-crm .kpd-lines-table .kpd-c-num input { text-align: right; }
 #kp-crm .kpd-lines-table input { width: 100%; min-width: 0; }
 #kp-crm .kpd-amount { display: block; text-align: right; white-space: nowrap; }
-#kp-crm .kpd-line-hint td { padding: 0 6px 6px; }
-#kp-crm .kpd-link-hint { display: block; margin: 0; font-size: 11px; line-height: 1.3; color: var(--muted); }
-#kp-crm .btn.kpd-del { width: 30px; min-width: 30px; padding: 0; color: var(--muted); border-color: transparent; background: transparent; }
+#kp-crm .kpd-line-hint td { padding: 0 0.375rem 0.375rem; }
+#kp-crm .kpd-link-hint { display: block; margin: 0; font-size: 0.6875rem; line-height: 1.3; color: var(--muted); }
+#kp-crm .btn.kpd-del { width: 1.875rem; min-width: 1.875rem; padding: 0; color: var(--muted); border-color: transparent; background: transparent; }
 #kp-crm .btn.kpd-del:hover { color: var(--negative); border-color: var(--negative); background: var(--negative-bg); }
 #kp-crm .btn.kpd-del svg { display: block; }
 /* Підсумки окремими рядками праворуч: підпис — значення. */
-#kp-crm .kpd-totals { display: grid; justify-content: end; justify-items: stretch; gap: 2px; padding: 8px 0 4px; font-family: inherit; }
-#kp-crm .kpd-total-row { display: grid; grid-template-columns: minmax(80px, auto) minmax(110px, auto); column-gap: 16px; align-items: baseline; }
+#kp-crm .kpd-totals { display: grid; justify-content: end; justify-items: stretch; gap: 0.125rem; padding: 0.5rem 0 0.25rem; font-family: inherit; }
+#kp-crm .kpd-total-row { display: grid; grid-template-columns: minmax(5rem, auto) minmax(6.875rem, auto); column-gap: 1rem; align-items: baseline; }
 #kp-crm .kpd-total-label { color: var(--muted); text-align: right; }
 #kp-crm .kpd-total-value { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-#kp-crm .kpd-total-row.is-grand { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border); }
+#kp-crm .kpd-total-row.is-grand { margin-top: 0.125rem; padding-top: 0.25rem; border-top: 1px solid var(--border); }
 #kp-crm .kpd-total-row.is-grand .kpd-total-label { color: var(--text); font-weight: 700; }
 #kp-crm .kpd-total-row.is-grand .kpd-total-value { font-size: 1.1em; }
-#kp-crm .kpd-total-note { text-align: right; font-size: 11px; }
-#kp-crm .kpd-parties { margin: 0 0 14px; }
-#kp-crm .kpd-parties p { margin: 0 0 4px; }
-#kp-crm .kpd-party-title { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+#kp-crm .kpd-total-note { text-align: right; font-size: 0.6875rem; }
+#kp-crm .kpd-parties { margin: 0 0 0.875rem; }
+#kp-crm .kpd-parties p { margin: 0 0 0.25rem; }
+#kp-crm .kpd-party-title { margin: 0 0 0.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 #kp-crm .kpd-party-name { font-weight: 700; }
-#kp-crm .kpd-payments, #kp-crm .kpd-danger { margin-top: 16px; }
-#kp-crm .kpd-pay-form { display: grid; gap: 10px; margin-top: 12px; justify-items: start; }
+#kp-crm .kpd-payments, #kp-crm .kpd-danger { margin-top: 1rem; }
+#kp-crm .kpd-pay-form { display: grid; gap: 0.625rem; margin-top: 0.75rem; justify-items: start; }
 #kp-crm .kpd-pay-form .toolbar { margin: 0; width: 100%; }
-#kp-crm .kpd-asset-preview { display: flex; align-items: center; justify-content: center; min-height: 130px; margin: 0 0 8px; border: 1px dashed var(--border); border-radius: var(--radius-control); background: var(--kp-map-bg); }
-#kp-crm .kpd-asset-preview img { max-width: 100%; max-height: 120px; object-fit: contain; }
+#kp-crm .kpd-asset-preview { display: flex; align-items: center; justify-content: center; min-height: 8.125rem; margin: 0 0 0.5rem; border: 1px dashed var(--border); border-radius: var(--radius-control); background: var(--kp-map-bg); }
+#kp-crm .kpd-asset-preview img { max-width: 100%; max-height: 7.5rem; object-fit: contain; }
 #kp-crm .kpd-file { position: relative; overflow: hidden; }
 #kp-crm .kpd-file input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
 /* ТТН і авто (етап 4b) */
-#kp-crm .kpt-body { display: grid; gap: 12px; }
-#kp-crm .kpt-parties { gap: 12px; }
-#kp-crm .kpt-party { display: grid; gap: 8px; align-content: start; }
+#kp-crm .kpt-body { display: grid; gap: 0.75rem; }
+#kp-crm .kpt-parties { gap: 0.75rem; }
+#kp-crm .kpt-party { display: grid; gap: 0.5rem; align-content: start; }
 #kp-crm .kpt-party .kpd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 #kp-crm .kpt-choice { margin-bottom: 0; }
 #kp-crm .kpt-choice button:disabled { opacity: 0.45; cursor: not-allowed; }
 #kp-crm .field.kpt-missing input, #kp-crm .field.kpt-missing textarea { border-color: var(--warn); background: var(--warn-bg); }
 #kp-crm .field input[aria-invalid], #kp-crm .field textarea[aria-invalid] { border-color: var(--negative); }
-#kp-crm .kpt-lines { display: grid; gap: 8px; }
+#kp-crm .kpt-lines { display: grid; gap: 0.5rem; }
 #kp-crm .kpt-lines > .btn { justify-self: start; }
-#kp-crm .kpt-line { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--bg); }
-#kp-crm .kpt-line-main { display: grid; grid-template-columns: minmax(180px, 1fr) 60px 70px 90px 100px 110px 100px auto; gap: 6px; align-items: center; }
-#kp-crm .kpt-line-extra { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-#kp-crm .kpt-line-extra input[type="text"] { width: 170px; }
+#kp-crm .kpt-line { display: grid; gap: 0.375rem; padding: 0.5rem; border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--bg); }
+#kp-crm .kpt-line-main { display: grid; grid-template-columns: minmax(11.25rem, 1fr) 3.75rem 4.375rem 5.625rem 6.25rem 6.875rem 6.25rem auto; gap: 0.375rem; align-items: center; }
+#kp-crm .kpt-line-extra { display: flex; flex-wrap: wrap; gap: 0.375rem 0.75rem; align-items: center; }
+#kp-crm .kpt-line-extra input[type="text"] { width: 10.625rem; }
 #kp-crm .kpt-line input { min-width: 0; }
 #kp-crm .kpt-mass { justify-content: flex-start; }
-#kp-crm .kpt-op { display: grid; grid-template-columns: 120px repeat(3, minmax(70px, 1fr)) repeat(3, minmax(90px, 1fr)); gap: 6px; align-items: center; }
+#kp-crm .kpt-op { display: grid; grid-template-columns: 7.5rem repeat(3, minmax(4.375rem, 1fr)) repeat(3, minmax(5.625rem, 1fr)); gap: 0.375rem; align-items: center; }
 #kp-crm .kpt-op input { min-width: 0; }
-#kp-crm .kpt-copies { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
-#kp-crm .kpt-dl .kv { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border-soft); }
+#kp-crm .kpt-copies { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; }
+#kp-crm .kpt-dl .kv { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px solid var(--border-soft); }
 #kp-crm .kpt-dl dt { font-weight: 600; color: var(--muted); }
 #kp-crm .kpt-dl dd { margin: 0; }
 #kp-crm .kpt-total td { font-weight: 600; }
-#kp-crm .kpt-vehicles { display: grid; gap: 12px; }
-#kp-crm .kpt-vehicle { display: grid; gap: 10px; }
-#kp-crm .kpt-vehicle-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
-#kp-crm .kpt-vehicle-head .mono { text-transform: uppercase; font-size: 16px; }
-#kp-crm .kpt-docs-toggle { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+#kp-crm .kpt-vehicles { display: grid; gap: 0.75rem; }
+#kp-crm .kpt-vehicle { display: grid; gap: 0.625rem; }
+#kp-crm .kpt-vehicle-head { display: flex; flex-wrap: wrap; gap: 0.625rem; align-items: baseline; }
+#kp-crm .kpt-vehicle-head .mono { text-transform: uppercase; font-size: 1rem; }
+#kp-crm .kpt-docs-toggle { display: flex; width: 100%; align-items: center; gap: 0.5rem; padding: 0.5rem 0.625rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 #kp-crm .kpt-chevron { margin-left: auto; color: var(--muted); }
-#kp-crm .kpt-badge { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; text-align: center; border: 1px solid; }
+#kp-crm .kpt-badge { display: inline-block; min-width: 1.375rem; padding: 0 0.4375rem; border-radius: 62.4375rem; font-size: 0.75rem; font-weight: 700; text-align: center; border: 1px solid; }
 #kp-crm .kpt-badge.is-overdue { color: var(--negative-text); background: var(--negative-bg); border-color: var(--negative); }
 #kp-crm .kpt-badge.is-soon { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
-#kp-crm .kpt-docs { padding: 8px 10px 0; }
-#kp-crm .kpt-docs dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 16px; margin: 0; }
+#kp-crm .kpt-docs { padding: 0.5rem 0.625rem 0; }
+#kp-crm .kpt-docs dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); gap: 0.375rem 1rem; margin: 0; }
 #kp-crm .kpt-docs dd { margin: 0; }
 #kp-crm .kpt-doc-overdue dd { color: var(--negative-text); font-weight: 600; }
 #kp-crm .kpt-doc-soon dd { color: var(--warn); font-weight: 600; }
@@ -460,31 +460,31 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
     #kp-crm .kpt-line-main > .kp-hint-cell:first-child { grid-column: 1 / -1; }
     #kp-crm .kpt-op { grid-template-columns: 1fr 1fr 1fr; }
     #kp-crm .kpt-op > b { grid-column: 1 / -1; }
-    #kp-crm .kpt-dl .kv { grid-template-columns: 1fr; gap: 2px; }
+    #kp-crm .kpt-dl .kv { grid-template-columns: 1fr; gap: 0.125rem; }
     #kp-crm .kpt-line-extra input[type="text"] { width: 100%; }
 }
 @media (max-width: 767px) {
     #kp-crm .kpd-grid, #kp-crm .kpd-rate { grid-template-columns: 1fr; }
     #kp-crm .kpd-lines-table, #kp-crm .kpd-lines-table tbody { display: block; }
     #kp-crm .kpd-lines-table thead { display: none; }
-    #kp-crm .kpd-lines-table .kpd-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px; border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--bg); }
+    #kp-crm .kpd-lines-table .kpd-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.375rem; padding: 0.5rem; border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--bg); }
     #kp-crm .kpd-lines-table .kpd-row > td { display: block; width: auto; padding: 0; text-align: left; }
     #kp-crm .kpd-lines-table .kpd-row > .kpd-c-title { grid-column: 1 / -1; }
     #kp-crm .kpd-lines-table .kpd-row > .kpd-c-sum { align-self: center; text-align: right; }
     #kp-crm .kpd-lines-table .kpd-row > .kpd-c-del { text-align: right; }
-    #kp-crm .kpd-lines-table .kpd-line-hint { display: block; margin: -4px 0 6px; }
-    #kp-crm .kpd-lines-table .kpd-line-hint td { display: block; padding: 0 2px; }
+    #kp-crm .kpd-lines-table .kpd-line-hint { display: block; margin: -0.25rem 0 0.375rem; }
+    #kp-crm .kpd-lines-table .kpd-line-hint td { display: block; padding: 0 0.125rem; }
     #kp-crm .kpd-totals { justify-content: stretch; }
     /* Таблиці розділів із відступом 16px по краях (kpg-table): у картках вузького екрана відступ як в інших рядків */
-    #kp-crm .kpg-page .kpr-cards .kpg-table td:first-child, #kp-crm .kpg-page .kpr-cards .kpg-table td:last-child { padding-left: 12px !important; padding-right: 12px !important; }
+    #kp-crm .kpg-page .kpr-cards .kpg-table td:first-child, #kp-crm .kpg-page .kpr-cards .kpg-table td:last-child { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
 }
 
 /* Звіт план/факт: компактні дати в одну лінію, «Експорт CSV» — звичайна кнопка поруч із заголовком */
 #kp-crm .kp-report .page-head { align-items: center; }
 #kp-crm .kp-report .page-head > .btn { flex: 0 0 auto; width: auto; }
 #kp-crm .kp-report .toolbar { flex-wrap: wrap; }
-#kp-crm .kp-report .toolbar .dates { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-#kp-crm .kp-report .toolbar .dates input[type="date"] { flex: 0 0 auto; width: 160px; min-width: 0; }
+#kp-crm .kp-report .toolbar .dates { display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; }
+#kp-crm .kp-report .toolbar .dates input[type="date"] { flex: 0 0 auto; width: 10rem; min-width: 0; }
 #kp-crm .kp-report .toolbar .quick { margin-left: auto; }
 @media (max-width: 767px) {
     #kp-crm .kp-report .toolbar .dates { width: 100%; }
@@ -494,21 +494,21 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 
 /* ===== Ліве меню кабінету (макет design/kontrol-plus-cabinet-mockup.html): 11 пунктів, на ≤1024 — лише іконки ===== */
 /* Геометрія меню не залежить від JS: змінні мають значення за замовчуванням і на :root, і на body (див. п.5 PR). */
-:root { --kp-nav-w: 224px; --kp-gap: 24px; }
-body.kp-nav-on { --kp-nav-w: 224px; --kp-gap: 24px; }
+:root { --kp-nav-w: 14rem; --kp-gap: 1.5rem; }
+body.kp-nav-on { --kp-nav-w: 14rem; --kp-gap: 1.5rem; }
 #kp-side {
-    position: fixed; left: 0; top: var(--kp-nav-top, 64px); bottom: 0; width: var(--kp-nav-w, 224px); z-index: 35; box-sizing: border-box;
-    display: flex; flex-direction: column; padding: 12px 10px; overflow-y: auto; overflow-x: hidden;
+    position: fixed; left: 0; top: var(--kp-nav-top, 4rem); bottom: 0; width: var(--kp-nav-w, 14rem); z-index: 35; box-sizing: border-box;
+    display: flex; flex-direction: column; padding: 0.75rem 0.625rem; overflow-y: auto; overflow-x: hidden;
     background: var(--surface); border-right: 1px solid var(--border); color: var(--text);
 }
-#kp-side .kp-nav { display: flex; flex-direction: column; gap: 2px; }
+#kp-side .kp-nav { display: flex; flex-direction: column; gap: 0.125rem; }
 #kp-side .kp-nav button {
-    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 10px;
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 2.625rem; padding: 0 0.625rem;
     border: 0; border-radius: var(--radius-control); background: none; color: var(--muted); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
 }
 #kp-side .kp-nav button[hidden] { display: none; }
-#kp-side .kp-nav button .ic { flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
-#kp-side .kp-nav button .ic svg { display: block; width: 16px; height: 16px; }
+#kp-side .kp-nav button .ic { flex: none; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; }
+#kp-side .kp-nav button .ic svg { display: block; width: 1rem; height: 1rem; }
 #kp-side .kp-nav button .lb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #kp-side .kp-nav button:hover { background: var(--row-hover); color: var(--text); }
 #kp-side .kp-nav button.on { background: var(--accent); color: var(--on-accent); }
@@ -518,76 +518,76 @@ body.kp-nav-on { --kp-nav-w: 224px; --kp-gap: 24px; }
    Шапка сайту (всередині #main-app) розтягується назад на всю ширину від'ємними відступами. */
 /* Причина «53px замість 24px»: #main-app на сайті — .container (max-width 1480 + margin auto) і центрується на широких екранах, тож до padding додається поле
    (vw − 1480) / 2. З меню зліва центрування не потрібне: контент починається рівно через --kp-gap від меню. */
-body.kp-nav-on.layout-studio #main-app { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: calc(var(--kp-nav-w, 224px) + var(--kp-gap, 24px)) !important; padding-right: var(--kp-gap, 24px) !important; }
+body.kp-nav-on.layout-studio #main-app { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: calc(var(--kp-nav-w, 14rem) + var(--kp-gap, 1.5rem)) !important; padding-right: var(--kp-gap, 1.5rem) !important; }
 /* Саму секцію теж не центруємо: на широкому екрані обмеження ширини — лише справа. */
-body.kp-nav-on.layout-studio #main-app > #kp-crm { box-sizing: border-box; width: 100%; max-width: 1480px; margin: 0 !important; padding-left: 0; padding-right: 0; }
-body.kp-nav-on.layout-studio #sticky-top { margin-left: calc(-1 * (var(--kp-nav-w, 224px) + var(--kp-gap, 24px))) !important; margin-right: calc(-1 * var(--kp-gap, 24px)) !important; }
+body.kp-nav-on.layout-studio #main-app > #kp-crm { box-sizing: border-box; width: 100%; max-width: 92.5rem; margin: 0 !important; padding-left: 0; padding-right: 0; }
+body.kp-nav-on.layout-studio #sticky-top { margin-left: calc(-1 * (var(--kp-nav-w, 14rem) + var(--kp-gap, 1.5rem))) !important; margin-right: calc(-1 * var(--kp-gap, 1.5rem)) !important; }
 body.kp-nav-on #studio-nav-overview { display: none; }
 @media (max-width: 1024px) {
-    body.kp-nav-on { --kp-nav-w: 60px; }
-    #kp-side .kp-nav button { justify-content: center; padding: 0; width: 40px; margin-inline: auto; }
+    body.kp-nav-on { --kp-nav-w: 3.75rem; }
+    #kp-side .kp-nav button { justify-content: center; padding: 0; width: 2.5rem; margin-inline: auto; }
     #kp-side .kp-nav button .lb { display: none; }
-    #kp-side .kpr-nav-badge { position: absolute; margin: -22px 0 0 18px; }
+    #kp-side .kpr-nav-badge { position: absolute; margin: -1.375rem 0 0 1.125rem; }
 }
 /* Вузький екран: меню — горизонтальна смуга над вмістом */
 @media (max-width: 760px) {
     body.kp-nav-on { --kp-nav-w: 0px; }
-    #kp-side { position: static; width: auto; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    #kp-side { position: static; width: auto; padding: 0.375rem 0.5rem; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
     #kp-side .kp-nav { flex-direction: row; }
-    #kp-side .kp-nav button { flex: 0 0 auto; width: 44px; }
-    body.kp-nav-on.layout-studio #main-app { padding-left: 12px !important; padding-right: 12px !important; }
-    body.kp-nav-on.layout-studio #sticky-top { margin-left: -12px !important; margin-right: -12px !important; }
+    #kp-side .kp-nav button { flex: 0 0 auto; width: 2.75rem; }
+    body.kp-nav-on.layout-studio #main-app { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+    body.kp-nav-on.layout-studio #sticky-top { margin-left: -0.75rem !important; margin-right: -0.75rem !important; }
 }
 
 /* ===== Автопарк: фільтр за держномером і компактна таблиця ===== */
-#kp-crm .kpf-filter { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
-#kp-crm .kpf-filter label { font-size: 13px; font-weight: 600; color: var(--muted); }
-#kp-crm .kpf-field { position: relative; display: inline-flex; width: 180px; max-width: 100%; }
-#kp-crm .kpf-field input { width: 100%; padding-right: 30px; }
-#kp-crm .kpf-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+#kp-crm .kpf-filter { display: flex; align-items: center; gap: 0.625rem; margin: 0 0 0.75rem; }
+#kp-crm .kpf-filter label { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+#kp-crm .kpf-field { position: relative; display: inline-flex; width: 11.25rem; max-width: 100%; }
+#kp-crm .kpf-field input { width: 100%; padding-right: 1.875rem; }
+#kp-crm .kpf-clear { position: absolute; right: 0.25rem; top: 50%; transform: translateY(-50%); width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.125rem; line-height: 1; cursor: pointer; }
 #kp-crm .kpf-clear[hidden] { display: none; }
-#kp-crm .kpf-table td, #kp-crm .kpf-table th { padding: 7px 12px; }
-#kp-crm .kpf-none td { text-align: center; padding: 22px 12px; }
-#kp-crm .kpf-ttn { margin-top: 16px; }
-#kp-crm .kpf-ttn > summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+#kp-crm .kpf-table td, #kp-crm .kpf-table th { padding: 0.4375rem 0.75rem; }
+#kp-crm .kpf-none td { text-align: center; padding: 1.375rem 0.75rem; }
+#kp-crm .kpf-ttn { margin-top: 1rem; }
+#kp-crm .kpf-ttn > summary { cursor: pointer; font-weight: 700; padding: 0.625rem 0; }
 
 /* ===== Реквізити компанії: як у 1С — рядок «підпис 160px | поле», поле одразу за підписом, ширина за змістом ===== */
-#kp-crm .kpr-req .form { display: block; max-width: 640px; margin-inline: auto; padding: 18px; }
-#kp-crm .kpr-req .form .form-section { margin: 14px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
+#kp-crm .kpr-req .form { display: block; max-width: 40rem; margin-inline: auto; padding: 1.125rem; }
+#kp-crm .kpr-req .form .form-section { margin: 0.875rem 0 0.375rem; padding-bottom: 0.375rem; border-bottom: 1px solid var(--border-soft); }
 #kp-crm .kpr-req .form .form-section:first-child { margin-top: 0; }
-#kp-crm .kpr-req .form .field { display: grid; grid-template-columns: 160px auto; column-gap: 12px; row-gap: 2px; justify-content: start; align-items: center; margin: 0; padding: 4px 0; }
-#kp-crm .kpr-req .form .field > label { grid-column: 1; font-weight: 600; font-size: 13px; }
-#kp-crm .kpr-req .form .field > input, #kp-crm .kpr-req .form .field > select, #kp-crm .kpr-req .form .field > textarea { grid-column: 2; width: 240px; max-width: 100%; text-align: left; }
+#kp-crm .kpr-req .form .field { display: grid; grid-template-columns: 10rem auto; column-gap: 0.75rem; row-gap: 0.125rem; justify-content: start; align-items: center; margin: 0; padding: 0.25rem 0; }
+#kp-crm .kpr-req .form .field > label { grid-column: 1; font-weight: 600; font-size: 0.8125rem; }
+#kp-crm .kpr-req .form .field > input, #kp-crm .kpr-req .form .field > select, #kp-crm .kpr-req .form .field > textarea { grid-column: 2; width: 15rem; max-width: 100%; text-align: left; }
 #kp-crm .kpr-req .form .field > .hint { grid-column: 2; }
-#kp-crm .kpr-req .form .field-check { align-content: center; padding-bottom: 4px; }
+#kp-crm .kpr-req .form .field-check { align-content: center; padding-bottom: 0.25rem; }
 #kp-crm .kpr-req .form .field-check label { grid-column: 1 / -1; }
 #kp-crm .kpr-req .form .field > input#q-legal_name, #kp-crm .kpr-req .form .field > input#q-bank_name, #kp-crm .kpr-req .form .field > textarea#q-legal_address, #kp-crm .kpr-req .form .field > input#q-doc_place,
-#kp-crm .kpr-req .form .field > input#q-signer_name, #kp-crm .kpr-req .form .field > input#q-signer_position { width: 360px; }
-#kp-crm .kpr-req .form .field > input#q-iban { width: 300px; }
+#kp-crm .kpr-req .form .field > input#q-signer_name, #kp-crm .kpr-req .form .field > input#q-signer_position { width: 22.5rem; }
+#kp-crm .kpr-req .form .field > input#q-iban { width: 18.75rem; }
 #kp-crm .kpr-req .form .field > input#q-edrpou, #kp-crm .kpr-req .form .field > input#q-ipn, #kp-crm .kpr-req .form .field > input#q-vat_number,
-#kp-crm .kpr-req .form .field > input#q-invoice_prefix, #kp-crm .kpr-req .form .field > input#q-act_prefix, #kp-crm .kpr-req .form .field > input#q-ttn_prefix { width: 140px; }
-#kp-crm .kpr-req .form .field > select { width: 100px; }
-#kp-crm .kpr-req .form .field > select#q-default_vat_mode { width: 240px; }
-#kp-crm .kpr-req .form > div[aria-live] { margin-top: 8px; }
-#kp-crm .kpr-req .form .actions { justify-content: flex-end; margin-top: 14px; }
+#kp-crm .kpr-req .form .field > input#q-invoice_prefix, #kp-crm .kpr-req .form .field > input#q-act_prefix, #kp-crm .kpr-req .form .field > input#q-ttn_prefix { width: 8.75rem; }
+#kp-crm .kpr-req .form .field > select { width: 6.25rem; }
+#kp-crm .kpr-req .form .field > select#q-default_vat_mode { width: 15rem; }
+#kp-crm .kpr-req .form > div[aria-live] { margin-top: 0.5rem; }
+#kp-crm .kpr-req .form .actions { justify-content: flex-end; margin-top: 0.875rem; }
 @media (max-width: 560px) {
     #kp-crm .kpr-req .form .field { grid-template-columns: minmax(0, 1fr); }
     #kp-crm .kpr-req .form .field > label, #kp-crm .kpr-req .form .field > input, #kp-crm .kpr-req .form .field > select, #kp-crm .kpr-req .form .field > textarea, #kp-crm .kpr-req .form .field > .hint { grid-column: 1; }
 }
 
 /* ===== Статистика ===== */
-#kp-crm .kps-period { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-#kp-crm .kps-period input { width: 150px; }
-#kp-crm .kps-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; margin: 14px 0; }
-#kp-crm .kps-tile { padding: 14px 16px; display: grid; gap: 4px; }
+#kp-crm .kps-period { display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; }
+#kp-crm .kps-period input { width: 9.375rem; }
+#kp-crm .kps-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.625rem), 1fr)); gap: 0.75rem; margin: 0.875rem 0; }
+#kp-crm .kps-tile { padding: 0.875rem 1rem; display: grid; gap: 0.25rem; }
 #kp-crm .kps-tile small { color: var(--muted); font-weight: 600; }
-#kp-crm .kps-tile b { font-size: clamp(18px, 1vw + 12px, 24px); }
-#kp-crm .kps-card { padding-bottom: 14px; margin-bottom: 12px; }
-#kp-crm .kps-card h3 { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
-#kp-crm .kps-chart { padding: 10px 18px 0; }
+#kp-crm .kps-tile b { font-size: clamp(1.125rem, 1vw + 0.75rem, 1.5rem); }
+#kp-crm .kps-card { padding-bottom: 0.875rem; margin-bottom: 0.75rem; }
+#kp-crm .kps-card h3 { margin: 0; padding: 0.875rem 1.125rem; border-bottom: 1px solid var(--border-soft); font-size: 0.9375rem; }
+#kp-crm .kps-chart { padding: 0.625rem 1.125rem 0; }
 #kp-crm .kps-chart svg { display: block; width: 100%; height: auto; }
-#kp-crm .kps-card > p { padding: 0 18px; margin: 6px 0 0; }
-#kp-crm .kps-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: baseline; }
+#kp-crm .kps-card > p { padding: 0 1.125rem; margin: 0.375rem 0 0; }
+#kp-crm .kps-dot { display: inline-block; width: 0.5625rem; height: 0.5625rem; border-radius: 50%; vertical-align: baseline; }
 #kp-crm .kps-gold { background: var(--gold); }
 #kp-crm .kps-green { background: var(--positive); }
 
@@ -599,18 +599,18 @@ body.kp-nav-on #studio-nav-calc, body.kp-nav-on #studio-nav-overview, body.kp-na
     body.kp-nav-on .tc-nav-panel { min-width: 0; flex: 1 1 auto; }
     body.kp-nav-on .tc-meta { min-width: 0; overflow: hidden; }
 }
-.kp-calc-tabs { display: none; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--border); }
+.kp-calc-tabs { display: none; gap: 0.25rem; margin: 0 0 0.75rem; border-bottom: 1px solid var(--border); }
 body.kp-nav-on[data-studio-view="calc"]:not([data-kp-view]) .kp-calc-tabs, body.kp-nav-on[data-studio-view="history"]:not([data-kp-view]) .kp-calc-tabs, body.kp-nav-on[data-studio-view="registry"]:not([data-kp-view]) .kp-calc-tabs { display: flex; }
-.kp-calc-tabs button { border: 0; background: none; padding: 10px 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.kp-calc-tabs button { border: 0; background: none; padding: 0.625rem 0.875rem; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
 .kp-calc-tabs button.on { color: var(--text); border-color: var(--gold); }
 
 /* Реквізити: «Зберегти» звичайної ширини справа внизу, «Підпис і печатка» — група всередині картки */
 #kp-crm .kpr-req .form .actions .btn { width: auto; flex: 0 0 auto; }
-#kp-crm .kpr-req .kpr-assets { margin-top: 6px; }
-#kp-crm .kpr-req .kpr-asset { display: grid; grid-template-columns: 160px auto; column-gap: 12px; justify-content: start; align-items: start; padding: 6px 0; }
-#kp-crm .kpr-req .kpr-asset > label { font-weight: 600; font-size: 13px; padding-top: 6px; }
-#kp-crm .kpr-req .kpr-asset-body { grid-column: 2; display: grid; gap: 6px; width: 240px; max-width: 100%; }
-#kp-crm .kpr-req .kpr-asset .kpd-asset-preview { min-height: 90px; margin: 0; }
+#kp-crm .kpr-req .kpr-assets { margin-top: 0.375rem; }
+#kp-crm .kpr-req .kpr-asset { display: grid; grid-template-columns: 10rem auto; column-gap: 0.75rem; justify-content: start; align-items: start; padding: 0.375rem 0; }
+#kp-crm .kpr-req .kpr-asset > label { font-weight: 600; font-size: 0.8125rem; padding-top: 0.375rem; }
+#kp-crm .kpr-req .kpr-asset-body { grid-column: 2; display: grid; gap: 0.375rem; width: 15rem; max-width: 100%; }
+#kp-crm .kpr-req .kpr-asset .kpd-asset-preview { min-height: 5.625rem; margin: 0; }
 #kp-crm .kpr-req .kpr-asset .hint { margin: 0; }
 @media (max-width: 560px) {
     #kp-crm .kpr-req .kpr-asset { grid-template-columns: minmax(0, 1fr); }
@@ -618,56 +618,56 @@ body.kp-nav-on[data-studio-view="calc"]:not([data-kp-view]) .kp-calc-tabs, body.
 }
 
 /* Документи: компактні фільтри (підпис зліва, поле за змістом) */
-#kp-crm .kpd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-#kp-crm .kpd-f { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
-#kp-crm .kpd-f input { width: 150px; flex: 0 0 auto; }
-#kp-crm .kpd-f select { width: auto; max-width: 200px; flex: 0 0 auto; }
+#kp-crm .kpd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.125rem; }
+#kp-crm .kpd-f { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+#kp-crm .kpd-f input { width: 9.375rem; flex: 0 0 auto; }
+#kp-crm .kpd-f select { width: auto; max-width: 12.5rem; flex: 0 0 auto; }
 #kp-crm .kpd-filters > .kpd-f { flex: 0 0 auto; }
 
 /* Статистика: значення KPI не переносяться */
-#kp-crm .kps-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
-#kp-crm .kps-tile b { white-space: nowrap; font-size: clamp(15px, 0.9vw + 8px, 22px); }
+#kp-crm .kps-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.375rem), 1fr)); }
+#kp-crm .kps-tile b { white-space: nowrap; font-size: clamp(0.9375rem, 0.9vw + 0.5rem, 1.375rem); }
 #kp-crm .kps-tile small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Статуси актів і мітка «Акт» у списку документів */
 #kp-crm .kpd-st-created { color: var(--text); background: var(--bg); }
 #kp-crm .kpd-st-signed { color: var(--positive); border-color: var(--positive); }
-#kp-crm .kpd-kind-act { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--info-bg); color: var(--text); border: 1px solid var(--border-soft); }
+#kp-crm .kpd-kind-act { display: inline-block; padding: 1px 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 700; background: var(--info-bg); color: var(--text); border: 1px solid var(--border-soft); }
 
 /* Статистика: графік фіксованої висоти, легенда */
-#kp-crm .kps-chart { padding: 8px 18px 0; min-height: 248px; }
-#kp-crm .kps-chart svg { display: block; max-width: 100%; height: 240px; }
-#kp-crm .kps-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 13px; }
+#kp-crm .kps-chart { padding: 0.5rem 1.125rem 0; min-height: 15.5rem; }
+#kp-crm .kps-chart svg { display: block; max-width: 100%; height: 15rem; }
+#kp-crm .kps-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; align-items: center; font-size: 0.8125rem; }
 #kp-crm .kps-legend i { font-style: normal; }
 
 /* Автопарк / Водії — спільний шаблон: пошук + «Додати», список лише для читання, картка в стилі 1С (п.8–10 пачки 28.10) */
 #kp-crm .kpg-bar { flex-wrap: wrap; }
 /* Сайтовий .btn — flex: 1 + min-width 150px, тож у рядку пошуку кнопка розтягувалась: розмір за вмістом, поруч із пошуком. */
 #kp-crm .kpg-bar { justify-content: flex-start; }
-#kp-crm .kpg-bar .kpf-field { width: 260px; flex: 0 0 auto; }
+#kp-crm .kpg-bar .kpf-field { width: 16.25rem; flex: 0 0 auto; }
 #kp-crm .kpg-bar .btn { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; }
 #kp-crm .kpg-page .table-wrap { padding: 0; }
-#kp-crm .kpg-page .table-wrap .kpg-table th:first-child, #kp-crm .kpg-page .table-wrap .kpg-table td:first-child { padding-left: 16px !important; }
-#kp-crm .kpg-page .table-wrap .kpg-table th:last-child, #kp-crm .kpg-page .table-wrap .kpg-table td:last-child { padding-right: 16px !important; }
+#kp-crm .kpg-page .table-wrap .kpg-table th:first-child, #kp-crm .kpg-page .table-wrap .kpg-table td:first-child { padding-left: 1rem !important; }
+#kp-crm .kpg-page .table-wrap .kpg-table th:last-child, #kp-crm .kpg-page .table-wrap .kpg-table td:last-child { padding-right: 1rem !important; }
 #kp-crm .kpg-row { cursor: pointer; }
 #kp-crm .kpg-row:hover td, #kp-crm .kpg-row:focus-visible td { background: color-mix(in srgb, var(--gold) 10%, transparent); }
 #kp-crm .kpg-row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 #kp-crm .kpg-row.is-archived td { color: var(--muted); }
 #kp-crm .kpg-card[hidden], #kp-crm .kpg-list[hidden] { display: none; }
-#kp-crm .kpc { max-width: 760px; padding: 16px 20px; }
-#kp-crm .kpc-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
-#kp-crm .kpc-head h2 { margin: 0; font-size: 18px; }
-#kp-crm .kpc-section { margin: 14px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-#kp-crm .kpc-row { display: grid; grid-template-columns: 200px auto; align-items: center; column-gap: 12px; row-gap: 2px; margin: 0 0 8px; }
-#kp-crm .kpc-row label { font-size: 13px; color: var(--muted); }
+#kp-crm .kpc { max-width: 47.5rem; padding: 1rem 1.25rem; }
+#kp-crm .kpc-head { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.75rem; }
+#kp-crm .kpc-head h2 { margin: 0; font-size: 1.125rem; }
+#kp-crm .kpc-section { margin: 0.875rem 0 0.25rem; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#kp-crm .kpc-row { display: grid; grid-template-columns: 12.5rem auto; align-items: center; column-gap: 0.75rem; row-gap: 0.125rem; margin: 0 0 0.5rem; }
+#kp-crm .kpc-row label { font-size: 0.8125rem; color: var(--muted); }
 #kp-crm .kpc-row .hint { grid-column: 2; min-height: 0; }
-#kp-crm .kpc-box { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
-#kp-crm .kpc-box input, #kp-crm .kpc-box select { width: 100%; padding: 5px 8px; }
-#kp-crm .kpc-w-s { width: 110px; } #kp-crm .kpc-w-m { width: 150px; } #kp-crm .kpc-w-ph { width: 170px; }
-#kp-crm .kpc-w-l { width: 220px; } #kp-crm .kpc-w-xl { width: 300px; } #kp-crm .kpc-w-xxl { width: 360px; }
-#kp-crm .kpc-box.kpc-w-s input { width: 70px; }
-#kp-crm .kpc-suffix { font-style: normal; color: var(--muted); font-size: 13px; }
-#kp-crm .kpc-actions { margin-top: 14px; display: flex; gap: 8px; }
+#kp-crm .kpc-box { display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; }
+#kp-crm .kpc-box input, #kp-crm .kpc-box select { width: 100%; padding: 0.3125rem 0.5rem; }
+#kp-crm .kpc-w-s { width: 6.875rem; } #kp-crm .kpc-w-m { width: 9.375rem; } #kp-crm .kpc-w-ph { width: 10.625rem; }
+#kp-crm .kpc-w-l { width: 13.75rem; } #kp-crm .kpc-w-xl { width: 18.75rem; } #kp-crm .kpc-w-xxl { width: 22.5rem; }
+#kp-crm .kpc-box.kpc-w-s input { width: 4.375rem; }
+#kp-crm .kpc-suffix { font-style: normal; color: var(--muted); font-size: 0.8125rem; }
+#kp-crm .kpc-actions { margin-top: 0.875rem; display: flex; gap: 0.5rem; }
 /* Кнопки картки — за розміром тексту (сайтовий .btn розтягується: flex 1 + min-width). */
 #kp-crm .kpc-head > .btn, #kp-crm .kpc-actions > .btn { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; }
 @media (max-width: 760px) {
@@ -678,33 +678,33 @@ body.kp-nav-on[data-studio-view="calc"]:not([data-kp-view]) .kp-calc-tabs, body.
 }
 
 /* Подорожній лист (картка, форма, список) — компактний стиль 1С, як картки реєстру */
-#kp-crm .kpd-kind-ts { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--info-bg); color: var(--text); border: 1px solid var(--border-soft); }
+#kp-crm .kpd-kind-ts { display: inline-block; padding: 1px 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 700; background: var(--info-bg); color: var(--text); border: 1px solid var(--border-soft); }
 #kp-crm .kpd-st-closed { color: var(--positive); border-color: var(--positive); }
-#kp-crm .kpts-section { margin: 0 0 8px; }
-#kp-crm .kpts-pick { margin: 0 0 6px; }
-#kp-crm .kpts-changed { font-size: 12px; color: var(--warn); font-weight: 700; white-space: nowrap; }
-#kp-crm .kpts-reset { margin-left: 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; font-size: 12px; padding: 0 6px; min-height: 22px; }
+#kp-crm .kpts-section { margin: 0 0 0.5rem; }
+#kp-crm .kpts-pick { margin: 0 0 0.375rem; }
+#kp-crm .kpts-changed { font-size: 0.75rem; color: var(--warn); font-weight: 700; white-space: nowrap; }
+#kp-crm .kpts-reset { margin-left: 0.25rem; border: 1px solid var(--border); border-radius: 0.375rem; background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.75rem; padding: 0 0.375rem; min-height: 1.375rem; }
 #kp-crm .kpts-reset:hover { border-color: var(--accent); }
-#kp-crm .kpts-related { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
-#kp-crm .kpc-view { max-width: 760px; margin: 0 0 10px; padding: 12px 20px; }
-#kp-crm .kpc-view .kpt-dl .kv { display: grid; grid-template-columns: 220px 1fr; gap: 12px; padding: 3px 0; }
+#kp-crm .kpts-related { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.25rem; }
+#kp-crm .kpc-view { max-width: 47.5rem; margin: 0 0 0.625rem; padding: 0.75rem 1.25rem; }
+#kp-crm .kpc-view .kpt-dl .kv { display: grid; grid-template-columns: 13.75rem 1fr; gap: 0.75rem; padding: 0.1875rem 0; }
 #kp-crm .kpc-box input[type="date"], #kp-crm .kpc-box input[type="datetime-local"] { width: 100%; }
 @media (max-width: 760px) {
   #kp-crm .kpc-view .kpt-dl .kv { grid-template-columns: 1fr; gap: 0; }
 }
 
 /* ===== Надсилання документів на пошту (форма в картці документа і контрагента): підпис зліва, вузьке поле, кнопки за розміром тексту ===== */
-#kp-crm .kpd-email { max-width: 640px; margin: 0 0 14px; padding: 14px 18px; }
+#kp-crm .kpd-email { max-width: 40rem; margin: 0 0 0.875rem; padding: 0.875rem 1.125rem; }
 #kp-crm .kpd-email[hidden] { display: none; }
 #kp-crm .kpd-email .form { display: block; }
-#kp-crm .kpd-email .field { display: grid; grid-template-columns: 160px auto; column-gap: 12px; row-gap: 2px; justify-content: start; align-items: start; margin: 0; padding: 4px 0; }
-#kp-crm .kpd-email .field > label { grid-column: 1; font-weight: 600; font-size: 13px; padding-top: 6px; }
-#kp-crm .kpd-email .field > input, #kp-crm .kpd-email .field > textarea { grid-column: 2; width: 360px; max-width: 100%; text-align: left; }
-#kp-crm .kpd-email .kpd-email-docs { grid-column: 2; display: flex; flex-direction: column; gap: 4px; }
-#kp-crm .kpd-email .kpd-email-pick { display: flex; align-items: center; gap: 6px; font-weight: 400; padding-top: 0; }
+#kp-crm .kpd-email .field { display: grid; grid-template-columns: 10rem auto; column-gap: 0.75rem; row-gap: 0.125rem; justify-content: start; align-items: start; margin: 0; padding: 0.25rem 0; }
+#kp-crm .kpd-email .field > label { grid-column: 1; font-weight: 600; font-size: 0.8125rem; padding-top: 0.375rem; }
+#kp-crm .kpd-email .field > input, #kp-crm .kpd-email .field > textarea { grid-column: 2; width: 22.5rem; max-width: 100%; text-align: left; }
+#kp-crm .kpd-email .kpd-email-docs { grid-column: 2; display: flex; flex-direction: column; gap: 0.25rem; }
+#kp-crm .kpd-email .kpd-email-pick { display: flex; align-items: center; gap: 0.375rem; font-weight: 400; padding-top: 0; }
 #kp-crm .kpd-email .kpd-email-pick input { width: auto; }
-#kp-crm .kpd-email .actions { justify-content: flex-start; margin-top: 10px; }
-#kp-crm .kpd-email-log { max-width: 760px; }
+#kp-crm .kpd-email .actions { justify-content: flex-start; margin-top: 0.625rem; }
+#kp-crm .kpd-email-log { max-width: 47.5rem; }
 @media (max-width: 560px) {
     #kp-crm .kpd-email .field { grid-template-columns: minmax(0, 1fr); }
     #kp-crm .kpd-email .field > label, #kp-crm .kpd-email .field > input, #kp-crm .kpd-email .field > textarea, #kp-crm .kpd-email .kpd-email-docs { grid-column: 1; }
@@ -713,33 +713,33 @@ body.kp-nav-on[data-studio-view="calc"]:not([data-kp-view]) .kp-calc-tabs, body.
 
 /* ===== Договори контрагента: той самий компактний вигляд, що й форма пошти; кнопки за розміром тексту =====
    Префікс kpk-, бо kpc-row / kpc-head вже зайняті сторінкою «Реквізити» (сітка 200px + auto) — вони ламали картку договору. */
-#kp-crm .kpk-contracts { margin-top: 18px; }
-#kp-crm .kpk-row { margin-bottom: 10px; padding: 12px 16px; }
-#kp-crm .kpk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#kp-crm .kpk-form { max-width: 640px; margin: 0 0 12px; padding: 14px 18px; }
+#kp-crm .kpk-contracts { margin-top: 1.125rem; }
+#kp-crm .kpk-row { margin-bottom: 0.625rem; padding: 0.75rem 1rem; }
+#kp-crm .kpk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+#kp-crm .kpk-form { max-width: 40rem; margin: 0 0 0.75rem; padding: 0.875rem 1.125rem; }
 #kp-crm .kpk-form .form { display: block; }
-#kp-crm .kpk-form .field { display: grid; grid-template-columns: 160px auto; column-gap: 12px; justify-content: start; align-items: center; margin: 0; padding: 4px 0; }
-#kp-crm .kpk-form .field > label { grid-column: 1; font-weight: 600; font-size: 13px; }
-#kp-crm .kpk-form .field > input { grid-column: 2; width: 360px; max-width: 100%; text-align: left; }
-#kp-crm .kpk-form .field > input[type="date"] { width: 160px; }
-#kp-crm .kpk-form .actions { justify-content: flex-start; margin-top: 10px; }
-#kp-crm .kpk-kep { max-width: 640px; margin: 8px 0 0; padding: 12px 16px; }
+#kp-crm .kpk-form .field { display: grid; grid-template-columns: 10rem auto; column-gap: 0.75rem; justify-content: start; align-items: center; margin: 0; padding: 0.25rem 0; }
+#kp-crm .kpk-form .field > label { grid-column: 1; font-weight: 600; font-size: 0.8125rem; }
+#kp-crm .kpk-form .field > input { grid-column: 2; width: 22.5rem; max-width: 100%; text-align: left; }
+#kp-crm .kpk-form .field > input[type="date"] { width: 10rem; }
+#kp-crm .kpk-form .actions { justify-content: flex-start; margin-top: 0.625rem; }
+#kp-crm .kpk-kep { max-width: 40rem; margin: 0.5rem 0 0; padding: 0.75rem 1rem; }
 #kp-crm .kpk-kep[hidden] { display: none; }
 @media (max-width: 560px) {
     #kp-crm .kpk-form .field { grid-template-columns: minmax(0, 1fr); }
     #kp-crm .kpk-form .field > label, #kp-crm .kpk-form .field > input { grid-column: 1; }
     #kp-crm .kpk-form .field > input { width: 100%; }
-    #kp-crm .kpk-form .field > input[type="date"] { width: 160px; }
+    #kp-crm .kpk-form .field > input[type="date"] { width: 10rem; }
 }
 #kp-crm .kpk-contracts, #kp-crm .kpk-row { min-width: 0; max-width: 100%; }
 #kp-crm .kpk-row { overflow-wrap: anywhere; }
-#kp-crm .kpk-row .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-start; margin-top: 8px; }
+#kp-crm .kpk-row .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-start; margin-top: 0.5rem; }
 #kp-crm .kpk-row .actions > .btn, #kp-crm .kpk-row .actions > button, #kp-crm .kpk-form .actions > .btn { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; white-space: normal; }
 #kp-crm .kpk-row .kpd-email, #kp-crm .kpk-row .kpk-kep { max-width: 100%; }
 /* «Документи і борг» у картці контрагента: таблиця скролиться вбік, нічого не обрізається (390 px) */
 #kp-crm .kpk-docs { min-width: 0; max-width: 100%; }
 #kp-crm .kpk-docs .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-#kp-crm .kpk-docs .table { min-width: 520px; }
+#kp-crm .kpk-docs .table { min-width: 32.5rem; }
 #kp-crm .kpk-docs .table th, #kp-crm .kpk-docs .table td { white-space: nowrap; }
 #kp-crm .kpk-docs .table td.text { white-space: nowrap; }
 
@@ -752,16 +752,16 @@ body.kp-nav-on #main-app { min-width: 0; }
 #kp-crm .stats { flex-wrap: wrap; }
 
 /* ===== Документи: «На основі заявки» і компактні вкладки (кнопки за розміром тексту) ===== */
-#kp-crm .kpd-req { margin: 0 0 8px; max-width: 100%; }
+#kp-crm .kpd-req { margin: 0 0 0.5rem; max-width: 100%; }
 #kp-crm .kpd-req .kpd-f { flex-wrap: wrap; max-width: 100%; }
-#kp-crm .kpd-req .kpd-f input { width: 150px; max-width: 100%; }
-#kp-crm .kpd-req .kpd-req-select { width: auto; max-width: min(100%, 460px); min-width: 0; flex: 0 1 auto; }
-#kp-crm .kpd-req-compact { display: inline-block; margin: 0 0 0 8px; }
-#kp-crm .kpd-req-docs .notice { margin: 8px 0 0; max-width: 100%; }
-#kp-crm .kpd-req-docs .notice p { margin: 4px 0; }
+#kp-crm .kpd-req .kpd-f input { width: 9.375rem; max-width: 100%; }
+#kp-crm .kpd-req .kpd-req-select { width: auto; max-width: min(100%, 28.75rem); min-width: 0; flex: 0 1 auto; }
+#kp-crm .kpd-req-compact { display: inline-block; margin: 0 0 0 0.5rem; }
+#kp-crm .kpd-req-docs .notice { margin: 0.5rem 0 0; max-width: 100%; }
+#kp-crm .kpd-req-docs .notice p { margin: 0.25rem 0; }
 @media (max-width: 560px) {
-    #kp-crm .kpr-tab { padding: 6px 10px; }
-    #kp-crm .kpd-req-compact { display: block; margin: 8px 0 0; }
+    #kp-crm .kpr-tab { padding: 0.375rem 0.625rem; }
+    #kp-crm .kpd-req-compact { display: block; margin: 0.5rem 0 0; }
 }
 
 /* ===== Документи: усі кнопки за розміром тексту, повна ширина лише через .btn-block ===== */
@@ -770,21 +770,21 @@ body.kp-nav-on #main-app { min-width: 0; }
 #kp-crm .kpd-page .kpt-docs-toggle { width: auto; max-width: 100%; }
 /* ТТН: кнопки всередині grid-контейнерів не розтягуються на клітинку: «Заповнити…» за текстом, «✕» — компактний квадрат. */
 #kp-crm .kpd-page .kpt-fill { justify-self: start; align-self: start; width: auto; min-width: 0; flex: 0 0 auto; }
-#kp-crm .kpd-page .btn.kpt-line-del:not(.btn-block) { justify-self: start; align-self: center; min-width: 30px; width: 30px; padding: 0; flex: 0 0 auto; }
+#kp-crm .kpd-page .btn.kpt-line-del:not(.btn-block) { justify-self: start; align-self: center; min-width: 1.875rem; width: 1.875rem; padding: 0; flex: 0 0 auto; }
 /* Заявка без клієнта: блок вибору клієнта перед формою документа. Кнопки за вмістом. */
-#kp-crm .kpd-link-client { display: grid; gap: 10px; max-width: 560px; }
+#kp-crm .kpd-link-client { display: grid; gap: 0.625rem; max-width: 35rem; }
 #kp-crm .kpd-link-client select { width: 100%; max-width: 100%; min-width: 0; }
-#kp-crm .kpd-link-client .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#kp-crm .kpd-link-client .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 #kp-crm .kpd-page .kpd-link-client .actions > .btn:not(.btn-block) { justify-self: start; flex: 0 0 auto; width: auto; min-width: 0; }
 /* Подорожній лист, зворотний бік: редактор етапів (таблиця; на телефоні — картки через .kpr-cards) і відмітки. */
 #kp-crm .kpts-table input { width: 100%; min-width: 0; }
 #kp-crm .kpts-table td.kpts-no { font-weight: 700; }
-#kp-crm .kpts-pair { display: flex; flex-direction: column; gap: 4px; }
-#kp-crm .kpts-pair label { display: flex; align-items: center; gap: 6px; }
-#kp-crm .kpts-sub { flex: 0 0 62px; font-size: 11px; color: var(--muted); }
-#kp-crm .kpts-rowctl { flex-wrap: wrap; gap: 4px; }
-#kp-crm .kpts-mark { flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-#kp-crm .kpts-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+#kp-crm .kpts-pair { display: flex; flex-direction: column; gap: 0.25rem; }
+#kp-crm .kpts-pair label { display: flex; align-items: center; gap: 0.375rem; }
+#kp-crm .kpts-sub { flex: 0 0 3.875rem; font-size: 0.6875rem; color: var(--muted); }
+#kp-crm .kpts-rowctl { flex-wrap: wrap; gap: 0.25rem; }
+#kp-crm .kpts-mark { flex-wrap: wrap; gap: 0.375rem 0.625rem; align-items: center; }
+#kp-crm .kpts-check { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 600; }
 #kp-crm .kpts-check input { width: auto; flex: 0 0 auto; }
 @media (min-width: 768px) {
     #kp-crm .kpts-table .table { table-layout: fixed; }
@@ -792,11 +792,11 @@ body.kp-nav-on #main-app { min-width: 0; }
 }
 
 /* Підказки «?» (src/lib/field-hint.js): кнопка за розміром контенту; сама підказка — окремий шар у <body>, її стилі в kp-shell.css. */
-#kp-crm .kp-label-row { display: flex; align-items: center; gap: 6px; }
+#kp-crm .kp-label-row { display: flex; align-items: center; gap: 0.375rem; }
 #kp-crm .kp-hint { position: relative; display: inline-flex; flex: 0 0 auto; }
-#kp-crm .kp-hint-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--border-soft); border-radius: 999px; background: var(--bg); color: var(--text-muted); font: inherit; font-size: 0.72rem; line-height: 1; cursor: pointer; }
+#kp-crm .kp-hint-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3125rem; border: 1px solid var(--border-soft); border-radius: 62.4375rem; background: var(--bg); color: var(--text-muted); font: inherit; font-size: 0.72rem; line-height: 1; cursor: pointer; }
 #kp-crm .kp-hint-btn:hover, #kp-crm .kp-hint-btn[aria-expanded="true"] { color: var(--text); border-color: var(--text-muted); }
 #kp-crm .kp-hint-cell { position: relative; display: block; min-width: 0; }
-#kp-crm .kp-hint-cell > input { width: 100%; padding-right: 26px; }
-#kp-crm .kp-hint-cell > .kp-hint { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+#kp-crm .kp-hint-cell > input { width: 100%; padding-right: 1.625rem; }
+#kp-crm .kp-hint-cell > .kp-hint { position: absolute; right: 0.25rem; top: 50%; transform: translateY(-50%); }
 #kp-crm .kpt-line-extra .kp-hint-cell { display: inline-block; }

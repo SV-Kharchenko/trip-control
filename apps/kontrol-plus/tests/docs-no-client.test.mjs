@@ -74,7 +74,7 @@ test('layout: the new button is content-sized and the panel does not widen the p
     assert.ok(rule, 'rule for panel buttons');
     for (const part of [/justify-self: start/, /flex: 0 0 auto/, /width: auto/, /min-width: 0/]) assert.match(rule[1], part);
     assert.doesNotMatch(rule[1], /width: (100%|\d{3,}px)/, 'not wider than its content');
-    assert.match(css, /#kp-crm \.kpd-link-client \{ display: grid; gap: 10px; max-width: 560px; \}/);
+    assert.match(css, /#kp-crm \.kpd-link-client \{ display: grid; gap: 0.625rem; max-width: 35rem; \}/);
     assert.match(css, /#kp-crm \.kpd-link-client select \{ width: 100%; max-width: 100%; min-width: 0; \}/);
     // Блок лежить усередині .kpd-page: у ньому немає ні alert/confirm, ні .btn-block.
     assert.match(read('src/views/docs.js'), /kpd-page/);

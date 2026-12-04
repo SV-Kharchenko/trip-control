@@ -124,16 +124,16 @@ test('п.4: графік ~240px заввишки, підписи 12px без м�
     const view = read('src/views/stats.js');
     assert.match(view, /svgEl\('svg', \{ width: w, height: CHART\.h, viewBox: '0 0 ' \+ w \+ ' ' \+ CHART\.h/);
     assert.match(view, /class: 'kps-legend'/);
-    assert.match(css, /\.kps-chart svg \{ display: block; max-width: 100%; height: 240px; \}/);
+    assert.match(css, /\.kps-chart svg \{ display: block; max-width: 100%; height: 15rem; \}/);
 });
 
 // ---- 5. Ліве меню: стабільна геометрія (не залежить від JS-змінних), 24px до контенту скрізь ----
 test('п.5: меню має фіксований padding, змінні з fallback, відступ 24px між меню й контентом на всіх сторінках', () => {
-    assert.match(css, /:root \{ --kp-nav-w: 224px; --kp-gap: 24px; \}/);
-    assert.match(css, /width: var\(--kp-nav-w, 224px\); z-index: 35; box-sizing: border-box;\n\s+display: flex; flex-direction: column; padding: 12px 10px;/);
-    assert.match(css, /body\.kp-nav-on\.layout-studio #main-app \{ max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: calc\(var\(--kp-nav-w, 224px\) \+ var\(--kp-gap, 24px\)\) !important; padding-right: var\(--kp-gap, 24px\) !important; \}/);
+    assert.match(css, /:root \{ --kp-nav-w: 14rem; --kp-gap: 1.5rem; \}/);
+    assert.match(css, /width: var\(--kp-nav-w, 14rem\); z-index: 35; box-sizing: border-box;\n\s+display: flex; flex-direction: column; padding: 0.75rem 0.625rem;/);
+    assert.match(css, /body\.kp-nav-on\.layout-studio #main-app \{ max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: calc\(var\(--kp-nav-w, 14rem\) \+ var\(--kp-gap, 1.5rem\)\) !important; padding-right: var\(--kp-gap, 1.5rem\) !important; \}/);
     assert.equal(/data-studio-view="history"\]:not\(\[data-kp-view\]\) #main-app/.test(css), false, 'окремих відступів для історії / огляду більше немає');
-    assert.match(css, /#kp-side \.kp-nav button \{ justify-content: center; padding: 0; width: 40px; margin-inline: auto; \}/);
+    assert.match(css, /#kp-side \.kp-nav button \{ justify-content: center; padding: 0; width: 2.5rem; margin-inline: auto; \}/);
 });
 
 test('п.5: production-збірка містить усі правила меню після стилів сайту', async () => {
@@ -144,7 +144,7 @@ test('п.5: production-збірка містить усі правила мен�
     assert.ok(link, 'стилі Контроль+ підключено <link> у head');
     assert.ok(html.indexOf(link[0]) > html.lastIndexOf('</style>', html.indexOf(link[0])), 'після стилів сайту');
     const built = fs.readFileSync(new URL('.' + link[1].replace('/kp-assets/', '/kp-assets/'), dist), 'utf8');
-    for (const needle of ['#kp-side{position:fixed', 'padding:12px 10px', '--kp-gap: 24px', 'padding-left:calc(var(--kp-nav-w, 224px) + var(--kp-gap, 24px))!important', '@media (max-width: 1024px)']) {
+    for (const needle of ['#kp-side{position:fixed', 'padding:.75rem .625rem', '--kp-gap: 1.5rem', 'padding-left:calc(var(--kp-nav-w, 14rem) + var(--kp-gap, 1.5rem))!important', '@media (max-width: 1024px)']) {
         assert.ok(built.includes(needle), 'у збірці: ' + needle);
     }
 });
@@ -209,14 +209,14 @@ test('п.8–10: пошук водіїв лише за ПІБ, номер — н
     const registry = read('src/views/registry.js');
     assert.match(registry, /onclick: open/);
     assert.match(css, /\.kpg-page \.table-wrap \{ padding: 0; \}/);
-    assert.match(css, /\.kpg-table td:first-child \{ padding-left: 16px !important; \}/);
-    assert.match(css, /\.kpg-table td:last-child \{ padding-right: 16px !important; \}/);
+    assert.match(css, /\.kpg-table td:first-child \{ padding-left: 1rem !important; \}/);
+    assert.match(css, /\.kpg-table td:last-child \{ padding-right: 1rem !important; \}/);
 });
 
 // ---- Правки після перевірки A–B ----
 test('A: між меню й контентом рівно --kp-gap — центрування #main-app (.container) вимкнено, вузькі сторінки без auto-полів', () => {
     assert.match(css, /body\.kp-nav-on\.layout-studio #main-app \{ max-width: none !important; margin-left: 0 !important; margin-right: 0 !important;/);
-    assert.match(css, /#kp-crm \.page\.narrow \{ max-width: 760px; margin: 0; \}/);
+    assert.match(css, /#kp-crm \.page\.narrow \{ max-width: 47.5rem; margin: 0; \}/);
     assert.equal(/#kp-crm [^{]*\{[^}]*margin: 0 auto/.test(css), false, 'жодного auto-центрування блоків кабінету');
 });
 
@@ -246,10 +246,10 @@ test('E: вкладка «Причепи» працює з fleet_trailers, «Д�
 
 // ---- Пункти 2–4 (відступи меню, таблиці, кнопка «Додати») ----
 test('2–4: контент не центрується, таблиці реєстру мають 16px з обох боків, кнопка «Додати» не розтягується', () => {
-    assert.match(css, /body\.kp-nav-on\.layout-studio #main-app > #kp-crm \{[^}]*max-width: 1480px; margin: 0 !important;/);
+    assert.match(css, /body\.kp-nav-on\.layout-studio #main-app > #kp-crm \{[^}]*max-width: 92.5rem; margin: 0 !important;/);
     assert.match(css, /\.kpg-bar \.btn \{ flex: 0 0 auto; width: auto; min-width: 0; margin: 0; \}/);
-    assert.match(css, /\.kpg-bar \.kpf-field \{ width: 260px; flex: 0 0 auto; \}/);
+    assert.match(css, /\.kpg-bar \.kpf-field \{ width: 16.25rem; flex: 0 0 auto; \}/);
     assert.equal(/\.kpg-bar \.btn \{ margin-left: auto/.test(css), false);
-    assert.match(css, /\.kpg-table th:first-child, #kp-crm \.kpg-page \.table-wrap \.kpg-table td:first-child \{ padding-left: 16px !important; \}/);
-    assert.match(css, /\.kpg-table th:last-child, #kp-crm \.kpg-page \.table-wrap \.kpg-table td:last-child \{ padding-right: 16px !important; \}/);
+    assert.match(css, /\.kpg-table th:first-child, #kp-crm \.kpg-page \.table-wrap \.kpg-table td:first-child \{ padding-left: 1rem !important; \}/);
+    assert.match(css, /\.kpg-table th:last-child, #kp-crm \.kpg-page \.table-wrap \.kpg-table td:last-child \{ padding-right: 1rem !important; \}/);
 });
