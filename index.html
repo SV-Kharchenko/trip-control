@@ -1925,6 +1925,14 @@
         }
         .tc-modal-close:hover, .tc-modal-close:focus-visible { border-color: var(--accent); }
         .tc-modal-lead { margin: 0 0 14px; color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+        /* Діалог «Видалити акаунт»: кнопки за шириною тексту, у рядок із переносом; на 390 не виходить за екран */
+        .tc-delete-card { width: min(100%, 460px); }
+        .tc-delete-list { margin: 0 0 14px; padding-left: 20px; color: var(--text); font-size: 0.86rem; line-height: 1.45; }
+        .tc-delete-list li { margin: 0 0 6px; }
+        .tc-delete-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+        .tc-delete-actions .btn { flex: 0 0 auto; width: auto; min-width: 0; text-decoration: none; }
+        .tc-delete-actions .btn.tc-del-quiet { background: transparent; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+        .tc-delete-actions .btn.tc-del-quiet:hover { color: var(--text); border-color: var(--accent); filter: none; }
         /* Огляд заявки на погодженні: карта з перемикачами варіантів (ті самі .tc-map-alt, що й у калькуляторі) */
         .tc-review-card { width: min(100%, 760px); }
         .tc-review-map { position: relative; margin-bottom: 12px; }
@@ -5290,6 +5298,7 @@
       <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
         <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
         <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
+        <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
         <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
       </nav>
       <div class="tc-legal-footer__pay">
@@ -5483,6 +5492,7 @@
                 <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
                     <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
                     <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
+                    <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
                     <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
                 </nav>
                 <div class="tc-legal-footer__pay">
@@ -5573,12 +5583,14 @@
                         <button type="button" role="menuitem" class="tc-menu-item" id="tc-menu-billing" hidden onclick="menuGo('billing')">Тариф і оплата</button>
                         <button type="button" role="menuitem" class="tc-menu-item" id="tc-menu-install" hidden onclick="installApp()">Встановити як програму</button>
                         <button type="button" role="menuitem" class="tc-menu-item" onclick="menuGo('help')">Довідка і підтримка</button>
+                        <button type="button" role="menuitem" class="tc-menu-item" id="tc-menu-delete-account" onclick="menuGo('delete-account')">Видалити акаунт</button>
                         <button type="button" role="menuitem" class="tc-menu-item is-danger" onclick="menuGo('logout')">Вийти</button>
                         <div class="tc-menu-foot">
                             <footer class="tc-legal-footer">
                                 <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
                                     <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
                                     <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
+                                    <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
                                     <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
                                 </nav>
                                 <div class="tc-legal-footer__pay">
@@ -6446,6 +6458,7 @@
         <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
             <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
             <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
+            <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
             <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
         </nav>
         <div class="tc-legal-footer__pay">
@@ -6491,6 +6504,7 @@
             <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
                 <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
                 <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
+                <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
                 <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
             </nav>
             <div class="tc-legal-footer__pay">
@@ -6563,6 +6577,25 @@
             <a class="tc-help-link" href="viber://chat?number=%2B380966888252">Viber</a>
             <a class="tc-help-link" href="https://t.me/+380966888252" target="_blank" rel="noopener">Telegram</a>
             <a class="tc-help-link" href="https://wa.me/380966888252" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+    </div>
+</div>
+<div id="tc-delete-modal" class="tc-modal" hidden onclick="if (event.target === this) closeDeleteAccountDialog()">
+    <div class="tc-modal-card tc-delete-card" role="dialog" aria-modal="true" aria-labelledby="tc-delete-title">
+        <div class="tc-modal-head">
+            <h2 id="tc-delete-title">Видалення акаунта</h2>
+            <button type="button" class="tc-modal-close" aria-label="Закрити" onclick="closeDeleteAccountDialog()">✕</button>
+        </div>
+        <p class="tc-modal-lead">Запит на видалення акаунта й даних надсилається листом на support@trip-control.com. Нічого не видаляється автоматично: ми підтвердимо запит і виконаємо його протягом 30 днів.</p>
+        <ul class="tc-delete-list">
+            <li>Буде видалено: акаунт, дані компанії, рейси, заявки, документи, автопарк, водіїв, клієнтів, GPS-треки, підпис і печатку.</li>
+            <li>Те, що ми зобов’язані зберігати за законом (бухгалтерські й платіжні документи, договори), лишається на строк, який вимагає закон.</li>
+            <li>Якщо ви не директор компанії, дані компанії видаляє директор.</li>
+        </ul>
+        <div class="tc-modal-actions tc-delete-actions">
+            <a class="btn" id="tc-delete-send" href="mailto:support@trip-control.com">Надіслати запит</a>
+            <a class="btn tc-del-quiet" id="tc-delete-more" href="https://trip-control.com/account-deletion" target="_blank" rel="noopener">Детальніше</a>
+            <button type="button" class="btn tc-del-quiet" id="tc-delete-cancel" onclick="closeDeleteAccountDialog()">Скасувати</button>
         </div>
     </div>
 </div>
@@ -8467,6 +8500,50 @@
         if (menu.hidden) openUserMenu();
         else closeUserMenu();
     }
+    // «Видалити акаунт»: лише діалог із листом на support@trip-control.com (mailto) і посиланням на сторінку /account-deletion. Нічого не видаляється з коду.
+    // Усі ролі (owner / director / logist / repair_manager / requester), і сайт, і Контроль+, і Android TWA; оплати та isAndroidApp не торкається.
+    const DELETE_ACCOUNT_URL = 'https://trip-control.com/account-deletion';
+    function deleteAccountMailto(email, company) {
+        const body = 'Прошу видалити акаунт і дані в «Контроль+».\n\nEmail акаунта: ' + (email || '') + '\nКомпанія: ' + (company || '') + '\n';
+        return 'mailto:support@trip-control.com?subject=' + encodeURIComponent('Видалення акаунта Контроль+') + '&body=' + encodeURIComponent(body);
+    }
+    let deleteReturnFocus = null;
+    function openDeleteAccountDialog() {
+        const modal = document.getElementById('tc-delete-modal');
+        if (!modal) return;
+        const send = document.getElementById('tc-delete-send');
+        if (send) send.setAttribute('href', deleteAccountMailto(currentUserEmail || '', companyName || ''));
+        const more = document.getElementById('tc-delete-more');
+        if (more) more.setAttribute('href', DELETE_ACCOUNT_URL);
+        deleteReturnFocus = document.activeElement;
+        modal.hidden = false;
+        document.body.classList.add('tc-modal-open');
+        if (send) send.focus();
+    }
+    function closeDeleteAccountDialog() {
+        const modal = document.getElementById('tc-delete-modal');
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        document.body.classList.remove('tc-modal-open');
+        const back = deleteReturnFocus || document.getElementById('tc-avatar-btn');
+        deleteReturnFocus = null;
+        if (back && typeof back.focus === 'function') back.focus();
+    }
+    document.addEventListener('keydown', function (event) {
+        const modal = document.getElementById('tc-delete-modal');
+        if (!modal || modal.hidden) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeDeleteAccountDialog();
+        } else if (event.key === 'Tab') {
+            const items = Array.from(modal.querySelectorAll('a[href], button'));
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    });
     function menuGo(action) {
         closeUserMenu();
         if (action === 'cabinet') openCabinet();
@@ -8489,6 +8566,7 @@
         } else if (action === 'clients') openAdminCrm();
         else if (action === 'help') openHelpModal();
         else if (action === 'billing') openBillingModal();
+        else if (action === 'delete-account') openDeleteAccountDialog();
         else if (action === 'logout') handleLogout();
     }
     let helpReturnFocus = null;

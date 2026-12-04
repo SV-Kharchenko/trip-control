@@ -33,7 +33,9 @@ test('аналітика: один same-origin скрипт Vercel Web Analytics
     assert.equal(/не підключено жодних аналітичних/.test(privacy), false);
     assert.equal(/Vercel Analytics|Google Analytics/.test(privacy), false);
     assert.equal((privacy.match(/Vercel Web Analytics/g) || []).length, 2, 'у таблиці постачальників і в абзаці про аналітику');
-    assert.match(privacy, /Ми не використовуємо рекламних чи аналітичних cookies\. Аналітичні cookies не встановлюються: лічильник відвідувань працює без cookies/);
+    assert.match(privacy, /Власних рекламних чи аналітичних cookies Сервіс не встановлює; лічильник відвідувань Vercel працює без cookies/);
+    // Google Tag Manager із подією реєстрації для Google Ads описано чесно: Google може ставити власні cookies.
+    assert.match(privacy, /Google може використовувати власні cookies та ідентифікатори для вимірювання реєстрацій/);
 });
 
 test('реквізити ФОП у підвалі кожної публічної сторінки (значення з оферти)', () => {

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Видалення акаунта Контроль+ — Trip Control</title>
+  <meta name="description" content="Як подати запит на видалення акаунта й даних у Контроль+ (Trip Control): що видаляється, що може зберігатися за законом і в який строк виконуємо запит.">
+  <link rel="canonical" href="https://trip-control.com/account-deletion">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="TRIP-CONTROL">
+  <meta property="og:title" content="Видалення акаунта Контроль+ — Trip Control">
+  <meta property="og:description" content="Як подати запит на видалення акаунта й даних у Контроль+ (Trip Control): що видаляється, що може зберігатися за законом і в який строк виконуємо запит.">
+  <meta property="og:url" content="https://trip-control.com/account-deletion">
+  <meta property="og:image" content="https://trip-control.com/assets/brand/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Видалення акаунта Контроль+ — Trip Control">
+  <meta name="twitter:description" content="Як подати запит на видалення акаунта й даних у Контроль+ (Trip Control): що видаляється, що може зберігатися за законом і в який строк виконуємо запит.">
+  <meta name="twitter:image" content="https://trip-control.com/assets/brand/icon-512.png">
+  <meta name="theme-color" content="#F4EFE4">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>
+    /* Тема як у застосунку: лише читаємо tc_theme (light|dark, за замовчуванням light), нічого не пишемо. */
+    (function () {
+      var t = 'light';
+      try { t = localStorage.getItem('tc_theme') || 'light'; } catch (e) {}
+      if (t === 'control') t = 'dark';
+      if (t !== 'dark') t = 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && t === 'dark') meta.setAttribute('content', '#0E1117');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
+  <style>
+    /* Токени з index.html: [data-theme="light"] / [data-theme="dark"]. */
+    [data-theme="light"] {
+      --bg: #F4EFE4; --surface: #FFFDF8; --text: #0D2A28; --muted: #5A6B66;
+      --border: #D9D1BD; --border-soft: #E3DCCB; --accent: #0D2A29; --gold: #B08A4C; --teal: #1A6B65;
+      --mark-bg: #F3E2B8; --mark-text: #5C3F0A;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #0E1117; --surface: #161B24; --text: #E8EAF0; --muted: #8B93A3;
+      --border: #2E3646; --border-soft: #262D3A; --accent: #7C9CFF; --gold: #E0B25A; --teal: #4FD1C5;
+      --mark-bg: #4A3A16; --mark-text: #FBE3A6;
+      color-scheme: dark;
+    }
+    :root { --font-ui: 'Manrope', sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); line-height: 1.6; -webkit-text-size-adjust: 100%; }
+    .legal-page { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+    .legal-back { display: inline-block; margin-bottom: 20px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; }
+    .legal-back:hover { color: var(--text); text-decoration: underline; }
+    .legal-doc { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 28px 28px 32px; font-size: 15px; overflow-wrap: anywhere; }
+    .legal-doc h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 12px; font-weight: 800; }
+    .legal-doc h2 { font-size: 1.12rem; line-height: 1.35; margin: 28px 0 10px; font-weight: 700; }
+    .legal-doc h3 { font-size: 1rem; margin: 20px 0 8px; font-weight: 700; }
+    .legal-doc p, .legal-doc li { margin: 0 0 10px; }
+    .legal-doc ul, .legal-doc ol { margin: 0 0 12px; padding-left: 22px; }
+    .legal-doc a { color: var(--teal); }
+    .legal-doc strong { font-weight: 700; }
+    .legal-doc mark { background: var(--mark-bg); color: var(--mark-text); padding: 0 3px; border-radius: 4px; }
+    .legal-doc table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 14px; }
+    .legal-doc th, .legal-doc td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; text-align: left; }
+    .legal-doc th { background: color-mix(in srgb, var(--border-soft) 55%, transparent); font-weight: 700; }
+    .legal-doc .legal-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; max-width: 100%; padding: 10px 16px; border-radius: 10px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 0.95rem; text-decoration: none; text-align: center; }
+    [data-theme="light"] .legal-doc .legal-btn { color: #FFFDF8; }
+    .legal-doc .legal-btn:hover, .legal-doc .legal-btn:focus-visible { filter: brightness(1.12); outline: 2px solid var(--teal); outline-offset: 2px; }
+    .legal-doc .legal-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 18px; }
+    .legal-doc .legal-mail { font-family: var(--font-mono); font-size: 0.95rem; user-select: all; }
+    .legal-page .tc-legal-footer { margin-top: 28px; }
+    @media (max-width: 700px) {
+      .legal-page { padding: 16px 12px 32px; }
+      .legal-doc { padding: 18px 14px 22px; font-size: 14.5px; border-radius: 12px; }
+      .legal-doc h1 { font-size: 1.3rem; }
+      /* Таблиці скролються горизонтально, сторінка — ні. */
+      .legal-doc table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .legal-doc th, .legal-doc td { min-width: 140px; }
+    }
+  </style>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main class="legal-page">
+  <a class="legal-back" href="/">← Trip Control</a>
+<article class="legal-doc" lang="uk">
+<h1 id="top">Видалення акаунта Контроль+</h1>
+<p>Ця сторінка для користувачів застосунку «Контроль+» (Trip Control, розробник — ФОП Харченко Святослав Вікторович). Щоб видалити акаунт і дані, встановлювати застосунок не потрібно: достатньо надіслати запит листом. Нічого не видаляється автоматично й без підтвердження.</p>
+<h2 id="how">Як подати запит</h2>
+<p>Надішліть лист на <strong>support@trip-control.com</strong> з пошти, на яку зареєстровано акаунт, і вкажіть назву компанії. Кнопка нижче відкриє лист із готовою темою й текстом:</p>
+<div class="legal-cta">
+<a class="legal-btn" id="delete-request" href="mailto:support@trip-control.com?subject=%D0%92%D0%B8%D0%B4%D0%B0%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F%20%D0%B0%D0%BA%D0%B0%D1%83%D0%BD%D1%82%D0%B0%20%D0%9A%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C%2B&body=%D0%9F%D1%80%D0%BE%D1%88%D1%83%20%D0%B2%D0%B8%D0%B4%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%20%D0%BC%D1%96%D0%B9%20%D0%B0%D0%BA%D0%B0%D1%83%D0%BD%D1%82%20%D1%96%20%D0%B4%D0%B0%D0%BD%D1%96%20%D0%B2%20%C2%AB%D0%9A%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C%2B%C2%BB.%0A%0AEmail%20%D0%B0%D0%BA%D0%B0%D1%83%D0%BD%D1%82%D0%B0%3A%20%0A%D0%9D%D0%B0%D0%B7%D0%B2%D0%B0%20%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D1%96%D1%97%3A%20%0A">Надіслати запит на видалення</a>
+<span>або скопіюйте адресу: <span class="legal-mail">support@trip-control.com</span></span>
+</div>
+<ul>
+<li>тема листа: «Видалення акаунта Контроль+»;</li>
+<li>у листі вкажіть email акаунта, назву компанії та прохання видалити акаунт і дані;</li>
+<li>щоб захистити ваші дані, ми можемо попросити підтвердити, що запит надіслано власником акаунта.</li>
+</ul>
+<p>Усередині застосунку той самий запит можна подати з меню профілю: пункт «Видалити акаунт».</p>
+<h2 id="what">Що видаляється</h2>
+<ul>
+<li>акаунт (вхід, ім’я, роль);</li>
+<li>дані компанії, зокрема її реквізити;</li>
+<li>рейси, розрахунки й заявки;</li>
+<li>документи, створені в застосунку;</li>
+<li>автопарк і водії;</li>
+<li>клієнти;</li>
+<li>GPS-треки (якщо підключено GPS-моніторинг);</li>
+<li>зображення підпису й печатки компанії.</li>
+</ul>
+<h2 id="retention">Що може зберігатися і як довго</h2>
+<ul>
+<li><strong>Платіжні дані та документи</strong> (бухгалтерські й платіжні документи, договори) — 1095 днів з дати подання звітності (п. 44.3 Податкового кодексу України) або довше, якщо цього вимагає закон. Ми зберігаємо їх лише тому, що до цього зобов’язує закон.</li>
+<li><strong>Технічні журнали</strong> — до 90 днів.</li>
+<li><strong>Листування зі службою підтримки</strong> — до 3 років з моменту останнього звернення.</li>
+<li><strong>Резервні копії</strong> бази даних можуть містити видалені дані ще обмежений час, після чого перезаписуються автоматично.</li>
+</ul>
+<p>Повний перелік строків — у <a href="/privacy#retention">Політиці конфіденційності</a>.</p>
+<h2 id="terms">Строк виконання</h2>
+<p>Ми видаляємо дані протягом 30 днів з дня отримання запиту й підтверджуємо виконання листом на ту саму адресу.</p>
+<h2 id="staff">Якщо ви співробітник компанії, а не директор</h2>
+<p>Запит обробляється так само. Дані самої компанії (рейси, автопарк, клієнти, документи) видаляє директор — власник акаунта компанії: видалення компанії видаляє ці дані для всіх її учасників. Ваш особистий акаунт ми видалимо за вашим запитом.</p>
+<h2 id="contacts">Контакти</h2>
+<p>Email: <a href="mailto:support@trip-control.com">support@trip-control.com</a><br />
+Розробник: ФОП Харченко Святослав Вікторович<br />
+Докладніше про дані: <a href="/privacy#deletion">Політика конфіденційності, розділ «Ваші права»</a>.</p>
+</article>
+  <footer class="tc-legal-footer">
+      <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
+          <a href="/offer">Публічна оферта</a>
+          <a href="/privacy">Політика конфіденційності</a>
+          <a href="/account-deletion">Видалити акаунт</a>
+          <a href="/payment-refund">Оплата та повернення</a>
+      </nav>
+      <div class="tc-legal-footer__pay">
+          <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
+          <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-dark" src="/assets/payments/plata-by-mono-white.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
+          <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
+          <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
+          <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
+          <span class="tc-legal-footer__paytext">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
+      </div>
+      <p class="tc-legal-footer__seller">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
+  </footer>
+</main>
+</body>
+</html>

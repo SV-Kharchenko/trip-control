@@ -16,12 +16,16 @@
     "api/docs/send.js": { "maxDuration": 30, "includeFiles": "public/fonts/**" },
     "api/contracts/*.js": { "maxDuration": 30 }
   },
+  "redirects": [
+    { "source": "/delete-account", "destination": "/account-deletion", "statusCode": 301 }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://trip-control.com/api/:path*" },
     { "source": "/offer", "destination": "/legal/offer.html" },
     { "source": "/privacy", "destination": "/legal/privacy.html" },
     { "source": "/payment-refund", "destination": "/legal/payment-refund.html" },
-    { "source": "/support", "destination": "/legal/support.html" }
+    { "source": "/support", "destination": "/legal/support.html" },
+    { "source": "/account-deletion", "destination": "/legal/account-deletion.html" }
   ],
   "headers": [
     {
@@ -36,7 +40,7 @@
       ]
     },
     {
-      "source": "/((?!$|index\\.html$|offer$|privacy$|payment-refund$|support$|legal/).*)",
+      "source": "/((?!$|index\\.html$|offer$|privacy$|payment-refund$|support$|account-deletion$|legal/).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -45,7 +49,7 @@
       ]
     },
     {
-      "source": "/(|index\\.html|offer|privacy|payment-refund|support|legal/.*)",
+      "source": "/(|index\\.html|offer|privacy|payment-refund|support|account-deletion|legal/.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",

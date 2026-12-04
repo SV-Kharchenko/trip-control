@@ -23,7 +23,7 @@ test('vercel.json: .well-known is served as a static file — no catch-all / SPA
         assert.equal(r.source.startsWith('/.well-known'), false);
         assert.notEqual(r.destination, '/index.html');
     }
-    assert.equal((cfg.redirects || []).length, 0, 'no redirects: the file must answer 200 directly');
+    assert.deepEqual((cfg.redirects || []).map((r) => r.source), ['/delete-account'], 'only the /delete-account redirect: the file must answer 200 directly');
     const rule = (cfg.headers || []).find((h) => h.source === '/.well-known/assetlinks.json');
     assert.ok(rule, 'a headers rule for the file');
     assert.equal(rule.headers.find((x) => x.key === 'Content-Type').value, 'application/json');

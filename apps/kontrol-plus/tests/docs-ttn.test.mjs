@@ -478,13 +478,13 @@ test('package.json: fflate is a dependency (exact version, MIT, no dependencies 
         assert.deepEqual(added.filter((k) => k !== 'fflate'), [], 'no new dependencies besides fflate');
         // Браузерні тести: esbuild і playwright-core додано в devDependencies (точні версії); решта dev-залежностей — як у main.
         const testTools = ['esbuild', 'playwright-core'];
-        assert.deepEqual(Object.fromEntries(Object.entries(pkg.devDependencies).filter(([k]) => !testTools.includes(k))), before.devDependencies, 'dev dependencies unchanged besides the browser-test tools');
+        assert.deepEqual(Object.fromEntries(Object.entries(pkg.devDependencies).filter(([k]) => !testTools.includes(k))), Object.fromEntries(Object.entries(before.devDependencies).filter(([k]) => !testTools.includes(k))), 'dev dependencies unchanged besides the browser-test tools');
         for (const [k, v] of Object.entries(before.dependencies)) assert.equal(pkg.dependencies[k], v, k + ' unchanged');
     }
 });
 
 test('vercel.json: the CSP line equals main (4b adds no domains)', { skip: !mainRef && 'no origin/main' }, () => {
-    assert.deepEqual(cspLines(JSON.parse(read('vercel.json'))), cspLines(JSON.parse(git('show', mainRef + ':apps/kontrol-plus/vercel.json'))).map((l) => l.split(' https://script.google.com https://script.googleusercontent.com').join('')));
+    assert.deepEqual(cspLines(JSON.parse(read('vercel.json'))).map((l) => l.split('account-deletion$|').join('').split('|account-deletion').join('')), cspLines(JSON.parse(git('show', mainRef + ':apps/kontrol-plus/vercel.json'))).map((l) => l.split(' https://script.google.com https://script.googleusercontent.com').join('')));
 });
 
 test('sample waybill: no sample scans in the repository (only invented mock data in tests)', () => {
