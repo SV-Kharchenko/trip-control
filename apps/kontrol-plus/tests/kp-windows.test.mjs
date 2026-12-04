@@ -392,7 +392,7 @@ test('bridge: hash-маршрути вікон, scope, мобільний фол
     const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((r) => r && !r.startsWith('@'));
     for (const list of rules) for (const sel of list.split(',').map((x) => x.trim()).filter(Boolean)) assert.ok(sel.startsWith('body.kp-shell-on'), 'правило без області КП: ' + sel);
     assert.match(css, /@media \(max-width: 899px\) \{\s+body\.kp-shell-on \.kp-win, body\.kp-shell-on \.kp-taskbar \{ display: none !important; \}/);
-    assert.match(css, /height: 32px/);
+    assert.match(css, /height: 2rem/);
     // Шлях зсередини вікна: збереження форми → app.go(...) → вікно замінюється, а не розділ перемальовується.
     assert.match(bridge, /ctl\.close\(\{ force: true \}\)\.then\(\(\) => \{[\s\S]*?if \(location\.hash === hash\) onHash\(\);/);
     // Старі шляхи цілі: розділи й повні сторінки документів на вузькому екрані.

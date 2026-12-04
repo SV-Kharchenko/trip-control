@@ -5,14 +5,15 @@
   "type": "module",
   "description": "Контроль+ — trip-control.com + CRM перевізника (клієнти, звіт план/факт) на спільній базі",
   "scripts": {
-    "predev": "node scripts/sync-site.mjs && node scripts/gen-slot-css.mjs",
+    "predev": "node scripts/sync-site.mjs && node scripts/gen-slot-css.mjs && node scripts/gen-site-rem.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/sync-site.mjs && node scripts/gen-slot-css.mjs",
+    "prebuild": "node scripts/sync-site.mjs && node scripts/gen-slot-css.mjs && node scripts/gen-site-rem.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node ../../scripts/run-tests.mjs tests",
     "check:db": "node db/check-db.mjs",
     "gen:slot-css": "node scripts/gen-slot-css.mjs",
+    "gen:site-rem": "node scripts/gen-site-rem.mjs",
     "check:scope": "node scripts/check-scope.mjs",
     "test:parallel": "node --test tests/*.test.mjs"
   },

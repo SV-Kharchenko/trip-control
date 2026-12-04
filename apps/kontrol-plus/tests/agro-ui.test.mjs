@@ -24,7 +24,7 @@ test('shell: «АГРО» у шапці перед назвою компанії
     const shell = read('src/shell.js');
     assert.match(shell, /const agroTop = agroBtn\('kp-shell-agro'\);/);
     assert.match(shell, /const agroSide = agroBtn\('kp-shell-agro kp-shell-agro-m'\);/);
-    assert.match(shell, /h\('span', \{ class: 'kp-shell-grow' \}\), agroTop, companyEl, bell, who\)/);
+    assert.match(shell, /h\('span', \{ class: 'kp-shell-grow' \}\), uiScale && uiScale\.el, agroTop, companyEl, bell, who\)/);
     assert.match(shell, /nav, agroSide\);/);
     assert.match(shell, /win\.location\.assign\(out\.url\)/);
     assert.match(shell, /toast\(\(out && out\.error\)/);

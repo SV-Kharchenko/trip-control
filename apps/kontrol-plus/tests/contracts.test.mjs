@@ -362,7 +362,7 @@ test('contract card layout: own kpk- classes (kpc-row is the 200px requisites gr
     assert.match(mine, /\.kpk-row \.actions \{[^}]*flex-wrap: wrap/);
     assert.match(mine, /\.kpk-row \.actions > \.btn[^{]*\{[^}]*flex: 0 0 auto; width: auto/);
     assert.match(mine, /\.kpk-docs \.table-wrap \{[^}]*overflow-x: auto/);
-    assert.match(mine, /\.kpk-docs \.table \{ min-width: 520px/);
+    assert.match(mine, /\.kpk-docs \.table \{ min-width: 32.5rem/);
     const card = fs.readFileSync(new URL('../src/views/client-card.js', import.meta.url), 'utf8');
     assert.match(card, /class: 'kpk-docs'/);
 });

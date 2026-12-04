@@ -2,44 +2,44 @@
    own_fleet. Правила не залежать від #kp-crm: працюють і на сторінці розділу, і у вікні картки. Кольори — токени теми (світла / темна). */
 
 .kpof { color: var(--text); min-width: 0; max-width: 100%; }
-.kpof-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
+.kpof-title-row { display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap; margin: 0 0 0.5rem; }
 .kpof-h1 { margin: 0; font-size: 1.35rem; }
 .kpof-sub, .kpof-title { margin: 0; font-size: 1.05rem; }
-.kpof-role { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 0.75rem; font-weight: 600; }
+.kpof-role { padding: 0.125rem 0.5rem; border-radius: 62.4375rem; border: 1px solid var(--border); background: var(--bg); font-size: 0.75rem; font-weight: 600; }
 
-.kpof-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 0 0 12px; }
-.kpof-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.kpof-stats { display: flex; gap: 8px; flex-wrap: wrap; }
-.kpof-stat { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 0.82rem; }
+.kpof-head { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem 1rem; flex-wrap: wrap; margin: 0 0 0.75rem; }
+.kpof-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.kpof-stats { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.kpof-stat { padding: 0.25rem 0.625rem; border-radius: 62.4375rem; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 0.82rem; }
 .kpof-stat b { color: var(--text); }
 .kpof-stat.on.kpof-stat-new { border-color: var(--accent); }
 .kpof-stat.on.kpof-stat-urgent { background: var(--negative-bg); border-color: var(--negative); color: var(--negative-text); }
 .kpof-stat.on.kpof-stat-urgent b, .kpof-stat.on.kpof-stat-late b { color: inherit; }
 .kpof-stat.on.kpof-stat-late { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
-.kpof-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+.kpof-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0 0 0.875rem; }
 /* crm.css розтягує select / input на всю ширину (#kp-crm …) — у рядку фільтрів вони рядом, зі своєю шириною. */
-#kp-crm .kpof-filters select, #kp-crm .kpof-filters input, .kpof-filters select, .kpof-filters input { width: auto; flex: 0 1 220px; min-width: 0; max-width: 100%; }
+#kp-crm .kpof-filters select, #kp-crm .kpof-filters input, .kpof-filters select, .kpof-filters input { width: auto; flex: 0 1 13.75rem; min-width: 0; max-width: 100%; }
 
 /* Дошка: колонки по статусах; без горизонтального скролу сторінки. На телефоні — вертикальні секції-акордеони. */
-.kpof-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-items: start; min-width: 0; }
-.kpof-col { min-width: 0; background: var(--bg); border: 1px solid var(--border-soft); border-radius: var(--radius-card, 10px); }
-.kpof-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; font-weight: 700; font-size: 0.85rem; cursor: default; list-style: none; }
+.kpof-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.625rem; align-items: start; min-width: 0; }
+.kpof-col { min-width: 0; background: var(--bg); border: 1px solid var(--border-soft); border-radius: var(--radius-card, 0.625rem); }
+.kpof-col-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.625rem; font-weight: 700; font-size: 0.85rem; cursor: default; list-style: none; }
 .kpof-col-head::-webkit-details-marker { display: none; }
-.kpof-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); text-align: center; font-size: 0.75rem; }
-.kpof-col-body { display: flex; flex-direction: column; gap: 8px; padding: 0 8px 8px; min-width: 0; }
-.kpof-empty { margin: 4px 2px 6px; }
-.kpof-card { display: block; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control, 8px); color: var(--text); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.kpof-count { min-width: 1.375rem; padding: 1px 0.4375rem; border-radius: 62.4375rem; background: var(--surface); border: 1px solid var(--border); text-align: center; font-size: 0.75rem; }
+.kpof-col-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0.5rem 0.5rem; min-width: 0; }
+.kpof-empty { margin: 0.25rem 0.125rem 0.375rem; }
+.kpof-card { display: block; padding: 0.5rem 0.625rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control, 0.5rem); color: var(--text); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
 /* Картка — посилання: колір тексту задаємо явно (темна тема красить посилання акцентом). */
 #kp-crm a.kpof-card, a.kpof-card { color: var(--text); text-decoration: none; }
 #kp-crm a.kpof-card .muted, a.kpof-card .muted { color: var(--muted); }
 .kpof-card:hover, .kpof-card:focus-visible { border-color: var(--accent); }
 .kpof-card.kpof-urgent { border-left: 4px solid var(--negative); }
 .kpof-card.kpof-overdue { border-color: var(--warn); }
-.kpof-card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 4px; }
+.kpof-card-top { display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; margin: 0 0 0.25rem; }
 .kpof-card-cargo { font-weight: 600; }
-.kpof-card-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.kpof-card-res { margin-top: 4px; color: var(--text); }
-.kpof-badge { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+.kpof-card-meta { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.25rem; }
+.kpof-card-res { margin-top: 0.25rem; color: var(--text); }
+.kpof-badge { padding: 1px 0.4375rem; border-radius: 62.4375rem; border: 1px solid var(--border); background: var(--bg); font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
 .kpof-prio-high { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
 .kpof-prio-urgent { background: var(--negative-bg); border-color: var(--negative); color: var(--negative-text); }
 .kpof-late { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
@@ -48,18 +48,18 @@
 
 @media (max-width: 699px) {
     .kpof-board { grid-template-columns: 1fr; }
-    .kpof-col-head { cursor: pointer; padding: 12px; font-size: 0.95rem; }
+    .kpof-col-head { cursor: pointer; padding: 0.75rem; font-size: 0.95rem; }
     .kpof-col-head::after { content: '▾'; margin-left: auto; color: var(--muted); }
     .kpof-col:not([open]) .kpof-col-head::after { content: '▸'; }
-    .kpof-count { margin-left: 8px; }
+    .kpof-count { margin-left: 0.5rem; }
     .kpof-head, .kpof-actions { width: 100%; }
     .kpof-actions .btn { flex: 1 1 auto; }
-    #kp-crm .kpof-filters select, #kp-crm .kpof-filters input, .kpof-filters select, .kpof-filters input { flex: 1 1 140px; }
+    #kp-crm .kpof-filters select, #kp-crm .kpof-filters input, .kpof-filters select, .kpof-filters input { flex: 1 1 8.75rem; }
     /* Таблиця-реєстр у картки: підпис над значенням, без горизонтального скролу. */
     .kpof-table thead { display: none; }
     .kpof-table, .kpof-table tbody, .kpof-table tr, .kpof-table td { display: block; width: 100%; box-sizing: border-box; }
-    .kpof-table tr { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-control, 8px); background: var(--surface); }
-    .kpof-table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+    .kpof-table tr { margin: 0 0 0.625rem; padding: 0.5rem 0.625rem; border: 1px solid var(--border); border-radius: var(--radius-control, 0.5rem); background: var(--surface); }
+    .kpof-table td { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.1875rem 0; border: 0; text-align: right; overflow-wrap: anywhere; }
     .kpof-table td::before { content: attr(data-label); color: var(--muted); text-align: left; flex: 0 0 38%; }
 }
 
@@ -68,51 +68,51 @@
 
 /* Картки (вікно / сторінка). */
 .kpof-form, .kpof-card-view { min-width: 0; max-width: 100%; }
-.kpof-form h2, .kpof-card-view h2 { margin: 0 0 12px; font-size: 1.1rem; }
-.kpof-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.kpof-form h2, .kpof-card-view h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+.kpof-card-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 0.625rem; }
 .kpof-card-head h2 { margin: 0; }
 /* kp-win-scope.css задає `.kp-win dl { margin: 0; gap: 8px }` — у вікні картки наші відступи мають вищу специфічність. */
-.kpof .kpof-dl, body.kp-shell-on .kp-win .kpof .kpof-dl { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: 10px 12px; margin: 0 0 16px; }
+.kpof .kpof-dl, body.kp-shell-on .kp-win .kpof .kpof-dl { display: grid; grid-template-columns: minmax(6.875rem, 30%) minmax(0, 1fr); gap: 0.625rem 0.75rem; margin: 0 0 1rem; }
 .kpof-dl dt { color: var(--muted); }
 .kpof-dl dd { margin: 0; overflow-wrap: anywhere; }
-.kpof-actions-row { margin: 14px 0 8px; }
-.kpof-panel { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-control, 8px); background: var(--bg); display: grid; gap: 8px; }
+.kpof-actions-row { margin: 0.875rem 0 0.5rem; }
+.kpof-panel { margin: 0.5rem 0; padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-control, 0.5rem); background: var(--bg); display: grid; gap: 0.5rem; }
 .kpof-panel textarea, .kpof-panel select { width: 100%; box-sizing: border-box; }
-.kpof-pair { display: grid; gap: 6px; }
+.kpof-pair { display: grid; gap: 0.375rem; }
 .kpof-pair select, .kpof-pair input { width: 100%; box-sizing: border-box; }
 .kpof-form .field select, .kpof-form .field input[type="text"], .kpof-form .field input[type="datetime-local"], .kpof-form .field textarea { max-width: 100%; box-sizing: border-box; }
-.kpof-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.kpof-invite-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.kpof-invite-row input { flex: 1 1 200px; min-width: 0; }
+.kpof-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.kpof-invite-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0; }
+.kpof-invite-row input { flex: 1 1 12.5rem; min-width: 0; }
 .kpof-link { overflow-wrap: anywhere; user-select: all; }
-.kpof-requesters { margin-top: 16px; }
+.kpof-requesters { margin-top: 1rem; }
 @media (max-width: 480px) {
     .kpof .kpof-dl, body.kp-shell-on .kp-win .kpof .kpof-dl { grid-template-columns: 1fr; gap: 0; }
-    .kpof-dl dt { margin-top: 6px; font-size: 0.8rem; }
+    .kpof-dl dt { margin-top: 0.375rem; font-size: 0.8rem; }
 }
 
 /* Блок «Замовники підрозділів» у «Команді» кабінету. */
-.kpof-team { margin-top: 16px; }
-.kpof-reqs { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
-.kpof-req { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--border-soft, var(--border)); border-radius: var(--radius-control, 8px); background: var(--surface); }
-.kpof-req-main { min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
-.kpof-req .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.kpof-team { margin-top: 1rem; }
+.kpof-reqs { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.kpof-req { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem 0.75rem; align-items: center; padding: 0.5rem 0.625rem; border: 1px solid var(--border-soft, var(--border)); border-radius: var(--radius-control, 0.5rem); background: var(--surface); }
+.kpof-req-main { min-width: 0; display: grid; gap: 0.25rem; overflow-wrap: anywhere; }
+.kpof-req .actions { display: flex; gap: 0.375rem; flex-wrap: wrap; justify-content: flex-end; }
 .kpof-req .kpof-slot { grid-column: 1 / -1; }
-.kpof-chips { display: flex; gap: 4px; flex-wrap: wrap; }
-.kpof-chip { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 0.75rem; }
-.kpof-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
-.kpof-check { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
-.kpof-sub-h { margin: 14px 0 6px; font-size: 0.95rem; }
+.kpof-chips { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.kpof-chip { padding: 1px 0.5rem; border-radius: 62.4375rem; border: 1px solid var(--border); background: var(--bg); font-size: 0.75rem; }
+.kpof-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.875rem, 1fr)); gap: 0.25rem 0.75rem; }
+.kpof-check { display: flex; align-items: center; gap: 0.375rem; font-size: 0.85rem; }
+.kpof-sub-h { margin: 0.875rem 0 0.375rem; font-size: 0.95rem; }
 @media (max-width: 560px) {
     .kpof-req { grid-template-columns: 1fr; }
     .kpof-req .actions { justify-content: flex-start; }
 }
 
 /* Дошка: перемикач «Дошка / Список», «+ Нова заявка» і «Оновити» — одна висота, один ряд, по центру; на вузькому екрані перемикач у своєму ряду, кнопки поруч. */
-.kpof-actions { --kpof-ctl-h: 38px; align-items: center; }
+.kpof-actions { --kpof-ctl-h: 2.375rem; align-items: center; }
 #kp-crm .kpof-actions .btn, .kpof-actions .btn { height: var(--kpof-ctl-h); min-height: var(--kpof-ctl-h); padding-top: 0; padding-bottom: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
-#kp-crm .kpof-actions .segmented, .kpof-actions .segmented { margin: 0; padding: 3px; height: var(--kpof-ctl-h); min-height: var(--kpof-ctl-h); box-sizing: border-box; flex-wrap: nowrap; align-items: stretch; }
-#kp-crm .kpof-actions .segmented button, .kpof-actions .segmented button { padding: 0 14px; min-height: 0; display: inline-flex; align-items: center; justify-content: center; }
+#kp-crm .kpof-actions .segmented, .kpof-actions .segmented { margin: 0; padding: 0.1875rem; height: var(--kpof-ctl-h); min-height: var(--kpof-ctl-h); box-sizing: border-box; flex-wrap: nowrap; align-items: stretch; }
+#kp-crm .kpof-actions .segmented button, .kpof-actions .segmented button { padding: 0 0.875rem; min-height: 0; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 560px) {
     #kp-crm .kpof-actions .segmented, .kpof-actions .segmented { flex: 1 1 100%; }
     .kpof-actions .segmented button { flex: 1 1 0; }
@@ -121,31 +121,31 @@
 
 /* Телематика (Агроконтроль). */
 .kpt { min-width: 0; }
-.kpt-sources { margin: 0 0 14px; display: grid; gap: 8px; justify-items: start; }
-.kpt-source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
-.kpt-source { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 10px; border: 1px solid var(--border-soft, var(--border)); border-radius: var(--radius-control, 8px); background: var(--bg); }
+.kpt-sources { margin: 0 0 0.875rem; display: grid; gap: 0.5rem; justify-items: start; }
+.kpt-source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; width: 100%; }
+.kpt-source { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem 0.75rem; padding: 0.5rem 0.625rem; border: 1px solid var(--border-soft, var(--border)); border-radius: var(--radius-control, 0.5rem); background: var(--bg); }
 .kpt-source-name { font-weight: 600; }
-.kpt-total { margin: 0 0 10px; }
+.kpt-total { margin: 0 0 0.625rem; }
 .kpt-table td, .kpt-table th { white-space: normal; }
-.kpt-drain { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--negative-bg); border: 1px solid var(--negative); color: var(--negative-text); font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+.kpt-drain { display: inline-block; padding: 1px 0.5rem; border-radius: 62.4375rem; background: var(--negative-bg); border: 1px solid var(--negative); color: var(--negative-text); font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
 .kpt-table tr.kpt-row-drain td:first-child { box-shadow: inset 3px 0 0 var(--negative); }
-.kpt-drains { margin-top: 16px; }
-.kpt-drain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.kpt-drain-item { padding: 6px 10px; border: 1px solid var(--negative); border-radius: var(--radius-control, 8px); background: var(--negative-bg); color: var(--text); overflow-wrap: anywhere; }
-.kpt-import-top { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 0 0 12px; }
-.kpt-opt { display: grid; gap: 4px; min-width: 0; }
+.kpt-drains { margin-top: 1rem; }
+.kpt-drain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
+.kpt-drain-item { padding: 0.375rem 0.625rem; border: 1px solid var(--negative); border-radius: var(--radius-control, 0.5rem); background: var(--negative-bg); color: var(--text); overflow-wrap: anywhere; }
+.kpt-import-top { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; margin: 0 0 0.75rem; }
+.kpt-opt { display: grid; gap: 0.25rem; min-width: 0; }
 .kpt-opt select, .kpt-opt input { max-width: 100%; box-sizing: border-box; }
-.kpt-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 16px; margin: 0 0 12px; }
-.kpt-map-row { display: grid; gap: 4px; min-width: 0; }
+.kpt-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem 1rem; margin: 0 0 0.75rem; }
+.kpt-map-row { display: grid; gap: 0.25rem; min-width: 0; }
 .kpt-map-row select { width: 100%; box-sizing: border-box; }
-.kpt-preview { margin: 0 0 12px; }
-.kpt-import-actions { margin: 12px 0; }
-.kpt-result { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-control, 8px); background: var(--bg); }
-.kpt-error-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.kpt-preview { margin: 0 0 0.75rem; }
+.kpt-import-actions { margin: 0.75rem 0; }
+.kpt-result { margin-top: 0.75rem; padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-control, 0.5rem); background: var(--bg); }
+.kpt-error-list { margin: 0; padding-left: 1.125rem; display: grid; gap: 0.1875rem; overflow-wrap: anywhere; }
 @media (max-width: 699px) {
     .kpt-import-top { align-items: stretch; }
     .kpt-import-top .kpt-opt { flex: 1 1 100%; }
     .kpt-map { grid-template-columns: 1fr; }
 }
 .kpt-mock { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
-#kp-crm .kpof-filters .kpt-mock-toggle input, .kpof-filters .kpt-mock-toggle input { flex: 0 0 18px; width: 18px; }
+#kp-crm .kpof-filters .kpt-mock-toggle input, .kpof-filters .kpt-mock-toggle input { flex: 0 0 1.125rem; width: 1.125rem; }

@@ -25,6 +25,29 @@
     }
     if (detectAndroidApp()) root.setAttribute('data-android-app', '1');
 
+    // Масштаб інтерфейсу (kp.uiScale): застосовуємо до першого кадру, щоб при завантаженні не було стрибка. Та сама логіка, що в
+    // src/lib/ui-scale.js (тест tests/ui-scale.test.mjs перевіряє збіг на всіх порогах). < 768 — завжди 100%.
+    try { (function () {
+        var pref = { mode: 'auto', value: 100 };
+        try {
+            var data = JSON.parse(window.localStorage.getItem('kp.uiScale') || 'null');
+            if (data && (data.mode === 'auto' || data.mode === 'manual')) pref = { mode: data.mode, value: Number(data.value) };
+        } catch (e) { /* нове або зіпсоване значення: авто */ }
+        var w = window.innerWidth;
+        var pct = 100;
+        if (w >= 768) {
+            if (pref.mode === 'manual') {
+                var n = pref.value === null || pref.value === '' ? NaN : Math.round(pref.value / 5) * 5;
+                pct = isFinite(n) ? Math.min(130, Math.max(80, n)) : 100;
+            } else {
+                pct = w >= 2800 ? 120 : w >= 2200 ? 110 : w >= 1800 ? 100 : w >= 1440 ? 95 : w >= 1280 ? 90 : 85;
+            }
+        }
+        root.style.setProperty('--ui-scale', String(pct / 100));
+        root.style.fontSize = 'calc(16px * var(--ui-scale))';
+        root.setAttribute('data-ui-scale', String(pct));
+    })(); } catch (e) { /* масштаб не застосовано: інтерфейс лишається 100% */ }
+
     var observer = new MutationObserver(function () {
         if (root.getAttribute('data-entry') !== 'landing') return;
         root.setAttribute('data-entry', 'app');

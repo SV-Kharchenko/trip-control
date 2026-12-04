@@ -326,7 +326,7 @@ test('реєстр: рядок і «Додати» відкривають вік
     assert.match(bridge, /vehicle: 'Авто', trailer: 'Причіп', driver: 'Водій'/);
     // Форма компактна: поля 30px / 13px, короткі поля по два в ряд.
     const css = read('src/kp-windows.css');
-    assert.match(css, /select \{ height: 30px; min-height: 30px;[^}]*font-size: 13px/);
+    assert.match(css, /select \{ height: 1.875rem; min-height: 1.875rem;[^}]*font-size: 0.8125rem/);
     assert.match(css, /\.kpc-body \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 });
 
@@ -349,11 +349,11 @@ test('вікна беруть стилі розділу: kp-win-scope.css зге
     assert.equal(/#kp-crm|#main-app|#kp-side/.test(scope), false);
     assert.match(read('src/site-bridge.js'), /import '\.\/kp-win-scope\.css';\nimport '\.\/kp-windows\.css';/);
     const css = read('src/kp-windows.css');
-    assert.match(css, /\.kp-win-body \.btn,[^{]*a\.btn \{[^}]*height: 28px;[^}]*font-size: 13px;[^}]*text-decoration: none/);
-    assert.match(css, /\.actions,[^{]*\.kpc-actions \{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px/);
+    assert.match(css, /\.kp-win-body \.btn,[^{]*a\.btn \{[^}]*height: 1.75rem;[^}]*font-size: 0.8125rem;[^}]*text-decoration: none/);
+    assert.match(css, /\.actions,[^{]*\.kpc-actions \{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem/);
     assert.match(css, /\.btn\.btn-danger \{ color: var\(--negative\)/);
     assert.match(css, /\.kp-act-end \{[^}]*margin-left: auto/);
-    assert.match(css, /\.actions > \.check,[^{]*\{ margin: 0 6px/);
+    assert.match(css, /\.actions > \.check,[^{]*\{ margin: 0 0.375rem/);
     // Кольори — лише змінні (білий-лейбл): жодного hex у правилах вмісту вікон, окрім запасних значень у var().
     const content = css.slice(css.indexOf('Вміст вікон'), css.indexOf('Вікно «Заявка»'));
     assert.equal(/#[0-9a-fA-F]{3,6}\b/.test(content.replace(/var\([^)]*\)/g, '')), false, 'кольори вмісту лише через var()');
@@ -365,8 +365,8 @@ test('вікна беруть стилі розділу: kp-win-scope.css зге
 
 test('реквізити: «назва: значення» у два стовпчики (назва 12px muted), у вузькому вікні — в один', () => {
     const css = read('src/kp-windows.css');
-    assert.match(css, /\.kv,[^{]*\{\s*display: grid; grid-template-columns: minmax\(110px, 190px\) minmax\(0, 1fr\)/);
-    assert.match(css, /\.kv dt,[^{]*\{[^}]*font-size: 12px;[^}]*color: var\(--muted\)/);
+    assert.match(css, /\.kv,[^{]*\{\s*display: grid; grid-template-columns: minmax\(6.875rem, 11.875rem\) minmax\(0, 1fr\)/);
+    assert.match(css, /\.kv dt,[^{]*\{[^}]*font-size: 0.75rem;[^}]*color: var\(--muted\)/);
     assert.match(css, /container: kpwin \/ inline-size/);
     assert.match(css, /@container kpwin \(max-width: 640px\) \{[^}]*\.kv[^}]*grid-template-columns: minmax\(0, 1fr\) !important/);
 });
@@ -383,9 +383,9 @@ test('форма рахунку / акта: ПДВ-сегмент із двох 
     assert.match(read('src/views/docs-card.js'), /totalRows\(\{ vat,/, 'картка документа — ті самі підсумки');
     // База — crm.css (її бере і сторінка, і вікно через згенерований kp-win-scope.css); вузький екран — рядок-картка.
     const crm = read('src/crm.css');
-    assert.match(crm, /#kp-crm \.kpd-total-row \{ display: grid; grid-template-columns: minmax\(80px, auto\) minmax\(110px, auto\); column-gap: 16px/);
-    assert.match(crm, /#kp-crm \.kpd-link-hint \{[^}]*font-size: 11px[^}]*color: var\(--muted\)/);
-    assert.match(crm, /#kp-crm \.kpd-lines-table thead th \{ padding: 4px 6px;/, 'шапка таблиці з відступами');
+    assert.match(crm, /#kp-crm \.kpd-total-row \{ display: grid; grid-template-columns: minmax\(5rem, auto\) minmax\(6.875rem, auto\); column-gap: 1rem/);
+    assert.match(crm, /#kp-crm \.kpd-link-hint \{[^}]*font-size: 0.6875rem[^}]*color: var\(--muted\)/);
+    assert.match(crm, /#kp-crm \.kpd-lines-table thead th \{ padding: 0.25rem 0.375rem;/, 'шапка таблиці з відступами');
     assert.match(crm, /@media \(max-width: 767px\) \{[\s\S]*#kp-crm \.kpd-lines-table thead \{ display: none; \}[\s\S]*\.kpd-row \{ display: grid/);
     assert.equal(/\.kpd-line\b[^-]/.test(crm), false, 'старий grid-рядок .kpd-line прибрано');
     assert.ok(read('src/kp-win-scope.css').includes('body.kp-shell-on .kp-win .kpd-lines-table'), 'вікно бере ті самі правила');

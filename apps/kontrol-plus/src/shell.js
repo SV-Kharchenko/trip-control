@@ -6,6 +6,7 @@ import { SHELL_GROUPS, SITE_BUTTONS, activeKey, counterText, isEditableTarget, p
 import { shellIcon } from './shell-icons.js';
 import { parseCrmHash, windowSpecOf } from './lib/route.js';
 import { MOBILE_MAX, backFallback, isBackRoute, swipeAction } from './lib/mobile-core.js';
+import { mountUiScale } from './ui-scale.js';
 
 const SEARCH_SELECTORS = ['#registry-q', '#history-search', '#kp-crm input[type="search"]', '#main-app input[type="search"]'];
 
@@ -101,8 +102,10 @@ export function mountShell(env = {}) {
     const searchIn = h('input', { type: 'search', class: 'kp-shell-search-in', 'aria-label': 'Пошук по розділу', placeholder: 'Пошук', autocomplete: 'off',
         oninput: () => forwardSearch(searchIn.value), onkeydown: (e) => { if (e.key === 'Escape') setSearchOpen(false); } });
     const searchX = h('button', { type: 'button', class: 'kp-shell-search-x', 'aria-label': 'Закрити пошук', onclick: () => setSearchOpen(false) }, '×');
+    let uiScale = null;
+    try { uiScale = mountUiScale({ document: doc, window: win, storage: env.storage }); } catch { /* без масштабу шапка працює як раніше */ }
     const burger = h('button', { type: 'button', class: 'kp-shell-burger', 'aria-label': 'Меню', 'aria-expanded': 'false', onclick: () => setMobile(!body.classList.contains('kp-shell-open')) }, shellIcon('burger'));
-    const top = h('header', { id: 'kp-shell-top', class: 'kp-shell-top' }, burger, searchBtn, searchIn, searchX, h('span', { class: 'kp-shell-grow' }), agroTop, companyEl, bell, who);
+    const top = h('header', { id: 'kp-shell-top', class: 'kp-shell-top' }, burger, searchBtn, searchIn, searchX, h('span', { class: 'kp-shell-grow' }), uiScale && uiScale.el, agroTop, companyEl, bell, who);
     // «← Назад» на повноекранних сторінках карток і форм (телефон): ті самі hash-маршрути, Back браузера працює.
     const backBtn = h('button', { type: 'button', class: 'kp-shell-back-btn', onclick: goBack }, '← Назад');
     const backBar = h('div', { id: 'kp-shell-back', class: 'kp-shell-back', hidden: true }, backBtn);

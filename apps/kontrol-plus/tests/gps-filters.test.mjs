@@ -109,7 +109,7 @@ test('випадні списки: z-index вищий за Leaflet (до 1000), 
 
 test('висота поля пошуку = висота кнопок рядка: одна змінна --gps-ctl-h', () => {
     const css = read('src/crm.css');
-    assert.match(css, /--gps-ctl-h: \d+px/);
+    assert.match(css, /--gps-ctl-h: [\d.]+rem/);
     const shared = css.match(/#kp-crm \.gps-filter \.btn, #kp-crm \.gps-tfilter \.btn, #kp-crm \.gps-multi > summary, #kp-crm \.gps-unit-search, #kp-crm \.gps-tfilter select \{[^}]*\}/);
     assert.ok(shared, 'одне правило для кнопок, summary, поля пошуку й select');
     assert.match(shared[0], /height: var\(--gps-ctl-h\)/);
@@ -117,7 +117,7 @@ test('висота поля пошуку = висота кнопок рядка:
     assert.match(css, /#kp-crm \.gps-filter-row \{[^}]*align-items: center/, 'вирівнювання по центру');
     assert.doesNotMatch(css, /\.gps-unit-search \{[^}]*min-height: 30px/, 'власної висоти у поля пошуку більше немає');
     // Поле пошуку не на всю ширину; кнопки — за вмістом.
-    assert.match(css, /\.gps-unit-pick \{[^}]*width: 260px/);
+    assert.match(css, /\.gps-unit-pick \{[^}]*width: 16.25rem/);
     assert.match(css, /\.gps-filter \.btn[^{]*\{[^}]*width: auto/);
 });
 
