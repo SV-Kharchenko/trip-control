@@ -4,7 +4,7 @@
 // Селектори — ті самі, що в сайті, але з префіксом :where(html[data-app="kp"]): специфічність не росте, тож каскад між правилами сайту
 // не міняється (правило з var() і далі перебиває менш специфічне, а перекриття виграє лише при рівній специфічності й пізнішому порядку).
 //   node scripts/gen-site-rem.mjs     — переписати src/kp-site-rem.css (запускається в predev / prebuild)
-//   tests/ui-scale-css.test.mjs       — падає, якщо файл застарів
+//   tests/ui-scale.test.mjs           — падає, якщо файл застарів
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -152,7 +152,7 @@ test('px → rem: точно (÷16), хейрлайни, рамки, тіні й
     assert.equal(out, '@media (max-width: 900px) { .a { padding: 1.5rem 0.5rem; border: 2px solid red; box-shadow: 0 8px 24px #000; margin: 1px; font-size: 0.8125rem; width: calc(100% - 14.5rem); } }');
     assert.equal(convertCss(out), out);
     // жодних px-розмірів ≥ 2px у converted-стилях Контроль+ (крім рамок, тіней, контурів, медіа-запитів, мобільного файлу й згенерованих копій)
-    for (const file of ['crm.css', 'kp-shell.css', 'kp-registry.css', 'kp-windows.css', 'kp-dashboard.css', 'kp-report.css', 'kp-own-fleet.css', 'kp-superadmin.css', 'kp-calc.css']) {
+    for (const file of ['crm.css', 'kp-shell.css', 'kp-registry.css', 'kp-windows.css', 'kp-dashboard.css', 'kp-report.css', 'kp-own-fleet.css', 'kp-superadmin.css', 'kp-calc.css', 'cabinet-slot.css', 'kp-win-scope.css']) {
         assert.equal(convertCss(read('src/' + file)), read('src/' + file), file + ': є непереведені px (node scripts/px-to-rem.mjs src/' + file + ')');
     }
 });
