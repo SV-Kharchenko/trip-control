@@ -18,7 +18,10 @@ if (!GPS_GROUPS) throw new Error('немає міграції *_kp_gps_groups.sq
 // Міграція груп залежить від таблиць GPS: застосовується одразу після GPS-міграції (нижче), а не серед later.
 // Повний тріал Контроль+ (*_kp_full_trial.sql) змінює org_has_plan: його застосовуємо в самому кінці (окремий блок нижче), щоб фікстури «компанія без тарифу» лишались такими.
 const FULL_TRIAL = all.find((f) => /^\d{14}_kp_full_trial\.sql$/.test(f));
-const later = all.filter((f) => f > OURS[1] && f !== GPS && f !== GPS_GROUPS && f !== FULL_TRIAL);
+// Розклад чистки GPS (pg_cron) — окремим блоком після pgTAP gps_groups: у PGlite немає pg_cron, його замінює заглушка схеми cron.
+const GPS_PURGE = all.find((f) => /^\d{14}_gps_purge_schedule\.sql$/.test(f));
+if (!GPS_PURGE) throw new Error('немає міграції *_gps_purge_schedule.sql');
+const later = all.filter((f) => f > OURS[1] && f !== GPS && f !== GPS_GROUPS && f !== FULL_TRIAL && f !== GPS_PURGE);
 if (!GPS) throw new Error('немає міграції *_gps_integrations.sql');
 const db = new PGlite();
 
@@ -696,6 +699,69 @@ await db.exec(ggTapSql);
 const ggTap = (await db.query('SELECT ok, label FROM extensions.tap ORDER BY n')).rows.slice(ggBefore);
 for (const row of ggTap) check(row.ok, 'pgTAP gps_groups.sql: ' + row.label);
 check(ggTap.length === ggPlanned, 'pgTAP gps_groups.sql: ran ' + ggTap.length + ' of plan(' + ggPlanned + ')');
+
+// Розклад чистки GPS: заглушка pg_cron (лише PGlite; на проді pg_cron — розширення Supabase), міграція двічі, pgTAP, прогін команди job як це робить cron.
+{
+    await db.exec(`
+CREATE SCHEMA cron;
+CREATE TABLE cron.job (jobid bigserial PRIMARY KEY, schedule text NOT NULL, command text NOT NULL, nodename text DEFAULT 'localhost', nodeport int DEFAULT 5432,
+  database text DEFAULT 'postgres', username text DEFAULT 'postgres', active boolean NOT NULL DEFAULT true, jobname text UNIQUE);
+CREATE FUNCTION cron.schedule(job_name text, schedule text, command text) RETURNS bigint LANGUAGE sql AS
+  $$ INSERT INTO cron.job (jobname, schedule, command) VALUES (job_name, schedule, command)
+     ON CONFLICT (jobname) DO UPDATE SET schedule = EXCLUDED.schedule, command = EXCLUDED.command RETURNING jobid $$;
+CREATE FUNCTION cron.unschedule(job_name text) RETURNS boolean LANGUAGE plpgsql AS $$
+  BEGIN
+    DELETE FROM cron.job WHERE jobname = job_name;
+    IF NOT FOUND THEN RAISE EXCEPTION 'could not find valid entry for job %', job_name; END IF;
+    RETURN true;
+  END $$;`);
+    const purgeSql = fs.readFileSync(new URL(GPS_PURGE, DIR), 'utf8');
+    const purgeCode = purgeSql.replace(/^\s*--.*$/gm, '');
+    check(/^-- Apply manually after review\. This file is not applied to any database by the agent\./.test(purgeSql)
+        && /^create extension if not exists pg_cron;$/m.test(purgeCode) && !/^\s*(UPDATE|DELETE|INSERT)\b/im.test(purgeCode),
+        'gps purge schedule: ' + GPS_PURGE + ' manual-apply header, create extension if not exists pg_cron, no data changes');
+    // CREATE EXTENSION pg_cron у PGlite недоступне: виконуємо решту (заглушка cron уже є).
+    const runnable = purgeSql.replace(/^create extension if not exists pg_cron;$/m, '');
+    await db.exec(runnable);
+    await db.exec(runnable);
+    const jobs = (await db.query(`SELECT jobname, schedule, command FROM cron.job`)).rows;
+    check(jobs.length === 1 && jobs[0].jobname === 'gps_purge_old_daily', 'gps purge schedule: applied twice — still exactly one job gps_purge_old_daily', JSON.stringify(jobs));
+    // Старий розклад: повторне застосування підміняє його, а не додає другий job.
+    await db.exec(`UPDATE cron.job SET schedule = '0 0 * * *', command = 'select 1' WHERE jobname = 'gps_purge_old_daily'`);
+    await db.exec(runnable);
+    const fixed = (await db.query(`SELECT schedule, command FROM cron.job WHERE jobname = 'gps_purge_old_daily'`)).rows;
+    check(fixed.length === 1 && fixed[0].schedule === '30 1 * * *' && /gps_purge_old\(14, 5000\)/.test(fixed[0].command), 'gps purge schedule: stale job is replaced (unschedule, then schedule)');
+
+    const pTapSql = fs.readFileSync(new URL('../../../supabase/tests/gps_purge_schedule.sql', import.meta.url), 'utf8')
+        .replace(/^CREATE EXTENSION.*$/m, '').replace(/^ROLLBACK;\s*$/m, 'COMMIT;');
+    const pPlanned = Number((pTapSql.match(/SELECT plan\((\d+)\)/) || [])[1]);
+    const pBefore = (await db.query('SELECT count(*)::int AS n FROM extensions.tap')).rows[0].n;
+    await db.exec(pTapSql);
+    const pTap = (await db.query('SELECT ok, label FROM extensions.tap ORDER BY n')).rows.slice(pBefore);
+    for (const row of pTap) check(row.ok, 'pgTAP gps_purge_schedule.sql: ' + row.label);
+    check(pTap.length === pPlanned, 'pgTAP gps_purge_schedule.sql: ran ' + pTap.length + ' of plan(' + pPlanned + ')');
+
+    // Прогін команди job так, як це робить pg_cron: від postgres, без JWT, одним рядком (одна транзакція).
+    await db.exec('RESET ROLE');
+    const veh = await one('SELECT id, org_id FROM public.gps_vehicles LIMIT 1');
+    await db.query(`INSERT INTO public.gps_positions (org_id, gps_vehicle_id, recorded_at, lat, lon)
+      SELECT $1, $2, now() - make_interval(days => d), 50, 30 FROM unnest(ARRAY[15, 20, 30, 400]) AS d`, [veh.org_id, veh.id]);
+    await db.query(`INSERT INTO public.gps_positions (org_id, gps_vehicle_id, recorded_at, lat, lon)
+      SELECT $1, $2, now() - make_interval(days => d), 50, 30 FROM unnest(ARRAY[1, 13]) AS d`, [veh.org_id, veh.id]);
+    const countOld = async () => (await one(`SELECT count(*) FILTER (WHERE recorded_at < now() - interval '14 days')::int AS old, count(*)::int AS total FROM public.gps_positions`));
+    const beforePurge = await countOld();
+    await db.query(`SELECT set_config('request.jwt.claims', '', false)`);
+    const bare = await db.query('SELECT public.gps_purge_old(14, 5000)').then(() => null, (e) => e);
+    check(bare && /SERVICE_ROLE_REQUIRED/.test(String(bare.message)), 'gps purge schedule: without the claim gps_purge_old refuses (why the job sets it)', bare && bare.message);
+    const cmd = (await one(`SELECT command FROM cron.job WHERE jobname = 'gps_purge_old_daily'`)).command;
+    let ran = null;
+    try { await db.exec(cmd); } catch (e) { ran = e; }
+    const afterPurge = await countOld();
+    const claims = (await one(`SELECT current_setting('request.jwt.claims', true) AS c`)).c;
+    check(!ran && beforePurge.old === 4 && afterPurge.old === 0 && afterPurge.total === beforePurge.total - 4,
+        'gps purge schedule: running the job command without JWT deletes only points older than 14 days (' + beforePurge.old + ' → ' + afterPurge.old + ', fresh kept)', ran && ran.message);
+    check(!claims, 'gps purge schedule: the service_role claim does not leak out of the job transaction', claims);
+}
 
 // supabase/tests/repairs_stock.sql — той самий shim pgTAP.
 const repTapSql = fs.readFileSync(new URL('../../../supabase/tests/repairs_stock.sql', import.meta.url), 'utf8')

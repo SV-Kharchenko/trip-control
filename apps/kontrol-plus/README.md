@@ -146,6 +146,7 @@ npm run check:db                # усі міграції + Контроль+ і
   таблиця юнітів і привʼязок (перегляд). Права перевіряє база (RLS, `gps_map_vehicle`) і API, інтерфейс лише ховає кнопки.
 - **Схема:** `supabase/migrations/20261024111415_gps_integrations.sql` (`gps_integrations`, `gps_vehicles`, `gps_positions`,
   Vault-функції, `gps_map_vehicle`, `gps_units`, `gps_purge_old`). pgTAP: `supabase/tests/gps_integrations.sql`.
+- **Чистка старих точок:** `supabase/migrations/20261207090000_gps_purge_schedule.sql` ставить pg_cron job `gps_purge_old_daily` (щодня 01:30 UTC = 03:30 за Києвом взимку; `gps_purge_old(14, 5000)`). pgTAP: `supabase/tests/gps_purge_schedule.sql`.
 - **API** (`POST /api/gps/connect | test | sync-units | disconnect`, лише власник, `Authorization: Bearer <JWT>`):
   `connect` перевіряє токен у Wialon і лише тоді зберігає його в Supabase Vault (`gps:<integration_id>`); у таблиці —
   лише `token_hint` («…a1b2») і посилання на секрет. Поля підключення й секрет пишуться однією транзакцією (RPC `gps_connect`):
