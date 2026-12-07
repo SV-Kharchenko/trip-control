@@ -190,13 +190,19 @@
   var ROOM_GAP = 16;
   var ROOM_MIN = 360;
   // Висота рядка колонок: від його верху (або липкого верху, коли сторінку прокручено) до низу вікна мінус відступ.
-  function roomHeight(viewportH, colsTop, stickyTop, gap) {
+  // colsBottom (необов'язково) — низ контейнера колонок: липкі колонки не можуть бути нижчими за нього, інакше sticky штовхає їх угору під KPI-смугу
+  // (так футер під колонками «виїжджав» на ~120px). Без нього — стара формула.
+  function roomHeight(viewportH, colsTop, stickyTop, gap, colsBottom) {
     var top = Math.max(Number(colsTop) || 0, Number(stickyTop) || 0);
     var g = gap == null ? ROOM_GAP : gap;
-    return Math.max(ROOM_MIN, Math.round(Number(viewportH) - top - g));
+    var limit = Number(viewportH) - g;
+    var bottom = colsBottom == null ? NaN : Number(colsBottom);
+    if (isFinite(bottom)) limit = Math.min(limit, bottom);
+    return Math.max(ROOM_MIN, Math.round(limit - top));
   }
   var WATCH = ['#main-app', '#sticky-top', '#tc-kpi-bar', '#studio-columns', '#demo-banner', '#billing-banner', '#onboard-banner', '.kp-shell-strip', '#kp-shell-top'];
-  // Одна функція для сайту й Контроль+: пише --lm-room (меню, панель і мапа однієї висоти). Перераховує на resize, scroll і зміну розмірів
+  // Одна функція для сайту й Контроль+: пише --lm-room (меню, панель і мапа однієї висоти) і --lm-cols (висота контейнера колонок = повна
+  // висота колонки + хід прилипання; без неї контейнер не вищий за колонки, і вони їдуть зі сторінкою). Перераховує на resize, scroll і зміну розмірів
   // сторінки (демо-банер, банер «Налаштування», згортання меню CRM) через ResizeObserver; на ≤900px змінну прибирає (там висоти з CSS).
   function bindHeight(win, doc) {
     var root = doc.documentElement;
@@ -209,10 +215,16 @@
     function measure() {
       var cols = doc.getElementById('studio-columns');
       if (!cols) return null;
-      if (win.innerWidth <= 900) { root.style.removeProperty('--lm-room'); return null; }
+      if (win.innerWidth <= 900) { root.style.removeProperty('--lm-room'); root.style.removeProperty('--lm-cols'); return null; }
       var nav = doc.getElementById('tc-calc-nav');
       var sticky = nav && win.getComputedStyle ? parseFloat(win.getComputedStyle(nav).top) || 0 : 0;
-      var h = roomHeight(win.innerHeight, cols.getBoundingClientRect().top, sticky, ROOM_GAP);
+      // Контейнер колонок: min-height = вікно − липкий верх − відступ (+ його нижній padding). Колонки при цьому прилипають під KPI-смугою,
+      // а коли під ними з'являється футер, їхній низ піднімається разом з низом контейнера (верх лишається на липкому верху).
+      var cs = win.getComputedStyle ? win.getComputedStyle(cols) : null;
+      var padB = cs ? parseFloat(cs.paddingBottom) || 0 : 0;
+      root.style.setProperty('--lm-cols', (roomHeight(win.innerHeight, sticky, sticky, ROOM_GAP) + padB) + 'px');
+      var rect = cols.getBoundingClientRect();
+      var h = roomHeight(win.innerHeight, rect.top, sticky, ROOM_GAP, rect.bottom == null ? null : rect.bottom - padB);
       root.style.setProperty('--lm-room', h + 'px');
       return h;
     }

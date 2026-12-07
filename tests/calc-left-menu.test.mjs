@@ -286,7 +286,7 @@ test('jsdom: ↑/↓/Home/End переносять фокус між пункт�
 });
 
 test('кеш: src з новим ключем версії, bindHeight викликається лише якщо є функція, у try/catch', () => {
-    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-11-16-1"></script>'));
+    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-07-1"></script>'));
     assert.equal(html.includes('calc-menu.js?v=2026-11-12"'), false);
     const at = html.indexOf("typeof window.TCCalcMenu.bindHeight === 'function'");
     assert.ok(at > -1);
@@ -419,11 +419,19 @@ test('roomHeight: вікно − верх рядка колонок − 16px, н
     assert.equal(M.roomHeight(900, 220, 0, 8), 672);
 });
 
+test('roomHeight: низ контейнера колонок обмежує висоту (липкі колонки не штовхаються під KPI-смугу); без нього — як раніше', () => {
+    assert.equal(M.roomHeight(768, 70, 70, 16, 600), 530, 'футер піднімає низ контейнера: колонки коротшають, верх лишається на 70');
+    assert.equal(M.roomHeight(768, 70, 70, 16, 900), 682, 'низ контейнера нижче вікна — обмежує вікно');
+    assert.equal(M.roomHeight(768, 70, 70, 16, 300), 360, 'не менше 360');
+    assert.equal(M.roomHeight(768, 70, 70, 16, undefined), 682);
+    assert.equal(M.roomHeight(768, 70, 70, 16, null), 682);
+});
+
 // Мінімальне оточення: вікно/документ із підміненою геометрією і ручним запуском ResizeObserver.
 function fakeEnv({ kp, colsTop, width = 1440, height = 900 }) {
     const props = {};
     const els = {
-        'studio-columns': { top: colsTop, getBoundingClientRect() { return { top: this.top }; } },
+        'studio-columns': { top: colsTop, bottom: undefined, getBoundingClientRect() { return { top: this.top, bottom: this.bottom }; } },
         'tc-calc-nav': {},
     };
     const observers = [];
@@ -461,6 +469,18 @@ for (const kp of [false, true]) {
         env.win.innerWidth = 700; // ≤900px: висоти з CSS
         assert.equal(h.measure(), null);
         assert.equal(env.props['--lm-room'], undefined);
+        assert.equal(env.props['--lm-cols'], undefined, 'на телефоні висоту контейнера теж прибрано');
+    });
+
+    test('bindHeight (' + (kp ? 'Контроль+' : 'сайт') + '): --lm-cols = вікно − липкий верх − 16px; низ контейнера (футер) коротшає колонки, а не штовхає їх під KPI', () => {
+        const env = fakeEnv({ kp, colsTop: 210, height: 768 });
+        env.win.getComputedStyle = (el) => (el === env.els['studio-columns'] ? { paddingBottom: '12px' } : { top: '70px' });
+        M.bindHeight(env.win, env.doc);
+        assert.equal(env.props['--lm-cols'], '694px', '768 − 70 − 16 + padding 12');
+        assert.equal(env.props['--lm-room'], '542px', 'без низу контейнера (jsdom-подібне оточення): вікно − верх колонок − 16');
+        env.els['studio-columns'].top = 70; env.els['studio-columns'].bottom = 590 + 12; // прокручено: низ контейнера піднявся над вікном
+        env.fire();
+        assert.equal(env.props['--lm-room'], '520px', 'низ контейнера (мінус padding) − липкий верх');
     });
 }
 

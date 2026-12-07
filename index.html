@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="/assets/landing.css?v=2026-11-23">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-11-06" defer></script>
-    <script src="/assets/calc-menu.js?v=2026-11-16-1"></script>
+    <script src="/assets/calc-menu.js?v=2026-12-07-1"></script>
     <script src="/assets/cost-hints.js?v=2026-10-20" defer></script>
     <script src="/assets/landing.js?v=2026-10-20" defer></script>
 <style>
@@ -4640,11 +4640,13 @@
             }
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns {
                 display: grid; grid-template-columns: 240px minmax(380px, min(34%, 520px)) minmax(0, 1fr); gap: 12px; align-items: start;
+                /* Вища за колонки на хід прилипання (--lm-cols пише calc-menu.js): інакше sticky нікуди рухатись і колонки їдуть під KPI-смугу */
+                min-height: var(--lm-cols, 0px);
             }
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #tc-calc-nav {
                 position: sticky; top: var(--lm-top); height: var(--lm-room, var(--lm-h)); min-height: 360px;
             }
-            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { height: var(--lm-room, var(--lm-h)) !important; min-height: 360px !important; }
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right > .tc-map-frame { position: sticky; top: var(--lm-top); height: var(--lm-room, var(--lm-h)) !important; min-height: 360px !important; }
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-left {
                 position: sticky; top: var(--lm-top); z-index: 1; height: var(--lm-room, var(--lm-h)); min-height: 360px; overflow-y: auto; overscroll-behavior: contain;
                 background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card);
