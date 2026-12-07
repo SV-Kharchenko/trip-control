@@ -274,3 +274,43 @@ test('браузер: меню, панель і мапа завжди одніє
         assert.equal(mh, 320, '390: мапа 320px');
     });
 });
+
+// Регресія після #143: колонки (меню, панель, мапа) з'їжджали під KPI-смугу (≈120px у кінці сторінки), бо контейнер не був вищим за них і sticky нікуди рухатись.
+// Верх кожної колонки на будь-якому кроці скролу — не вище за низ KPI-смуги (допуск 1px); колонки не виходять нижче вікна; на телефоні нічого не липне.
+test('браузер: верх колонок (меню, панель, мапа) не під KPI-смугою на скролі 150, 300 і в кінці сторінки — 1024×768, 1366×768, 1920×1080 (light і dark)', async (t) => {
+    await withSite(t, async (open) => {
+        const geo = (page) => page.evaluate(() => {
+            const b = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10 }; };
+            return { map: b('.tc-map-frame'), left: b('#studio-left'), nav: b('#tc-calc-nav'), kpi: b('#tc-kpi-bar').bottom, vh: innerHeight, y: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight };
+        });
+        const scrollTo = async (page, y) => { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(450); };
+        for (const [w, h] of [[1366, 768], [1920, 1080], [1024, 768]]) {
+            for (const theme of ['light', 'dark']) {
+                const page = await open(w, h, theme);
+                const at = w + 'x' + h + ' ' + theme;
+                for (const y of [150, 300, 99999]) {
+                    await scrollTo(page, y);
+                    const g = await geo(page);
+                    const step = at + ' скрол ' + (y === 99999 ? 'в кінець (' + g.y + ')' : y);
+                    for (const col of ['map', 'left', 'nav']) {
+                        assert.ok(g[col].top >= g.kpi - 1, step + ': верх «' + col + '» ' + g[col].top + ' не під KPI-смугою (низ ' + g.kpi + ') ' + JSON.stringify(g));
+                        assert.ok(g[col].bottom <= g.vh + 1, step + ': низ «' + col + '» ' + g[col].bottom + ' у межах вікна ' + g.vh);
+                    }
+                    // Меню, панель і мапа по-прежньому однієї висоти й на одній лінії.
+                    assert.ok(Math.abs(g.map.top - g.left.top) <= 1 && Math.abs(g.nav.top - g.left.top) <= 1 && Math.abs(g.map.bottom - g.left.bottom) <= 1 && Math.abs(g.nav.bottom - g.left.bottom) <= 1, step + ': колонки на одній лінії ' + JSON.stringify(g));
+                }
+                await page.close();
+            }
+        }
+        // Телефон (≤900): sticky вимкнений, як і було — колонки йдуть звичайним потоком, --lm-room/--lm-cols не виставляються.
+        const phone = await open(390, 844);
+        for (const y of [150, 99999]) await scrollTo(phone, y);
+        const p = await phone.evaluate(() => ({
+            room: document.documentElement.style.getPropertyValue('--lm-room'), cols: document.documentElement.style.getPropertyValue('--lm-cols'),
+            mapPos: getComputedStyle(document.querySelector('.tc-map-frame')).position, over: document.documentElement.scrollWidth - innerWidth,
+            colsMin: getComputedStyle(document.getElementById('studio-columns')).minHeight,
+        }));
+        assert.deepEqual([p.room, p.cols, p.mapPos, p.colsMin], ['', '', 'relative', 'auto'], '390: sticky вимкнений, висоту контейнера не задано');
+        assert.ok(p.over <= 0, '390: без горизонтального скролу');
+    });
+});
