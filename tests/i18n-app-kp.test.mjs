@@ -1,0 +1,55 @@
+// Контроль+ (html[data-app="kp"]): рантайм i18n неактивний, перемикача мови немає, кабінет українською навіть із tc_lang=en.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
+import { handleFakeConfig } from './helpers/fake-config.mjs';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
+const fixture = createBrowserFixture({ bundled: true });
+before(() => fixture.warmUp());
+after(() => fixture.close());
+
+test('Контроль+: з tc_lang=en кабінет лишається українським, перемикача мови немає, TcI18n.t повертає український дефолт', async (t) => {
+    const browser = await fixture.browser();
+    if (!browser) { t.skip('no playwright-core / Chrome'); return; }
+    const origin = await fixture.server('site', (req, res) => {
+        if (handleFakeConfig(req, res)) return;
+        let p = new URL(req.url, 'http://x').pathname;
+        if (p === '/') p = '/index.html';
+        const f = join(ROOT, decodeURIComponent(p));
+        if (!f.startsWith(ROOT) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404); res.end(); return; }
+        res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' });
+        res.end(f.endsWith('index.html') ? localizeHtml(readFileSync(f, 'utf8')).replace('<html lang="uk">', '<html lang="uk" data-app="kp">') : readFileSync(f));
+    });
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'en-US' });
+    try {
+        await ctx.addInitScript(() => { try { localStorage.setItem('tc_lang', 'en'); } catch (e) { /* приватний режим */ } });
+        const p = await ctx.newPage();
+        await fixture.goto(p, origin + '/?preview=1', { waitUntil: 'load' });
+        await p.waitForFunction(() => typeof buildCabinet === 'function' && document.getElementById('cabinet-fields'));
+        const r = await p.evaluate(() => {
+            currentOrgRole = 'owner';
+            resetCabinet();
+            buildCabinet();
+            const text = document.getElementById('cabinet-screen').innerText;
+            return {
+                kp: isKP(), active: TcI18n.isActive(), lang: document.documentElement.lang,
+                t: TcI18n.t('app.cabinet.company_settings', 'Налаштування компанії'),
+                switcher: document.querySelectorAll('.tc-lang-btn, [data-lang-switch] .tc-lang-btn, .cab-lang .tc-lang-btn').length,
+                company: /Налаштування компанії/.test(document.getElementById('cabinet-fields').innerHTML),
+                text
+            };
+        });
+        assert.equal(r.kp, true);
+        assert.equal(r.active, false);
+        assert.equal(r.lang, 'uk');
+        assert.equal(r.t, 'Налаштування компанії');
+        assert.equal(r.switcher, 0);
+        assert.equal(r.company, true);
+        assert.ok(!/Company settings|Account/.test(r.text), r.text.slice(0, 200));
+    } finally { await ctx.close().catch(() => {}); }
+});

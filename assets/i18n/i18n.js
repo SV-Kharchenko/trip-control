@@ -6,7 +6,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-11';
+    var I18N_VERSION = '2026-12-13';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -523,7 +523,7 @@
             var f = footers[i];
             var inLanding = !!(f.closest && f.closest('#landing-screen'));
             var inAuth = !!(f.closest && f.closest('#auth-screen'));
-            var inApp = !!(f.closest && f.closest('#main-app, #cabinet-screen, #tc-user-menu'));
+            var inApp = !!(f.closest && f.closest('#main-app, #cabinet-screen, #tc-user-menu, #tc-billing-modal'));
             if (page === 'index' ? !(inLanding || inAuth || inApp) : !page) continue;
             var row = f.querySelector('.tc-legal-footer__lang');
             if (!row) {

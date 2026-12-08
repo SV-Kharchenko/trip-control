@@ -5,9 +5,10 @@ import { test } from 'node:test';
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n, stripI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const html = stripI18n(read('index.html'));
+const htmlPlain = stripAllI18n(read('index.html')); // з початковими українськими рядками замість TcI18n.t(...)
 globalThis.TcI18n = { t: (key, def, params) => String(def).replace(/\{(\w+)\}/g, (all, name) => (params && params[name] != null ? params[name] : all)) }; // рантайм i18n (assets/i18n/i18n.js) у тестах — український дефолт
 const { userIsBlocked, userAccessStatus, USER_BLOCKED_ERROR } = await import('../lib/account-block.js');
 const notify = await import('../lib/signup-notify.js');
@@ -188,11 +189,11 @@ test('8: with VAT the tax row shows VAT for reference and the totals stay the sa
 });
 
 test('9: fleet cards offer only real AdBlue and trailer choices', () => {
-    assert.equal(html.includes('Як у компанії'), false);
-    const markup = sliceBetween(html, 'function fleetNormMarkup(vehicle, owner)', 'function readFleetNorms(id)');
+    assert.equal(htmlPlain.includes('Як у компанії'), false);
+    const markup = sliceBetween(htmlPlain, 'function fleetNormMarkup(vehicle, owner)', 'function readFleetNorms(id)');
     assert.match(markup, /\[\['on', 'Є'\], \['off', 'Немає'\]\]/);
     assert.match(markup, /data-norm="trailer_type" required/);
-    const norms = sliceBetween(html, 'function readFleetNorms(id)', 'function emptyFleetNorms()');
+    const norms = sliceBetween(htmlPlain, 'function readFleetNorms(id)', 'function emptyFleetNorms()');
     assert.match(norms, /AdBlue: оберіть «Є» або «Немає»\./);
     assert.match(norms, /Оберіть тип причепа\./);
     const migration = read('supabase/migrations/20261016120000_fleet_adblue_trailer_required.sql');

@@ -457,5 +457,8 @@ test('Android TWA: оплата вимкнена на всіх входах — 
     assert.equal(html.includes('data-android-app="1"] .tc-legal-footer a[href$="/offer"]'), false);
     assert.equal(html.includes('data-android-app="1"] .tc-legal-footer a[href$="/privacy"]'), false);
     // trial_day5: у TWA без «Оплатіть тариф» / «Замовте договір».
-    assert.ok(html.includes("(isAndroidApp() ? '.' : (contractBilling() ? '. Замовте договір' : '. Оплатіть тариф') + ', щоб не втратити"));
+    // 1b-2: три шаблони замість склеювання (формат змінився, логіка тa сама: Android — без заклику до оплати, Контроль+ — договір, інакше — тариф).
+    assert.ok(html.includes("if (isAndroidApp()) return `Тріал: ${left}.`;"));
+    assert.ok(html.includes("if (contractBilling()) return `Тріал: ${left}. Замовте договір, щоб не втратити"));
+    assert.ok(html.includes("return `Тріал: ${left}. Оплатіть тариф, щоб не втратити"));
 });

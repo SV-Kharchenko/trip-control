@@ -105,6 +105,35 @@ export function stripHelpers(src) {
     }
     return res + out.slice(last);
 }
+// Хелпери підписів 1b-2: appLabel(код, укр) → укр; appDaysWord(n) → ukDaysLabel(n); TcI18n.tHtml(ключ, укр, {p}) → як TcI18n.t (параметри в початковому коді були вже екрановані або склеєні).
+// TcI18n.plural(ключ, n, { one, few, many, other }) → вираз, що дає українську форму (те саме правило, що Intl.PluralRules('uk'); {n} підставляється).
+export function stripPlural(src) {
+    const re = /TcI18n\.plural\(/g;
+    let res = '', last = 0, m;
+    while ((m = re.exec(src))) {
+        const parsed = parseArgs(src, m.index + m[0].length);
+        if (!parsed) continue;
+        const [, n, forms] = parsed.args;
+        const pick = "((n, f) => { const a = Math.abs(n), m10 = a % 10, m100 = a % 100; const c = !Number.isInteger(a) ? 'other' : (m10 === 1 && m100 !== 11 ? 'one' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'few' : 'many')); return String(f[c] || f.other).split('{n}').join(n); })(";
+        res += src.slice(last, m.index) + pick + n + ', ' + forms + ')';
+        last = parsed.end;
+        re.lastIndex = last;
+    }
+    return res + src.slice(last);
+}
+export function stripLabels(src) {
+    let out = stripPlural(src).replace(/(?<!function )\bappDaysWord\(/g, 'ukDaysLabel(');
+    const re = /(?<!function )\bappLabel\(/g;
+    let res = '', last = 0, m;
+    while ((m = re.exec(out))) {
+        const parsed = parseArgs(out, m.index + m[0].length);
+        if (!parsed) continue;
+        res += out.slice(last, m.index) + (parsed.args[1] === undefined ? "''" : stripLabels(parsed.args[1]));
+        last = parsed.end;
+        re.lastIndex = last;
+    }
+    return res + out.slice(last);
+}
 export function stripAllI18n(text) {
-    return stripHelpers(stripCode(stripI18n(text)));
+    return stripLabels(stripHelpers(stripCode(stripI18n(text))));
 }

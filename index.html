@@ -21,11 +21,13 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-11"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-13"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
             t: function (key, def, params) { return String(def).replace(/\{(\w+)\}/g, function (all, name) { return params && params[name] != null ? params[name] : all; }); },
+            tHtml: function (key, def, params) { var esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }; return String(def).replace(/\{(\w+)\}/g, function (all, name) { return params && params[name] != null ? esc(params[name]) : all; }); },
+            plural: function (key, n, def, params) { var f = typeof def === 'string' ? def : (function () { var a = Math.abs(Number(n)); var m10 = a % 10, m100 = a % 100; var c = !Number.isInteger(a) ? 'other' : (m10 === 1 && m100 !== 11 ? 'one' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'few' : 'many')); return def[c] || def.other || def.many || ''; })(); return String(f).replace(/\{(\w+)\}/g, function (all, name) { return name === 'n' ? n : (params && params[name] != null ? params[name] : all); }); },
             getLang: function () { return 'uk'; },
             onChange: function () {},
             locale: function () { return 'uk-' + 'UA'; },
@@ -6499,11 +6501,11 @@
         </div>
     </section>
     <footer class="tc-legal-footer">
-        <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
-            <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
-            <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
-            <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
-            <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
+        <nav class="tc-legal-footer__links" aria-label="Юридична інформація" data-i18n-attr="aria-label:site.foot.iurydychna_informatsiia">
+            <a href="/offer" target="_blank" rel="noopener" data-i18n="site.foot.publichna_oferta">Публічна оферта</a>
+            <a href="/privacy" target="_blank" rel="noopener" data-i18n="site.foot.polityka_konfidentsiinosti">Політика конфіденційності</a>
+            <a href="/account-deletion" target="_blank" rel="noopener" data-i18n="site.foot.vydalyty_akaunt">Видалити акаунт</a>
+            <a href="/payment-refund" target="_blank" rel="noopener" data-i18n="site.foot.oplata_ta_povernennia">Оплата та повернення</a>
         </nav>
         <div class="tc-legal-footer__pay">
             <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
@@ -6511,9 +6513,9 @@
             <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
             <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
             <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
-            <span class="tc-legal-footer__paytext">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
+            <span class="tc-legal-footer__paytext" data-i18n="site.foot.oplata_kartkoiu_cherez_plata">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
         </div>
-        <p class="tc-legal-footer__seller">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
+        <p class="tc-legal-footer__seller" data-i18n-html="site.foot.fop_kharchenko_s_v">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
     </footer>
 </div>
 
@@ -6528,28 +6530,28 @@
                     <circle class="tc-logo-node" cx="51" cy="15" r="7" stroke-width="3.2"></circle>
                     <circle class="tc-logo-bead" cx="51" cy="15" r="2.4"></circle>
                 </svg>
-                <div class="cab-sub">Особистий кабінет</div>
+                <div class="cab-sub" data-i18n="app.cabinet.account">Особистий кабінет</div>
             </div>
-            <button type="button" class="cab-close" title="Закрити" onclick="closeCabinet()" aria-label="Закрити">✕</button>
+            <button type="button" class="cab-close" title="Закрити" onclick="closeCabinet()" aria-label="Закрити" data-i18n-attr="title:site.upd.zakryty;aria-label:site.upd.zakryty">✕</button>
         </div>
         <div class="cab-autorenew" id="cab-autorenew" hidden>
             <p class="cab-autorenew-text" id="cab-autorenew-text"></p>
-            <button type="button" class="btn cab-autorenew-cancel" id="cab-autorenew-cancel" onclick="cancelAutoRenew()">Скасувати автопродовження</button>
+            <button type="button" class="btn cab-autorenew-cancel" id="cab-autorenew-cancel" onclick="cancelAutoRenew()" data-i18n="app.cabinet.cancel_auto_renewal">Скасувати автопродовження</button>
             <p class="cab-autorenew-msg" id="cab-autorenew-msg" role="status" aria-live="polite"></p>
         </div>
         <div id="cabinet-fields"></div>
         <div id="cab-message"></div>
         <div class="cab-actions">
-            <span class="cab-actions-note">Зміни застосуються до нових розрахунків</span>
-            <button type="button" class="btn cab-cancel" onclick="closeCabinet()">Скасувати</button>
-            <button class="btn btn-success cab-save" id="cab-save-btn" onclick="saveCabinet()">Зберегти</button>
+            <span class="cab-actions-note" data-i18n="app.cabinet.changes_apply_to_new_calcs">Зміни застосуються до нових розрахунків</span>
+            <button type="button" class="btn cab-cancel" onclick="closeCabinet()" data-i18n="app.cabinet.cancel">Скасувати</button>
+            <button class="btn btn-success cab-save" id="cab-save-btn" onclick="saveCabinet()" data-i18n="app.cabinet.save">Зберегти</button>
         </div>
         <footer class="tc-legal-footer">
-            <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
-                <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
-                <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
-                <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
-                <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
+            <nav class="tc-legal-footer__links" aria-label="Юридична інформація" data-i18n-attr="aria-label:site.foot.iurydychna_informatsiia">
+                <a href="/offer" target="_blank" rel="noopener" data-i18n="site.foot.publichna_oferta">Публічна оферта</a>
+                <a href="/privacy" target="_blank" rel="noopener" data-i18n="site.foot.polityka_konfidentsiinosti">Політика конфіденційності</a>
+                <a href="/account-deletion" target="_blank" rel="noopener" data-i18n="site.foot.vydalyty_akaunt">Видалити акаунт</a>
+                <a href="/payment-refund" target="_blank" rel="noopener" data-i18n="site.foot.oplata_ta_povernennia">Оплата та повернення</a>
             </nav>
             <div class="tc-legal-footer__pay">
                 <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
@@ -6557,9 +6559,9 @@
                 <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
                 <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
                 <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
-                <span class="tc-legal-footer__paytext">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
+                <span class="tc-legal-footer__paytext" data-i18n="site.foot.oplata_kartkoiu_cherez_plata">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
             </div>
-            <p class="tc-legal-footer__seller">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
+            <p class="tc-legal-footer__seller" data-i18n-html="site.foot.fop_kharchenko_s_v">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
         </footer>
     </div>
 </div>
@@ -6646,44 +6648,44 @@
 <div id="tc-billing-modal" class="tc-modal" hidden onclick="if (event.target === this) closeBillingModal()">
     <div class="tc-modal-card tc-billing-card" role="dialog" aria-modal="true" aria-labelledby="tc-billing-title">
         <div class="tc-modal-head">
-            <h2 id="tc-billing-title">Тариф і оплата</h2>
-            <button type="button" class="tc-modal-close" aria-label="Закрити" onclick="closeBillingModal()">✕</button>
+            <h2 id="tc-billing-title" data-i18n="app.billing.plan_and_payment">Тариф і оплата</h2>
+            <button type="button" class="tc-modal-close" aria-label="Закрити" onclick="closeBillingModal()" data-i18n-attr="aria-label:site.upd.zakryty">✕</button>
         </div>
-        <div class="tc-billing-status" id="billing-status"><span>Статус</span><b id="billing-status-value">—</b></div>
+        <div class="tc-billing-status" id="billing-status"><span data-i18n="app.billing.status">Статус</span><b id="billing-status-value">—</b></div>
         <div class="tc-billing-return" id="billing-return" role="status" aria-live="polite" hidden></div>
         <div id="billing-owner" hidden>
             <fieldset class="tc-billing-fieldset">
-                <legend>Тариф</legend>
+                <legend data-i18n="app.billing.plan">Тариф</legend>
                 <div class="tc-billing-options">
-                    <label class="tc-billing-option"><input type="radio" name="billing-plan" value="month" checked onchange="syncBillingPayButton()"><span><b>1 місяць</b><small id="billing-price-month">250 грн</small></span></label>
-                    <label class="tc-billing-option"><input type="radio" name="billing-plan" value="year" onchange="syncBillingPayButton()"><span><b>1 рік</b><small id="billing-price-year">2500 грн</small></span></label>
+                    <label class="tc-billing-option"><input type="radio" name="billing-plan" value="month" checked onchange="syncBillingPayButton()"><span><b data-i18n="app.billing.plan_month">1 місяць</b><small id="billing-price-month">250 грн</small></span></label>
+                    <label class="tc-billing-option"><input type="radio" name="billing-plan" value="year" onchange="syncBillingPayButton()"><span><b data-i18n="app.billing.plan_year">1 рік</b><small id="billing-price-year">2500 грн</small></span></label>
                 </div>
             </fieldset>
             <fieldset class="tc-billing-fieldset">
-                <legend>Спосіб оплати</legend>
+                <legend data-i18n="app.billing.payment_method">Спосіб оплати</legend>
                 <div class="tc-billing-options" id="billing-providers">
-                    <label class="tc-billing-option" data-provider="mono"><input type="radio" name="billing-provider" value="mono"><span><span class="tc-billing-logo"><img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="106" height="22"><img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-dark" src="/assets/payments/plata-by-mono-white.svg?v=2026-10-20b" alt="plata by mono" width="106" height="22"></span><small>Картка будь-якого банку, Apple Pay, Google Pay</small></span></label>
-                    <label class="tc-billing-option" data-provider="wayforpay"><input type="radio" name="billing-provider" value="wayforpay"><span><b>WayForPay</b><small>Картка будь-якого банку</small></span></label>
+                    <label class="tc-billing-option" data-provider="mono"><input type="radio" name="billing-provider" value="mono"><span><span class="tc-billing-logo"><img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="106" height="22"><img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-dark" src="/assets/payments/plata-by-mono-white.svg?v=2026-10-20b" alt="plata by mono" width="106" height="22"></span><small data-i18n="app.billing.any_bank_card_apple_pay">Картка будь-якого банку, Apple Pay, Google Pay</small></span></label>
+                    <label class="tc-billing-option" data-provider="wayforpay"><input type="radio" name="billing-provider" value="wayforpay"><span><b>WayForPay</b><small data-i18n="app.billing.any_bank_card">Картка будь-якого банку</small></span></label>
                 </div>
             </fieldset>
             <label class="tc-billing-consent tc-billing-autorenew" id="billing-autorenew-box" hidden><input type="checkbox" id="billing-autorenew"><span id="billing-autorenew-text">Автоматично продовжувати. Скасувати можна будь-коли в кабінеті</span></label>
             <p class="tc-billing-note" id="billing-autorenew-active" hidden></p>
             <p class="tc-billing-note" id="billing-note">Apple Pay / Google Pay — на сторінці оплати. Автосписань немає: кожен період оплачується окремо.</p>
-            <label class="tc-billing-consent"><input type="checkbox" id="billing-consent"><span>Погоджуюсь з <a href="/offer" target="_blank" rel="noopener">Публічною офертою</a> та <a href="/privacy" target="_blank" rel="noopener">Політикою конфіденційності</a></span></label>
-            <button type="button" class="btn btn-success tc-billing-pay" id="billing-pay-btn" onclick="startBillingPayment()">Оплатити</button>
+            <label class="tc-billing-consent"><input type="checkbox" id="billing-consent"><span><span data-i18n="app.billing.i_agree_to_the">Погоджуюсь з</span> <a href="/offer" target="_blank" rel="noopener" data-i18n="app.billing.public_offer_instr">Публічною офертою</a> <span data-i18n="app.billing.and_the">та</span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="app.billing.privacy_policy_instr">Політикою конфіденційності</a></span></label>
+            <button type="button" class="btn btn-success tc-billing-pay" id="billing-pay-btn" onclick="startBillingPayment()" data-i18n="app.billing.pay">Оплатити</button>
             <p class="tc-billing-msg" id="billing-msg" role="status" aria-live="polite"></p>
             <div class="tc-billing-history" id="billing-history-box" hidden>
-                <h3>Історія платежів</h3>
+                <h3 data-i18n="app.billing.payment_history">Історія платежів</h3>
                 <div class="tc-billing-table-wrap">
                     <table>
-                        <thead><tr><th>Дата</th><th>Тариф</th><th>Сума</th><th>Спосіб</th><th>Статус</th></tr></thead>
+                        <thead><tr><th data-i18n="app.billing.date">Дата</th><th data-i18n="app.billing.plan">Тариф</th><th data-i18n="app.billing.amount">Сума</th><th data-i18n="app.billing.method">Спосіб</th><th data-i18n="app.billing.status">Статус</th></tr></thead>
                         <tbody id="billing-history"></tbody>
                     </table>
                 </div>
             </div>
         </div>
-        <p class="tc-billing-note" id="billing-not-owner" hidden>Оплату здійснює власник компанії.</p>
-        <p class="tc-billing-refund"><a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення коштів</a></p>
+        <p class="tc-billing-note" id="billing-not-owner" hidden data-i18n="app.billing.only_the_director_pays">Оплату здійснює власник компанії.</p>
+        <p class="tc-billing-refund"><a href="/payment-refund" target="_blank" rel="noopener" data-i18n="app.billing.payment_and_refunds">Оплата та повернення коштів</a></p>
         <div class="tc-billing-footer" id="billing-footer-slot"></div>
     </div>
 </div>
@@ -7148,6 +7150,126 @@
         'rt-transfer-dist': () => TcI18n.t('app.calc.req.leg_bc', 'Плече B→C'),
         'rt-return-dist': () => TcI18n.t('app.calc.req.leg_da', 'Плече D→A')
     };
+    // Підписи таблиць-налаштувань (кабінет, витрати, автопарк, команда, білінг): код → TcI18n.t у момент показу; невідомий код → український підпис із таблиці.
+    const APP_LABEL = {
+        'coCountry': () => TcI18n.t('app.cabinet.country', 'Країна'),
+        'coEdrpou': () => TcI18n.t('app.cabinet.company_id', 'ЄДРПОУ / ІПН'),
+        'coOwnership': () => TcI18n.t('app.cabinet.ownership_type', 'Форма власності'),
+        'coOwnership.tov': () => TcI18n.t('app.cabinet.ownership_llc', 'ТОВ'),
+        'coOwnership.fop': () => TcI18n.t('app.cabinet.ownership_sole_prop', 'ФОП'),
+        'coOwnership.at': () => TcI18n.t('app.cabinet.ownership_jsc', 'АТ'),
+        'coOwnership.other': () => TcI18n.t('app.cabinet.ownership_other', 'Інше'),
+        'coCity': () => TcI18n.t('app.cabinet.city_region', 'Місто / Регіон'),
+        'coAddress': () => TcI18n.t('app.cabinet.address', 'Адреса'),
+        'coZip': () => TcI18n.t('app.cabinet.postal_code', 'Поштовий індекс'),
+        'coTimezone': () => TcI18n.t('app.cabinet.time_zone', 'Часовий пояс'),
+        'coTimezone.Europe/Kyiv': () => TcI18n.t('app.cabinet.tz_kyiv', 'Київ'),
+        'coTimezone.Europe/Warsaw': () => TcI18n.t('app.cabinet.tz_warsaw', 'Варшава'),
+        'coPhone': () => TcI18n.t('app.cabinet.phone', 'Телефон'),
+        'coWebsite': () => TcI18n.t('app.cabinet.website', 'Веб-сайт'),
+        'coReportEmail': () => TcI18n.t('app.cabinet.report_email', 'Пошта для звітів'),
+        'placeholder.optional': () => TcI18n.t('app.cabinet.optional', 'за бажанням'),
+        'on': () => TcI18n.t('app.costs.enabled', 'Увімкнено'),
+        'off': () => TcI18n.t('app.costs.disabled', 'Вимкнено'),
+        'totalFleet': () => TcI18n.t('app.costs.total_fleet', 'Всього авто в парку'),
+        'amort': () => TcI18n.t('app.costs.depreciation_annual', 'Амортизація (річна)'),
+        'admin': () => TcI18n.t('app.costs.admin_annual', 'Адміністративні витрати (річні)'),
+        'otherOperating': () => TcI18n.t('app.costs.other_operating_costs', 'Інші операційні витрати'),
+        'otherExpenses': () => TcI18n.t('app.costs.other_expenses_2', 'Інші витрати'),
+        'repair': () => TcI18n.t('app.costs.repairs_and_other_op', 'Ремонти та інші оп. витрати'),
+        'fin': () => TcI18n.t('app.costs.financial_loans', 'Фінансові витрати (кредити)'),
+        'fuelLoad': () => TcI18n.t('app.costs.fuel_use_loaded', 'Витрата з вантажем'),
+        'fuelEmpty': () => TcI18n.t('app.costs.fuel_use_empty', 'Витрата порожнім'),
+        'fuelPrice': () => TcI18n.t('app.costs.fuel_price_2', 'Ціна пального'),
+        'adblueEnable': () => TcI18n.t('app.costs.count_adblue', 'Рахувати AdBlue'),
+        'adblueConsumption': () => TcI18n.t('app.costs.adblue_consumption', 'Витрата AdBlue'),
+        'adbluePrice': () => TcI18n.t('app.costs.adblue_price', 'Ціна AdBlue'),
+        'driverPayMode': () => TcI18n.t('app.costs.pay_model', 'Модель оплати'),
+        'driverPayMode.km': () => TcI18n.t('app.costs.pay_per_km', 'За км (грн/км)'),
+        'driverPayMode.pct': () => TcI18n.t('app.costs.pay_pct_freight', 'Відсоток від фрахту'),
+        'driverRateLoad': () => TcI18n.t('app.costs.rate_loaded', 'Ставка з вантажем'),
+        'driverRateEmpty': () => TcI18n.t('app.costs.rate_empty', 'Ставка порожнім'),
+        'driverPctVal': () => TcI18n.t('app.costs.pct_of_freight', 'Відсоток від фрахту'),
+        'perDiem': () => TcI18n.t('app.costs.per_diem', 'Добові'),
+        'toCost': () => TcI18n.t('app.costs.service_cost', 'Вартість ТО'),
+        'toPeriod': () => TcI18n.t('app.costs.service_interval', 'Пробіг між ТО'),
+        'tireCost': () => TcI18n.t('app.costs.tire_price', 'Ціна однієї шини'),
+        'tireCount': () => TcI18n.t('app.costs.tires_per_vehicle', 'Кількість шин на авто'),
+        'tireMileage': () => TcI18n.t('app.costs.tire_life', 'Ресурс шини'),
+        'cost.driverPayMode': () => TcI18n.t('app.costs.driver_pay', 'Оплата водія'),
+        'cost.tireCount': () => TcI18n.t('app.costs.tires_per_vehicle_short', 'Шин на авто'),
+        'cost.amort': () => TcI18n.t('app.costs.depreciation', 'Амортизація'),
+        'cost.admin': () => TcI18n.t('app.costs.administrative', 'Адміністративні'),
+        'cost.otherOperating': () => TcI18n.t('app.costs.other_operating', 'Інші операційні'),
+        'cost.repair': () => TcI18n.t('app.costs.repairs_and_other_op_short', 'Ремонти та інші оп.'),
+        'cost.fin': () => TcI18n.t('app.costs.financial_loans_short', 'Фінансові (кредити)'),
+        'cost.fuelLoad': () => TcI18n.t('app.costs.avg_loaded_consumption', 'Середня витрата з вантажем'),
+        'cost.fuelEmpty': () => TcI18n.t('app.costs.avg_empty_consumption', 'Середня витрата порожнім'),
+        'group.Водій': () => TcI18n.t('app.costs.group_driver', 'Водій'),
+        'group.ТО і шини': () => TcI18n.t('app.costs.group_service_tires', 'ТО і шини'),
+        'group.Накладні': () => TcI18n.t('app.costs.group_overheads', 'Накладні'),
+        'group.Пальне': () => TcI18n.t('app.costs.group_fuel', 'Пальне'),
+        'note.builtin': () => TcI18n.t('app.costs.empty_builtin', 'Порожньо = вбудоване значення.'),
+        'note.overheads': () => TcI18n.t('app.costs.overheads_note', 'Річні суми на весь парк. Порожньо = 0 у розрахунку.'),
+        'note.fuel': () => TcI18n.t('app.costs.fuel_note', 'Середня витрата компанії. Якщо в картці авто є своя витрата — для цього авто діє вона. Ціни дизпалива й AdBlue вводяться в розрахунку рейсу.'),
+        'unit.шт': () => TcI18n.t('units.pcs', 'шт'),
+        'unit.грн': () => TcI18n.t('units.uah', 'грн'),
+        'unit.км': () => TcI18n.t('units.km', 'км'),
+        'unit.л/100км': () => TcI18n.t('units.l100km', 'л/100км'),
+        'unit.грн/л': () => TcI18n.t('units.uah_l', 'грн/л'),
+        'unit.грн/км': () => TcI18n.t('units.uah_km', 'грн/км'),
+        'unit.грн/день': () => TcI18n.t('app.costs.uah_per_day', 'грн/день'),
+        'unit.%': () => TcI18n.t('app.costs.unit_percent', '%'),
+        'unit.грн/рік': () => TcI18n.t('app.costs.uah_per_year', 'грн/рік'),
+        'oscpv_on': () => TcI18n.t('app.fleet.mtpl', 'ОСЦПВ'),
+        'kasko_on': () => TcI18n.t('app.fleet.casco', 'КАСКО'),
+        'green_card_on': () => TcI18n.t('app.fleet.green_card', 'Зелена карта'),
+        'inspection_on': () => TcI18n.t('app.fleet.roadworthiness', 'Техогляд'),
+        'tachograph_on': () => TcI18n.t('app.fleet.tachograph', 'Тахограф'),
+        'service_on': () => TcI18n.t('app.fleet.servicing', 'ТО'),
+        'vehicle_type': () => TcI18n.t('app.fleet.vehicle_type', 'Тип ТЗ'),
+        'trailer_make_model': () => TcI18n.t('app.fleet.trailer_make_model', 'Марка / модель причепа'),
+        'length_m': () => TcI18n.t('app.fleet.combination_length_m', 'Довжина автопоїзда, м'),
+        'width_m': () => TcI18n.t('app.fleet.width_m', 'Ширина, м'),
+        'height_m': () => TcI18n.t('app.fleet.height_m', 'Висота, м'),
+        'tare_t': () => TcI18n.t('app.fleet.tare_t', 'Тара (без вантажу), т'),
+        'max_mass_t': () => TcI18n.t('app.fleet.max_mass_t', 'Макс. дозволена маса, т'),
+        'trailer.зерновоз': () => TcI18n.t('site.ex.zernovoz', 'Зерновоз'),
+        'trailer.рефрижератор': () => TcI18n.t('site.try.refryzherator', 'Рефрижератор'),
+        'trailer.тент': () => TcI18n.t('site.try.tent', 'Тент'),
+        'trailer.цистерна': () => TcI18n.t('site.try.tsysterna', 'Цистерна'),
+        'perm.acts': () => TcI18n.t('app.team.perm_acts', 'Створювати акти'),
+        'perm.sign': () => TcI18n.t('app.team.perm_sign', 'Підпис і печатка'),
+        'perm.fleet': () => TcI18n.t('app.team.perm_fleet', 'Редагувати Автопарк'),
+        'perm.clients': () => TcI18n.t('app.team.perm_clients', 'Додавати клієнтів'),
+        'perm.contracts': () => TcI18n.t('app.team.perm_contracts', 'Договори'),
+        'perm.accept': () => TcI18n.t('app.team.perm_accept', 'Приймати заявки в роботу'),
+        'invite.sent': () => TcI18n.t('app.team.invite_sent', 'надіслано'),
+        'invite.accepted': () => TcI18n.t('app.team.invite_accepted', 'прийнято'),
+        'invite.declined': () => TcI18n.t('app.team.invite_declined', 'відхилено'),
+        'invite.expired': () => TcI18n.t('app.team.invite_expired', 'прострочено'),
+        'plan.month': () => TcI18n.t('app.billing.plan_month', '1 місяць'),
+        'plan.year': () => TcI18n.t('app.billing.plan_year', '1 рік'),
+        'every.month': () => TcI18n.t('app.billing.every_month', 'кожен місяць'),
+        'every.year': () => TcI18n.t('app.billing.every_year', 'кожен рік'),
+        'status.created': () => TcI18n.t('app.billing.status_created', 'Створено'),
+        'status.pending': () => TcI18n.t('app.billing.status_pending', 'Очікує оплати'),
+        'status.success': () => TcI18n.t('app.billing.status_success', 'Оплачено'),
+        'status.failure': () => TcI18n.t('app.billing.status_failure', 'Не оплачено'),
+        'status.expired': () => TcI18n.t('app.billing.status_expired', 'Прострочено'),
+        'status.reversed': () => TcI18n.t('app.billing.status_reversed', 'Скасовано'),
+        'status.refunded': () => TcI18n.t('app.billing.status_refunded', 'Повернено')
+    };
+    function appLabel(code, uk) {
+        const make = APP_LABEL[code];
+        return make ? make() : uk;
+    }
+    // «доба / доби / діб» за числом (uk: one / few / many / other, як ukDaysLabel; en: day / days).
+    function appDaysWord(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return TcI18n.plural('app.units.days', 5, { one: 'доба', few: 'доби', many: 'діб', other: 'доби' });
+        return TcI18n.plural('app.units.days', Math.abs(n), { one: 'доба', few: 'доби', many: 'діб', other: 'доби' });
+    }
     function missingLabel(pair) {
         const make = MISSING_LABEL[pair[0]];
         return make ? make() : (pair[1] || pair[0]);
@@ -7990,7 +8112,7 @@
         if (roundOn && roundOn.value === 'on') extraNames.push(TcI18n.t('app.calc.round_trip', 'кругорейс'));
         if (extrasOn && extrasOn.value === 'on') extraNames.push(TcI18n.t('app.calc.related_costs', 'супутні витрати'));
         const trailer = opById('trailer-type');
-        if (trailer && (trailer.value === 'рефрижератор' || trailer.value === 'цистерна')) extraNames.push(trailer.value);
+        if (trailer && (trailer.value === 'рефрижератор' || trailer.value === 'цистерна')) extraNames.push(appLabel('trailer.' + trailer.value, trailer.value));
         opSetText('tc-acc-sum-extras', extraNames.length ? extraNames.join(', ') : TcI18n.t('app.calc.type_trailer_idle_time', 'Форма, причіп, простій'));
 
         // Пігулки на мапі
@@ -8414,6 +8536,8 @@
     }
 
     function onRouteNameInput() {
+        const routeEl = document.getElementById('route-name');
+        if (routeEl) routeEl.dataset.typed = '1';
         updateRouteBar();
         calculate();
     }
@@ -8423,7 +8547,7 @@
     // ==========================================
     async function teamApi(method, body) {
         const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session) throw new Error('Немає активної сесії.');
+        if (!session) throw new Error(TcI18n.t('app.team.no_active_session', 'Немає активної сесії.'));
         const options = {
             method: method,
             headers: {
@@ -8775,21 +8899,36 @@
     const NOTE_KIND_TEXT = {
         approval_decided: function (note) {
             const meta = note.meta || {};
-            const verb = meta.decision === 'cancelled' ? 'скасовано' : (meta.decision === 'rejected' ? 'відхилено' : 'прийнято');
-            return 'Заявку ' + verb + (meta.registry_no ? ' № ' + meta.registry_no : '') + (meta.name ? ': «' + meta.name + '»' : '') + (meta.reason ? '. Причина: ' + meta.reason : '');
+            const verb = meta.decision === 'cancelled' ? TcI18n.t('app.notes.decision_cancelled', 'скасовано') : (meta.decision === 'rejected' ? TcI18n.t('app.notes.decision_rejected', 'відхилено') : TcI18n.t('app.notes.decision_approved', 'прийнято'));
+            return TcI18n.t('app.notes.request_decided', 'Заявку {verb}{number}{name}{reason}', {
+                verb: verb,
+                number: meta.registry_no ? TcI18n.t('app.notes.number_suffix', ' № {n}', { n: meta.registry_no }) : '',
+                name: meta.name ? TcI18n.t('app.notes.name_suffix', ': «{name}»', { name: meta.name }) : '',
+                reason: meta.reason ? TcI18n.t('app.notes.reason_suffix', '. Причина: {reason}', { reason: meta.reason }) : ''
+            });
         },
-        trial_day5: function (note) { return 'Тріал: ' + billingDaysText((note.meta && note.meta.days_left) || 3) + (isAndroidApp() ? '.' : (contractBilling() ? '. Замовте договір' : '. Оплатіть тариф') + ', щоб не втратити можливість створювати розрахунки й документи.'); },
-        trial_day7: function () { return 'Сьогодні останній день тріалу. Далі акаунт перейде в режим «лише читання».'; },
-        approval_pending: function (note) { return 'Заявка чекає погодження' + (note.meta && note.meta.name ? ': «' + note.meta.name + '»' : ''); },
+        trial_day5: function (note) {
+            const left = billingDaysText((note.meta && note.meta.days_left) || 3);
+            if (isAndroidApp()) return TcI18n.t('app.notes.trial_left_android', 'Тріал: {left}.', { left: left });
+            if (contractBilling()) return TcI18n.t('app.notes.trial_left_contract', 'Тріал: {left}. Замовте договір, щоб не втратити можливість створювати розрахунки й документи.', { left: left });
+            return TcI18n.t('app.notes.trial_left_pay', 'Тріал: {left}. Оплатіть тариф, щоб не втратити можливість створювати розрахунки й документи.', { left: left });
+        },
+        trial_day7: function () { return TcI18n.t('app.notes.trial_last_day', 'Сьогодні останній день тріалу. Далі акаунт перейде в режим «лише читання».'); },
+        approval_pending: function (note) { return TcI18n.t('app.notes.request_awaits_approval', 'Заявка чекає погодження') + (note.meta && note.meta.name ? TcI18n.t('app.notes.name_suffix', ': «{name}»', { name: note.meta.name }) : ''); },
         doc_emailed: function (note) {
             const meta = note.meta || {};
-            return (meta.doc_kind === 'contract' ? 'Договір надіслано на пошту: ' : 'Документ надіслано на пошту: ') + (meta.to || '') + (meta.count > 1 ? ' (' + meta.count + ' докум.)' : '');
+            const count = meta.count > 1 ? TcI18n.t('app.notes.docs_count', ' ({n} докум.)', { n: meta.count }) : '';
+            return meta.doc_kind === 'contract'
+                ? TcI18n.t('app.notes.contract_emailed', 'Договір надіслано на пошту: {to}{count}', { to: meta.to || '', count: count })
+                : TcI18n.t('app.notes.document_emailed', 'Документ надіслано на пошту: {to}{count}', { to: meta.to || '', count: count });
         },
         signature_used: function (note) {
             const meta = note.meta || {};
-            const kind = meta.doc_kind === 'ttn' ? 'ТТН' : (meta.doc_kind === 'invoice' ? 'рахунок' : (meta.doc_kind === 'contract' ? 'договір' : 'акт'));
-            const how = meta.method === 'kep' ? ' (КЕП)' : '';
-            return (meta.method === 'kep' ? 'Договір підписано КЕП: ' : 'Використано підпис і печатку: ') + kind + (meta.number ? ' ' + (meta.prefix || '') + meta.number : '') + (meta.method === 'kep' ? '' : how);
+            const kind = meta.doc_kind === 'ttn' ? TcI18n.t('app.notes.kind_ttn', 'ТТН') : (meta.doc_kind === 'invoice' ? TcI18n.t('app.notes.kind_invoice', 'рахунок') : (meta.doc_kind === 'contract' ? TcI18n.t('app.notes.kind_contract', 'договір') : TcI18n.t('app.notes.kind_act', 'акт')));
+            const number = meta.number ? ' ' + (meta.prefix || '') + meta.number : '';
+            return meta.method === 'kep'
+                ? TcI18n.t('app.notes.contract_signed_qes', 'Договір підписано КЕП: {kind}{number}', { kind: kind, number: number })
+                : TcI18n.t('app.notes.signature_used', 'Використано підпис і печатку: {kind}{number}', { kind: kind, number: number });
         }
     };
     function noteHref(note) {
@@ -8804,16 +8943,16 @@
         if (!list) return;
         const items = notesState.items || [];
         if (!items.length) {
-            list.innerHTML = '<div class="cab-muted">' + (notesState.loaded ? 'Сповіщень поки немає.' : 'Завантаження…') + '</div>';
+            list.innerHTML = '<div class="cab-muted">' + (notesState.loaded ? TcI18n.t('app.notes.no_notifications_yet', 'Сповіщень поки немає.') : TcI18n.t('app.notes.loading', 'Завантаження…')) + '</div>';
         } else {
             list.innerHTML = items.map(function (note) {
-                const text = (NOTE_KIND_TEXT[note.kind] || function () { return 'Сповіщення'; })(note);
-                const who = note.actor_email ? '<small>' + (note.kind === 'approval_decided' ? 'Вирішив: ' : 'Логіст: ') + teamEsc(note.actor_email) + '</small>' : '';
+                const text = (NOTE_KIND_TEXT[note.kind] || function () { return TcI18n.t('app.notes.notifications', 'Сповіщення'); })(note);
+                const who = note.actor_email ? '<small>' + (note.kind === 'approval_decided' ? TcI18n.t('app.notes.decided', 'Вирішив:') + ' ' : TcI18n.t('app.notes.dispatcher', 'Логіст:') + ' ') + teamEsc(note.actor_email) + '</small>' : '';
                 const when = appDateTime(note.created_at);
                 const open = note.ref_kind === 'calculation'
-                    ? '<button type="button" onclick="openNotification(\'' + teamEsc(note.id) + '\')">Відкрити заявку</button>'
-                    : '<a class="btn" href="' + teamEsc(noteHref(note)) + '" onclick="openNotification(\'' + teamEsc(note.id) + '\', event)">' + (note.ref_kind === 'contract' ? 'Відкрити контрагента' : 'Відкрити документ') + '</a>';
-                const read = note.read_at ? '' : '<button type="button" onclick="markNoteRead(\'' + teamEsc(note.id) + '\')">Прочитано</button>';
+                    ? '<button type="button" onclick="openNotification(\'' + teamEsc(note.id) + '\')">' + TcI18n.t('app.notes.open_request', 'Відкрити заявку') + '</button>'
+                    : '<a class="btn" href="' + teamEsc(noteHref(note)) + '" onclick="openNotification(\'' + teamEsc(note.id) + '\', event)">' + (note.ref_kind === 'contract' ? TcI18n.t('app.notes.open_client', 'Відкрити контрагента') : TcI18n.t('app.notes.open_document', 'Відкрити документ')) + '</a>';
+                const read = note.read_at ? '' : '<button type="button" onclick="markNoteRead(\'' + teamEsc(note.id) + '\')">' + TcI18n.t('app.notes.read', 'Прочитано') + '</button>';
                 return '<div class="tc-note-row' + (note.read_at ? ' is-read' : '') + '" data-note="' + teamEsc(note.id) + '">' +
                     '<div class="tc-note-text"><b>' + teamEsc(text) + '</b>' + who + '<small>' + teamEsc(when) + '</small></div>' +
                     '<div class="tc-note-actions">' + open + read + '</div></div>';
@@ -8831,7 +8970,7 @@
         try {
             await teamApi('POST', { action: 'notifications_read', ids: [id] });
             await refreshUnreadNotifications();
-        } catch (error) { showToast(error.message || 'Не вдалося позначити сповіщення.'); }
+        } catch (error) { showToast(error.message || TcI18n.t('app.notes.could_not_mark_the_notification', 'Не вдалося позначити сповіщення.')); }
     }
     async function markAllNotesRead() {
         try {
@@ -8843,7 +8982,7 @@
                 await teamApi('POST', { action: 'notifications_read', ids: ids });
             }
             await refreshUnreadNotifications();
-        } catch (error) { showToast(error.message || 'Не вдалося позначити сповіщення.'); }
+        } catch (error) { showToast(error.message || TcI18n.t('app.notes.could_not_mark_the_notification', 'Не вдалося позначити сповіщення.')); }
     }
     // Перехід із сповіщення: заявка відкривається в огляді погодження, документ — у Контроль+ (hash).
     async function openNotification(id, event) {
@@ -9036,7 +9175,7 @@
             populateAuthorFilter();
             return teamState;
         } catch (error) {
-            if (!(opts && opts.silent)) showToast(error.message || 'Не вдалося завантажити команду.');
+            if (!(opts && opts.silent)) showToast(error.message || TcI18n.t('app.cabinet.could_not_load_the_team', 'Не вдалося завантажити команду.'));
             throw error;
         }
     }
@@ -9385,11 +9524,11 @@
         };
 
         if (error || !profile) {
-            showBlockingMessage('⚠️ Не вдалося завантажити профіль. Оновіть сторінку або зверніться до адміністратора.');
+            showBlockingMessage(TcI18n.t('app.cabinet.could_not_load_your_profile', '⚠️ Не вдалося завантажити профіль. Оновіть сторінку або зверніться до адміністратора.'));
         } else if (profile.member_status === 'disabled') {
-            showBlockingMessage('⛔ Ваш доступ до цієї компанії відключено власником.');
+            showBlockingMessage(TcI18n.t('app.cabinet.your_access_to_this_company', '⛔ Ваш доступ до цієї компанії відключено власником.'));
         } else if (profile.organizations && profile.organizations.status === 'blocked') {
-            showBlockingMessage('⛔ Доступ вашої компанії <b>заблоковано адміністратором</b>.');
+            showBlockingMessage(TcI18n.t('app.cabinet.your_company_s_access_is', '⛔ Доступ вашої компанії') + ' <b>' + TcI18n.t('app.cabinet.blocked_by_an_administrator', 'заблоковано адміністратором') + '</b>.');
         } else {
             // Доступ є: повний (ручне is_approved або оплачена компанія) або демо. Лише для UI — сервер перевіряє сам.
             await loadOrgBilling(profile.org_id, profile.is_approved);
@@ -9444,18 +9583,18 @@
                 initDemoOsmRoute();
             } else if (trialOnly()) {
                 // Тріал: адреси — OpenStreetMap, Google — лише після дозволу сервера на маршрут (ліміт 20 на добу).
-                createOsmAddressField('osm-base-wrap', 'osm-base', 'напр. Київ');
-                createOsmAddressField('osm-from-wrap', 'osm-from', 'напр. Житомир');
-                createOsmAddressField('osm-to-wrap', 'osm-to', 'напр. Одеса');
-                createOsmAddressField('rt-point-c-wrap', 'rt-point-c', 'напр. Жашків');
-                createOsmAddressField('rt-point-d-wrap', 'rt-point-d', 'напр. Чорноморськ');
+                createOsmAddressField('osm-base-wrap', 'osm-base', TcI18n.t('app.cabinet.e_g_kyiv', 'напр. Київ'));
+                createOsmAddressField('osm-from-wrap', 'osm-from', TcI18n.t('app.cabinet.e_g_zhytomyr', 'напр. Житомир'));
+                createOsmAddressField('osm-to-wrap', 'osm-to', TcI18n.t('app.cabinet.e_g_odesa', 'напр. Одеса'));
+                createOsmAddressField('rt-point-c-wrap', 'rt-point-c', TcI18n.t('app.cabinet.e_g_zhashkiv', 'напр. Жашків'));
+                createOsmAddressField('rt-point-d-wrap', 'rt-point-d', TcI18n.t('app.cabinet.e_g_chornomorsk', 'напр. Чорноморськ'));
                 trialMapsStatus();
             } else {
                 // Google Maps (платні запити) підвантажуємо лише для повного доступу
                 loadGoogleMaps().then(initMap).catch(e => console.warn('Google Maps не завантажився:', e));
             }
             if (inviteNotice) showToast(inviteNotice);
-            else if (landingDraftApplied) showToast('Підставили дані з головної — натисни «Розрахувати»');
+            else if (landingDraftApplied) showToast(TcI18n.t('app.cabinet.imported_the_data_from_the', 'Підставили дані з головної — натисни «Розрахувати»'));
             refreshBillingAvailability().then(handleBillingParams);
             // Кабінет директора: лічильник сповіщень, старі адреси (#/company, #/team, #/stats, ?cab=…) → вкладки кабінету.
             startNotificationPolling();
@@ -9495,24 +9634,18 @@
     // коли ліміт вичерпано (або сервер не відповів), відстань рахує OSRM, число можна виправити вручну.
     let trialRouteTicket = false;   // дозвіл сервера на один виклик calculateGoogleRoute / calculateBackhaulRoute
     let trialRouteKey = null;       // ключ маршруту: його можна повернути (maps_route_refund), якщо Google маршрут не дав
-    const TRIAL_MAPS_LIMIT_TEXT = 'На тріалі сьогодні вичерпано 20 маршрутів Google, відстань пораховано через OpenStreetMap';
     function trialOnly() {
         return !isDemo && !billingManualAccess && !billingPaidActive(billingPaidUntil) && billingTrial().active;
     }
     function trialRouteKeyOf(parts) {
         return parts.map(function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }).join('>');
     }
-    function trialRoutesWord(n) {
-        const m10 = n % 10, m100 = n % 100;
-        if (m10 === 1 && m100 !== 11) return 'маршрут';
-        return m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'маршрути' : 'маршрутів';
-    }
     function trialMapsNote(st) {
         const el = document.getElementById('trial-maps-note');
         if (!el) return;
         if (!st || st.unlimited || typeof st.left !== 'number') { el.hidden = true; return; }
         el.hidden = false;
-        el.textContent = TcI18n.t('app.map.left', 'Залишилось') + ' ' + st.left + ' ' + trialRoutesWord(st.left) + ' ' + TcI18n.t('app.map.google_today', 'Google сьогодні');
+        el.textContent = TcI18n.plural('app.map.trial_routes_left', st.left, { one: 'Залишився {n} маршрут Google сьогодні', few: 'Залишилось {n} маршрути Google сьогодні', many: 'Залишилось {n} маршрутів Google сьогодні', other: 'Залишилось {n} маршрутів Google сьогодні' });
     }
     async function trialMapsStatus() {
         try {
@@ -9559,7 +9692,7 @@
         list.className = 'tc-ac-list';
         list.id = hiddenId + '-osm-list';
         list.setAttribute('role', 'listbox');
-        list.setAttribute('aria-label', 'Підказки адрес');
+        list.setAttribute('aria-label', TcI18n.t('app.cabinet.address_suggestions', 'Підказки адрес'));
         list.hidden = true;
         box.append(input, list);
         wrap.appendChild(box);
@@ -9587,7 +9720,7 @@
     // Запасний шлях: відстань через OSRM (як у демо), без Google. limitHit — ліміт вичерпано.
     async function trialOsmRoute(base, from, to, limitHit) {
         const geo = demoOsmGeo();
-        const lead = limitHit ? TRIAL_MAPS_LIMIT_TEXT : TcI18n.t('app.map.google_is_unavailable_right_now_2', 'Google зараз недоступний, відстань пораховано через OpenStreetMap');
+        const lead = limitHit ? TcI18n.t('app.map.trial_limit_osm_used', 'На тріалі сьогодні вичерпано 20 маршрутів Google, відстань пораховано через OpenStreetMap') : TcI18n.t('app.map.google_is_unavailable_right_now_2', 'Google зараз недоступний, відстань пораховано через OpenStreetMap');
         if (!geo) { trialRouteStatus(limitHit ? TcI18n.t('app.map.today_s_20_google_routes_2', 'На тріалі сьогодні вичерпано 20 маршрутів Google. Введіть відстань вручну, км') : TcI18n.t('app.map.could_not_check_the_route_2', 'Не вдалося перевірити ліміт маршрутів. Введіть відстань вручну, км'), 'var(--warning)'); return; }
         try {
             const a = await trialPoint('osm-from-wrap', from);
@@ -9726,10 +9859,7 @@
         return !billingManualAccess && billingTrial().expired && !billingPaidActive(billingPaidUntil);
     }
     function billingDaysText(n) {
-        const mod10 = n % 10, mod100 = n % 100;
-        if (mod10 === 1 && mod100 !== 11) return 'залишився ' + n + ' день';
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'залишилось ' + n + ' дні';
-        return 'залишилось ' + n + ' днів';
+        return TcI18n.plural('app.billing.days_left', n, { one: 'залишився {n} день', few: 'залишилось {n} дні', many: 'залишилось {n} днів', other: 'залишилось {n} днів' });
     }
     function billingDate(at) {
         const d = new Date(at);
@@ -9763,7 +9893,7 @@
         let json = {};
         try { json = await res.json(); } catch (e) { json = {}; }
         if (!res.ok) {
-            const error = new Error(json.error || 'Сервіс оплати недоступний. Спробуйте пізніше.');
+            const error = new Error(json.error || TcI18n.t('app.billing.the_payment_service_is_unavailab', 'Сервіс оплати недоступний. Спробуйте пізніше.'));
             error.status = res.status;
             error.code = json.code;
             throw error;
@@ -9792,7 +9922,7 @@
             auto_renew_available: owner,
             auto_renew: owner && autoRenew ? { enabled: true, next_charge_at: until, card_mask: '41****8217', plan: 'month', amount_uah: 250 } : undefined,
             providers: ['mono', 'wayforpay'],
-            prices: [{ plan: 'month', label: '1 місяць', uah: 250 }, { plan: 'year', label: '1 рік', uah: 2500 }],
+            prices: [{ plan: 'month', label: TcI18n.t('app.billing.1_month', '1 місяць'), uah: 250 }, { plan: 'year', label: TcI18n.t('app.billing.1_year', '1 рік'), uah: 2500 }],
             legal_version: LEGAL_VERSION,
             payments: owner && paid ? [
                 { id: 'p2', provider: 'wayforpay', plan: 'month', amount_uah: 250, status: 'success', created_at: new Date(Date.now() - 19 * 24 * 3600 * 1000).toISOString() },
@@ -9811,7 +9941,7 @@
         const price = billingSummary && (billingSummary.prices || []).find(function (p) { return p.plan === plan; });
         // Інший тариф / спосіб / нове відкриття — попередній разовий рахунок більше не пропонуємо.
         billingOneOffUrl = null;
-        btn.textContent = price ? 'Оплатити ' + price.uah + ' грн' : 'Оплатити';
+        btn.textContent = price ? TcI18n.t('app.billing.pay', 'Оплатити') + ' ' + price.uah + ' ' + TcI18n.t('units.uah', 'грн') : TcI18n.t('app.billing.pay', 'Оплатити');
         syncBillingAutoRenew();
     }
     // Автопродовження: окрема галочка, лише WayForPay, лише коли сервер її дозволяє (AUTO_RENEW_ENABLED=1)
@@ -9828,7 +9958,7 @@
         box.hidden = !show;
         if (!show) box.querySelector('input').checked = false;
         else document.getElementById('billing-autorenew-text').textContent =
-            'Автоматично продовжувати: ' + price.uah + ' грн ' + (BILLING_PLAN_EVERY[plan] || '') + '. Скасувати можна будь-коли в кабінеті';
+            TcI18n.t('app.billing.renew_automatically', 'Автоматично продовжувати:') + ' ' + price.uah + ' ' + TcI18n.t('units.uah', 'грн') + ' ' + (appLabel('every.' + plan, BILLING_PLAN_EVERY[plan] || '')) + TcI18n.t('app.billing.you_can_cancel_any_time', '. Скасувати можна будь-коли в кабінеті');
     }
     function billingAutoRenewTicked(provider) {
         const box = document.getElementById('billing-autorenew-box');
@@ -9845,7 +9975,9 @@
         msg.textContent = text || '';
         msg.className = 'tc-billing-msg' + (tone ? ' is-' + tone : '');
     }
+    let lastBillingSummary = null;
     function renderBilling(summary) {
+        lastBillingSummary = summary;
         billingSummary = summary;
         const status = document.getElementById('billing-status');
         const value = document.getElementById('billing-status-value');
@@ -9856,7 +9988,7 @@
         document.getElementById('billing-not-owner').hidden = owner;
         (summary.prices || []).forEach(function (p) {
             const el = document.getElementById('billing-price-' + p.plan);
-            if (el) el.textContent = p.uah + ' грн';
+            if (el) el.textContent = p.uah + ' ' + TcI18n.t('units.uah', 'грн');
         });
         const providers = summary.providers || [];
         let firstAvailable = null;
@@ -9877,13 +10009,13 @@
         billingAutoRenewOn = !!ar;
         const arNote = document.getElementById('billing-autorenew-active');
         arNote.hidden = !ar;
-        arNote.textContent = ar ? 'Автопродовження увімкнено, наступне списання ' + billingDate(ar.next_charge_at) +
-            '. Скасувати можна в кабінеті.' : '';
+        arNote.textContent = ar ? TcI18n.t('app.billing.auto_renewal_is_on_next', 'Автопродовження увімкнено, наступне списання') + ' ' + billingDate(ar.next_charge_at) +
+            TcI18n.t('app.billing.you_can_cancel_it_in', '. Скасувати можна в кабінеті.') : '';
         document.getElementById('billing-note').textContent = summary.auto_renew_available === true || ar
-            ? 'Apple Pay / Google Pay — на сторінці оплати. Автосписання — лише з автопродовженням, яке ви вмикаєте самі (WayForPay).'
-            : 'Apple Pay / Google Pay — на сторінці оплати. Автосписань немає: кожен період оплачується окремо.';
+            ? TcI18n.t('app.billing.apple_pay_google_pay_are', 'Apple Pay / Google Pay — на сторінці оплати. Автосписання — лише з автопродовженням, яке ви вмикаєте самі (WayForPay).')
+            : TcI18n.t('app.billing.apple_pay_google_pay_are_2', 'Apple Pay / Google Pay — на сторінці оплати. Автосписань немає: кожен період оплачується окремо.');
         syncBillingPayButton();
-        if (owner && !providers.length) setBillingMessage('Оплата тимчасово недоступна. Спробуйте пізніше.', 'error');
+        if (owner && !providers.length) setBillingMessage(TcI18n.t('app.billing.payment_is_temporarily_unavailab', 'Оплата тимчасово недоступна. Спробуйте пізніше.'), 'error');
         const rows = summary.payments || [];
         const box = document.getElementById('billing-history-box');
         const body = document.getElementById('billing-history');
@@ -9891,8 +10023,8 @@
         body.textContent = '';
         rows.forEach(function (p) {
             const tr = document.createElement('tr');
-            [billingDate(p.created_at), BILLING_PLAN_LABEL[p.plan] || p.plan, p.amount_uah + ' грн',
-                BILLING_PROVIDER_LABEL[p.provider] || p.provider, BILLING_STATUS_LABEL[p.status] || p.status].forEach(function (text) {
+            [billingDate(p.created_at), appLabel('plan.' + p.plan, BILLING_PLAN_LABEL[p.plan] || p.plan), p.amount_uah + ' ' + TcI18n.t('units.uah', 'грн'),
+                BILLING_PROVIDER_LABEL[p.provider] || p.provider, appLabel('status.' + p.status, BILLING_STATUS_LABEL[p.status] || p.status)].forEach(function (text) {
                 const td = document.createElement('td');
                 td.textContent = text;
                 tr.appendChild(td);
@@ -9943,12 +10075,12 @@
             renderBilling(billingPreviewSummary());
             return;
         }
-        document.getElementById('billing-status-value').textContent = 'Завантаження…';
+        document.getElementById('billing-status-value').textContent = TcI18n.t('app.billing.loading', 'Завантаження…');
         try {
             renderBilling(await billingFetch('summary'));
         } catch (e) {
-            document.getElementById('billing-status-value').textContent = billingManualAccess ? 'Повний доступ'
-                : (billingPaidActive(billingPaidUntil) ? 'Оплачено до ' + billingDate(billingPaidUntil) : 'Демо');
+            document.getElementById('billing-status-value').textContent = billingManualAccess ? TcI18n.t('app.billing.full_access', 'Повний доступ')
+                : (billingPaidActive(billingPaidUntil) ? TcI18n.t('app.billing.paid_until', 'Оплачено до') + ' ' + billingDate(billingPaidUntil) : TcI18n.t('app.billing.demo', 'Демо'));
             document.getElementById('billing-owner').hidden = true;
             document.getElementById('billing-not-owner').hidden = currentOrgRole === 'owner';
             setBillingMessage(e.message, 'error');
@@ -9973,16 +10105,16 @@
         if (isAndroidApp()) return;   // TWA: жодної оплати й переходу на сторінку мерчанта
         const consent = document.getElementById('billing-consent');
         if (!consent || !consent.checked) {
-            setBillingMessage('Потрібна згода з Публічною офертою та Політикою конфіденційності.', 'error');
+            setBillingMessage(TcI18n.t('app.billing.you_must_agree_to_the', 'Потрібна згода з Публічною офертою та Політикою конфіденційності.'), 'error');
             return;
         }
         const providerEl = document.querySelector('input[name="billing-provider"]:checked');
         if (!providerEl) {
-            setBillingMessage('Оберіть спосіб оплати.', 'error');
+            setBillingMessage(TcI18n.t('app.billing.choose_a_payment_method', 'Оберіть спосіб оплати.'), 'error');
             return;
         }
         if (uiPreview) {
-            setBillingMessage('Прев’ю: тут відкрилася б сторінка оплати ' + BILLING_PROVIDER_LABEL[providerEl.value] + '.', 'ok');
+            setBillingMessage(TcI18n.t('app.billing.preview_the_payment_page_would', 'Прев’ю: тут відкрилася б сторінка оплати') + ' ' + BILLING_PROVIDER_LABEL[providerEl.value] + '.', 'ok');
             return;
         }
         const btn = document.getElementById('billing-pay-btn');
@@ -9990,12 +10122,12 @@
         if (billingOneOffUrl) {
             const url = billingOneOffUrl;
             billingOneOffUrl = null;
-            setBillingMessage('Переходимо на сторінку оплати…', 'ok');
+            setBillingMessage(TcI18n.t('app.billing.taking_you_to_the_payment', 'Переходимо на сторінку оплати…'), 'ok');
             location.href = url;
             return;
         }
         btn.disabled = true;
-        setBillingMessage('Створюємо рахунок…');
+        setBillingMessage(TcI18n.t('app.billing.creating_the_invoice', 'Створюємо рахунок…'));
         try {
             // Лише код тарифу й провайдера (і галочка автопродовження): суму й період сервер бере з плану.
             const autoRenew = billingAutoRenewTicked(providerEl.value);
@@ -10011,12 +10143,12 @@
             if (autoRenew && res.auto_renew === false) {
                 billingOneOffUrl = res.url;
                 btn.disabled = false;
-                btn.textContent = 'Перейти до разової оплати';
-                setBillingMessage('Автопродовження зараз не ввімкнулося — це буде разова оплата без автосписань. ' +
-                    'Натисніть «Перейти до разової оплати» або закрийте вікно.', 'error');
+                btn.textContent = TcI18n.t('app.billing.go_to_one_time_payment', 'Перейти до разової оплати');
+                setBillingMessage(TcI18n.t('app.billing.auto_renewal_was_not_turned', 'Автопродовження зараз не ввімкнулося — це буде разова оплата без автосписань.') + ' ' +
+                    TcI18n.t('app.billing.press_go_to_one_time', 'Натисніть «Перейти до разової оплати» або закрийте вікно.'), 'error');
                 return;
             }
-            setBillingMessage('Переходимо на сторінку оплати…', 'ok');
+            setBillingMessage(TcI18n.t('app.billing.taking_you_to_the_payment', 'Переходимо на сторінку оплати…'), 'ok');
             location.href = res.url;
         } catch (e) {
             btn.disabled = false;
@@ -10045,25 +10177,25 @@
     async function pollBillingStatus(pid) {
         if (billingPolling) return;
         billingPolling = true;
-        showBillingReturn('Перевіряємо оплату…');
+        showBillingReturn(TcI18n.t('app.billing.checking_the_payment', 'Перевіряємо оплату…'));
         const started = Date.now();
         try {
             while (Date.now() - started <= 60000) {
                 let res = null;
                 try { res = await billingFetch('status?pid=' + encodeURIComponent(pid)); } catch (e) { res = null; }
                 if (res && res.status === 'success') {
-                    showBillingReturn('Оплату зараховано. Доступ діє до ' + billingDate(res.paid_until) + '.', 'ok');
+                    showBillingReturn(TcI18n.t('app.billing.payment_received_access_is_valid', 'Оплату зараховано. Доступ діє до') + ' ' + billingDate(res.paid_until) + '.', 'ok');
                     applyPaidAccess(res.paid_until);
                     openBillingModal();
                     return;
                 }
                 if (res && (res.status === 'failure' || res.status === 'expired' || res.status === 'reversed')) {
-                    showBillingReturn('Оплату не завершено. Спробуйте ще раз або оберіть інший спосіб оплати.', 'error');
+                    showBillingReturn(TcI18n.t('app.billing.the_payment_was_not_completed', 'Оплату не завершено. Спробуйте ще раз або оберіть інший спосіб оплати.'), 'error');
                     return;
                 }
                 await new Promise(function (resolve) { setTimeout(resolve, 3000); });
             }
-            showBillingReturn('Оплата ще обробляється. Статус оновиться автоматично — перевірте за кілька хвилин.');
+            showBillingReturn(TcI18n.t('app.billing.the_payment_is_still_being', 'Оплата ще обробляється. Статус оновиться автоматично — перевірте за кілька хвилин.'));
         } finally {
             billingPolling = false;
         }
@@ -10166,6 +10298,15 @@
     }
 
     // Автопродовження в кабінеті: стан і «Скасувати» — лише власнику (логісти не бачать).
+    let cabAutoRenewInfo = null; // остання відповідь про автопродовження: текст перемальовується при зміні мови без запиту
+    function paintCabinetAutoRenew(ar) {
+        const box = document.getElementById('cab-autorenew');
+        const text = document.getElementById('cab-autorenew-text');
+        if (!box || !text || !ar) return;
+        text.textContent = ar.removing
+            ? TcI18n.t('app.billing.auto_renewal_is_being_cancelled', 'Автопродовження скасовується: чекаємо підтвердження WayForPay (повторюємо щодня). Наступне списання') + ' ' + billingDate(ar.next_charge_at) + '.'
+            : TcI18n.t('app.billing.auto_renewal_is_on_next', 'Автопродовження увімкнено, наступне списання') + ' ' + billingDate(ar.next_charge_at) + (ar.card_mask ? TcI18n.t('app.billing.card', ', картка') + ' ' + ar.card_mask : '');
+    }
     async function loadCabinetAutoRenew() {
         const box = document.getElementById('cab-autorenew');
         if (!box) return;
@@ -10179,10 +10320,10 @@
             return;
         }
         const ar = summary && summary.auto_renew && summary.auto_renew.enabled ? summary.auto_renew : null;
+        cabAutoRenewInfo = ar;
         if (!ar) return;
-        document.getElementById('cab-autorenew-text').textContent = ar.removing
-            ? 'Автопродовження скасовується: чекаємо підтвердження WayForPay (повторюємо щодня). Наступне списання ' + billingDate(ar.next_charge_at) + '.'
-            : 'Автопродовження увімкнено, наступне списання ' + billingDate(ar.next_charge_at) + (ar.card_mask ? ', картка ' + ar.card_mask : '');
+        cabAutoRenewInfo = ar;
+        paintCabinetAutoRenew(ar);
         document.getElementById('cab-autorenew-cancel').hidden = false;
         document.getElementById('cab-autorenew-cancel').disabled = false;
         box.hidden = false;
@@ -10196,17 +10337,17 @@
     async function cancelAutoRenew() {
         const btn = document.getElementById('cab-autorenew-cancel');
         const msg = document.getElementById('cab-autorenew-msg');
-        if (!window.confirm('Скасувати автопродовження?\n\nНаступних списань не буде. Доступ діє до кінця оплаченого періоду.')) return;
+        if (!window.confirm(TcI18n.t('app.billing.cancel_auto_renewal_confirm', 'Скасувати автопродовження?\n\nНаступних списань не буде. Доступ діє до кінця оплаченого періоду.'))) return;
         if (uiPreview) {
-            msg.textContent = 'Прев’ю: тут автопродовження було б скасовано.';
+            msg.textContent = TcI18n.t('app.billing.preview_auto_renewal_would_be', 'Прев’ю: тут автопродовження було б скасовано.');
             return;
         }
         btn.disabled = true;
-        msg.textContent = 'Скасовуємо…';
+        msg.textContent = TcI18n.t('app.billing.cancelling', 'Скасовуємо…');
         try {
             const res = await billingFetch('cancel-auto-renew', { method: 'POST' });
-            document.getElementById('cab-autorenew-text').textContent = 'Автопродовження скасовано.' +
-                (billingPaidActive(res.paid_until) ? ' Доступ діє до ' + billingDate(res.paid_until) + '.' : '');
+            document.getElementById('cab-autorenew-text').textContent = TcI18n.t('app.billing.auto_renewal_cancelled', 'Автопродовження скасовано.') +
+                (billingPaidActive(res.paid_until) ? ' ' + TcI18n.t('app.billing.access_is_valid_until', 'Доступ діє до') + ' ' + billingDate(res.paid_until) + '.' : '');
             btn.hidden = true;
             msg.textContent = '';
             billingAutoRenewOn = false;
@@ -10669,6 +10810,75 @@
             if (lang !== 'uk') TcI18n.setLang(lang, { store: true });
         } catch (e) { /* мова не блокує вхід */ }
     }
+    // Знімок незбережених даних кабінету (поля за id, поля карток авто, підтвердження), щоб перебудова при зміні мови нічого не стерла.
+    function cabinetLangSnapshot() {
+        const screen = document.getElementById('cabinet-screen');
+        const values = {};
+        screen.querySelectorAll('#cabinet-fields input[id], #cabinet-fields select[id], #cabinet-fields textarea[id]').forEach(function (el) {
+            values[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? { checked: el.checked } : { value: el.value };
+        });
+        const fleet = {};
+        screen.querySelectorAll('#fleet-list [data-norm], #fleet-list [data-col]').forEach(function (el) {
+            const card = el.closest('[data-id]');
+            if (card) fleet[card.dataset.id + '|' + (el.dataset.norm ? 'n:' + el.dataset.norm : 'c:' + el.dataset.col)] = el.value;
+        });
+        const confirms = Array.prototype.map.call(screen.querySelectorAll('[data-confirm="1"]'), function (b) { return b.getAttribute('onclick'); });
+        const active = document.activeElement && document.activeElement.id ? document.activeElement.id : '';
+        return { values: values, fleet: fleet, confirms: confirms, tab: screen.dataset.cabTab || '', active: active };
+    }
+    const CABINET_CONFIRM_LABEL = [
+        ['disableTeamMember', () => TcI18n.t('app.team.confirm_disabling', 'Підтвердити відключення')],
+        ['revokeTeamInvite', () => TcI18n.t('app.team.confirm_cancellation', 'Підтвердити скасування')]
+    ];
+    function cabinetLangRestore(snap) {
+        const screen = document.getElementById('cabinet-screen');
+        Object.keys(snap.values).forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const v = snap.values[id];
+            if ('checked' in v) el.checked = v.checked;
+            else if (el.tagName !== 'SELECT' || Array.prototype.some.call(el.options, function (o) { return o.value === v.value; })) el.value = v.value;
+        });
+        screen.querySelectorAll('#fleet-list [data-norm], #fleet-list [data-col]').forEach(function (el) {
+            const card = el.closest('[data-id]');
+            const key = card ? card.dataset.id + '|' + (el.dataset.norm ? 'n:' + el.dataset.norm : 'c:' + el.dataset.col) : '';
+            if (key in snap.fleet) el.value = snap.fleet[key];
+        });
+        screen.querySelectorAll('button[onclick]').forEach(function (b) {
+            const on = b.getAttribute('onclick');
+            if (snap.confirms.indexOf(on) < 0) return;
+            b.dataset.confirm = '1';
+            CABINET_CONFIRM_LABEL.forEach(function (pair) { if (on.indexOf(pair[0]) === 0) b.textContent = pair[1](); });
+        });
+        if (snap.tab) switchCabTab(snap.tab);
+        if (snap.active) { const el = document.getElementById(snap.active); if (el && el.focus) { try { el.focus(); } catch (e) { /* фокус не обов'язковий */ } } }
+    }
+    function rerenderCabinetLang() {
+        const screen = document.getElementById('cabinet-screen');
+        const box = document.getElementById('cabinet-fields');
+        if (!screen || !box || !box.dataset.built) return;
+        if (screen.style.display !== 'block') { box.innerHTML = ''; delete box.dataset.built; return; } // закритий: перебудується при відкритті
+        const snap = cabinetLangSnapshot();
+        box.innerHTML = '';
+        delete box.dataset.built;
+        cabinetLangRebuild = true;
+        try { openCabinet(); } finally { cabinetLangRebuild = false; }
+        cabinetLangRestore(snap);
+        if (typeof renderNotifications === 'function' && notesState && notesState.loaded) renderNotifications();
+        refreshCabOverheadSum();
+    }
+    function rerenderBillingLang() {
+        const modal = document.getElementById('tc-billing-modal');
+        if (!modal || modal.hidden) return;
+        try { if (lastBillingSummary) renderBilling(lastBillingSummary); } catch (e) { /* модалка оновиться при відкритті */ }
+    }
+    // Назва маршруту за замовчуванням: у даних канонічна українська, у полі показується мовою інтерфейсу, поки користувач її не змінював.
+    function syncRouteNameDefault() {
+        const el = document.getElementById('route-name');
+        if (!el || el.dataset.typed === '1') return;
+        const canon = canonRouteName(el.value);
+        if (canon === 'Маршрут 1') el.value = displayRouteName('Маршрут 1');
+    }
     // Перемальовування видимих динамічних частин оболонки й «Розрахунку рейсу» після зміни мови (без перерахунку; результат оновиться при наступному розрахунку).
     function appRerender() {
         const themeLab = document.getElementById('theme-label');
@@ -10685,6 +10895,9 @@
             const beOp = document.getElementById('res-breakeven-op');
             if (beOp && !lastExport && /—/.test(beOp.textContent) && !/\d/.test(beOp.textContent)) beOp.textContent = TcI18n.t('app.calc.margin_ebitda_empty', 'маржа — · EBITDA —');
         }
+        syncRouteNameDefault();
+        try { rerenderCabinetLang(); } catch (e) { cabinetLangRebuild = false; /* кабінет оновиться при наступному відкритті */ }
+        rerenderBillingLang();
         ['syncHeaderChrome', 'syncTrialBanner', 'syncBillingBanner', 'updateOnePage', 'updateStepSummaries', 'updateRouteBar', 'updateContractCurrencyUi', 'syncRateMode',
             'renderTemplateList', 'renderMergedRecent', 'updateVehicleSplitNote', 'renderCostWarnings', 'refreshSetupChecklist'].forEach(function (name) {
             try { if (typeof window[name] === 'function') window[name](); } catch (e) { /* блок оновиться при наступній дії */ }
@@ -11177,8 +11390,14 @@
         if (unitEl) unitEl.textContent = trip ? unit : unit + TcI18n.t('app.calc.t', '/т');
         const label = document.getElementById('rate-field-label');
         if (label) {
-            if (!trip && !label.dataset.base && label.textContent !== 'Вартість за ходку') label.dataset.base = label.textContent;
-            label.textContent = trip ? 'Вартість за ходку' : (label.dataset.base || 'Тариф');
+            // dataset.base — канонічна українська (не залежить від поточної мови): 'Тариф' або підпис із розмітки; підпис береться з TcI18n.t.
+            if (!trip && !label.dataset.base) {
+                const cur = label.textContent;
+                if (cur === 'Тариф' || cur === TcI18n.t('app.params.rate_short', 'Тариф')) label.dataset.base = 'Тариф';
+                else if (cur === 'Розцінка (з ПДВ / ФОП):' || cur === TcI18n.t('app.params.rate_incl_vat_fop', 'Розцінка (з ПДВ / ФОП):')) label.dataset.base = 'Розцінка (з ПДВ / ФОП):';
+            }
+            label.textContent = trip ? TcI18n.t('app.params.price_per_trip', 'Вартість за ходку')
+                : (label.dataset.base === 'Розцінка (з ПДВ / ФОП):' ? TcI18n.t('app.params.rate_incl_vat_fop', 'Розцінка (з ПДВ / ФОП):') : TcI18n.t('app.params.rate_short', 'Тариф'));
             const rateInput = document.getElementById('rate');
             if (rateInput && rateInput.setAttribute) rateInput.setAttribute('aria-label', label.textContent);
         }
@@ -12277,7 +12496,7 @@
             if (!el) return;
             const empty = el.value === '' || el.value === null || (el.type === 'number' && !(parseFloat(el.value) > 0) && id !== 'route-name');
             if (id === 'route-name') {
-                if (!el.value || el.value === 'Маршрут 1') el.value = STARTER_TRIP[id];
+                if (!el.value || canonRouteName(el.value) === 'Маршрут 1') el.value = STARTER_TRIP[id];
             } else if (empty) {
                 el.value = STARTER_TRIP[id];
             }
@@ -12342,7 +12561,7 @@
         if (route && typedName) {
             route.value = typedName;
             applied += 1;
-        } else if (route && from && to && (!route.value || route.value === 'Маршрут 1' || route.value === STARTER_TRIP['route-name'])) {
+        } else if (route && from && to && (!route.value || canonRouteName(route.value) === 'Маршрут 1' || route.value === STARTER_TRIP['route-name'])) {
             route.value = from + ' → ' + to;
         }
         try { localStorage.removeItem(LANDING_DRAFT_KEY); } catch (e) {}
@@ -12557,23 +12776,23 @@
     };
     function costFieldHtml(spec, esc, builtin) {
         const f = SETTINGS_MAP[spec[0]];
-        const label = spec[1] || f.label;
-        const unit = spec[2] || f.unit;
+        const label = spec[1] ? appLabel('cost.' + spec[0], appLabel(spec[0], spec[1])) : appLabel(f.key, f.label);
+        const unit = spec[2] ? appLabel('unit.' + spec[2], spec[2]) : (f.unit ? appLabel('unit.' + f.unit, f.unit) : f.unit);
         const inner = f.select
-            ? '<select id="cab-' + f.key + '">' + f.select.map(o => '<option value="' + o[0] + '">' + esc(o[1]) + '</option>').join('') + '</select>'
+            ? '<select id="cab-' + f.key + '">' + f.select.map(o => '<option value="' + o[0] + '">' + esc(appLabel(f.key + '.' + o[0], o[1])) + '</option>').join('') + '</select>'
             : '<input type="number" id="cab-' + f.key + '" min="0" step="' + (f.step || '1') + '"' +
                 (builtin && STARTER_SETTINGS[f.key] !== undefined ? ' placeholder="' + esc(STARTER_SETTINGS[f.key]) + '"' : '') + '>';
         return '<div class="cab-field" id="cabrow-' + f.key + '"><label for="cab-' + f.key + '">' + esc(label) + '</label>' +
             '<div class="cab-input">' + inner + (unit && !f.select ? '<span class="cab-unit">' + esc(unit) + '</span>' : '') + '</div></div>';
     }
     function costsPanelHtml(esc) {
-        return '<div class="cab-panel" data-panel="costs"><p class="cab-note">Постійні витрати компанії. Підставляються в кожен розрахунок автоматично; ' +
-            'якщо в картці авто є своє значення — для цього авто діє воно.</p>' +
-            COST_GROUPS.map(g => '<div class="cab-card"><div class="cab-card-head"><h3>' + esc(g.title) + '</h3></div>' +
-                (g.note ? '<p class="cab-note">' + esc(g.note) + '</p>' : '') +
+        return '<div class="cab-panel" data-panel="costs"><p class="cab-note">' + TcI18n.t('app.costs.your_company_s_fixed_costs', 'Постійні витрати компанії. Підставляються в кожен розрахунок автоматично;') + ' ' +
+            TcI18n.t('app.costs.if_a_vehicle_card_has', 'якщо в картці авто є своє значення — для цього авто діє воно.') + '</p>' +
+            COST_GROUPS.map(g => '<div class="cab-card"><div class="cab-card-head"><h3>' + esc(appLabel('group.' + g.title, g.title)) + '</h3></div>' +
+                (g.note ? '<p class="cab-note">' + esc(g.builtin ? appLabel('note.builtin', g.note) : appLabel(g.sum ? 'note.overheads' : 'note.fuel', g.note)) + '</p>' : '') +
                 '<div class="cab-grid">' + g.fields.map(spec => costFieldHtml(spec, esc, g.builtin)).join('') + '</div>' +
-                (g.sum ? '<div class="cab-overhead-sum" id="cab-overhead-sum"><span>Разом накладних на рік</span><b></b></div>' : '') + '</div>').join('') +
-            '<div class="cab-costs-actions"><button type="button" class="btn btn-primary" id="cab-costs-save" onclick="saveCosts()">Зберегти</button>' +
+                (g.sum ? '<div class="cab-overhead-sum" id="cab-overhead-sum"><span>' + TcI18n.t('app.costs.total_overheads_per_year', 'Разом накладних на рік') + '</span><b></b></div>' : '') + '</div>').join('') +
+            '<div class="cab-costs-actions"><button type="button" class="btn btn-primary" id="cab-costs-save" onclick="saveCosts()">' + TcI18n.t('app.costs.save', 'Зберегти') + '</button>' +
             '<span class="cab-costs-message" id="cab-costs-message" role="status"></span></div></div>';
     }
     function updateCabVisibility() {
@@ -12596,7 +12815,7 @@
         const money = appNF( { maximumFractionDigits: 2 }).format(sum);
         const each = fleet > 0 ? appNF( { maximumFractionDigits: 0 }).format(Math.round(sum / fleet)) : '—';
         const value = box.querySelector('b');
-        if (value) value.textContent = money + ' грн · ≈' + each + ' грн/авто';
+        if (value) value.textContent = money + ' ' + TcI18n.t('app.costs.uah', 'грн · ≈') + each + ' ' + TcI18n.t('app.costs.uah_vehicle', 'грн/авто');
     }
     // Значення з company_settings.settings → поля вкладки (старі значення з прод-даних відображаються як є); порожні ключі лишаються порожніми.
     function fillCostsTab() {
@@ -12612,7 +12831,7 @@
         const save = document.getElementById('cab-costs-save');
         if (save) save.hidden = currentOrgRole !== 'owner';
         const msg = document.getElementById('cab-costs-message');
-        if (msg) msg.textContent = currentOrgRole === 'owner' ? '' : 'Лише перегляд — змінює директор.';
+        if (msg) msg.textContent = currentOrgRole === 'owner' ? '' : TcI18n.t('app.costs.view_only_the_director_can', 'Лише перегляд — змінює директор.');
         const panel = document.querySelector('#cabinet-screen .cab-panel[data-panel="costs"]');
         if (panel) panel.dataset.filled = '1';
         updateCabVisibility();
@@ -12646,13 +12865,13 @@
         // лише Профіль і Реквізити (тільки читання); решта вкладок — директору.
         const isOwner = currentOrgRole === 'owner';
         const tabs = [
-            { id: 'company', title: 'Профіль' },
-            { id: 'costs', title: 'Витратна частина' }
+            { id: 'company', title: TcI18n.t('app.cabinet.profile', 'Профіль') },
+            { id: 'costs', title: TcI18n.t('app.cabinet.costs', 'Витратна частина') }
         ];
-        if (isKP()) tabs.splice(1, 0, { id: 'requisites', title: 'Реквізити' });
-        if (isOwner || currentOrgRole === 'logist') tabs.push({ id: 'notifications', title: 'Сповіщення', badge: 'cab-tab-unread' });
+        if (isKP()) tabs.splice(1, 0, { id: 'requisites', title: TcI18n.t('app.cabinet.company_details', 'Реквізити') });
+        if (isOwner || currentOrgRole === 'logist') tabs.push({ id: 'notifications', title: TcI18n.t('app.cabinet.notifications', 'Сповіщення'), badge: 'cab-tab-unread' });
         // «Команда» і «Статистика» — окремі сторінки (ліве меню Контроль+, меню користувача сайту), не вкладки кабінету: панелі нижче лишаються.
-        if (isOwner) tabs.push({ id: 'docs', title: 'Автопарк' });
+        if (isOwner) tabs.push({ id: 'docs', title: TcI18n.t('app.cabinet.fleet', 'Автопарк') });
         let html = '<div class="cab-tabs" role="tablist">' + tabs.map((t, i) =>
             '<button type="button" class="cab-tab' + (i === 0 ? ' active' : '') + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" data-tab="' + t.id + '" onclick="switchCabTab(\'' + t.id + '\')">' +
             esc(t.title) + (t.badge ? '<span class="tc-menu-badge tc-tab-badge" id="' + t.badge + '" hidden>0</span>' : '') + '</button>'
@@ -12661,19 +12880,19 @@
         function profileFieldHtml(f) {
             let inner = '';
             if (f.select) {
-                inner = '<select id="cab-' + f.key + '">' + f.select.map(o => '<option value="' + o[0] + '">' + esc(o[1]) + '</option>').join('') + '</select>';
+                inner = '<select id="cab-' + f.key + '">' + f.select.map(o => '<option value="' + o[0] + '">' + esc(appLabel(f.key + '.' + o[0], o[1])) + '</option>').join('') + '</select>';
             } else {
-                inner = '<input type="text" id="cab-' + f.key + '" maxlength="' + (f.max || 100) + '" placeholder="за бажанням">';
+                inner = '<input type="text" id="cab-' + f.key + '" maxlength="' + (f.max || 100) + '" placeholder="' + esc(appLabel('placeholder.optional', 'за бажанням')) + '">';
             }
-            return '<div class="cab-field" id="cabrow-' + f.key + '"><label for="cab-' + f.key + '">' + esc(f.label) + '</label>' +
+            return '<div class="cab-field" id="cabrow-' + f.key + '"><label for="cab-' + f.key + '">' + esc(appLabel(f.key, f.label)) + '</label>' +
                 '<div class="cab-input">' + inner + '</div></div>';
         }
         const byKey = Object.fromEntries(COMPANY_PROFILE_FIELDS.map(f => [f.key, f]));
         html += '<div class="cab-panel active" data-panel="company"><div class="cab-card">' +
-            '<div class="cab-card-head cab-company-head"><h3>Налаштування компанії</h3>' +
-            '<p class="cab-company-sub">Обов’язкові поля: назва компанії та система оподаткування. Інше — за бажанням.</p></div>' +
+            '<div class="cab-card-head cab-company-head"><h3>' + TcI18n.t('app.cabinet.company_settings', 'Налаштування компанії') + '</h3>' +
+            '<p class="cab-company-sub">' + TcI18n.t('app.cabinet.required_fields_company_name_and', 'Обов’язкові поля: назва компанії та система оподаткування. Інше — за бажанням.') + '</p></div>' +
             '<div class="cab-grid cab-company-grid">' +
-            '<div class="cab-field cab-req"><label for="cab-name">Назва компанії</label><div class="cab-input"><input type="text" id="cab-name" maxlength="100" required></div></div>' +
+            '<div class="cab-field cab-req"><label for="cab-name">' + TcI18n.t('app.cabinet.company_name', 'Назва компанії') + '</label><div class="cab-input"><input type="text" id="cab-name" maxlength="100" required></div></div>' +
             profileFieldHtml(byKey.coEdrpou) +
             profileFieldHtml(byKey.coCountry) +
             profileFieldHtml(byKey.coCity) +
@@ -12681,8 +12900,8 @@
             profileFieldHtml(byKey.coPhone) +
             profileFieldHtml(byKey.coWebsite) +
             profileFieldHtml(byKey.coReportEmail) +
-            '<div class="cab-field cab-req"><label for="cab-tax">Система оподаткування</label><div class="cab-input"><select id="cab-tax">' +
-            '<option value="безготівковий">Безготівковий (з ПДВ)</option><option value="фоп">ФОП (3 група: 5% + ВЗ 1%)</option><option value="готівка">Готівка</option>' +
+            '<div class="cab-field cab-req"><label for="cab-tax">' + TcI18n.t('app.cabinet.tax_system', 'Система оподаткування') + '</label><div class="cab-input"><select id="cab-tax">' +
+            '<option value="безготівковий">' + TcI18n.t('app.cabinet.non_cash_incl_vat', 'Безготівковий (з ПДВ)') + '</option><option value="фоп">' + TcI18n.t('app.cabinet.sole_proprietor_group_3_5', 'ФОП (3 група: 5% + ВЗ 1%)') + '</option><option value="готівка">' + TcI18n.t('app.cabinet.cash', 'Готівка') + '</option>' +
             '</select></div></div>' +
             profileFieldHtml(byKey.coOwnership) +
             profileFieldHtml(byKey.coZip) +
@@ -12691,70 +12910,70 @@
             '</div></div>' +
             (!isKP() ? '<p class="cab-note cab-kp-demo">' + TcI18n.t('app.cabinet.crm_for_fleet', 'Потрібна CRM для автопарку?') + ' <a href="' + TcI18n.href('/kontrol-plus') + '" target="_blank" rel="noopener">' + TcI18n.t('app.cabinet.order_demo', 'Замовити демо') + '</a></p>' : '') +
             '<div class="cab-card tc-mode-box">' +
-            '<div class="cab-card-head"><h3>Режим роботи</h3></div>' +
-            '<div class="tc-mode-row"><div class="cab-field"><label for="cab-work-mode">Хто працює з розрахунком рейсу</label>' +
-            '<select id="cab-work-mode" onchange="resetWorkModeConfirmation()"><option value="solo">Сам</option><option value="team">Є логісти / диспетчери</option></select>' +
-            '<p class="cab-note">Режим керує командними розділами. Дані при перемиканні не видаляються.</p></div>' +
-            '<button type="button" class="btn" id="cab-mode-btn" onclick="saveWorkMode()">Змінити режим</button>' +
+            '<div class="cab-card-head"><h3>' + TcI18n.t('app.cabinet.work_mode', 'Режим роботи') + '</h3></div>' +
+            '<div class="tc-mode-row"><div class="cab-field"><label for="cab-work-mode">' + TcI18n.t('app.cabinet.who_works_with_the_trip', 'Хто працює з розрахунком рейсу') + '</label>' +
+            '<select id="cab-work-mode" onchange="resetWorkModeConfirmation()"><option value="solo">' + TcI18n.t('app.cabinet.solo', 'Сам') + '</option><option value="team">' + TcI18n.t('app.cabinet.there_are_dispatchers', 'Є логісти / диспетчери') + '</option></select>' +
+            '<p class="cab-note">' + TcI18n.t('app.cabinet.the_mode_controls_the_team', 'Режим керує командними розділами. Дані при перемиканні не видаляються.') + '</p></div>' +
+            '<button type="button" class="btn" id="cab-mode-btn" onclick="saveWorkMode()">' + TcI18n.t('app.cabinet.change_mode', 'Змінити режим') + '</button>' +
             '</div>' +
             (currentWorkMode === 'solo' && currentOrgRole === 'owner'
-                ? '<div class="tc-solo-invite"><p>Можна одразу ввімкнути командний режим і запросити логіста. Кабінет залишиться відкритим на вкладці «Команда».</p>' +
-                    '<div class="tc-team-toolbar"><div class="cab-field"><label for="solo-team-email">Email логіста</label>' +
+                ? '<div class="tc-solo-invite"><p>' + TcI18n.t('app.cabinet.you_can_turn_on_team', 'Можна одразу ввімкнути командний режим і запросити логіста. Кабінет залишиться відкритим на вкладці «Команда».') + '</p>' +
+                    '<div class="tc-team-toolbar"><div class="cab-field"><label for="solo-team-email">' + TcI18n.t('app.cabinet.dispatcher_email', 'Email логіста') + '</label>' +
                     '<input type="email" id="solo-team-email" placeholder="logist@example.com"></div>' +
-                    '<button type="button" class="btn" id="solo-team-invite-btn" onclick="enableTeamAndInvite()">Увімкнути й запросити</button></div>' +
+                    '<button type="button" class="btn" id="solo-team-invite-btn" onclick="enableTeamAndInvite()">' + TcI18n.t('app.cabinet.turn_on_and_invite', 'Увімкнути й запросити') + '</button></div>' +
                     '<small id="solo-team-status" class="cab-muted"></small></div>'
                 : '') +
             '</div>' +
             '<div id="weekly-report-box" class="cab-card tc-report-box">' +
-            '<div class="cab-card-head"><h3>Тижневий звіт</h3></div>' +
-            '<p>За попередній тиждень (понеділок–неділя, Київ). Якщо «Пошта для звітів» заповнена — лист іде туди, інакше на пошту реєстрації. Цифри зі збереженої історії, рейси не перераховуються заново.</p>' +
+            '<div class="cab-card-head"><h3>' + TcI18n.t('app.cabinet.weekly_report', 'Тижневий звіт') + '</h3></div>' +
+            '<p>' + TcI18n.t('app.cabinet.for_the_previous_week_monday', 'За попередній тиждень (понеділок–неділя, Київ). Якщо «Пошта для звітів» заповнена — лист іде туди, інакше на пошту реєстрації. Цифри зі збереженої історії, рейси не перераховуються заново.') + '</p>' +
             '<div class="tc-report-actions">' +
-            '<button type="button" class="btn" id="weekly-report-preview-btn" onclick="previewWeeklyReport()">Переглянути</button>' +
-            '<button type="button" class="btn btn-success" id="weekly-report-send-btn" onclick="sendWeeklyReport()">Надіслати зараз</button>' +
+            '<button type="button" class="btn" id="weekly-report-preview-btn" onclick="previewWeeklyReport()">' + TcI18n.t('app.cabinet.preview', 'Переглянути') + '</button>' +
+            '<button type="button" class="btn btn-success" id="weekly-report-send-btn" onclick="sendWeeklyReport()">' + TcI18n.t('app.cabinet.send_now', 'Надіслати зараз') + '</button>' +
             '</div>' +
             '<pre id="weekly-report-preview" hidden></pre>' +
             '</div></div>';
 
-        if (isKP()) html += '<div class="cab-panel" data-panel="requisites"><div class="cab-card"><div class="cab-card-head"><h3>Реквізити</h3>' +
-            '<span class="cab-muted">' + (isOwner ? 'Компанія, підпис і печатка для актів, рахунків і ТТН' : 'Лише перегляд — змінює директор') + '</span></div>' +
-            '<div id="cab-req-slot" class="cab-slot"><p class="cab-note">Реквізити компанії, підпис і печатка для актів і ТТН доступні в Контроль+.</p></div></div></div>';
+        if (isKP()) html += '<div class="cab-panel" data-panel="requisites"><div class="cab-card"><div class="cab-card-head"><h3>' + TcI18n.t('app.cabinet.company_details', 'Реквізити') + '</h3>' +
+            '<span class="cab-muted">' + (isOwner ? TcI18n.t('app.cabinet.company_signature_and_stamp_for', 'Компанія, підпис і печатка для актів, рахунків і ТТН') : TcI18n.t('app.cabinet.view_only_the_director_can', 'Лише перегляд — змінює директор')) + '</span></div>' +
+            '<div id="cab-req-slot" class="cab-slot"><p class="cab-note">' + TcI18n.t('app.cabinet.company_details_signature_and_st', 'Реквізити компанії, підпис і печатка для актів і ТТН доступні в Контроль+.') + '</p></div></div></div>';
         html += costsPanelHtml(esc);
         if (isOwner || currentOrgRole === 'logist') {
-            html += (isOwner && isKP() ? '<div class="cab-panel" data-panel="stats"><div class="cab-card"><div class="cab-card-head"><h3>Статистика</h3></div>' +
-                '<div id="cab-stats-slot" class="cab-slot"><p class="cab-note">Статистика за період доступна в Контроль+.</p></div></div></div>' : '') +
+            html += (isOwner && isKP() ? '<div class="cab-panel" data-panel="stats"><div class="cab-card"><div class="cab-card-head"><h3>' + TcI18n.t('app.cabinet.statistics', 'Статистика') + '</h3></div>' +
+                '<div id="cab-stats-slot" class="cab-slot"><p class="cab-note">' + TcI18n.t('app.cabinet.statistics_for_a_period_are', 'Статистика за період доступна в Контроль+.') + '</p></div></div></div>' : '') +
                 '<div class="cab-panel" data-panel="notifications"><div class="cab-card">' +
-                '<div class="cab-card-head"><h3>Сповіщення</h3><button type="button" class="btn" id="cab-notes-all" onclick="markAllNotesRead()">Позначити все прочитаним</button></div>' +
-                '<p class="cab-note">' + (isOwner ? 'Заявки, що чекають погодження' + (isKP() ? ', і кожне використання підпису та печатки логістом' : '') + '.' : 'Рішення за вашими заявками: прийнято, відхилено чи скасовано.') + '</p>' +
-                '<div class="tc-notes-list" id="cab-notes-list"><div class="cab-muted">Завантаження…</div></div></div></div>';
+                '<div class="cab-card-head"><h3>' + TcI18n.t('app.cabinet.notifications', 'Сповіщення') + '</h3><button type="button" class="btn" id="cab-notes-all" onclick="markAllNotesRead()">' + TcI18n.t('app.cabinet.mark_all_as_read', 'Позначити все прочитаним') + '</button></div>' +
+                '<p class="cab-note">' + (isOwner ? TcI18n.t('app.cabinet.requests_awaiting_approval', 'Заявки, що чекають погодження') + (isKP() ? TcI18n.t('app.cabinet.and_every_use_of_the', ', і кожне використання підпису та печатки логістом') : '') + '.' : TcI18n.t('app.cabinet.decisions_on_your_requests_appro', 'Рішення за вашими заявками: прийнято, відхилено чи скасовано.')) + '</p>' +
+                '<div class="tc-notes-list" id="cab-notes-list"><div class="cab-muted">' + TcI18n.t('app.cabinet.loading', 'Завантаження…') + '</div></div></div></div>';
         }
         if (isOwner) html += '<div class="cab-panel" data-panel="docs"><div class="cab-card">' +
-            '<div class="cab-card-head"><h3>Автопарк</h3><span class="cab-autosave" id="fleet-summary"></span></div>' +
-            '<p class="tc-fleet-note">Якщо ці дані заповнені і в розрахунку обране це авто або кілька, вони впливають на розрахунок. Якщо поле порожнє або авто не обране — розрахунок іде із загального шаблону кабінету. Марка, держномер, рік і номер причепа на суму не впливають. Кілька авто: тоннаж ділиться між ними, пальне і AdBlue рахуються окремо за нормою кожного, сума по авто дорівнює підсумку. Дати документів розрахунок рейсу не читає.</p>' +
-            '<label id="fleet-warn-label" for="fleet-warn-days">Попереджати за, днів ' +
+            '<div class="cab-card-head"><h3>' + TcI18n.t('app.cabinet.fleet', 'Автопарк') + '</h3><span class="cab-autosave" id="fleet-summary"></span></div>' +
+            '<p class="tc-fleet-note">' + TcI18n.t('app.cabinet.if_these_details_are_filled', 'Якщо ці дані заповнені і в розрахунку обране це авто або кілька, вони впливають на розрахунок. Якщо поле порожнє або авто не обране — розрахунок іде із загального шаблону кабінету. Марка, держномер, рік і номер причепа на суму не впливають. Кілька авто: тоннаж ділиться між ними, пальне і AdBlue рахуються окремо за нормою кожного, сума по авто дорівнює підсумку. Дати документів розрахунок рейсу не читає.') + '</p>' +
+            '<label id="fleet-warn-label" for="fleet-warn-days">' + TcI18n.t('app.cabinet.warn_this_many_days_ahead', 'Попереджати за, днів') + ' ' +
             '<input type="number" id="fleet-warn-days" min="1" max="180" step="1" value="30" onchange="saveFleetWarnDays()"></label>' +
             '<div class="tc-fleet-add" id="fleet-add">' +
-            '<input type="text" id="fleet-make" maxlength="80" placeholder="Марка і модель, необов’язково">' +
-            '<input type="text" id="fleet-label" maxlength="40" placeholder="Держ. номер, напр. AA1234BB">' +
-            '<button type="button" class="btn" onclick="addFleetVehicle()">Додати авто</button></div>' +
+            '<input type="text" id="fleet-make" maxlength="80" placeholder="' + TcI18n.t('app.fleet.make_model_optional', 'Марка і модель, необов’язково') + '">' +
+            '<input type="text" id="fleet-label" maxlength="40" placeholder="' + TcI18n.t('app.fleet.plate_example', 'Держ. номер, напр. AA1234BB') + '">' +
+            '<button type="button" class="btn" onclick="addFleetVehicle()">' + TcI18n.t('app.cabinet.add_a_vehicle', 'Додати авто') + '</button></div>' +
             '<div class="tc-fleet-tools" id="fleet-tools" hidden>' +
-            '<button type="button" onclick="setAllFleetCardsOpen(true)">Розгорнути всі</button>' +
-            '<button type="button" onclick="setAllFleetCardsOpen(false)">Згорнути всі</button></div>' +
+            '<button type="button" onclick="setAllFleetCardsOpen(true)">' + TcI18n.t('app.cabinet.expand_all', 'Розгорнути всі') + '</button>' +
+            '<button type="button" onclick="setAllFleetCardsOpen(false)">' + TcI18n.t('app.cabinet.collapse_all', 'Згорнути всі') + '</button></div>' +
             '<div id="fleet-list"></div></div></div>';
         if (isOwner && currentWorkMode === 'team') {
             html += '<div class="cab-panel" data-panel="team"><div class="cab-card">' +
-                '<div class="cab-card-head tc-team-head"><h3>Команда <span class="tc-team-badge" id="team-seat-badge" title="Місця логістів">0/3</span></h3><span class="cab-muted" id="team-status">Окремі логіни без спільного пароля</span></div>' +
-                '<div class="tc-team-summary"><span>Активні логісти й чинні запрошення займають місця. Директор — окремо.</span><span class="tc-seat-count" id="team-seat-count">0 з 3 логістів</span></div>' +
+                '<div class="cab-card-head tc-team-head"><h3>' + TcI18n.t('app.cabinet.team', 'Команда') + ' <span class="tc-team-badge" id="team-seat-badge" title="' + TcI18n.t('app.team.dispatcher_seats', 'Місця логістів') + '">0/3</span></h3><span class="cab-muted" id="team-status">' + TcI18n.t('app.cabinet.separate_logins_with_no_shared', 'Окремі логіни без спільного пароля') + '</span></div>' +
+                '<div class="tc-team-summary"><span>' + TcI18n.t('app.cabinet.active_dispatchers_and_valid_inv', 'Активні логісти й чинні запрошення займають місця. Директор — окремо.') + '</span><span class="tc-seat-count" id="team-seat-count">' + TcI18n.t('app.cabinet.0_of_3_dispatchers', '0 з 3 логістів') + '</span></div>' +
                 (currentOrgRole === 'owner'
                     ? '<div class="tc-team-toolbar">' +
                         '<div class="cab-field"><label for="team-invite-email">Email</label><input type="email" id="team-invite-email" placeholder="logist@example.com"></div>' +
-                        '<button type="button" class="btn" id="team-invite-btn" onclick="inviteTeamMember()">Запросити логіста</button>' +
+                        '<button type="button" class="btn" id="team-invite-btn" onclick="inviteTeamMember()">' + TcI18n.t('app.cabinet.invite_a_dispatcher', 'Запросити логіста') + '</button>' +
                         '</div>'
-                    : '<p class="cab-note">Керування складом команди доступне директору.</p>') +
+                    : '<p class="cab-note">' + TcI18n.t('app.cabinet.only_the_director_can_manage', 'Керування складом команди доступне директору.') + '</p>') +
                 (currentOrgRole === 'owner'
-                    ? '<label class="tc-team-check"><input type="checkbox" id="team-see-all" onchange="saveTeamVisibility()"> Логісти бачать розрахунки колег</label>' +
-                        '<label class="tc-team-check"><input type="checkbox" id="team-approval-mode" onchange="saveApprovalMode()"> Логісти з правом «Приймати заявки в роботу» приймають заявки замість директора</label>'
+                    ? '<label class="tc-team-check"><input type="checkbox" id="team-see-all" onchange="saveTeamVisibility()"> ' + TcI18n.t('app.cabinet.dispatchers_see_their_colleagues', 'Логісти бачать розрахунки колег') + '</label>' +
+                        '<label class="tc-team-check"><input type="checkbox" id="team-approval-mode" onchange="saveApprovalMode()"> ' + TcI18n.t('app.cabinet.dispatchers_with_the_accept_requ', 'Логісти з правом «Приймати заявки в роботу» приймають заявки замість директора') + '</label>'
                     : '') +
-                '<div class="tc-team-list" id="team-members-list"><div class="cab-muted">Завантаження…</div></div>' +
+                '<div class="tc-team-list" id="team-members-list"><div class="cab-muted">' + TcI18n.t('app.cabinet.loading', 'Завантаження…') + '</div></div>' +
                 '</div></div>';
         }
         box.innerHTML = html;
@@ -12827,15 +13046,15 @@
     }
     function fleetDocNote(expiresOn, todayYmd, warnDays) {
         const state = fleetDocState(expiresOn, todayYmd, warnDays);
-        if (state === 'empty') return 'немає дати';
+        if (state === 'empty') return TcI18n.t('app.fleet.no_date', 'немає дати');
         const days = fleetDaysLeft(expiresOn, todayYmd);
         if (state === 'overdue') {
             const late = Math.abs(days);
-            return 'прострочено на ' + late + ' ' + ukDaysLabel(late);
+            return TcI18n.t('app.fleet.overdue_by', 'прострочено на') + ' ' + late + ' ' + appDaysWord(late);
         }
-        if (days === 0) return 'сьогодні';
-        if (state === 'soon') return 'лишилось ' + days + ' ' + ukDaysLabel(days);
-        return 'ще ' + days + ' ' + ukDaysLabel(days);
+        if (days === 0) return TcI18n.t('app.fleet.today', 'сьогодні');
+        if (state === 'soon') return TcI18n.t('app.fleet.due_in', 'лишилось') + ' ' + days + ' ' + appDaysWord(days);
+        return TcI18n.t('app.fleet.in_days', 'ще') + ' ' + days + ' ' + appDaysWord(days);
     }
     function fleetWarnValue() {
         return fleetWarnDays(companySettings && companySettings.doc_warn_days);
@@ -12843,18 +13062,18 @@
     function fleetWriteError(error) {
         const code = String((error && error.code) || '');
         const message = dbErrorText(error);
-        if (code === '23505' || message.indexOf('fleet_vehicles_label') !== -1) return 'Таке авто вже є.';
-        if (message.indexOf('FLEET_LIMIT') !== -1) return 'У списку вже 100 авто.';
-        if (message.indexOf('FLEET_LABEL') !== -1) return 'Вкажи номер або назву авто, до 40 символів.';
-        if (message.indexOf('FLEET_FORBIDDEN') !== -1) return 'Документи змінює власник.';
+        if (code === '23505' || message.indexOf('fleet_vehicles_label') !== -1) return TcI18n.t('app.fleet.this_vehicle_already_exists', 'Таке авто вже є.');
+        if (message.indexOf('FLEET_LIMIT') !== -1) return TcI18n.t('app.fleet.the_list_already_has_100', 'У списку вже 100 авто.');
+        if (message.indexOf('FLEET_LABEL') !== -1) return TcI18n.t('app.fleet.enter_a_vehicle_plate_or', 'Вкажи номер або назву авто, до 40 символів.');
+        if (message.indexOf('FLEET_FORBIDDEN') !== -1) return TcI18n.t('app.fleet.only_the_director_can_change', 'Документи змінює власник.');
         if (message.indexOf('fleet_vehicles_dimensions') !== -1 || message.indexOf('fleet_vehicles_mass') !== -1 || message.indexOf('fleet_vehicles_vehicle_type') !== -1 || message.indexOf('fleet_vehicles_trailer_make_model') !== -1) {
-            return 'Перевір дані для ТТН: габарити більше 0 і до 30 м, тара й макс. маса більше 0 і до 100 т (тара менша), тексти до 100 символів.';
+            return TcI18n.t('app.fleet.check_the_consignment_note_data', 'Перевір дані для ТТН: габарити більше 0 і до 30 м, тара й макс. маса більше 0 і до 100 т (тара менша), тексти до 100 символів.');
         }
         if (code === '23514' || message.indexOf('fleet_vehicles_fuel') !== -1 || message.indexOf('fleet_vehicles_adblue') !== -1 || message.indexOf('fleet_vehicles_year') !== -1 || message.indexOf('fleet_vehicles_make') !== -1 || message.indexOf('fleet_vehicles_trailer') !== -1 || message.indexOf('fleet_vehicles_payload') !== -1) {
-            return 'Перевір норми: витрата 0,1–80, AdBlue 0,05–30, вантажопідйомність 0,1–80 т, рік 1980–2100, причіп зі списку.';
+            return TcI18n.t('app.fleet.check_the_norms_consumption_0', 'Перевір норми: витрата 0,1–80, AdBlue 0,05–30, вантажопідйомність 0,1–80 т, рік 1980–2100, причіп зі списку.');
         }
-        if (/column|schema cache/i.test(message)) return 'База ще без нових полів авто. Номер і дати лишаються.';
-        return 'Не вдалося зберегти документи.';
+        if (/column|schema cache/i.test(message)) return TcI18n.t('app.fleet.the_database_does_not_have', 'База ще без нових полів авто. Номер і дати лишаються.');
+        return TcI18n.t('app.fleet.could_not_save_the_documents', 'Не вдалося зберегти документи.');
     }
     function emptyFleetDates() {
         const row = {};
@@ -12886,23 +13105,23 @@
         const trailerValue = fleetTrailerOf(vehicle);
         const trailer = FLEET_TRAILER_TYPES.map(function (item) {
             const selected = trailerValue === item ? ' selected' : '';
-            return '<option value="' + item + '"' + selected + '>' + item.charAt(0).toUpperCase() + item.slice(1) + '</option>';
+            return '<option value="' + item + '"' + selected + '>' + appLabel('trailer.' + item, item.charAt(0).toUpperCase() + item.slice(1)) + '</option>';
         }).join('');
         const adblue = vehicle.adblue_on === false ? 'off' : 'on';
-        const adblueOptions = [['on', 'Є'], ['off', 'Немає']].map(function (item) {
+        const adblueOptions = [['on', TcI18n.t('app.fleet.yes', 'Є')], ['off', TcI18n.t('app.fleet.no', 'Немає')]].map(function (item) {
             return '<option value="' + item[0] + '"' + (adblue === item[0] ? ' selected' : '') + '>' + item[1] + '</option>';
         }).join('');
         return '<div class="tc-fleet-docs">' +
-            text('make_model', 'Марка / модель', 80, vehicle.make_model) +
-            text('label', 'Держ. номер', 40, vehicle.label) +
-            num('year_made', 'Рік випуску', 1980, 2100, '1', vehicle.year_made) +
-            num('fuel_load', 'Витрата з вантажем, л/100 км', 0.1, 80, '0.1', vehicle.fuel_load) +
-            num('fuel_empty', 'Витрата порожнім, л/100 км', 0.1, 80, '0.1', vehicle.fuel_empty) +
-            num('payload_t', 'Вантажопідйомність, т', 0.1, 80, '0.1', vehicle.payload_t) +
+            text('make_model', TcI18n.t('app.fleet.make_model', 'Марка / модель'), 80, vehicle.make_model) +
+            text('label', TcI18n.t('app.fleet.plate_number', 'Держ. номер'), 40, vehicle.label) +
+            num('year_made', TcI18n.t('app.fleet.year_of_manufacture', 'Рік випуску'), 1980, 2100, '1', vehicle.year_made) +
+            num('fuel_load', TcI18n.t('app.fleet.loaded_consumption_l_100_km', 'Витрата з вантажем, л/100 км'), 0.1, 80, '0.1', vehicle.fuel_load) +
+            num('fuel_empty', TcI18n.t('app.fleet.empty_consumption_l_100_km', 'Витрата порожнім, л/100 км'), 0.1, 80, '0.1', vehicle.fuel_empty) +
+            num('payload_t', TcI18n.t('app.fleet.payload_t', 'Вантажопідйомність, т'), 0.1, 80, '0.1', vehicle.payload_t) +
             '<label>AdBlue<select data-norm="adblue_on"' + off + '>' + adblueOptions + '</select></label>' +
-            num('adblue_consumption', 'Витрата AdBlue, л/100 км', 0.05, 30, '0.05', vehicle.adblue_consumption) +
-            text('trailer_plate', 'Держ. номер причепа', 40, vehicle.trailer_plate) +
-            '<label>Тип причепа<select data-norm="trailer_type" required' + off + '>' + trailer + '</select></label>' +
+            num('adblue_consumption', TcI18n.t('app.fleet.adblue_consumption_l_100_km', 'Витрата AdBlue, л/100 км'), 0.05, 30, '0.05', vehicle.adblue_consumption) +
+            text('trailer_plate', TcI18n.t('app.fleet.trailer_plate_number', 'Держ. номер причепа'), 40, vehicle.trailer_plate) +
+            '<label>' + TcI18n.t('app.fleet.trailer_type', 'Тип причепа') + '<select data-norm="trailer_type" required' + off + '>' + trailer + '</select></label>' +
             '</div>' + fleetTtnMarkup(vehicle, owner);
     }
     // Дані для ТТН (Контроль+) — лише якщо в базі вже є ці колонки.
@@ -12910,13 +13129,13 @@
         if (!(uiPreview || fleetTtnReady)) return '';
         const off = owner ? '' : ' disabled';
         const texts = FLEET_TTN_TEXT.map(function (item) {
-            return '<label>' + item[1] + '<input type="text" data-norm="' + item[0] + '" maxlength="' + item[2] + '" value="' + teamEsc(vehicle[item[0]] || '') + '"' + off + '></label>';
+            return '<label>' + appLabel(item[0], item[1]) + '<input type="text" data-norm="' + item[0] + '" maxlength="' + item[2] + '" value="' + teamEsc(vehicle[item[0]] || '') + '"' + off + '></label>';
         }).join('');
         const nums = FLEET_TTN_NUMS.map(function (item) {
             const value = vehicle[item[0]] == null ? '' : vehicle[item[0]];
-            return '<label>' + item[1] + '<input type="number" data-norm="' + item[0] + '" min="' + item[2] + '" max="' + item[3] + '" step="' + item[4] + '" value="' + teamEsc(value) + '"' + off + '></label>';
+            return '<label>' + appLabel(item[0], item[1]) + '<input type="number" data-norm="' + item[0] + '" min="' + item[2] + '" max="' + item[3] + '" step="' + item[4] + '" value="' + teamEsc(value) + '"' + off + '></label>';
         }).join('');
-        return '<p class="tc-fleet-ttn-title">Дані для ТТН</p><div class="tc-fleet-docs tc-fleet-ttn">' + texts + nums + '</div>';
+        return '<p class="tc-fleet-ttn-title">' + TcI18n.t('app.fleet.consignment_note_ttn_details', 'Дані для ТТН') + '</p><div class="tc-fleet-docs tc-fleet-ttn">' + texts + nums + '</div>';
     }
     // Поля ТЗ для ТТН з форми картки: порожнє → null; межі як у CHECK-ах бази; тара менша за макс. масу.
     function readFleetTtn(card) {
@@ -12925,7 +13144,7 @@
             const item = FLEET_TTN_TEXT[i];
             const input = card.querySelector('[data-norm="' + item[0] + '"]');
             const value = input && input.value ? input.value.trim() : '';
-            if (value.length > item[2] || /[\u0000-\u001f\u007f]/.test(value)) return { ok: false, error: item[1] + ': до ' + item[2] + ' символів.' };
+            if (value.length > item[2] || /[\u0000-\u001f\u007f]/.test(value)) return { ok: false, error: appLabel(item[0], item[1]) + TcI18n.t('app.fleet.up_to', ': до') + ' ' + item[2] + ' ' + TcI18n.t('app.fleet.characters', 'символів.') };
             out[item[0]] = value || null;
         }
         for (let i = 0; i < FLEET_TTN_NUMS.length; i++) {
@@ -12935,12 +13154,12 @@
             if (!raw) { out[item[0]] = null; continue; }
             const n = Number(raw);
             if (!/^\d+(\.\d+)?$/.test(raw) || !Number.isFinite(n) || n <= 0 || n > item[3]) {
-                return { ok: false, error: item[1] + ': більше 0 і до ' + item[3] + '.' };
+                return { ok: false, error: appLabel(item[0], item[1]) + TcI18n.t('app.fleet.above_0_up_to', ': більше 0 і до') + ' ' + item[3] + '.' };
             }
             out[item[0]] = n;
         }
         if (out.tare_t !== null && out.max_mass_t !== null && out.tare_t >= out.max_mass_t) {
-            return { ok: false, error: 'Тара має бути меншою за максимально дозволену масу.' };
+            return { ok: false, error: TcI18n.t('app.fleet.tare_must_be_lower', 'Тара має бути меншою за максимально дозволену масу.') };
         }
         return { ok: true, values: out };
     }
@@ -12967,54 +13186,54 @@
             make_model: null, label: null, year_made: null, fuel_load: null, fuel_empty: null,
             adblue_on: null, adblue_consumption: null, trailer_plate: null, trailer_type: null, payload_t: null
         };
-        if (!card) return { ok: false, error: 'Авто не знайдено.' };
+        if (!card) return { ok: false, error: TcI18n.t('app.fleet.vehicle_not_found', 'Авто не знайдено.') };
         const textOf = function (key) {
             const input = card.querySelector('[data-norm="' + key + '"]');
             return input && input.value ? input.value.trim() : '';
         };
         const make = textOf('make_model');
-        if (make.length > 80) return { ok: false, error: 'Марка і модель: до 80 символів.' };
+        if (make.length > 80) return { ok: false, error: TcI18n.t('app.fleet.make_model_80', 'Марка і модель: до 80 символів.') };
         norms.make_model = make || null;
         const plate = textOf('label');
-        if (!plate || plate.length > 40) return { ok: false, error: 'Держ. номер: від 1 до 40 символів.' };
+        if (!plate || plate.length > 40) return { ok: false, error: TcI18n.t('app.fleet.plate_1_40', 'Держ. номер: від 1 до 40 символів.') };
         const duplicate = fleetVehicles.some(function (item) {
             return item.id !== id && String(item.label || '').trim().toLowerCase() === plate.toLowerCase();
         });
-        if (duplicate) return { ok: false, error: 'Таке авто вже є.' };
+        if (duplicate) return { ok: false, error: TcI18n.t('app.fleet.already_exists', 'Таке авто вже є.') };
         norms.label = plate;
         const yearRaw = textOf('year_made');
         if (yearRaw) {
             if (!/^\d{4}$/.test(yearRaw) || Number(yearRaw) < 1980 || Number(yearRaw) > 2100) {
-                return { ok: false, error: 'Рік випуску: від 1980 до 2100.' };
+                return { ok: false, error: TcI18n.t('app.fleet.year_1980_2100', 'Рік випуску: від 1980 до 2100.') };
             }
             norms.year_made = Number(yearRaw);
         }
-        const fuels = [['fuel_load', 'Витрата з вантажем', ' л/100 км'], ['fuel_empty', 'Витрата порожнім', ' л/100 км'], ['payload_t', 'Вантажопідйомність', ' т']];
+        const fuels = [['fuel_load', TcI18n.t('app.fleet.loaded_consumption', 'Витрата з вантажем'), ' ' + TcI18n.t('app.fleet.unit_l100', 'л/100 км')], ['fuel_empty', TcI18n.t('app.fleet.empty_consumption', 'Витрата порожнім'), ' ' + TcI18n.t('app.fleet.unit_l100', 'л/100 км')], ['payload_t', TcI18n.t('app.fleet.payload', 'Вантажопідйомність'), ' ' + TcI18n.t('units.t', 'т')]];
         for (let i = 0; i < fuels.length; i++) {
             const raw = textOf(fuels[i][0]);
             if (!raw) continue;
             const n = vehicleNormNumber(raw, 0.1, 80);
-            if (n === null) return { ok: false, error: fuels[i][1] + ': від 0,1 до 80' + fuels[i][2] + '.' };
+            if (n === null) return { ok: false, error: fuels[i][1] + TcI18n.t('app.fleet.range_01_80', ': від 0,1 до 80') + fuels[i][2] + '.' };
             norms[fuels[i][0]] = n;
         }
         const adblue = card.querySelector('[data-norm="adblue_on"]');
         const adblueValue = adblue ? adblue.value : '';
         if (adblueValue === 'on') norms.adblue_on = true;
         else if (adblueValue === 'off') norms.adblue_on = false;
-        else return { ok: false, error: 'AdBlue: оберіть «Є» або «Немає».' };
+        else return { ok: false, error: TcI18n.t('app.fleet.adblue_pick', 'AdBlue: оберіть «Є» або «Немає».') };
         const adblueRaw = textOf('adblue_consumption');
         if (adblueRaw) {
             const n = vehicleNormNumber(adblueRaw, 0.05, 30);
-            if (n === null) return { ok: false, error: 'Витрата AdBlue: від 0,05 до 30 л/100 км.' };
+            if (n === null) return { ok: false, error: TcI18n.t('app.fleet.adblue_range', 'Витрата AdBlue: від 0,05 до 30 л/100 км.') };
             norms.adblue_consumption = n;
         }
         const trailerPlate = textOf('trailer_plate');
-        if (trailerPlate.length > 40) return { ok: false, error: 'Держ. номер причепа: до 40 символів.' };
+        if (trailerPlate.length > 40) return { ok: false, error: TcI18n.t('app.fleet.trailer_plate_40', 'Держ. номер причепа: до 40 символів.') };
         norms.trailer_plate = trailerPlate || null;
         const trailer = card.querySelector('[data-norm="trailer_type"]');
         const trailerValue = trailer ? trailer.value : '';
         if (FLEET_TRAILER_TYPES.indexOf(trailerValue) < 0) {
-            return { ok: false, error: 'Оберіть тип причепа.' };
+            return { ok: false, error: TcI18n.t('app.fleet.pick_trailer_type', 'Оберіть тип причепа.') };
         }
         norms.trailer_type = trailerValue;
         if (uiPreview || fleetTtnReady) {
@@ -13056,8 +13275,8 @@
         writeFleetOpenMap(map);
     }
     function fleetCardStatus(overdue, soon) {
-        if (overdue > 0) return { text: '⚠ ' + overdue + ' прострочено', tone: 'overdue' };
-        if (soon > 0) return { text: 'скоро: ' + soon, tone: 'soon' };
+        if (overdue > 0) return { text: '⚠ ' + overdue + ' ' + TcI18n.t('app.fleet.overdue_lc', 'прострочено'), tone: 'overdue' };
+        if (soon > 0) return { text: TcI18n.t('app.fleet.soon_lc', 'скоро:') + ' ' + soon, tone: 'soon' };
         return { text: '✓', tone: 'ok' };
     }
     function applyFleetCardOpen(card, open) {
@@ -13106,13 +13325,13 @@
                 if (state === 'overdue') { overdue += 1; cardOverdue += 1; tone = 'overdue'; }
                 else if (state === 'soon') { soon += 1; cardSoon += 1; if (tone !== 'overdue') tone = 'soon'; }
                 const value = vehicle[doc[0]] ? String(vehicle[doc[0]]).slice(0, 10) : '';
-                return '<label class="tc-doc-' + state + '">' + teamEsc(doc[1]) +
+                return '<label class="tc-doc-' + state + '">' + teamEsc(appLabel(doc[0], doc[1])) +
                     '<input type="date" data-col="' + doc[0] + '" value="' + teamEsc(value) + '"' + (owner ? '' : ' disabled') + '>' +
                     '<small>' + teamEsc(fleetDocNote(value, today, warn)) + '</small></label>';
             }).join('');
-            const removeLabel = fleetDeleteId === vehicle.id ? 'Підтвердити' : 'Видалити';
+            const removeLabel = fleetDeleteId === vehicle.id ? TcI18n.t('app.fleet.confirm', 'Підтвердити') : TcI18n.t('app.fleet.delete', 'Видалити');
             const actions = owner
-                ? '<div class="tc-fleet-actions"><button type="button" onclick="saveFleetVehicle(\'' + teamEsc(vehicle.id) + '\')">Зберегти</button>' +
+                ? '<div class="tc-fleet-actions"><button type="button" onclick="saveFleetVehicle(\'' + teamEsc(vehicle.id) + '\')">' + TcI18n.t('app.fleet.save', 'Зберегти') + '</button>' +
                     '<button type="button" class="is-danger" onclick="removeFleetVehicle(\'' + teamEsc(vehicle.id) + '\')">' + removeLabel + '</button></div>'
                 : '';
             const status = fleetCardStatus(cardOverdue, cardSoon);
@@ -13124,23 +13343,23 @@
             const docsOpen = fleetDocsOpenIds[vehicle.id] === true;
             const docsBlock = '<div class="tc-fleet-docs-block"><button type="button" class="tc-fleet-docs-toggle" id="fleet-docs-toggle-' + teamEsc(vehicle.id) + '"' +
                 ' aria-expanded="' + (docsOpen ? 'true' : 'false') + '" aria-controls="fleet-docs-' + teamEsc(vehicle.id) + '" onclick="toggleFleetDocsBlock(\'' + teamEsc(vehicle.id) + '\')">' +
-                '<span>Додаткова інформація про ТО і Страхування</span>' +
-                (docsBadge ? '<span class="tc-fleet-docs-badge is-' + docsBadge.tone + '" title="' + (docsBadge.tone === 'overdue' ? 'є прострочені строки' : 'строки спливають') + '">' + docsBadge.count + '</span>' : '') +
+                '<span>' + TcI18n.t('app.fleet.extra_information_on_servicing_a', 'Додаткова інформація про ТО і Страхування') + '</span>' +
+                (docsBadge ? '<span class="tc-fleet-docs-badge is-' + docsBadge.tone + '" title="' + (docsBadge.tone === 'overdue' ? TcI18n.t('app.fleet.some_deadlines_have_passed', 'є прострочені строки') : TcI18n.t('app.fleet.deadlines_are_approaching', 'строки спливають')) + '">' + docsBadge.count + '</span>' : '') +
                 '<span class="tc-fleet-chevron" aria-hidden="true">' + (docsOpen ? '▴' : '▾') + '</span></button>' +
                 '<div class="tc-fleet-docs" id="fleet-docs-' + teamEsc(vehicle.id) + '"' + (docsOpen ? '' : ' hidden') + '>' + fields + '</div></div>';
             return '<article class="tc-fleet-card' + (tone ? ' is-' + tone : '') + '" id="fleet-card-' + teamEsc(vehicle.id) + '" data-id="' + teamEsc(vehicle.id) + '">' +
                 '<div class="tc-fleet-head"><button type="button" class="tc-fleet-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + bodyId + '" onclick="toggleFleetCard(\'' + teamEsc(vehicle.id) + '\')">' +
                 '<span class="tc-fleet-plate">' + teamEsc(vehicle.label) + '</span>' +
-                '<span class="tc-fleet-make' + (make ? '' : ' is-empty') + '">' + teamEsc(make || 'без марки') + '</span>' +
+                '<span class="tc-fleet-make' + (make ? '' : ' is-empty') + '">' + teamEsc(make || TcI18n.t('app.fleet.no_make', 'без марки')) + '</span>' +
                 '<span class="tc-fleet-status is-' + status.tone + '">' + teamEsc(status.text) + '</span>' +
                 '<span class="tc-fleet-chevron" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button></div>' +
                 '<div class="tc-fleet-body" id="' + bodyId + '"' + (open ? '' : ' hidden') + '>' +
                 fleetNormMarkup(vehicle, owner) +
                 docsBlock + actions + '</div></article>';
         }).join('');
-        if (summary) summary.textContent = fleetVehicles.length ? ('Прострочено: ' + overdue + ' · скоро: ' + soon) : '';
+        if (summary) summary.textContent = fleetVehicles.length ? (TcI18n.t('app.fleet.overdue', 'Прострочено:') + ' ' + overdue + ' ' + TcI18n.t('app.fleet.soon', '· скоро:') + ' ' + soon) : '';
         if (tools) tools.hidden = !fleetVehicles.length;
-        list.innerHTML = cards || '<p class="tc-fleet-note">Авто ще немає. Додай номер, якщо хочеш стежити за документами.</p>';
+        list.innerHTML = cards || '<p class="tc-fleet-note">' + TcI18n.t('app.fleet.no_vehicles_yet_add_a', 'Авто ще немає. Додай номер, якщо хочеш стежити за документами.') + '</p>';
         if (document.body.getAttribute('data-studio-view') === 'overview') renderStudioOverview();
     }
     async function loadFleetVehicles() {
@@ -13176,19 +13395,19 @@
         const label = input ? input.value.trim() : '';
         const make = makeInput ? makeInput.value.trim() : '';
         if (!label || label.length > 40) {
-            showToast('Держ. номер: від 1 до 40 символів.');
+            showToast(TcI18n.t('app.fleet.plate_number_1_to_40', 'Держ. номер: від 1 до 40 символів.'));
             return;
         }
         if (make.length > 80) {
-            showToast('Марка і модель: до 80 символів.');
+            showToast(TcI18n.t('app.fleet.make_and_model_up_to', 'Марка і модель: до 80 символів.'));
             return;
         }
         if (fleetVehicles.length >= 100) {
-            showToast('У списку вже 100 авто.');
+            showToast(TcI18n.t('app.fleet.the_list_already_has_100', 'У списку вже 100 авто.'));
             return;
         }
         if (fleetVehicles.some(function (item) { return String(item.label || '').trim().toLowerCase() === label.toLowerCase(); })) {
-            showToast('Таке авто вже є.');
+            showToast(TcI18n.t('app.fleet.this_vehicle_already_exists', 'Таке авто вже є.'));
             return;
         }
         if (uiPreview) {
@@ -13200,7 +13419,7 @@
             if (makeInput) makeInput.value = '';
             setFleetCardOpen(added.id, true);
             renderFleetDocs();
-            showToast('Авто додано');
+            showToast(TcI18n.t('app.fleet.vehicle_added', 'Авто додано'));
             return;
         }
         if (!currentOrgId) return;
@@ -13219,7 +13438,7 @@
             if (makeInput) makeInput.value = '';
             setFleetCardOpen(inserted.data.id, true);
             renderFleetDocs();
-            showToast('Авто додано');
+            showToast(TcI18n.t('app.fleet.vehicle_added', 'Авто додано'));
         } catch (e) {
             showToast(fleetWriteError(e));
         }
@@ -13276,7 +13495,7 @@
                     if (index >= 0) fleetVehicles[index] = Object.assign({}, fleetVehicles[index], datesOnly.data);
                     setFleetCardOpen(id, true);
                     renderFleetDocs();
-                    showToast('Дати збережено. Норми з’являться після оновлення бази.');
+                    showToast(TcI18n.t('app.fleet.dates_saved_the_norms_will', 'Дати збережено. Норми з’являться після оновлення бази.'));
                     return;
                 } catch (inner) {
                     notifySaveError(fleetWriteError(inner));
@@ -13298,7 +13517,7 @@
             fleetVehicles = fleetVehicles.filter(function (item) { return item.id !== id; });
             forgetFleetCardOpen(id);
             renderFleetDocs();
-            showToast('Авто прибрано');
+            showToast(TcI18n.t('app.fleet.vehicle_removed', 'Авто прибрано'));
             return;
         }
         try {
@@ -13307,7 +13526,7 @@
             fleetVehicles = fleetVehicles.filter(function (item) { return item.id !== id; });
             forgetFleetCardOpen(id);
             renderFleetDocs();
-            showToast('Авто прибрано');
+            showToast(TcI18n.t('app.fleet.vehicle_removed', 'Авто прибрано'));
         } catch (e) {
             showToast(fleetWriteError(e));
         }
@@ -13316,7 +13535,7 @@
         const input = document.getElementById('fleet-warn-days');
         const n = input ? Number(input.value) : NaN;
         if (!Number.isFinite(n) || n < 1 || n > 180) {
-            showToast('Попередження: число від 1 до 180.');
+            showToast(TcI18n.t('app.fleet.warning_a_number_from_1', 'Попередження: число від 1 до 180.'));
             if (input) input.value = String(fleetWarnValue());
             return;
         }
@@ -13326,9 +13545,9 @@
         try {
             const merged = await mergeCompanySettings({ doc_warn_days: Math.round(n) }, []);
             if (merged) companySettings = merged;
-            showToast('Поріг попередження збережено');
+            showToast(TcI18n.t('app.fleet.warning_threshold_saved', 'Поріг попередження збережено'));
         } catch (e) {
-            showToast('Поріг не збережено.');
+            showToast(TcI18n.t('app.fleet.the_threshold_was_not_saved', 'Поріг не збережено.'));
         }
     }
     function showWeeklyReportText(text) {
@@ -13340,7 +13559,7 @@
     async function weeklyReportRequest(action) {
         const sessionRes = await supabaseClient.auth.getSession();
         const session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
-        if (!session) throw new Error('Немає активної сесії.');
+        if (!session) throw new Error(TcI18n.t('app.report.no_active_session', 'Немає активної сесії.'));
         const response = await fetch('/api/weekly-report', {
             method: action === 'preview' ? 'GET' : 'POST',
             headers: {
@@ -13351,7 +13570,7 @@
         });
         const json = await response.json().catch(function () { return {}; });
         if (!response.ok) {
-            const error = new Error(json.error || 'Не вдалося зібрати звіт.');
+            const error = new Error(json.error || TcI18n.t('app.report.could_not_build_the_report', 'Не вдалося зібрати звіт.'));
             error.code = json.code || '';
             throw error;
         }
@@ -13381,7 +13600,7 @@
                     };
                 }).filter(Boolean);
                 const report = mod.buildWeeklyReport({
-                    orgName: companyName || 'Компанія',
+                    orgName: companyName || TcI18n.t('app.report.company', 'Компанія'),
                     periodStart: period.start,
                     periodEnd: period.end,
                     trips: trips,
@@ -13389,7 +13608,7 @@
                 });
                 showWeeklyReportText(report.text);
             } catch (e) {
-                showToast('Не вдалося зібрати звіт.');
+                showToast(TcI18n.t('app.report.could_not_build_the_report', 'Не вдалося зібрати звіт.'));
             }
             return;
         }
@@ -13397,16 +13616,16 @@
             const json = await weeklyReportRequest('preview');
             showWeeklyReportText(json.text || '');
             if (json.mailConfigured === false) {
-                showToast('Перегляд готовий. Надіслати ще не вийде: немає RESEND_API_KEY і REPORT_FROM_EMAIL.', 4600);
+                showToast(TcI18n.t('app.report.the_preview_is_ready_sending', 'Перегляд готовий. Надіслати ще не вийде: немає RESEND_API_KEY і REPORT_FROM_EMAIL.'), 4600);
             }
         } catch (e) {
-            showToast(e.message || 'Не вдалося зібрати звіт.');
+            showToast(e.message || TcI18n.t('app.report.could_not_build_the_report', 'Не вдалося зібрати звіт.'));
         }
     }
     async function sendWeeklyReport() {
         if (currentOrgRole !== 'owner') return;
         if (uiPreview) {
-            showToast('Це прев’ю. Лист не відправляється.');
+            showToast(TcI18n.t('app.report.this_is_a_preview_no', 'Це прев’ю. Лист не відправляється.'));
             return;
         }
         const button = document.getElementById('weekly-report-send-btn');
@@ -13414,15 +13633,16 @@
         try {
             const json = await weeklyReportRequest('send');
             if (json.text) showWeeklyReportText(json.text);
-            if (json.alreadySent) showToast('Звіт за цей тиждень уже надіслано' + (json.recipient ? ' на ' + json.recipient : '') + '.');
-            else if (json.sent) showToast('Звіт надіслано' + (json.recipient ? ' на ' + json.recipient : '') + '.');
-            else showToast(json.error || 'Лист не надіслано.', 4600);
+            if (json.alreadySent) showToast(TcI18n.t('app.report.this_week_s_report_has', 'Звіт за цей тиждень уже надіслано') + (json.recipient ? ' ' + TcI18n.t('app.report.to', 'на') + ' ' + json.recipient : '') + '.');
+            else if (json.sent) showToast(TcI18n.t('app.report.report_sent', 'Звіт надіслано') + (json.recipient ? ' ' + TcI18n.t('app.report.to', 'на') + ' ' + json.recipient : '') + '.');
+            else showToast(json.error || TcI18n.t('app.report.the_email_was_not_sent', 'Лист не надіслано.'), 4600);
         } catch (e) {
-            showToast(e.message || 'Лист не надіслано.', 4600);
+            showToast(e.message || TcI18n.t('app.report.the_email_was_not_sent', 'Лист не надіслано.'), 4600);
         } finally {
             if (button) button.disabled = false;
         }
     }
+    let cabinetLangRebuild = false; // true, поки кабінет перебудовується через зміну мови: без запитів на сервер
     function openCabinet() {
         buildCabinet();
         // «Налаштування» завжди відкриваються на «Профілі», а не на «Команді» / «Статистиці», де кабінет закрили востаннє.
@@ -13449,16 +13669,20 @@
         if (modeBtn) modeBtn.hidden = currentOrgRole !== 'owner';
         const reportBox = document.getElementById('weekly-report-box');
         if (reportBox) reportBox.hidden = currentOrgRole !== 'owner';
-        loadCabinetAutoRenew();
+        if (cabinetLangRebuild) {
+            const arBox = document.getElementById('cab-autorenew');
+            if (arBox && cabAutoRenewInfo && currentOrgRole === 'owner' && billingEnabled) { paintCabinetAutoRenew(cabAutoRenewInfo); arBox.hidden = false; }
+        } else loadCabinetAutoRenew();
         const saveBtn = document.getElementById('cab-save-btn');
         if (saveBtn) {
             saveBtn.hidden = currentOrgRole === 'logist';
-            saveBtn.textContent = 'Зберегти';
+            saveBtn.textContent = TcI18n.t('app.cabinet.save', 'Зберегти');
         }
-        if (currentWorkMode === 'team') {
+        if (currentWorkMode === 'team' && cabinetLangRebuild) renderTeamPanel();
+        else if (currentWorkMode === 'team') {
             loadTeamState({ silent: true }).then(renderTeamPanel).catch(error => {
                 const list = document.getElementById('team-members-list');
-                if (list) list.textContent = error.message || 'Не вдалося завантажити команду.';
+                if (list) list.textContent = error.message || TcI18n.t('app.cabinet.could_not_load_the_team', 'Не вдалося завантажити команду.');
             });
         }
         renderFleetDocs();
@@ -13497,7 +13721,7 @@
         const select = document.getElementById('saved-author-filter');
         if (!select) return;
         const previous = select.value;
-        select.innerHTML = '<option value="">Усі учасники</option>' +
+        select.innerHTML = '<option value="">' + TcI18n.t('app.team.all_members', 'Усі учасники') + '</option>' +
             (teamState.members || []).map(member =>
                 '<option value="' + teamEsc(member.id) + '">' +
                 teamEsc(member.email || member.id.slice(0, 8)) +
@@ -13509,7 +13733,7 @@
     function savedAuthorLabel(userId) {
         const member = (teamState.members || []).find(item => item.id === userId);
         if (member && member.email) return member.email;
-        if (userId === currentUserId) return 'Ви';
+        if (userId === currentUserId) return TcI18n.t('app.team.you', 'Ви');
         return userId ? String(userId).slice(0, 8) : '—';
     }
 
@@ -13525,10 +13749,10 @@
             const result = await teamApi('POST', { action: 'set_permissions', user_id: userId, permissions: { [key]: wanted } });
             const member = (teamState.members || []).find(function (item) { return item.id === userId; });
             if (member) member.permissions = result.permissions;
-            showToast('Права збережено');
+            showToast(TcI18n.t('app.team.permissions_saved', 'Права збережено'));
         } catch (error) {
             input.checked = !wanted;
-            showToast(error.message || 'Не вдалося змінити права.');
+            showToast(error.message || TcI18n.t('app.team.could_not_change_the_permissions', 'Не вдалося змінити права.'));
         } finally {
             input.disabled = false;
         }
@@ -13546,7 +13770,7 @@
             const isSelf = member.id === currentUserId;
             const isLastActiveOwner = member.org_role === 'owner' && !disabled && ownerCount <= 1;
             const roleControl = canChangeRoles
-                ? '<select aria-label="Роль ' + teamEsc(member.email) + '" onchange="changeTeamRole(\'' + teamEsc(member.id) + '\', this.value)">' +
+                ? '<select aria-label="' + TcI18n.tHtml('app.team.role_for', 'Роль {email}', { email: member.email }) + '" onchange="changeTeamRole(\'' + teamEsc(member.id) + '\', this.value)">' +
                     ['owner', 'logist'].map(role =>
                         '<option value="' + role + '"' + (member.org_role === role ? ' selected' : '') +
                         (role === 'logist' && isLastActiveOwner ? ' disabled' : '') + '>' + roleLabel(role) + '</option>'
@@ -13559,32 +13783,32 @@
             const disableControl = !canManage || disabled
                 ? ''
                 : canDisable
-                    ? '<button type="button" class="bad" onclick="disableTeamMember(\'' + teamEsc(member.id) + '\', this)">Відключити</button>'
+                    ? '<button type="button" class="bad" onclick="disableTeamMember(\'' + teamEsc(member.id) + '\', this)">' + TcI18n.t('app.team.disable', 'Відключити') + '</button>'
                     : '<button type="button" disabled title="' +
-                        teamEsc(isSelf ? 'Не можна відключити власний поточний доступ' : 'Потрібен ще один активний власник') +
-                        '">Відключити</button>';
+                        teamEsc(isSelf ? TcI18n.t('app.team.you_cannot_disable_your_own', 'Не можна відключити власний поточний доступ') : TcI18n.t('app.team.another_active_director_is_neede', 'Потрібен ще один активний власник')) +
+                        '">' + TcI18n.t('app.team.disable', 'Відключити') + '</button>';
             const enableBlocked = member.org_role === 'logist' && seatFull;
             const enableControl = canManage && disabled && !isSelf
                 ? (enableBlocked
-                    ? '<button type="button" disabled title="Усі 3 місця логістів уже зайняті">Увімкнути</button>'
-                    : '<button type="button" onclick="enableTeamMember(\'' + teamEsc(member.id) + '\', this)">Увімкнути</button>')
+                    ? '<button type="button" disabled title="' + TcI18n.t('app.team.all_3_dispatcher_seats_are', 'Усі 3 місця логістів уже зайняті') + '">' + TcI18n.t('app.team.enable', 'Увімкнути') + '</button>'
+                    : '<button type="button" onclick="enableTeamMember(\'' + teamEsc(member.id) + '\', this)">' + TcI18n.t('app.team.enable', 'Увімкнути') + '</button>')
                 : '';
             const perms = canManage && member.org_role === 'logist' && member.permissions
-                ? '<div class="tc-member-perms" role="group" aria-label="Права ' + teamEsc(member.email) + '">' +
+                ? '<div class="tc-member-perms" role="group" aria-label="' + TcI18n.tHtml('app.team.permissions_for', 'Права {email}', { email: member.email }) + '">' +
                     MEMBER_PERMISSION_LABELS.filter(function (item) { return isKP() || item[0] === 'fleet' || item[0] === 'accept'; }).map(function (item) {
                         return '<label><input type="checkbox"' + (member.permissions[item[0]] ? ' checked' : '') + (disabled ? ' disabled' : '') +
-                            ' onchange="setMemberPermission(\'' + teamEsc(member.id) + '\', \'' + item[0] + '\', this)"> ' + teamEsc(item[1]) + '</label>';
+                            ' onchange="setMemberPermission(\'' + teamEsc(member.id) + '\', \'' + item[0] + '\', this)"> ' + teamEsc(appLabel('perm.' + item[0], item[1])) + '</label>';
                     }).join('') + '</div>'
                 : '';
             return '<div class="tc-member-row' + (disabled ? ' is-disabled' : '') + '">' +
                 '<div class="tc-member-who"><b>' + teamEsc(member.email || member.id) + '</b>' +
                 '<span class="tc-role-badge is-' + (member.org_role === 'owner' ? 'owner' : 'logist') + '">' + teamEsc(roleLabel(member.org_role)) + '</span>' +
-                '<small>Останній вхід: ' +
-                teamEsc(member.last_sign_in_at ? appDateTime(member.last_sign_in_at) : 'ще не входив') +
+                '<small>' + TcI18n.t('app.team.last_sign_in', 'Останній вхід:') + ' ' +
+                teamEsc(member.last_sign_in_at ? appDateTime(member.last_sign_in_at) : TcI18n.t('app.team.has_not_signed_in_yet', 'ще не входив')) +
                 '</small></div>' +
                 '<div class="tc-member-role">' + roleControl + '</div>' +
                 '<div><span class="tc-state-chip ' + (disabled ? 'is-off' : 'is-on') + '">' +
-                (disabled ? 'відключений' : 'активний') + '</span></div>' +
+                (disabled ? TcI18n.t('app.team.disabled', 'відключений') : TcI18n.t('app.team.active', 'активний')) + '</span></div>' +
                 '<div class="tc-member-actions">' + (disabled ? enableControl : disableControl) + '</div>' + perms + '</div>';
         });
         const inviteRows = (teamState.invites || []).map(invite => {
@@ -13593,34 +13817,33 @@
             const accepted = status === 'accepted';
             const note = status === 'sent'
                 ? inviteTimeLeft(invite.expires_at)
-                : (accepted ? 'Приєднався ' : 'Надіслано ') + appDate(accepted ? invite.accepted_at : invite.created_at);
+                : (accepted ? TcI18n.t('app.team.joined', 'Приєднався') + ' ' : TcI18n.t('app.team.sent', 'Надіслано') + ' ') + appDate(accepted ? invite.accepted_at : invite.created_at);
             const link = accepted ? '' :
-                '<div class="tc-invite-link"><input readonly aria-label="Посилання запрошення для ' +
-                teamEsc(invite.email) + '" id="team-invite-link-' + teamEsc(invite.id) + '" value="' +
+                '<div class="tc-invite-link"><input readonly aria-label="' + TcI18n.tHtml('app.team.invite_link_for', 'Посилання запрошення для {email}', { email: invite.email }) + '" id="team-invite-link-' + teamEsc(invite.id) + '" value="' +
                 teamEsc(invite.invite_url || '') + '"><button type="button" onclick="copyTeamInvite(\'' +
-                teamEsc(invite.id) + '\')">Копіювати</button></div>';
+                teamEsc(invite.id) + '\')">' + TcI18n.t('app.team.copy', 'Копіювати') + '</button></div>';
             const actions = accepted ? '' :
-                '<button type="button" onclick="resendTeamInvite(\'' + teamEsc(invite.id) + '\')">Надіслати ще раз</button>' +
-                '<button type="button" class="bad" onclick="revokeTeamInvite(\'' + teamEsc(invite.id) + '\', this)">Скасувати</button>';
+                '<button type="button" onclick="resendTeamInvite(\'' + teamEsc(invite.id) + '\')">' + TcI18n.t('app.team.send_again', 'Надіслати ще раз') + '</button>' +
+                '<button type="button" class="bad" onclick="revokeTeamInvite(\'' + teamEsc(invite.id) + '\', this)">' + TcI18n.t('app.team.cancel', 'Скасувати') + '</button>';
             return '<div class="tc-member-row tc-invite-row is-' + status + '"><div class="tc-member-who"><b>' + teamEsc(invite.email) +
                 '</b><span class="tc-role-badge is-' + (invite.org_role === 'owner' ? 'owner' : 'logist') + '">' + teamEsc(roleLabel(invite.org_role)) + '</span>' +
                 '<small>' + teamEsc(note) + '</small>' + link + '</div><div class="tc-member-role"></div><div><span class="tc-state-chip ' +
-                view.chip + '">' + view.label + '</span></div><div class="tc-member-actions">' + actions + '</div></div>';
+                view.chip + '">' + appLabel('invite.' + status, view.label) + '</span></div><div class="tc-member-actions">' + actions + '</div></div>';
         });
-        list.innerHTML = rows.concat(inviteRows).join('') || '<div class="cab-muted">У команді поки нікого немає.</div>';
+        list.innerHTML = rows.concat(inviteRows).join('') || '<div class="cab-muted">' + TcI18n.t('app.team.no_one_is_on_the', 'У команді поки нікого немає.') + '</div>';
         const visibility = document.getElementById('team-see-all');
         if (visibility) visibility.checked = teamState.logists_see_all === true;
         const approvalMode = document.getElementById('team-approval-mode');
         if (approvalMode) approvalMode.checked = teamState.approval_mode === 'logist_can_accept';
         const seats = teamState.seats || { used: 0, limit: 3 };
         const seatCount = document.getElementById('team-seat-count');
-        if (seatCount) seatCount.textContent = seats.used + ' з ' + seats.limit + ' логістів';
+        if (seatCount) seatCount.textContent = TcI18n.t('app.team.seats_used', '{used} з {limit} логістів', { used: seats.used, limit: seats.limit });
         const seatBadge = document.getElementById('team-seat-badge');
         if (seatBadge) seatBadge.textContent = seats.used + '/' + seats.limit;
         const inviteButton = document.getElementById('team-invite-btn');
         if (inviteButton) {
             inviteButton.disabled = seats.used >= seats.limit;
-            inviteButton.title = inviteButton.disabled ? 'Усі 3 місця логістів уже зайняті' : '';
+            inviteButton.title = inviteButton.disabled ? TcI18n.t('app.team.all_3_dispatcher_seats_are', 'Усі 3 місця логістів уже зайняті') : '';
         }
         populateAuthorFilter();
         renderSavedTable();
@@ -13642,10 +13865,10 @@
 
     function inviteTimeLeft(expiresAt) {
         const remaining = new Date(expiresAt).getTime() - Date.now();
-        if (!(remaining > 0)) return 'Термін дії минув';
+        if (!(remaining > 0)) return TcI18n.t('app.team.invite_expired_text', 'Термін дії минув');
         const hours = Math.ceil(remaining / (60 * 60 * 1000));
-        if (hours < 24) return 'Залишилось: ' + hours + ' год';
-        return 'Залишилось: ' + Math.ceil(hours / 24) + ' дн';
+        if (hours < 24) return TcI18n.t('app.team.time_left_hours', 'Залишилось: {n} год', { n: hours });
+        return TcI18n.t('app.team.time_left_days', 'Залишилось: {n} дн', { n: Math.ceil(hours / 24) });
     }
 
     async function copyTextSafely(text, input) {
@@ -13668,11 +13891,11 @@
         const input = document.getElementById('team-invite-link-' + inviteId);
         const copied = invite && await copyTextSafely(invite.invite_url || '', input);
         if (copied) {
-            showToast('Посилання скопійовано');
+            showToast(TcI18n.t('app.team.link_copied', 'Посилання скопійовано'));
         } else {
             if (input) { input.focus(); input.select(); }
             const status = document.getElementById('team-status');
-            if (status) status.textContent = 'Автокопіювання недоступне — посилання виділено.';
+            if (status) status.textContent = TcI18n.t('app.team.automatic_copying_is_unavailable', 'Автокопіювання недоступне — посилання виділено.');
         }
     }
 
@@ -13689,9 +13912,9 @@
             resetCabinet();
         }
         if (result.delivery === 'email') {
-            showToast('Запрошення надіслано на ' + email);
+            showToast(TcI18n.t('app.team.invite_sent_to', 'Запрошення надіслано на') + ' ' + email);
         } else {
-            showToast('Лист не надіслано — скопіюйте посилання у списку', 4600);
+            showToast(TcI18n.t('app.team.the_email_was_not_sent', 'Лист не надіслано — скопіюйте посилання у списку'), 4600);
         }
         await loadTeamState({ silent: true });
         if (document.getElementById('cabinet-screen').style.display === 'block') {
@@ -13700,7 +13923,7 @@
             switchCabTab('team');
             const status = document.getElementById('team-status');
             if (status && result.delivery !== 'email') {
-                status.textContent = 'Лист не надіслано — посилання доступне нижче, його можна скопіювати.';
+                status.textContent = TcI18n.t('app.team.the_email_was_not_sent_2', 'Лист не надіслано — посилання доступне нижче, його можна скопіювати.');
             }
         }
     }
@@ -13711,15 +13934,15 @@
         const button = document.getElementById('solo-team-invite-btn');
         const email = (emailEl && emailEl.value || '').trim();
         if (!email) {
-            if (status) status.textContent = 'Вкажіть email логіста.';
+            if (status) status.textContent = TcI18n.t('app.team.enter_the_dispatcher_s_email', 'Вкажіть email логіста.');
             return;
         }
         try {
             if (button) button.disabled = true;
-            if (status) status.textContent = 'Вмикаємо команду й створюємо запрошення…';
+            if (status) status.textContent = TcI18n.t('app.team.turning_on_team_mode_and', 'Вмикаємо команду й створюємо запрошення…');
             await inviteWithValues(email, 'logist', true);
         } catch (error) {
-            if (status) status.textContent = error.message || 'Не вдалося надіслати запрошення.';
+            if (status) status.textContent = error.message || TcI18n.t('app.team.could_not_send_the_invite', 'Не вдалося надіслати запрошення.');
             if (button) button.disabled = false;
         }
     }
@@ -13728,12 +13951,12 @@
         const emailEl = document.getElementById('team-invite-email');
         const status = document.getElementById('team-status');
         const email = (emailEl && emailEl.value || '').trim();
-        if (!email) { if (status) status.textContent = 'Вкажіть email.'; return; }
+        if (!email) { if (status) status.textContent = TcI18n.t('app.team.enter_an_email', 'Вкажіть email.'); return; }
         try {
-            if (status) status.textContent = 'Надсилаємо…';
+            if (status) status.textContent = TcI18n.t('app.team.sending', 'Надсилаємо…');
             await inviteWithValues(email, 'logist', false);
         } catch (error) {
-            if (status) status.textContent = error.message || 'Помилка запрошення.';
+            if (status) status.textContent = error.message || TcI18n.t('app.team.invite_error', 'Помилка запрошення.');
         }
     }
 
@@ -13742,12 +13965,12 @@
             await teamApi('POST', { action: 'change_role', user_id: userId, org_role: role });
             await loadTeamState({ silent: true });
             renderTeamPanel();
-            showToast('Роль оновлено');
+            showToast(TcI18n.t('app.team.role_updated', 'Роль оновлено'));
         } catch (error) {
             await loadTeamState({ silent: true }).catch(() => {});
             renderTeamPanel();
             const status = document.getElementById('team-status');
-            if (status) status.textContent = error.message || 'Не вдалося змінити роль.';
+            if (status) status.textContent = error.message || TcI18n.t('app.team.could_not_change_the_role', 'Не вдалося змінити роль.');
         }
     }
 
@@ -13759,17 +13982,17 @@
     async function enableTeamMember(userId, button) {
         if (button && button.dataset.confirm !== '1') {
             button.dataset.confirm = '1';
-            button.textContent = 'Підтвердити';
-            teamActionStatus('Натисніть ще раз, щоб увімкнути доступ.');
+            button.textContent = TcI18n.t('app.team.confirm', 'Підтвердити');
+            teamActionStatus(TcI18n.t('app.team.press_again_to_enable_access', 'Натисніть ще раз, щоб увімкнути доступ.'));
             return;
         }
         try {
             await teamApi('POST', { action: 'enable', user_id: userId });
             await loadTeamState({ silent: true });
             renderTeamPanel();
-            showToast('Доступ увімкнено');
+            showToast(TcI18n.t('app.team.access_enabled', 'Доступ увімкнено'));
         } catch (error) {
-            teamActionStatus(error.message || 'Не вдалося увімкнути учасника.');
+            teamActionStatus(error.message || TcI18n.t('app.team.could_not_enable_the_member', 'Не вдалося увімкнути учасника.'));
             if (button) button.dataset.confirm = '';
         }
     }
@@ -13777,17 +14000,17 @@
     async function disableTeamMember(userId, button) {
         if (button && button.dataset.confirm !== '1') {
             button.dataset.confirm = '1';
-            button.textContent = 'Підтвердити відключення';
-            teamActionStatus('Розрахунки учасника залишаться в компанії. Натисніть ще раз, щоб відключити.');
+            button.textContent = TcI18n.t('app.team.confirm_disabling', 'Підтвердити відключення');
+            teamActionStatus(TcI18n.t('app.team.the_member_s_calculations_stay', 'Розрахунки учасника залишаться в компанії. Натисніть ще раз, щоб відключити.'));
             return;
         }
         try {
             await teamApi('POST', { action: 'disable', user_id: userId });
             await loadTeamState({ silent: true });
             renderTeamPanel();
-            showToast('Доступ відключено');
+            showToast(TcI18n.t('app.team.access_disabled', 'Доступ відключено'));
         } catch (error) {
-            teamActionStatus(error.message || 'Не вдалося відключити учасника.');
+            teamActionStatus(error.message || TcI18n.t('app.team.could_not_disable_the_member', 'Не вдалося відключити учасника.'));
             if (button) button.dataset.confirm = '';
         }
     }
@@ -13795,8 +14018,8 @@
     async function revokeTeamInvite(inviteId, button) {
         if (button && button.dataset.confirm !== '1') {
             button.dataset.confirm = '1';
-            button.textContent = 'Підтвердити скасування';
-            teamActionStatus('Натисніть ще раз, щоб скасувати запрошення.');
+            button.textContent = TcI18n.t('app.team.confirm_cancellation', 'Підтвердити скасування');
+            teamActionStatus(TcI18n.t('app.team.press_again_to_cancel_the', 'Натисніть ще раз, щоб скасувати запрошення.'));
             return;
         }
         try {
@@ -13804,7 +14027,7 @@
             await loadTeamState({ silent: true });
             renderTeamPanel();
         } catch (error) {
-            teamActionStatus(error.message || 'Не вдалося відкликати запрошення.');
+            teamActionStatus(error.message || TcI18n.t('app.team.could_not_revoke_the_invite', 'Не вдалося відкликати запрошення.'));
             if (button) button.dataset.confirm = '';
         }
     }
@@ -13812,15 +14035,15 @@
     async function resendTeamInvite(inviteId) {
         const status = document.getElementById('team-status');
         try {
-            if (status) status.textContent = 'Оновлюємо посилання й надсилаємо…';
+            if (status) status.textContent = TcI18n.t('app.team.refreshing_the_link_and_sending', 'Оновлюємо посилання й надсилаємо…');
             const result = await teamApi('POST', { action: 'resend', invite_id: inviteId });
             await loadTeamState({ silent: true });
             renderTeamPanel();
             showToast(result.delivery === 'email'
-                ? 'Нове запрошення надіслано'
-                : 'Лист не надіслано — нове посилання є у списку, скопіюйте його', result.delivery === 'email' ? undefined : 4600);
+                ? TcI18n.t('app.team.new_invite_sent', 'Нове запрошення надіслано')
+                : TcI18n.t('app.team.the_email_was_not_sent_3', 'Лист не надіслано — нове посилання є у списку, скопіюйте його'), result.delivery === 'email' ? undefined : 4600);
         } catch (error) {
-            if (status) status.textContent = error.message || 'Не вдалося оновити запрошення.';
+            if (status) status.textContent = error.message || TcI18n.t('app.team.could_not_refresh_the_invite', 'Не вдалося оновити запрошення.');
         }
     }
 
@@ -13832,10 +14055,10 @@
                 logists_see_all: !!(checkbox && checkbox.checked)
             });
             teamState.logists_see_all = result.logists_see_all;
-            showToast('Видимість розрахунків оновлено');
+            showToast(TcI18n.t('app.team.calculation_visibility_updated', 'Видимість розрахунків оновлено'));
         } catch (error) {
             if (checkbox) checkbox.checked = teamState.logists_see_all === true;
-            teamActionStatus(error.message || 'Не вдалося змінити налаштування.');
+            teamActionStatus(error.message || TcI18n.t('app.team.could_not_change_the_setting', 'Не вдалося змінити налаштування.'));
         }
     }
 
@@ -13848,10 +14071,10 @@
                 approval_mode: checkbox && checkbox.checked ? 'logist_can_accept' : 'owner_only'
             });
             teamState.approval_mode = result.approval_mode;
-            showToast('Режим прийняття заявок оновлено');
+            showToast(TcI18n.t('app.team.request_acceptance_mode_updated', 'Режим прийняття заявок оновлено'));
         } catch (error) {
             if (checkbox) checkbox.checked = teamState.approval_mode === 'logist_can_accept';
-            teamActionStatus(error.message || 'Не вдалося змінити режим прийняття заявок.');
+            teamActionStatus(error.message || TcI18n.t('app.team.could_not_change_the_request', 'Не вдалося змінити режим прийняття заявок.'));
         }
     }
 
@@ -13859,7 +14082,7 @@
         const button = document.getElementById('cab-mode-btn');
         if (!button) return;
         delete button.dataset.confirmSolo;
-        button.textContent = 'Змінити режим';
+        button.textContent = TcI18n.t('app.team.change_mode', 'Змінити режим');
         const message = document.getElementById('cab-message');
         if (message) message.textContent = '';
     }
@@ -13870,9 +14093,9 @@
         if (!select || select.value === currentWorkMode) return;
         if (select.value === 'solo' && button && button.dataset.confirmSolo !== '1') {
             button.dataset.confirmSolo = '1';
-            button.textContent = 'Підтвердити режим «Сам»';
+            button.textContent = TcI18n.t('app.team.confirm_solo_mode', 'Підтвердити режим «Сам»');
             document.getElementById('cab-message').textContent =
-                'Повторно натисніть кнопку. Інших активних учасників бути не повинно; дані не видаляються.';
+                TcI18n.t('app.team.press_the_button_again_there', 'Повторно натисніть кнопку. Інших активних учасників бути не повинно; дані не видаляються.');
             return;
         }
         try {
@@ -13884,11 +14107,11 @@
             resetCabinet();
             openCabinet();
             switchCabTab(currentWorkMode === 'team' ? 'team' : 'company');
-            showToast(currentWorkMode === 'team' ? 'Командний режим увімкнено' : 'Режим «Сам» увімкнено');
+            showToast(currentWorkMode === 'team' ? TcI18n.t('app.team.team_mode_turned_on', 'Командний режим увімкнено') : TcI18n.t('app.team.solo_mode_turned_on', 'Режим «Сам» увімкнено'));
         } catch (error) {
             select.value = currentWorkMode;
             if (button) button.disabled = false;
-            document.getElementById('cab-message').textContent = error.message || 'Не вдалося змінити режим.';
+            document.getElementById('cab-message').textContent = error.message || TcI18n.t('app.team.could_not_change_the_mode', 'Не вдалося змінити режим.');
         }
     }
 
@@ -14105,13 +14328,13 @@
             if (bad && !quiet) notifySaveError(t);
         };
         if (currentOrgRole === 'logist') {
-            setMsg('Логіст може переглядати норми, але змінює їх власник.', true);
+            setMsg(TcI18n.t('app.cabinet.a_dispatcher_can_view_the', 'Логіст може переглядати норми, але змінює їх власник.'), true);
             return;
         }
         const name = document.getElementById('cab-name').value.trim();
         const tax = document.getElementById('cab-tax').value;
-        if (!costsOnly && !name) { setMsg('Введіть назву компанії.', true); return; }
-        if (!currentOrgId) { setMsg('Не вдалося визначити компанію. Оновіть сторінку.', true); return; }
+        if (!costsOnly && !name) { setMsg(TcI18n.t('app.cabinet.enter_the_company_name', 'Введіть назву компанії.'), true); return; }
+        if (!currentOrgId) { setMsg(TcI18n.t('app.cabinet.could_not_identify_the_company', 'Не вдалося визначити компанію. Оновіть сторінку.'), true); return; }
 
         const next = Object.assign({}, companySettings);
         LEGACY_SETTINGS_KEYS.forEach(k => { delete next[k]; });
@@ -14147,10 +14370,10 @@
             companySettings = merged || next;
             if (companyTax) document.getElementById('calc-type').value = companyTax;
             refreshCalcFromCompany();
-            setMsg('✅ Збережено.');
+            setMsg(TcI18n.t('app.cabinet.saved', '✅ Збережено.'));
             notifySaved();
         } catch (e) {
-            setMsg('Не вдалося зберегти: ' + (e.message || e), true, true);
+            setMsg(TcI18n.t('app.cabinet.could_not_save', 'Не вдалося зберегти:') + ' ' + (e.message || e), true, true);
             notifySaveError(e && e.message ? e.message : e);
         } finally {
             btn.disabled = false;
@@ -14944,12 +15167,17 @@
     }
     // Підпис того, що зараз у формі (так само рахується при збереженні, тож відкрита заявка без змін збігається).
     // Назва заявки за замовчуванням зберігається українською; «Request» міг потрапити з preview-деплою. Переклад лише для показу.
+    // Те саме для «Маршрут 1» ↔ «Route 1»; ручна назва «Route 1» нормалізується до «Маршрут 1» (прийнято, див. docs/i18n.md).
     function canonRouteName(name) {
         const v = String(name == null ? '' : name);
-        return (v === 'Заявка' || v === 'Request' || v === TcI18n.t('app.calc.request_default', 'Заявка')) ? 'Заявка' : v;
+        if (v === 'Заявка' || v === 'Request') return 'Заявка';
+        if (v === 'Маршрут 1' || v === 'Route 1') return 'Маршрут 1';
+        return v;
     }
     function displayRouteName(name) {
-        return (name === 'Заявка' || name === 'Request') ? TcI18n.t('app.calc.request_default', 'Заявка') : name;
+        if (name === 'Заявка' || name === 'Request') return TcI18n.t('app.calc.request_default', 'Заявка');
+        if (name === 'Маршрут 1' || name === 'Route 1') return TcI18n.t('app.map.route_1', 'Маршрут 1');
+        return name;
     }
     function formCalcSignature() {
         const route = document.getElementById('route-name');
@@ -14962,7 +15190,7 @@
         const fresh = document.getElementById('tc-save-new');
         if (note) {
             note.hidden = !id;
-            note.textContent = id ? 'Редагується заявка: ' + (name || '') : '';
+            note.textContent = id ? TcI18n.t('app.notes.editing_request', 'Редагується заявка: {name}', { name: name || '' }) : '';
         }
         if (fresh) fresh.hidden = !id;
     }

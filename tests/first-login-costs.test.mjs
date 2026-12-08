@@ -122,6 +122,7 @@ function sampleTrip(values, usedStarterTemplate = true) {
     const factory = new Function('els', 'usedStarterTemplate', `
         const STARTER_TRIP = ${JSON.stringify(literal('STARTER_TRIP'))};
         const document = { getElementById: (id) => els[id] || null };
+        ${functionSource(html, 'canonRouteName')}
         ${functionSource(html, 'applySampleTripIfEmpty')}
         return applySampleTripIfEmpty;
     `);
