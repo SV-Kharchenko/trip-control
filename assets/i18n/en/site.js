@@ -769,7 +769,7 @@ TcI18n.register('en', 'site', {
     "invite.err.link": "the link is invalid.",
     "lp.hint.aria": "Hint: {label}",
     "lp.hint.intro": "All amounts in this block are annual, for the whole fleet. Don't enter fuel, servicing, tyres, driver, tolls or tax on revenue here: they are already calculated.",
-    "lp.hint.admin": "Annual amount: accountant or outsourcing, dispatcher or logistician salary, office and rent, office phone and internet, bank and cash services, CRM and software, stationery",
+    "lp.hint.admin": "Annual amount: accountant or outsourcing, dispatcher salary, office and rent, office phone and internet, bank and cash services, CRM and software, stationery",
     "lp.hint.otherOperating": "Annual amount: parking and secured lots, insurance (MTPL, CASCO, CMR), tachograph and calibration, GPS tracking, drivers' phones, licences and permits, roadworthiness inspection, washing",
     "lp.hint.otherExpenses": "Annual amount: fixed taxes and contributions (for example, a FOP’s own social contribution, vehicle tax), fines, lawyers, advertising, freight exchanges (Lardi, Della), membership fees. Do not enter tax on trip revenue here",
     "lp.hint.repair": "Annual amount: unplanned repairs outside servicing: suspension, electrics, body and trailer, towing, tyre fitting",

@@ -37,10 +37,11 @@ async function withSite(t, fn) {
         res.end(f.endsWith('.html') && !f.includes('/legal/') ? localizeHtml(readFileSync(f, 'utf8')) : readFileSync(f));
     });
     const contexts = [];
-    const open = async (url, w, h, { locale = 'uk-UA' } = {}) => {
+    const open = async (url, w, h, { locale = 'uk-UA', lang = null } = {}) => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, locale });
         contexts.push(ctx);
         const p = await ctx.newPage();
+        if (lang) await p.addInitScript((l) => { try { localStorage.setItem('tc_lang', l); } catch (e) { /* приватний режим */ } }, lang); // явний вибір мови; мова браузера (locale) на вибір не впливає
         await fixture.goto(p, origin + url, { waitUntil: 'load' });
         return p;
     };
@@ -160,7 +161,7 @@ test('браузер: 404 і offline в en без горизонтального
     await withSite(t, async (open) => {
         for (const [w, h] of SIZES) {
             for (const url of ['/404.html', '/offline.html']) {
-                const p = await open(url, w, h, { locale: 'en-US' });
+                const p = await open(url, w, h, { lang: 'en' });
                 await settled(p, 'en');
                 const label = url + ' ' + w;
                 assert.ok((await overflow(p)) <= 0, 'без горизонтального скролу ' + label);
@@ -170,7 +171,7 @@ test('браузер: 404 і offline в en без горизонтального
                 assert.ok(!/[А-Яа-яІіЇїЄє]/.test(text), label + ' без кирилиці: ' + text.match(/.{0,15}[А-Яа-яІіЇїЄє]+.{0,15}/));
                 await p.context().close();
             }
-            const legal = await open('/legal/offer.html', w, h, { locale: 'en-US' });
+            const legal = await open('/legal/offer.html', w, h, { lang: 'en' });
             await legal.waitForSelector('.tc-legal-note');
             await legal.waitForFunction(() => !document.querySelector('.tc-legal-note').hidden);
             assert.equal(await legal.textContent('.tc-legal-note'), 'Legal documents are available in Ukrainian only.');
@@ -183,5 +184,42 @@ test('браузер: 404 і offline в en без горизонтального
             await legal.waitForFunction(() => document.querySelector('.tc-legal-note').hidden);
             await legal.context().close();
         }
+    });
+});
+
+test('браузер: мова браузера en не міняє «/»: canonical, og:url, og:locale, h1 і lang лишаються українськими; без tc_lang', async (t) => {
+    await withSite(t, async (open) => {
+        for (const page of PAGES) {
+            const p = await open(page.uk, 1366, 768, { locale: 'en-US' });
+            await settled(p, 'uk');
+            const m = await p.evaluate(() => ({ lang: document.documentElement.lang, canonical: document.querySelector('link[rel=canonical]').href, ogUrl: document.querySelector('meta[property="og:url"]').content, ogLocale: document.querySelector('meta[property="og:locale"]').content, stored: localStorage.getItem('tc_lang'), path: location.pathname, cyr: /[А-Яа-яІіЇїЄє]/.test(document.querySelector('h1').textContent) }));
+            assert.equal(m.lang, 'uk', page.name);
+            assert.equal(m.canonical, 'https://trip-control.com' + page.uk);
+            assert.equal(m.ogUrl, 'https://trip-control.com' + page.uk);
+            assert.equal(m.ogLocale, 'uk_UA');
+            assert.equal(m.stored, null);
+            assert.equal(m.path, page.uk);
+            assert.ok(m.cyr, 'h1 українською');
+            await p.context().close();
+        }
+    });
+});
+
+test('браузер: з /en/ внутрішні посилання ведуть на /en/…; повернення на uk відновлює початкові href', async (t) => {
+    await withSite(t, async (open) => {
+        const p = await open('/en/', 1366, 768);
+        const hrefs = () => p.evaluate(() => [...document.querySelectorAll('#landing-screen a[href^="/kontrol-plus"], #landing-screen a[href^="/en/kontrol-plus"], #landing-screen a[href^="/park-control"], #landing-screen a[href^="/en/park-control"]')].map((a) => a.getAttribute('href')));
+        await settled(p, 'en');
+        const en = await hrefs();
+        assert.ok(en.length >= 2 && en.every((h) => h.startsWith('/en/')), JSON.stringify(en));
+        assert.ok(en.includes('/en/kontrol-plus'));
+        await chooseLang(p, 'uk');
+        const uk = await hrefs();
+        assert.ok(uk.length === en.length && uk.every((h) => !h.startsWith('/en/')), JSON.stringify(uk));
+        assert.ok(uk.includes('/kontrol-plus'));
+        const kp = await open('/en/kontrol-plus', 1366, 768);
+        await settled(kp, 'en');
+        assert.equal(await kp.evaluate(() => document.querySelector('.kp-nav a[href$="park-control"]').getAttribute('href')), '/en/park-control');
+        assert.equal(await kp.evaluate(() => document.querySelector('.kp-brand').getAttribute('href')), '/en/');
     });
 });

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import { stripI18n } from './helpers/i18n-strip.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -109,8 +110,23 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     }
     // Заміна контактного email (gmail → support@trip-control.com) не стосується картки авто.
     const changedLines = diff.split('\n').filter((l) => /^[+-](?![+-])/.test(l));
-    // Локалізація публічного сайту (PR 1a) і прибирання вкладок кабінету міняють index.html масово: їх перевіряють tests/i18n-*.test.mjs та director-cabinet-ui.test.mjs.
-    if (changedLines.some((l) => /tc-i18n-page/.test(l))) return;
+    // Локалізація публічного сайту (PR 1a) і прибирання вкладок кабінету міняють index.html масово, але не картку авто й не формули:
+    // блоки картки авто / автопарку й маркери розрахунку порівнюються з origin/main як є (після зняття data-i18n*).
+    if (changedLines.some((l) => /tc-i18n-page/.test(l))) {
+        const showMain = execFileSync('git', ['show', 'origin/main:index.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+        const main = stripI18n(showMain.split('\r\n').join('\n'));
+        const cur = stripI18n(html);
+        const block = (src, a, b) => { const from = src.indexOf(a); const to = src.indexOf(b, from); assert.ok(from >= 0 && to > from, a); return src.slice(from, to); };
+        const blocks = [
+            ["    let fleetVehicles = [];", "    let isAdmin = false;"],
+            ['    const FLEET_DOCS = [', '    function showWeeklyReportText('],
+            ['#cabinet-screen .tc-fleet-note {', '#cabinet-screen .tc-fleet-actions button.is-danger'],
+            ["{ id: 'preview-fleet-1', label: 'AA0001KA', make_model", 'renderVehicleNormSelect();']
+        ];
+        for (const [a, b] of blocks) assert.equal(block(cur, a, b), block(main, a, b), 'блок картки авто не змінений: ' + a);
+        for (const marker of ['function calculate(', 'computeTrip', 'renderChart(']) assert.equal(cur.split(marker).length, main.split(marker).length, marker + ' без змін');
+        return;
+    }
     if (changedLines.every((l) => /tripcontrol\.com@gmail\.com|support@trip-control\.com/.test(l))) return;
     // Конфіг бази з env (/api/config) замість зашитих значень — ініціалізація Supabase, а не картка авто (tests/public-config.test.mjs).
     if (changedLines.every((l) => /TC_CONFIG|SUPABASE_URL|SUPABASE_ANON_KEY|api\/config|qkfqjorzsxcajcneohoy|sb_publishable_|auth-token|const cfg = window|Адреса бази|Ключ сесії supabase-js|ref береться|Не вдалося завантажити конфігурацію|^[+-]\s*\}\s*$/.test(l))) return;

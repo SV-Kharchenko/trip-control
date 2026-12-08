@@ -6,7 +6,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-08';
+    var I18N_VERSION = '2026-12-09';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -57,18 +57,14 @@
         return base === '/' ? '/' + lang + '/' : '/' + lang + base;
     }
 
-    // Порядок: 1) префікс шляху; 2) збережений вибір; 3) navigator.languages (перший підтримуваний; ru, be та інші пропускаємо); 4) uk.
+    // Порядок: 1) префікс шляху; 2) збережений вибір (tc_lang пише лише явний вибір); 3) uk. Мова браузера (navigator.languages) не враховується:
+    // публічні шляхи без префікса завжди віддають українську (SEO, canonical).
     function resolveLang(input) {
         input = input || {};
         var fromPath = pathLang(input.path);
         if (fromPath) return fromPath;
         var stored = baseCode(input.stored);
         if (stored && findLang(stored)) return stored;
-        var list = input.languages || [];
-        for (var i = 0; i < list.length; i++) {
-            var code = baseCode(list[i]);
-            if (code && findLang(code)) return code;
-        }
         return DEFAULT_LANG;
     }
 
@@ -141,7 +137,7 @@
     }
     function safeHref(href) {
         href = String(href || '').trim();
-        return /^(https?:\/\/|\/|#|mailto:|tel:)/i.test(href) && !/^\/\//.test(href) ? href : null;
+        return /^(https?:\/\/|\/|#|mailto:|tel:)/i.test(href) && !/^\/[\\\/]/.test(href) ? href : null;
     }
     function sanitizeHtml(html) {
         var out = '';
@@ -227,9 +223,20 @@
             el.setAttribute(name, on ? t(pair[1], orig) : orig);
         });
     }
+    // Внутрішні посилання на публічні сторінки: не-uk мова веде на /<код>/…; uk відновлює оригінал.
+    var INTERNAL_LINKS = { '/': 1, '/kontrol-plus': 1, '/park-control': 1 };
+    function applyLinks(scope) {
+        var links = scope.querySelectorAll('a[href^="/"]');
+        for (var i = 0; i < links.length; i++) {
+            var a = links[i], mem = remember(a);
+            if (mem.href === undefined) { var cur = a.getAttribute('href'); if (!INTERNAL_LINKS[cur]) continue; mem.href = cur; }
+            a.setAttribute('href', translating() ? localizedPath(mem.href, state.lang) : mem.href);
+        }
+    }
     function apply(scope) {
         if (!doc || isKP()) return;
         scope = scope || doc;
+        applyLinks(scope);
         if (scope.nodeType === 1 && (scope.hasAttribute('data-i18n') || scope.hasAttribute('data-i18n-html') || scope.hasAttribute('data-i18n-attr'))) applyEl(scope);
         var nodes = scope.querySelectorAll('[data-i18n],[data-i18n-html],[data-i18n-attr]');
         for (var i = 0; i < nodes.length; i++) applyEl(nodes[i]);
@@ -304,13 +311,12 @@
     // ---------- Мова сторінки ----------
     // Глобали беремо з window, а за його відсутності (тестове середовище) — зі свого простору імен.
     function storage() { try { return root.localStorage || (typeof localStorage !== 'undefined' ? localStorage : null); } catch (e) { return null; } }
-    function nav() { return root.navigator || (typeof navigator !== 'undefined' ? navigator : {}); }
     function loc() { return root.location || (typeof location !== 'undefined' ? location : null); }
     function readStored() { try { return storage().getItem(STORE_KEY); } catch (e) { return null; } }
     function writeStored(code) { try { storage().setItem(STORE_KEY, code); } catch (e) { /* приватний режим */ } }
     function detect() {
-        var n = nav(), l = loc();
-        return resolveLang({ path: l && l.pathname, stored: readStored(), languages: n.languages && n.languages.length ? n.languages : (n.language ? [n.language] : []) });
+        var l = loc();
+        return resolveLang({ path: l && l.pathname, stored: readStored() });
     }
     function unhide() { if (doc && doc.documentElement) doc.documentElement.classList.remove('i18n-loading'); }
 

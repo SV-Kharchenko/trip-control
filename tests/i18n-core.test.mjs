@@ -23,19 +23,18 @@ function load({ path = '/', stored = null, languages = ['uk-UA'], doc = null, ho
     return { T: window.TcI18n, warnings, store, history, window };
 }
 
-test('мова: префікс шляху → збережений вибір → navigator.languages (ru, be та інші пропускаються) → uk', () => {
+test('мова: префікс шляху → збережений вибір → uk; navigator.languages не впливає', () => {
     const { T } = load();
     assert.equal(T.resolveLang({ path: '/en/' }), 'en');
     assert.equal(T.resolveLang({ path: '/en' }), 'en');
     assert.equal(T.resolveLang({ path: '/en/kontrol-plus', stored: 'uk' }), 'en', 'шлях сильніший за збережене');
-    assert.equal(T.resolveLang({ path: '/', stored: 'en', languages: ['uk'] }), 'en', 'збережене сильніше за navigator');
+    assert.equal(T.resolveLang({ path: '/', stored: 'en' }), 'en', 'stored en → en');
     assert.equal(T.resolveLang({ path: '/', stored: 'uk', languages: ['en-US'] }), 'uk');
-    assert.equal(T.resolveLang({ path: '/', languages: ['ru-RU', 'en-US'] }), 'en', 'ru пропускається');
-    assert.equal(T.resolveLang({ path: '/', languages: ['be', 'ru', 'de'] }), 'uk', 'жодної підтримуваної → uk');
-    assert.equal(T.resolveLang({ path: '/', languages: ['uk-UA', 'en'] }), 'uk');
-    assert.equal(T.resolveLang({ path: '/', stored: 'ru', languages: ['en'] }), 'en', 'непідтримуване збережене ігнорується');
-    assert.equal(T.resolveLang({ path: '/ru/', languages: [] }), 'uk', 'префікс непідтримуваної мови не діє');
-    assert.equal(T.resolveLang({}), 'uk');
+    assert.equal(T.resolveLang({ path: '/', languages: ['ru-RU', 'en-US'] }), 'uk', 'мова браузера ігнорується');
+    assert.equal(T.resolveLang({ path: '/', languages: ['en'] }), 'uk');
+    assert.equal(T.resolveLang({ path: '/', stored: 'ru' }), 'uk', 'непідтримуване збережене ігнорується');
+    assert.equal(T.resolveLang({ path: '/ru/' }), 'uk', 'префікс непідтримуваної мови не діє');
+    assert.equal(T.resolveLang({}), 'uk', 'нічого → uk');
 });
 
 test('рантайм визначає мову при завантаженні, не пише tc_lang без явного вибору і не перенаправляє', () => {
@@ -44,7 +43,7 @@ test('рантайм визначає мову при завантаженні, 
     assert.equal(a.store.has('tc_lang'), false, 'неявне визначення нічого не зберігає');
     assert.deepEqual(a.history.calls, [], 'жодних перенаправлень і зміни URL при визначенні');
     const b = load({ path: '/', languages: ['ru', 'en-GB'], doc: fakeDoc().doc });
-    assert.equal(b.T.getLang(), 'en');
+    assert.equal(b.T.getLang(), 'uk', 'navigator.languages=en не робить сторінку англійською');
     assert.equal(b.store.has('tc_lang'), false);
     const c = load({ path: '/', stored: 'en', languages: ['uk'], doc: fakeDoc().doc });
     assert.equal(c.T.getLang(), 'en', 'збережений вибір');
@@ -242,4 +241,23 @@ test('CSS перемикача: дужки збалансовані, у прав
     assert.match(css, /\.tc-lang-btn\{[^}]*width:auto/);
     assert.match(css, /\.tc-lang-list\{[^}]*min-width:max-content/);
     assert.equal(/\.tc-lang[^{]*\{[^}]*[;{]width:100%/.test(css), false, 'перемикач не розтягується на всю ширину');
+});
+
+test('safeHref відкидає протокол-відносні та "/\\" посилання; href внутрішніх сторінок переписується на /en/ і відновлюється', () => {
+    const { T } = load();
+    T.register('en', 'common', {});
+    const BS = String.fromCharCode(92);
+    T.register('en', 'site', { 'x.h': '<a href="/' + BS + 'evil.example">a</a><a href="/' + BS + '/evil">b</a><a href="/offer">c</a>' });
+    T.setLang('en');
+    assert.equal(T.tHtml('x.h', ''), '<a>a</a><a>b</a><a href="/offer">c</a>');
+    const { doc } = fakeDoc();
+    const links = ['/', '/kontrol-plus', '/park-control', '/offer'].map((href) => fakeEl({ href }, 'x'));
+    doc.querySelectorAll = (sel) => (sel.startsWith('a[href') ? links : []);
+    const k = load({ doc });
+    k.T.register('en', 'common', {});
+    k.T.register('en', 'site', {});
+    k.T.setLang('en');
+    assert.deepEqual(links.map((l) => l.attrs.href), ['/en/', '/en/kontrol-plus', '/en/park-control', '/offer']);
+    k.T.setLang('uk');
+    assert.deepEqual(links.map((l) => l.attrs.href), ['/', '/kontrol-plus', '/park-control', '/offer']);
 });
