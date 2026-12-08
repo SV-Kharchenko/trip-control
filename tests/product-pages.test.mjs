@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { stripI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const kp = read('landing/kontrol-plus.html');
-const pc = read('landing/park-control.html');
+const kp = stripI18n(read('landing/kontrol-plus.html'));
+const pc = stripI18n(read('landing/park-control.html'));
 const css = read('assets/product-pages.css');
 const js = read('assets/product-pages.js');
-const index = read('index.html');
+const index = stripI18n(read('index.html'));
 const vercel = JSON.parse(read('vercel.json'));
 const sitemap = read('sitemap.xml');
 

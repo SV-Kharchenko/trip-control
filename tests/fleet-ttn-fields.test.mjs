@@ -109,6 +109,8 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     }
     // Заміна контактного email (gmail → support@trip-control.com) не стосується картки авто.
     const changedLines = diff.split('\n').filter((l) => /^[+-](?![+-])/.test(l));
+    // Локалізація публічного сайту (PR 1a) і прибирання вкладок кабінету міняють index.html масово: їх перевіряють tests/i18n-*.test.mjs та director-cabinet-ui.test.mjs.
+    if (changedLines.some((l) => /tc-i18n-page/.test(l))) return;
     if (changedLines.every((l) => /tripcontrol\.com@gmail\.com|support@trip-control\.com/.test(l))) return;
     // Конфіг бази з env (/api/config) замість зашитих значень — ініціалізація Supabase, а не картка авто (tests/public-config.test.mjs).
     if (changedLines.every((l) => /TC_CONFIG|SUPABASE_URL|SUPABASE_ANON_KEY|api\/config|qkfqjorzsxcajcneohoy|sb_publishable_|auth-token|const cfg = window|Адреса бази|Ключ сесії supabase-js|ref береться|Не вдалося завантажити конфігурацію|^[+-]\s*\}\s*$/.test(l))) return;

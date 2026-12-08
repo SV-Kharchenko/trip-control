@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://trip-control.com/</loc>
     <lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/"/>
   </url>
   <url>
     <loc>https://trip-control.com/offer</loc>
@@ -27,9 +30,36 @@
   <url>
     <loc>https://trip-control.com/kontrol-plus</loc>
     <lastmod>2026-11-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/kontrol-plus"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/kontrol-plus"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/kontrol-plus"/>
   </url>
   <url>
     <loc>https://trip-control.com/park-control</loc>
     <lastmod>2026-11-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/park-control"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/park-control"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/park-control"/>
+  </url>
+  <url>
+    <loc>https://trip-control.com/en/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/"/>
+  </url>
+  <url>
+    <loc>https://trip-control.com/en/kontrol-plus</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/kontrol-plus"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/kontrol-plus"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/kontrol-plus"/>
+  </url>
+  <url>
+    <loc>https://trip-control.com/en/park-control</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/park-control"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/park-control"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/park-control"/>
   </url>
 </urlset>

@@ -242,7 +242,7 @@ test('логіст за роллю лишається логістом, у «С�
     logist.sync();
     assert.equal(logist.viewIsLogist(), true);
     assert.equal(logist.get('tc-view-switch').hidden, true);
-    assert.match(html, /if \(isOwner && currentWorkMode === 'team'\) tabs\.push\(\{ id: 'team', title: 'Команда' \}\);/);
+    assert.match(html, /if \(isOwner && currentWorkMode === 'team'\) \{\n\s+html \+= '<div class="cab-panel" data-panel="team">/); // «Команда» — панель без вкладки в смузі кабінету
     assert.match(html, /currentWorkMode === 'solo' && currentOrgRole === 'owner'/);
     // Зміна режиму у кабінеті перемальовує шапку (applyTeamModeUi → syncHeaderChrome).
     assert.match(functionSource(html, 'applyTeamModeUi'), /syncHeaderChrome\(\);/);

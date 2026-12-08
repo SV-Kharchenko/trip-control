@@ -5,8 +5,10 @@ import { test } from 'node:test';
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 
+import { stripI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = read('index.html');
+const html = stripI18n(read('index.html'));
+globalThis.TcI18n = { t: (key, def, params) => String(def).replace(/\{(\w+)\}/g, (all, name) => (params && params[name] != null ? params[name] : all)) }; // рантайм i18n (assets/i18n/i18n.js) у тестах — український дефолт
 const { userIsBlocked, userAccessStatus, USER_BLOCKED_ERROR } = await import('../lib/account-block.js');
 const notify = await import('../lib/signup-notify.js');
 
@@ -83,7 +85,7 @@ test('4: signup needs a matching repeated password before submit is enabled', ()
     assert.equal(sync(), true);
     assert.equal(els['auth-login-btn'].disabled, false);
     const auth = sliceBetween(html, 'async function handleAuth(type)', 'async function handleLogout()');
-    assert.match(auth, /if \(!syncPasswordMatch\(\)\) \{ authMsg\.innerText = 'Паролі не збігаються\.'; return; \}/);
+    assert.match(auth, /if \(!syncPasswordMatch\(\)\) \{ authMsg\.innerText = TcI18n\.t\('auth\.pw\.mismatch_dot', 'Паролі не збігаються\.'\); return; \}/);
     assert.match(html, /\.auth-pass-match\.is-ok \{ color: var\(--positive\); \}/);
     assert.match(html, /\.auth-pass-match\.is-bad \{ color: var\(--negative\); \}/);
 });

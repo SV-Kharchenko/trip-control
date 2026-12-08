@@ -100,8 +100,8 @@ test('vercel.json: /api is a server-side proxy to trip-control.com; legal rewrit
     assert.equal(api && api.destination, 'https://trip-control.com/api/:path*');
     const site = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'vercel.json'), 'utf8'));
     // /kontrol-plus і /park-control — рекламні лендинги сайту (landing/*.html у корені); у застосунку Контроль+ їх немає (sync-site копіює
-    // лише index.html і assets / legal), тож rewrite там вів би в 404. Усі інші rewrite-и сайту (юридичні сторінки) дзеркалюються.
-    for (const rule of site.rewrites.filter((r) => r.source !== '/kontrol-plus' && r.source !== '/park-control')) assert.ok(cfg.rewrites.some((r) => r.source === rule.source && r.destination === rule.destination), rule.source);
+    // лише index.html і assets / legal), тож rewrite там вів би в 404. Те саме для /en/* (мовні версії публічних сторінок): в Контроль+ рантайм i18n неактивний. Усі інші rewrite-и сайту (юридичні сторінки) дзеркалюються.
+    for (const rule of site.rewrites.filter((r) => r.source !== '/kontrol-plus' && r.source !== '/park-control' && !/^\/en(\/|$)/.test(r.source))) assert.ok(cfg.rewrites.some((r) => r.source === rule.source && r.destination === rule.destination), rule.source);
     // Власні функції — лише GPS (етап 2a), і лише статичні файли: реальний файл у api/ має пріоритет над rewrite
     // /api/:path* (для динамічних [param] це не гарантовано). Решта /api/* — проксі на сайт.
     const own = fs.readdirSync(path.join(APP, 'api'), { recursive: true }).map(String).filter((f) => f.endsWith('.js'))

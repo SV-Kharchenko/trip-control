@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
+import { stripI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = read('index.html');
+const html = stripI18n(read('index.html')); // розмітка без data-i18n*: переклади перевіряють tests/i18n-*.test.mjs
 const landingJs = read('assets/landing.js');
 const osmJs = read('assets/osm-geo.js');
 const landingCss = read('assets/landing.css');
@@ -350,8 +351,8 @@ test('landing texts: pricing from plans.js, demo has OSM, paid keeps Google; no 
     assert.match(landing, /<li>Підказки адрес: OpenStreetMap<\/li>/);
     assert.equal(landing.includes('Відстань і подачу вводиш вручну'), false);
     assert.match(landing, /<li>Маршрут за картами Google без ліміту, проміжні зупинки, АЗС, TIR, кафе й СТО по дорозі<\/li>/);
-    assert.match(landingJs, /month: \{ name: 'Місяць', amt: '250'/);
-    assert.match(landingJs, /year: \{ name: 'Рік', amt: '2 500'/);
+    assert.match(landingJs, /name: T\('lp\.plan\.month', 'Місяць'\), amt: '250'/); // тарифи: назви й одиниці через T() (переклад en)
+    assert.match(landingJs, /name: T\('lp\.plan\.year', 'Рік'\), amt: T\('lp\.plan\.year_amt', '2 500'\)/);
     assert.match(landing, /<div class="lp-amt">0 <small>грн<\/small><\/div>/);
     assert.match(landing, /class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="\/assets\/payments\/visa\.svg"/);
     assert.match(landing, /<a href="\/offer" target="_blank" rel="noopener">Публічна оферта<\/a>/);

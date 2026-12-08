@@ -20,7 +20,11 @@
     { "source": "/support", "destination": "/legal/support.html" },
     { "source": "/account-deletion", "destination": "/legal/account-deletion.html" },
     { "source": "/kontrol-plus", "destination": "/landing/kontrol-plus.html" },
-    { "source": "/park-control", "destination": "/landing/park-control.html" }
+    { "source": "/park-control", "destination": "/landing/park-control.html" },
+    { "source": "/en", "destination": "/index.html" },
+    { "source": "/en/", "destination": "/index.html" },
+    { "source": "/en/kontrol-plus", "destination": "/landing/kontrol-plus.html" },
+    { "source": "/en/park-control", "destination": "/landing/park-control.html" }
   ],
   "crons": [
     {

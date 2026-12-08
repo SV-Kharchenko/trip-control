@@ -32,7 +32,7 @@ test('/support: static page with mailto, links to legal pages, no forms; rewrite
     assert.match(page, /<link rel="canonical" href="https:\/\/trip-control\.com\/support">/);
     assert.match(page, /href="mailto:support@trip-control\.com"/);
     for (const url of ['/privacy', '/offer', '/payment-refund']) assert.ok(page.includes('href="' + url + '"'), url);
-    assert.doesNotMatch(page, /<form|<input|type="password"|<script src/i);
+    assert.doesNotMatch(page, /<form|<input|type="password"|<script src(?!="\/assets\/i18n\/i18n\.js)/i); // рантайм i18n лише додає перемикач мови й примітку
     assert.doesNotMatch(page, /width:\s*100%[^}]*\.btn|\.btn[^}]*width:\s*100%/);
     const rule = { source: '/support', destination: '/legal/support.html' };
     for (const cfg of ['vercel.json', 'apps/kontrol-plus/vercel.json']) {

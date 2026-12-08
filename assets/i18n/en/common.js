@@ -1,0 +1,25 @@
+/* English: ролі, одиниці, кнопки. Підписи ролей: owner=Директор, director=Менеджер, logist=Логіст (en: Dispatcher), repair_manager=Відповідальний за ремонти, requester=Замовник підрозділу. */
+TcI18n.register('en', 'common', {
+    "units.uah_t": "UAH/t",
+    "units.uah_day_acc": "UAH/day",
+    "units.km": "km",
+    "units.t": "t",
+    "units.days_gen": "days",
+    "units.l100": "l/100",
+    "units.uah_l": "UAH/l",
+    "units.uah": "UAH",
+    "units.uah_km": "UAH/km",
+    "roles.owner": "Director",
+    "roles.logist": "Dispatcher",
+    "units.t_per_car": "t/truck",
+    "units.pcs": "pcs",
+    "units.days_pl": "days",
+    "units.l100km": "l/100 km",
+    "roles.director": "Manager",
+    "roles.repair_manager": "Repairs manager",
+    "roles.requester": "Department requester",
+    "units.uah_day": "UAH/day",
+    "units.day": "day",
+    "legal.note": "Legal documents are available in Ukrainian only.",
+    "units.l": "l"
+});

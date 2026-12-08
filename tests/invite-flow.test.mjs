@@ -577,11 +577,11 @@ test('client wiring: short signup keeps the invite, join/decline screen, mismatc
     assert.match(html, /if \(!invite && !company\)/);
     assert.match(html, /if \(!error && data && data\.user && !invite\) notifyOwnerAboutSignup/);
     // Join / decline and mismatch texts.
-    assert.match(html, /'Вас запросили в «' \+/);
-    assert.match(html, /label: 'Приєднатися', primary: true/);
-    assert.match(html, /label: 'Відхилити', run:/);
-    assert.match(html, /'Запрошення надіслано на ' \+ info\.email \+ ', а ви увійшли як ' \+ current \+ '\.'/);
-    assert.match(html, /label: 'Вийти й увійти як ' \+ info\.email/);
+    assert.match(html, /TcI18n\.t\('invite\.title', 'Вас запросили в «\{org\}»'/);
+    assert.match(html, /label: TcI18n\.t\('invite\.btn\.join', 'Приєднатися'\), primary: true/);
+    assert.match(html, /label: TcI18n\.t\('invite\.btn\.decline', 'Відхилити'\), run:/);
+    assert.match(html, /TcI18n\.t\('invite\.mismatch\.text', 'Запрошення надіслано на \{email\}, а ви увійшли як \{current\}\.'/);
+    assert.match(html, /label: TcI18n\.t\('invite\.mismatch\.relogin', 'Вийти й увійти як \{email\}'/);
     assert.match(html, /await teamApi\('POST', \{ action: 'decline', token: token \}\)/);
     // Self-registration with an active invite.
     assert.match(html, /await teamApi\('POST', \{ action: 'my_invites' \}\)/);
