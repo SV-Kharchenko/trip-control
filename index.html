@@ -838,6 +838,7 @@
             padding: 8px 22px 0; margin: 0;
             border-bottom: 1px solid var(--border);
         }
+        #cabinet-screen.cab-standalone .cab-tabs { display: none; }
         #cabinet-screen .cab-tab {
             flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
             min-height: 44px; padding: 10px 0; cursor: pointer;
@@ -8639,8 +8640,7 @@
         const tab = cabinetTabFromLocation();
         if (!tab) return false;
         openCabinetTab(tab);
-        const shown = document.querySelector('#cabinet-screen .cab-tab.active');
-        const finalTab = shown ? shown.getAttribute('data-tab') : 'company';
+        const finalTab = document.getElementById('cabinet-screen').dataset.cabTab || 'company';
         try { history.replaceState(null, '', location.pathname + location.search + '#/cabinet/' + finalTab); } catch (e) { /* file:// */ }
         return true;
     }
@@ -12367,9 +12367,17 @@
         refreshSetupChecklist();
     }
 
+    // Панелі без кнопки у смузі вкладок: відкриваються з меню; смуга тоді схована (#cabinet-screen.cab-standalone).
+    const CABINET_STANDALONE = ['team', 'stats'];
     function switchCabTab(id) {
-        // Вкладки залежать від ролі: якої немає (логіст просить «Команду»), там відкриваємо «Профіль».
-        if (!document.querySelector('#cabinet-screen .cab-tab[data-tab="' + id + '"]')) id = 'company';
+        // Панелі залежать від ролі й режиму (team: директор + режим team; stats: директор + Контроль+): якої немає — «Профіль».
+        // Перевіряємо панель, а не кнопку: «Команда» і «Статистика» відкриваються з меню без кнопок у смузі вкладок.
+        if (!document.querySelector('#cabinet-screen .cab-panel[data-panel="' + id + '"]')) id = 'company';
+        const cabScreen = document.getElementById('cabinet-screen');
+        if (cabScreen) {
+            cabScreen.dataset.cabTab = id;
+            cabScreen.classList.toggle('cab-standalone', CABINET_STANDALONE.indexOf(id) >= 0);
+        }
         document.querySelectorAll('#cabinet-screen .cab-tab').forEach(t => {
             const on = t.dataset.tab === id;
             t.classList.toggle('active', on);
@@ -12499,8 +12507,7 @@
         ];
         if (isKP()) tabs.splice(1, 0, { id: 'requisites', title: 'Реквізити' });
         if (isOwner || currentOrgRole === 'logist') tabs.push({ id: 'notifications', title: 'Сповіщення', badge: 'cab-tab-unread' });
-        if (isOwner && currentWorkMode === 'team') tabs.push({ id: 'team', title: 'Команда' });
-        if (isOwner && isKP()) tabs.push({ id: 'stats', title: 'Статистика' });
+        // «Команда» і «Статистика» — окремі сторінки (ліве меню Контроль+, меню користувача сайту), не вкладки кабінету: панелі нижче лишаються.
         if (isOwner) tabs.push({ id: 'docs', title: 'Автопарк' });
         let html = '<div class="cab-tabs" role="tablist">' + tabs.map((t, i) =>
             '<button type="button" class="cab-tab' + (i === 0 ? ' active' : '') + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" data-tab="' + t.id + '" onclick="switchCabTab(\'' + t.id + '\')">' +
@@ -13273,6 +13280,8 @@
     }
     function openCabinet() {
         buildCabinet();
+        // «Налаштування» завжди відкриваються на «Профілі», а не на «Команді» / «Статистиці», де кабінет закрили востаннє.
+        if (CABINET_STANDALONE.indexOf(document.getElementById('cabinet-screen').dataset.cabTab) >= 0) switchCabTab('company');
         document.getElementById('cab-name').value = companyName || '';
         document.getElementById('cab-tax').value = companyTax || 'фоп';
         const workMode = document.getElementById('cab-work-mode');
@@ -13329,6 +13338,8 @@
         if (!box) return;
         box.innerHTML = '';
         delete box.dataset.built;
+        const cabScreen = document.getElementById('cabinet-screen');
+        if (cabScreen) { delete cabScreen.dataset.cabTab; cabScreen.classList.remove('cab-standalone'); }
     }
 
     function teamEsc(value) {

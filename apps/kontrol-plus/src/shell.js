@@ -282,12 +282,14 @@ export function mountShell(env = {}) {
     function paintActive() {
         // Hash вікна (картка документа, клієнт, заявка) не міняє розділ під ним: підсвітка лишається як була.
         if (windowSpecOf(parseCrmHash(win.location.hash), win.location.hash)) return;
-        const cabTab = doc.querySelector('#cabinet-screen .cab-tab.active');
+        // Вкладка кабінету: «Команда» / «Статистика» без кнопок у смузі — їх сайт позначає на #cabinet-screen (data-cab-tab).
+        const cabScreen = doc.getElementById('cabinet-screen');
+        const cabTab = (cabScreen && cabScreen.dataset && cabScreen.dataset.cabTab) || null;
         const key = activeKey({
             hash: win.location.hash,
             studioView: body.getAttribute('data-studio-view'),
             cabinetOpen: isCabinetOpen(),
-            cabinetTab: cabTab && cabTab.getAttribute('data-tab'),
+            cabinetTab: cabTab,
         });
         for (const [k, btn] of Object.entries(buttons)) {
             btn.classList.toggle('on', k === key);

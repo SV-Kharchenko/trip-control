@@ -309,3 +309,19 @@ test('«Власний парк» у меню немає ні в кого, і к
         for (const [k, d] of Object.entries(saved)) { if (d) Object.defineProperty(globalThis, k === 'Node' ? 'Node' : 'document', d); else delete globalThis[k === 'Node' ? 'Node' : 'document']; }
     }
 });
+
+test('«Команда» і «Статистика» без кнопок у смузі кабінету: підсвічуються за #cabinet-screen[data-cab-tab], «Налаштування» — на Профілі й інших вкладках', () => {
+    withFakeDom(() => {
+        const env = shellEnv();
+        const api = mountShell(env.options);
+        const items = Object.fromEntries(env.byId['kp-shell-side'].all('kp-shell-item').map((b) => [b.attrs['data-key'], b]));
+        const cab = env.byId['cabinet-screen'];
+        cab.style.display = 'block';
+        for (const [tab, expected] of [['team', 'team'], ['stats', 'stats'], ['company', 'settings'], ['costs', 'settings'], [undefined, 'settings']]) {
+            cab.dataset = tab ? { cabTab: tab } : {};
+            api.update();
+            const on = Object.keys(items).filter((k) => items[k].attrs['aria-current'] === 'page');
+            assert.deepEqual(on, [expected], String(tab));
+        }
+    });
+});
