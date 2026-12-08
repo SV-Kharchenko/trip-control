@@ -25,7 +25,7 @@ function buildFor({ role, mode }) {
         document: { getElementById: (id) => (id === 'cabinet-fields' ? box : { addEventListener() {}, style: {}, value: '' }), querySelector: () => null, querySelectorAll: () => [] },
         currentOrgRole: role,
         currentWorkMode: mode,
-        COMPANY_PROFILE_FIELDS: ['coEdrpou', 'coCountry', 'coCity', 'coAddress', 'coPhone', 'coWebsite', 'coReportEmail', 'coOwnership', 'coZip', 'coTimezone', 'coLang']
+        COMPANY_PROFILE_FIELDS: ['coEdrpou', 'coCountry', 'coCity', 'coAddress', 'coPhone', 'coWebsite', 'coReportEmail', 'coOwnership', 'coZip', 'coTimezone']
             .map((key) => ({ key, label: key })),
         window: {},
     });

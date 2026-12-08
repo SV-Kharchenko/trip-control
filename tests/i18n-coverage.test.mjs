@@ -37,7 +37,7 @@ function range(name) {
 }
 const isComment = (l) => /^\s*(\/\/|\/\*|\*)/.test(l);
 // Рядок «неперекладений»: має кирилицю, не коментар, і не є перекладеним (TcI18n.t / data-i18n / дефолт-аргумент).
-const untranslated = (l) => CYR.test(l) && !isComment(l) && !/TcI18n\.t\(|\bT\(|\btr\(|data-i18n/.test(l);
+const untranslated = (l) => CYR.test(l) && !isComment(l) && !/TcI18n\.t\(|\bdemoHintT\(|\bT\(|\btr\(|data-i18n/.test(l);
 const markupStart = html.indexOf('<div class="container" id="main-app">');
 const registryStart = html.indexOf('<section class="card" id="registry-section"');
 const cabinetStart = html.indexOf('<div id="cabinet-screen">');
@@ -59,7 +59,7 @@ function jsCounts() {
 }
 
 // Базові рівні (PR 1b-1). Рестарт нижче — лише коли відповідні рядки справді перекладені.
-const BASELINE = { markupCalcZone: 0, markupRest: 140, jsZone: 35, jsRest: 781 };
+const BASELINE = { markupCalcZone: 0, markupRest: 140, jsZone: 35, jsRest: 776 };
 
 test('храповик: розмітка оболонки й «Розрахунку рейсу» (до реєстру заявок) без неперекладених рядків, решта лише зменшується', () => {
     const calcZone = html.slice(markupStart, registryStart);

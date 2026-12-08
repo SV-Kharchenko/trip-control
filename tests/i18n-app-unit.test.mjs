@@ -106,3 +106,20 @@ test('перемикач у меню користувача: без URL (data-la
     assert.match(runtime, /if \(opts\.explicit && !opts\.noUrl\) syncUrl\(\)/);
     assert.match(runtime, /opts\.explicit \|\| opts\.store\) writeStored/);
 });
+
+test('calculate(): обов\'язкові поля, банер і підказки беруть підписи через TcI18n.t у момент показу; ключі app.calc.* є в словнику', () => {
+    const app = enDict('app');
+    const calc = fnSource('calculate');
+    const bare = calc.split('\n').filter((l) => /Підсвічено поля|Параметри змінено|Вкажи тоннаж|Результат актуальний/.test(l) && !/demoHintT\(|TcI18n\.t\(/.test(l));
+    assert.deepEqual(bare, [], 'жодних голих українських рядків у calculate()');
+    assert.match(calc, /missingBannerHtml\(shown\)/);
+    assert.match(fnSource('missingHintHtml'), /missingLabel\(pair\)/);
+    for (const k of ['req.distance', 'req.volume', 'req.leg_da', 'highlighted_fields_required', 'request_default', 'margin_ebitda_empty', 'params_changed_press', 'set_tonnage_each_car', 'result_current_recalc', 'currency_changed_press']) {
+        assert.ok(app['app.calc.' + k], k);
+    }
+    const rerender = fnSource('appRerender');
+    assert.match(rerender, /applyCalcResult\(lastExport\.result, lastExport\.payload, lastExport\.routeName, calcRequestId\)/);
+    assert.match(rerender, /demoHintT\(lastDemoHint\.key/);
+    assert.match(rerender, /missingBannerHtml/);
+    assert.equal(/'invite\.err\.link', '[^']*', '/.test(html), false, 'зайвого третього аргумента в invite.err.link немає');
+});

@@ -176,3 +176,59 @@ test('браузер: профіль у кабінеті: поля «Мова і
         assert.equal(r.fields.includes('coLang'), false);
     });
 });
+
+test('браузер: результат розрахунку й підказки перемальовуються при зміні мови без запиту на сервер і без зміни лічильника демо', async (t) => {
+    await withApp(t, async (open) => {
+        const p = await open(1366, 768);
+        await settled(p, 'uk');
+        await p.evaluate(() => {
+            window.__fetches = 0;
+            const original = window.fetch;
+            window.fetch = function () { window.__fetches++; return original.apply(this, arguments); };
+            const result = { grossIncome: 184250, netIncome: 184250, marginalIncome: 70000, ebitda: 48000, netProfit: 28450, profitabilityPct: 15.4, breakevenFullPerTon: 612, breakevenMarginPerTon: 500, breakevenEbitdaPerTon: 550, breakevenGapPerTon: 30, marginPerTon: 100, ebitdaPerTon: 80, fuelAndAdblueTotal: 62000, driverTotal: 1000, toTotal: 1000, extrasTotal: 0, taxesTotal: 9000, overheadTotal: 12000, assignedTonnage: 20, detailedRows: [] };
+            const payload = { volume: 20, rate: 1000, calcType: 'готівковий' };
+            lastExport = { payload, result, routeName: 'Тест' };
+            applyCalcResult(result, payload, 'Тест', calcRequestId);
+            demoHintT('app.calc.params_changed_press', 'Параметри змінено. Натисніть «Розрахувати», щоб оновити результат.');
+            document.getElementById('demo-used').innerText = '3';
+        });
+        const snap = () => p.evaluate(() => ({ ton: document.getElementById('res-margin-ton').innerText, gap: document.getElementById('res-breakeven-gap').innerText, hint: document.getElementById('demo-hint').innerText, used: document.getElementById('demo-used').innerText, fetches: window.__fetches, keep: !!lastExport }));
+        const ukSnap = await snap();
+        assert.match(ukSnap.ton, /^на 1 т:/);
+        await p.evaluate(() => TcI18n.setLang('en', { explicit: true, noUrl: true }));
+        await settled(p, 'en');
+        await p.waitForTimeout(300);
+        const enSnap = await snap();
+        assert.match(enSnap.ton, /^per 1 t:/, enSnap.ton);
+        assert.match(enSnap.gap, /^Headroom/, enSnap.gap);
+        assert.match(enSnap.hint, /^Parameters changed/, enSnap.hint);
+        assert.equal(enSnap.fetches, 0, 'запиту на сервер немає');
+        assert.equal(enSnap.used, '3', 'лічильник демо не змінився');
+        assert.equal(enSnap.keep, true);
+        await p.evaluate(() => TcI18n.setLang('uk', { explicit: true, noUrl: true }));
+        await settled(p, 'uk');
+        await p.waitForTimeout(300);
+        assert.deepEqual(await snap(), ukSnap);
+    });
+});
+
+test('браузер: банер незаповнених полів перекладається при зміні мови, порожній результат не перемальовується', async (t) => {
+    await withApp(t, async (open) => {
+        const p = await open(1366, 768, { lang: 'en' });
+        await settled(p, 'en');
+        await p.evaluate(() => {
+            const mh = document.getElementById('missing-hint');
+            mh.innerHTML = missingBannerHtml([['dist'], ['rt-return-dist']]);
+            mh.dataset.shownIds = 'dist,rt-return-dist';
+            mh.style.display = '';
+            clearCalcVisuals();
+            appRerender();
+        });
+        const text = await p.evaluate(() => document.getElementById('missing-hint').innerText);
+        assert.match(text, /The highlighted fields are required to calculate/);
+        assert.match(text, /Distance, Leg D→A/);
+        assert.ok(!CYR.test(text), text);
+        assert.equal(await p.evaluate(() => lastExport), null, 'порожній результат не відновлюється');
+        assert.match(await p.evaluate(() => document.getElementById('res-breakeven-op').textContent), /^margin — · EBITDA —$/);
+    });
+});

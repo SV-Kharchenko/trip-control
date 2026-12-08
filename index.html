@@ -21,7 +21,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-10"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-11"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -7128,14 +7128,43 @@
         const field = panel && panel.querySelector('[aria-invalid="true"]');
         if (field && field.focus) field.focus();
     }
+    // Підпис обов'язкового поля береться в момент показу (мова може змінитись між розрахунками); масиви REQUIRED_* лишаються з id і українським дефолтом.
+    const MISSING_LABEL = {
+        'dist': () => TcI18n.t('app.calc.req.distance', 'Відстань'),
+        'volume': () => TcI18n.t('app.calc.req.volume', 'Обсяг'),
+        'norm-weight': () => TcI18n.t('app.calc.req.load_norm', 'Норма завантаження'),
+        'cars-count': () => TcI18n.t('app.calc.req.cars_count', 'Кількість авто'),
+        'days-per-trip': () => TcI18n.t('app.calc.req.days_per_trip', 'Днів на рейс'),
+        'rate': () => TcI18n.t('app.calc.req.rate', 'Ставка'),
+        'fuel-load': () => TcI18n.t('app.calc.req.fuel_loaded', 'Витрата з вантажем'),
+        'fuel-empty': () => TcI18n.t('app.calc.req.fuel_empty', 'Витрата порожнім'),
+        'fuel-price': () => TcI18n.t('app.calc.req.fuel_price', 'Ціна палива'),
+        'total-fleet': () => TcI18n.t('app.calc.req.fleet_size', 'Авто в парку'),
+        'to-period': () => TcI18n.t('app.calc.req.service_interval', 'Пробіг між ТО'),
+        'tire-mileage': () => TcI18n.t('app.calc.req.tire_life', 'Ресурс шин'),
+        'rt-total-volume': () => TcI18n.t('app.calc.req.return_volume', 'Обсяг зворотного вантажу'),
+        'rt-rate': () => TcI18n.t('app.calc.req.return_rate', 'Розцінка зворотного вантажу'),
+        'rt-backhaul-dist': () => TcI18n.t('app.calc.req.leg_cd', 'Плече C→D'),
+        'rt-transfer-dist': () => TcI18n.t('app.calc.req.leg_bc', 'Плече B→C'),
+        'rt-return-dist': () => TcI18n.t('app.calc.req.leg_da', 'Плече D→A')
+    };
+    function missingLabel(pair) {
+        const make = MISSING_LABEL[pair[0]];
+        return make ? make() : (pair[1] || pair[0]);
+    }
+    function missingBannerHtml(shown) {
+        return '<div class="hint-text">⚠️ ' + TcI18n.t('app.calc.highlighted_fields_required', 'Підсвічено поля, без яких рахувати не можна:') + ' <b>' + missingHintHtml(shown) + '</b>. ' +
+            TcI18n.t('app.calc.company_norms_are_in', 'Норми компанії — у') + ' <button class="link-btn" onclick="openCabinet()">' + TcI18n.t('app.calc.account_loc', 'кабінеті') + '</button>.</div>' +
+            '<button type="button" class="hint-close" onclick="dismissHint(\'missing-hint\')" aria-label="' + TcI18n.t('site.upd.zakryty', 'Закрити') + '" title="' + TcI18n.t('site.upd.zakryty', 'Закрити') + '">×</button>';
+    }
     function missingHintHtml(missing) {
         return missing.map(function (pair) {
             const input = document.getElementById(pair[0]);
             const panel = input && input.closest('.tc-step-panel');
             const n = panel && panel.id ? parseInt(panel.id.replace('tc-step-panel-', ''), 10) : 0;
             // Клік розгортає рядок акордеону й ставить фокус у саме поле (focusMissingField, делегований обробник).
-            if (!n) return '<button type="button" class="link-btn" data-field="' + pair[0] + '">' + pair[1] + '</button>';
-            return '<button type="button" class="link-btn" onclick="showCalcStep(' + n + ')" data-field="' + pair[0] + '">' + pair[1] + '</button>';
+            if (!n) return '<button type="button" class="link-btn" data-field="' + pair[0] + '">' + missingLabel(pair) + '</button>';
+            return '<button type="button" class="link-btn" onclick="showCalcStep(' + n + ')" data-field="' + pair[0] + '">' + missingLabel(pair) + '</button>';
         }).join(', ');
     }
 
@@ -9220,7 +9249,7 @@
                 info = await fetchInviteInfo(token);
             } catch (error) {
                 clearUrlInviteToken();
-                rememberInviteNotice(TcI18n.t('invite.notice_prefix', 'Запрошення: {reason}', { reason: error.message || TcI18n.t('invite.err.link', 'посилання недійсне.', 'the link is invalid.') }));
+                rememberInviteNotice(TcI18n.t('invite.notice_prefix', 'Запрошення: {reason}', { reason: error.message || TcI18n.t('invite.err.link', 'посилання недійсне.') }));
                 return false;
             }
             const decision = inviteDecision(info, user);
@@ -10198,11 +10227,17 @@
         syncHeaderChrome();
     }
 
+    let lastDemoHint = null; // {key, uk, warn}: ключ останньої підказки, щоб перемалювати її після зміни мови
     function setDemoHint(text, isWarning) {
+        lastDemoHint = null; // готовий текст (наприклад, з сервера) не перекладається
         const el = document.getElementById('demo-hint');
         if (!el) return;
         el.innerText = text;
         el.style.color = isWarning ? 'var(--danger)' : 'var(--text-muted)';
+    }
+    function demoHintT(key, uk, isWarning) {
+        setDemoHint(TcI18n.t(key, uk), isWarning);
+        lastDemoHint = { key: key, uk: uk, warn: !!isWarning };
     }
 
     // Скільки розрахунків уже використано сьогодні (за київською датою) — щоб лічильник був правдивий одразу після входу
@@ -10638,6 +10673,18 @@
     function appRerender() {
         const themeLab = document.getElementById('theme-label');
         if (themeLab && typeof normalizeTheme === 'function') themeLab.textContent = THEME_LABELS[normalizeTheme(document.body.getAttribute('data-theme'))];
+        const mhEl = document.getElementById('missing-hint');
+        if (mhEl && mhEl.dataset.shownIds) {
+            mhEl.innerHTML = missingBannerHtml(mhEl.dataset.shownIds.split(',').map((id) => [id]));
+        }
+        if (lastDemoHint) demoHintT(lastDemoHint.key, lastDemoHint.uk, lastDemoHint.warn);
+        // Результат без запиту на сервер і без списання ліміту демо: картки перемальовуються з останньої відповіді (порожній результат не чіпаємо).
+        if (typeof lastExport !== 'undefined' && lastExport && lastExport.result && lastExport.payload && lastExport.routeName !== 'preview') {
+            try { applyCalcResult(lastExport.result, lastExport.payload, lastExport.routeName, calcRequestId); } catch (e) { /* результат оновиться при наступному розрахунку */ }
+        } else {
+            const beOp = document.getElementById('res-breakeven-op');
+            if (beOp && !lastExport && /—/.test(beOp.textContent) && !/\d/.test(beOp.textContent)) beOp.textContent = TcI18n.t('app.calc.margin_ebitda_empty', 'маржа — · EBITDA —');
+        }
         ['syncHeaderChrome', 'syncTrialBanner', 'syncBillingBanner', 'updateOnePage', 'updateStepSummaries', 'updateRouteBar', 'updateContractCurrencyUi', 'syncRateMode',
             'renderTemplateList', 'renderMergedRecent', 'updateVehicleSplitNote', 'renderCostWarnings', 'refreshSetupChecklist'].forEach(function (name) {
             try { if (typeof window[name] === 'function') window[name](); } catch (e) { /* блок оновиться при наступній дії */ }
@@ -11217,7 +11264,7 @@
         });
         contractCurrency = next;
         updateContractCurrencyUi();
-        if (isDemo && demoHasResult) setDemoHint('Валюту змінено. Натисніть «Розрахувати», щоб оновити результат.');
+        if (isDemo && demoHasResult) demoHintT('app.calc.currency_changed_press', 'Валюту змінено. Натисніть «Розрахувати», щоб оновити результат.');
         calculate();
     }
 
@@ -11280,7 +11327,7 @@
             convertCurrency();
             updateContractCurrencyUi();
             if (contractCurrency !== 'UAH') {
-                if (isDemo && demoHasResult) setDemoHint(TcI18n.t('app.msg.nbu_rate_updated_press_calculate', 'Курс НБУ оновлено. Натисніть «Розрахувати», щоб перерахувати дохід.'));
+                if (isDemo && demoHasResult) demoHintT('app.msg.nbu_rate_updated_press_calculate', 'Курс НБУ оновлено. Натисніть «Розрахувати», щоб перерахувати дохід.');
                 else calculate();
             }
         } catch(e) { /* курс НБУ недоступний — лишаємо без нього */ }
@@ -14495,7 +14542,7 @@
         updateRouteBar();
         // Демо: живого перерахунку немає. Запит на сервер (і зарахування в ліміт) лише з кнопки «Розрахувати».
         if (isDemo && !demoForce) {
-            if (demoHasResult) setDemoHint('Параметри змінено. Натисніть «Розрахувати», щоб оновити результат.');
+            if (demoHasResult) demoHintT('app.calc.params_changed_press', 'Параметри змінено. Натисніть «Розрахувати», щоб оновити результат.');
             return;
         }
         demoForce = false;
@@ -14523,10 +14570,12 @@
             // Банер і червоні рамки — лише після спроби розрахунку або коли поле торкнули й лишили порожнім.
             const shown = opVisibleMissing(missing);
             if (shown.length) {
-                mh.innerHTML = '<div class="hint-text">⚠️ Підсвічено поля, без яких рахувати не можна: <b>' + missingHintHtml(shown) + '</b>. Норми компанії — у <button class="link-btn" onclick="openCabinet()">кабінеті</button>.</div><button type="button" class="hint-close" onclick="dismissHint(\'missing-hint\')" aria-label="Закрити" title="Закрити">×</button>';
+                mh.innerHTML = missingBannerHtml(shown);
+                mh.dataset.shownIds = shown.map((m) => m[0]).join(',');
                 showHintBanner(mh);
             } else {
                 mh.style.display = 'none';
+                mh.dataset.shownIds = '';
             }
             markInvalidFields(shown);
             invalidateCalcResult();
@@ -14534,6 +14583,7 @@
         }
         markInvalidFields([]);
         mh.style.display = 'none';
+        mh.dataset.shownIds = '';
         mh.dataset.dismissed = '';
         mh.dataset.dismissKey = '';
         const myRequestId = ++calcRequestId; // ФІКС: позначаємо цей виклик, щоб пізніше відрізнити застарілу відповідь
@@ -14549,12 +14599,12 @@
         if (variantKm) payload.routeVariantKm = variantKm;
         const chosenCount = fleetChoiceActive() ? chosenFleetVehicles().length : 0;
         if (chosenCount && (!(payload.vehicles && payload.vehicles.length === chosenCount) || payload.vehicles.some(function (item) { return !(Number(item.tonnage) > 0); }))) {
-            setDemoHint('Вкажи тоннаж кожного обраного авто.', true);
+            demoHintT('app.calc.set_tonnage_each_car', 'Вкажи тоннаж кожного обраного авто.', true);
             invalidateCalcResult();
             return;
         }
 
-        const routeName = document.getElementById('route-name').value || 'Заявка';
+        const routeName = document.getElementById('route-name').value || TcI18n.t('app.calc.request_default', 'Заявка');
 
         try {
             // Токен доступу живе ~1 годину: беремо актуальний (getSession сам оновлює його при потребі),
@@ -14588,6 +14638,7 @@
                     setDemoHint(errInfo.error, true);
                     const mhErr = document.getElementById('missing-hint');
                     if (mhErr && errInfo.code !== 'MISSING_FIELDS') {
+                        mhErr.dataset.shownIds = '';
                         mhErr.innerHTML = '<div class="hint-text">⚠️ ' + errInfo.error + '</div>';
                         showHintBanner(mhErr);
                     }
@@ -14607,7 +14658,7 @@
             if (result.demo) {
                 updateDemoCounter(result.demo.used, result.demo.limit);
                 demoHasResult = true;
-                setDemoHint('Результат актуальний. Змінили параметри — натисніть «Розрахувати» ще раз.');
+                demoHintT('app.calc.result_current_recalc', 'Результат актуальний. Змінили параметри — натисніть «Розрахувати» ще раз.');
             }
 
             applyCalcResult(result, payload, routeName, myRequestId);
@@ -14622,7 +14673,7 @@
         paintProfitHero(null);
         renderCostWarnings(null);
         const beOp = document.getElementById('res-breakeven-op');
-        if (beOp) beOp.textContent = 'маржа — · EBITDA —';
+        if (beOp) beOp.textContent = TcI18n.t('app.calc.margin_ebitda_empty', 'маржа — · EBITDA —');
         const beChip = document.getElementById('kpi-breakeven-chip');
         if (beChip) beChip.removeAttribute('title');
         const fx = document.getElementById('res-profit-fx');
@@ -14894,7 +14945,7 @@
     // Підпис того, що зараз у формі (так само рахується при збереженні, тож відкрита заявка без змін збігається).
     function formCalcSignature() {
         const route = document.getElementById('route-name');
-        return calcSignature(tripPlaces(), (route && route.value) || 'Заявка');
+        return calcSignature(tripPlaces(), (route && route.value) || TcI18n.t('app.calc.request_default', 'Заявка'));
     }
     function setCurrentCalc(id, sig, name) {
         currentCalcId = id || null;

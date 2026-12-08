@@ -93,7 +93,7 @@ function dynamicUses(root) {
 function scanCode(src, file, uses) {
     const str = "'((?:[^'\\\\\\n]|\\\\.)*)'";
     const own = file.endsWith('i18n/i18n.js') ? '|(?<![.\\w])t' : file.endsWith('calc-menu.js') ? '|\\btr' : ''; // у рантаймі функція зветься t(), у calc-menu.js — tr()
-    const tRe = new RegExp('(?:TcI18n\\.t|\\bT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
+    const tRe = new RegExp('(?:TcI18n\\.t|\\bT|\\bdemoHintT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
     let m;
     while ((m = tRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
     const strNC = "'(?:[^'\\\\\\n]|\\\\.)*'";
