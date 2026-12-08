@@ -21,7 +21,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-12"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-13"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -7219,6 +7219,7 @@
         'unit.грн/л': () => TcI18n.t('units.uah_l', 'грн/л'),
         'unit.грн/км': () => TcI18n.t('units.uah_km', 'грн/км'),
         'unit.грн/день': () => TcI18n.t('app.costs.uah_per_day', 'грн/день'),
+        'unit.%': () => TcI18n.t('app.costs.unit_percent', '%'),
         'unit.грн/рік': () => TcI18n.t('app.costs.uah_per_year', 'грн/рік'),
         'oscpv_on': () => TcI18n.t('app.fleet.mtpl', 'ОСЦПВ'),
         'kasko_on': () => TcI18n.t('app.fleet.casco', 'КАСКО'),
@@ -8111,7 +8112,7 @@
         if (roundOn && roundOn.value === 'on') extraNames.push(TcI18n.t('app.calc.round_trip', 'кругорейс'));
         if (extrasOn && extrasOn.value === 'on') extraNames.push(TcI18n.t('app.calc.related_costs', 'супутні витрати'));
         const trailer = opById('trailer-type');
-        if (trailer && (trailer.value === 'рефрижератор' || trailer.value === 'цистерна')) extraNames.push(trailer.value);
+        if (trailer && (trailer.value === 'рефрижератор' || trailer.value === 'цистерна')) extraNames.push(appLabel('trailer.' + trailer.value, trailer.value));
         opSetText('tc-acc-sum-extras', extraNames.length ? extraNames.join(', ') : TcI18n.t('app.calc.type_trailer_idle_time', 'Форма, причіп, простій'));
 
         // Пігулки на мапі
@@ -9633,24 +9634,18 @@
     // коли ліміт вичерпано (або сервер не відповів), відстань рахує OSRM, число можна виправити вручну.
     let trialRouteTicket = false;   // дозвіл сервера на один виклик calculateGoogleRoute / calculateBackhaulRoute
     let trialRouteKey = null;       // ключ маршруту: його можна повернути (maps_route_refund), якщо Google маршрут не дав
-    const TRIAL_MAPS_LIMIT_TEXT = 'На тріалі сьогодні вичерпано 20 маршрутів Google, відстань пораховано через OpenStreetMap';
     function trialOnly() {
         return !isDemo && !billingManualAccess && !billingPaidActive(billingPaidUntil) && billingTrial().active;
     }
     function trialRouteKeyOf(parts) {
         return parts.map(function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }).join('>');
     }
-    function trialRoutesWord(n) {
-        const m10 = n % 10, m100 = n % 100;
-        if (m10 === 1 && m100 !== 11) return 'маршрут';
-        return m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'маршрути' : 'маршрутів';
-    }
     function trialMapsNote(st) {
         const el = document.getElementById('trial-maps-note');
         if (!el) return;
         if (!st || st.unlimited || typeof st.left !== 'number') { el.hidden = true; return; }
         el.hidden = false;
-        el.textContent = TcI18n.t('app.map.left', 'Залишилось') + ' ' + st.left + ' ' + trialRoutesWord(st.left) + ' ' + TcI18n.t('app.map.google_today', 'Google сьогодні');
+        el.textContent = TcI18n.plural('app.map.trial_routes_left', st.left, { one: 'Залишився {n} маршрут Google сьогодні', few: 'Залишилось {n} маршрути Google сьогодні', many: 'Залишилось {n} маршрутів Google сьогодні', other: 'Залишилось {n} маршрутів Google сьогодні' });
     }
     async function trialMapsStatus() {
         try {
@@ -9725,7 +9720,7 @@
     // Запасний шлях: відстань через OSRM (як у демо), без Google. limitHit — ліміт вичерпано.
     async function trialOsmRoute(base, from, to, limitHit) {
         const geo = demoOsmGeo();
-        const lead = limitHit ? TRIAL_MAPS_LIMIT_TEXT : TcI18n.t('app.map.google_is_unavailable_right_now_2', 'Google зараз недоступний, відстань пораховано через OpenStreetMap');
+        const lead = limitHit ? TcI18n.t('app.map.trial_limit_osm_used', 'На тріалі сьогодні вичерпано 20 маршрутів Google, відстань пораховано через OpenStreetMap') : TcI18n.t('app.map.google_is_unavailable_right_now_2', 'Google зараз недоступний, відстань пораховано через OpenStreetMap');
         if (!geo) { trialRouteStatus(limitHit ? TcI18n.t('app.map.today_s_20_google_routes_2', 'На тріалі сьогодні вичерпано 20 маршрутів Google. Введіть відстань вручну, км') : TcI18n.t('app.map.could_not_check_the_route_2', 'Не вдалося перевірити ліміт маршрутів. Введіть відстань вручну, км'), 'var(--warning)'); return; }
         try {
             const a = await trialPoint('osm-from-wrap', from);
@@ -11395,8 +11390,14 @@
         if (unitEl) unitEl.textContent = trip ? unit : unit + TcI18n.t('app.calc.t', '/т');
         const label = document.getElementById('rate-field-label');
         if (label) {
-            if (!trip && !label.dataset.base && label.textContent !== 'Вартість за ходку') label.dataset.base = label.textContent;
-            label.textContent = trip ? 'Вартість за ходку' : (label.dataset.base || 'Тариф');
+            // dataset.base — канонічна українська (не залежить від поточної мови): 'Тариф' або підпис із розмітки; підпис береться з TcI18n.t.
+            if (!trip && !label.dataset.base) {
+                const cur = label.textContent;
+                if (cur === 'Тариф' || cur === TcI18n.t('app.params.rate_short', 'Тариф')) label.dataset.base = 'Тариф';
+                else if (cur === 'Розцінка (з ПДВ / ФОП):' || cur === TcI18n.t('app.params.rate_incl_vat_fop', 'Розцінка (з ПДВ / ФОП):')) label.dataset.base = 'Розцінка (з ПДВ / ФОП):';
+            }
+            label.textContent = trip ? TcI18n.t('app.params.price_per_trip', 'Вартість за ходку')
+                : (label.dataset.base === 'Розцінка (з ПДВ / ФОП):' ? TcI18n.t('app.params.rate_incl_vat_fop', 'Розцінка (з ПДВ / ФОП):') : TcI18n.t('app.params.rate_short', 'Тариф'));
             const rateInput = document.getElementById('rate');
             if (rateInput && rateInput.setAttribute) rateInput.setAttribute('aria-label', label.textContent);
         }
@@ -15189,7 +15190,7 @@
         const fresh = document.getElementById('tc-save-new');
         if (note) {
             note.hidden = !id;
-            note.textContent = id ? 'Редагується заявка: ' + (name || '') : '';
+            note.textContent = id ? TcI18n.t('app.notes.editing_request', 'Редагується заявка: {name}', { name: name || '' }) : '';
         }
         if (fresh) fresh.hidden = !id;
     }

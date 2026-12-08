@@ -59,7 +59,7 @@ function jsCounts() {
 }
 
 // Базові рівні (PR 1b-1). Рестарт нижче — лише коли відповідні рядки справді перекладені.
-const BASELINE = { markupCalcZone: 0, markupRest: 105, jsZone: 35, jsRest: 537 };
+const BASELINE = { markupCalcZone: 0, markupRest: 105, jsZone: 34, jsRest: 533 };
 
 test('храповик: розмітка оболонки й «Розрахунку рейсу» (до реєстру заявок) без неперекладених рядків, решта лише зменшується', () => {
     const calcZone = html.slice(markupStart, registryStart);

@@ -409,8 +409,6 @@ TcI18n.register('en', 'app', {
     "app.map.google_is_unavailable_right_now": "Google is unavailable right now, enter the legs manually, km",
     "app.map.today_s_20_google_routes": "Today's 20 Google routes on the trial are used up. Enter the return route legs manually, km",
     "app.map.could_not_check_the_route": "Could not check the route limit. Enter the legs manually, km",
-    "app.map.left": "Left",
-    "app.map.google_today": "Google today",
     "app.map.google_is_unavailable_right_now_2": "Google is unavailable right now, distance calculated via OpenStreetMap",
     "app.map.today_s_20_google_routes_2": "Today's 20 Google routes on the trial are used up. Enter the distance manually, km",
     "app.map.could_not_check_the_route_2": "Could not check the route limit. Enter the distance manually, km",
@@ -900,5 +898,10 @@ TcI18n.register('en', 'app', {
     "app.fleet.make_model_optional": "Make and model, optional",
     "app.fleet.plate_example": "Plate number, e.g. AA1234BB",
     "app.team.dispatcher_seats": "Dispatcher seats",
-    "app.team.no_active_session": "No active session."
+    "app.team.no_active_session": "No active session.",
+    "app.map.trial_routes_left": {"one":"{n} Google route left today","other":"{n} Google routes left today"},
+    "app.map.trial_limit_osm_used": "Today's 20 Google routes on the trial are used up; the distance was calculated via OpenStreetMap",
+    "app.notes.editing_request": "Editing request: {name}",
+    "app.params.rate_short": "Rate",
+    "app.costs.unit_percent": "%"
 });

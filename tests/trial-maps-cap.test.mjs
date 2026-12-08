@@ -86,12 +86,12 @@ test('клієнт: на тріалі підказки OSM, Places не ство
 function gate(rpc, extra = {}) {
     const calls = [];
     const state = { ticket: false, key: null };
-    const src = ['trialRouteKeyOf', 'trialRoutesWord', 'trialTake', 'trialRefund', 'trialGoogleRoute'].map((n) => functionSource(html, n)).join('\n');
+    const src = ['trialRouteKeyOf', 'trialTake', 'trialRefund', 'trialGoogleRoute'].map((n) => functionSource(html, n)).join('\n');
     const factory = new Function('ctx', `
         const { supabaseClient, calls, trialMapsNote, trialRouteStatus, trialReadyGoogle, trialOsmRoute, calculateGoogleRoute, trialMapsStatus, state } = ctx;
         let trialRouteTicket = false; let trialRouteKey = null;
         ${src}
-        return { run: trialGoogleRoute, ticket: () => trialRouteTicket, key: () => trialRouteKey, setTicket: (v) => { trialRouteTicket = v; }, refund: trialRefund, word: trialRoutesWord };
+        return { run: trialGoogleRoute, ticket: () => trialRouteTicket, key: () => trialRouteKey, setTicket: (v) => { trialRouteTicket = v; }, refund: trialRefund };
     `);
     const api = factory({
         supabaseClient: { rpc: async (name, args) => { calls.push(['rpc', name, args]); return rpc(name, args); } },
@@ -128,8 +128,11 @@ test('шлюз клієнта: дозволено → Google; 21-й (limit) → 
     assert.deepEqual(g.calls.find((c) => c[0] === 'osm'), ['osm', 'A', 'B', false]);
 });
 
-test('залишок маршрутів: правильна форма слова', () => {
-    const word = gate(async () => ({ data: null })).api.word;
+test('залишок маршрутів: правильна форма слова (одне речення з plural; trialRoutesWord прибрано)', () => {
+    assert.equal(html.includes('trialRoutesWord'), false);
+    const el = { hidden: true, textContent: '' };
+    const note = new Function('document', functionSource(html, 'trialMapsNote') + '; return trialMapsNote;')({ getElementById: () => el });
+    const word = (n) => { note({ left: n }); return el.textContent.replace(/^\D+\d+ /, '').replace(/ Google сьогодні$/, ''); };
     assert.deepEqual([0, 1, 2, 4, 5, 11, 12, 14, 20, 21, 22].map(word),
         ['маршрутів', 'маршрут', 'маршрути', 'маршрути', 'маршрутів', 'маршрутів', 'маршрутів', 'маршрутів', 'маршрутів', 'маршрут', 'маршрути']);
 });

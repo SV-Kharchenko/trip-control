@@ -6,7 +6,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-12';
+    var I18N_VERSION = '2026-12-13';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }

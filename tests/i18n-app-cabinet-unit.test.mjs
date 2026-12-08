@@ -177,13 +177,48 @@ test('рантайм зі збірки Контроль+ (data-app="kp"): TcI18n
 });
 
 test('i18n-версія піднята: I18N_VERSION і ?v= для i18n.js у всіх 10 підключеннях, старого значення ніде немає', () => {
-    assert.match(runtime, /var I18N_VERSION = '2026-12-12'/);
+    assert.match(runtime, /var I18N_VERSION = '2026-12-13'/);
     const files = execFileSync('git', ['ls-files', '*.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('apps/'));
     let n = 0;
     for (const f of files) {
         const text = read(f);
-        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[01]/.test(text), false, f + ': старе значення');
-        if (text.includes('i18n/i18n.js?v=2026-12-12')) n++;
+        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[012]/.test(text), false, f + ': старе значення');
+        if (text.includes('i18n/i18n.js?v=2026-12-13')) n++;
     }
     assert.equal(n, 10);
+});
+
+test('appLabel: кожен літеральний код має ключ у APP_LABEL; динамічні unit.*, status.*, trailer.*, every.*, plan.* покриті всіма кодами з таблиць', () => {
+    const labels = html.slice(html.indexOf('    const APP_LABEL = {'), html.indexOf('    function appLabel('));
+    const has = (code) => labels.includes("'" + code + "': () =>");
+    const literal = [...html.matchAll(/appLabel\('([^']+)'/g)].map((m) => m[1]).filter((c) => !c.endsWith('.'));
+    assert.ok(literal.length >= 2);
+    for (const code of literal) assert.ok(has(code), 'літеральний код ' + code);
+    const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
+    // одиниці з COST_GROUPS, CAB_SECTIONS, COMPANY_PROFILE_FIELDS, FLEET_TTN_NUMS
+    const unitSrc = block('    const CAB_SECTIONS = [', '    // Ці параметри вводяться') + block('    const COST_GROUPS = [', '    const COST_SHOW_IF');
+    const units = new Set([...unitSrc.matchAll(/unit: '([^']+)'/g)].map((m) => m[1]).concat([...unitSrc.matchAll(/'(грн\/рік)'/g)].map((m) => m[1])));
+    assert.ok(units.size >= 6);
+    for (const u of units) assert.ok(has('unit.' + u), 'unit.' + u);
+    for (const m of block('    const BILLING_STATUS_LABEL = {', '    // Контроль+ (збірка').matchAll(/(\w+): '/g)) assert.ok(has('status.' + m[1]), 'status.' + m[1]);
+    const types = html.match(/const FLEET_TRAILER_TYPES = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+    for (const tp of types) assert.ok(has('trailer.' + tp), 'trailer.' + tp);
+    for (const m of block('    const BILLING_PLAN_EVERY = {', '    const BILLING_PROVIDER_LABEL').matchAll(/(\w+): '/g)) assert.ok(has('every.' + m[1]) && has('plan.' + m[1]), m[1]);
+});
+
+test('trialMapsNote: одне речення з plural, форми як у старого trialRoutesWord; trialRoutesWord, TRIAL_MAPS_LIMIT_TEXT прибрані', () => {
+    assert.equal(html.includes('trialRoutesWord'), false);
+    assert.equal(html.includes('TRIAL_MAPS_LIMIT_TEXT'), false);
+    const en = appContext('en');
+    const fn = fnSource('trialMapsNote');
+    const mk = (ctx) => { vm.runInContext("var __el = { hidden: true, textContent: '' }; var document = { getElementById: () => __el };\n" + fn, ctx); };
+    const uk = appContext('uk');
+    mk(uk); mk(en);
+    const text = (ctx, n) => vm.runInContext('trialMapsNote({ left: ' + n + ' }); __el.textContent', ctx);
+    assert.equal(text(uk, 1), 'Залишився 1 маршрут Google сьогодні');
+    assert.equal(text(uk, 3), 'Залишилось 3 маршрути Google сьогодні');
+    assert.equal(text(uk, 5), 'Залишилось 5 маршрутів Google сьогодні');
+    assert.equal(text(uk, 11), 'Залишилось 11 маршрутів Google сьогодні');
+    assert.equal(text(en, 1), '1 Google route left today');
+    assert.equal(text(en, 5), '5 Google routes left today');
 });
