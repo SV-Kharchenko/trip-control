@@ -1279,7 +1279,9 @@ test('client: cabinet shows the status and the cancel button to the owner only',
     assert.match(load, /box\.hidden = true;/);
     assert.match(load, /if \(currentOrgRole !== 'owner' \|\| !billingEnabled\) return;/);
     assert.match(html, /'Автопродовження увімкнено, наступне списання ' \+ billingDate\(ar\.next_charge_at\) \+ \(ar\.card_mask \? ', картка ' \+ ar\.card_mask : ''\)/);
-    assert.match(load, /ar\.removing\n\s+\? 'Автопродовження скасовується: чекаємо підтвердження WayForPay \(повторюємо щодня\)\./);
+    // 1b-2: текст автопродовження винесено в paintCabinetAutoRenew (перемальовується при зміні мови з кешу, без запиту).
+    const paint = html.slice(html.indexOf('function paintCabinetAutoRenew('), html.indexOf('async function loadCabinetAutoRenew()'));
+    assert.match(paint, /ar\.removing\n\s+\? 'Автопродовження скасовується: чекаємо підтвердження WayForPay \(повторюємо щодня\)\./);
     const cancel = html.slice(html.indexOf('async function cancelAutoRenew()'), html.indexOf('// ===== Демо-режим ====='));
     assert.match(cancel, /billingFetch\('cancel-auto-renew', \{ method: 'POST' \}\)/);
     assert.match(html.slice(html.indexOf('function openCabinet()'), html.indexOf('function openCabinet()') + 4000), /loadCabinetAutoRenew\(\);/);

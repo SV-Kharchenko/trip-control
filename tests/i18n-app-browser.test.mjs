@@ -266,3 +266,29 @@ test('браузер: назва «Заявка» не залежить від �
         assert.equal(await p.evaluate(() => document.querySelectorAll('.tc-flash').length), 0);
     });
 });
+
+test('браузер: маркер прев’ю — lastExport.preview, а не назва маршруту: маршрут «preview» від користувача перемальовується, фікстура прев’ю — ні', async (t) => {
+    await withApp(t, async (open) => {
+        const p = await open(1366, 768);
+        await settled(p, 'uk');
+        const draw = (flags) => p.evaluate((extraFlags) => {
+            const result = { grossIncome: 1, netIncome: 1, marginalIncome: 70000, ebitda: 1, netProfit: 1, profitabilityPct: 1, breakevenFullPerTon: 1, marginPerTon: 100, ebitdaPerTon: 1, assignedTonnage: 1, detailedRows: [] };
+            const payload = { volume: 1, rate: 1 };
+            lastExport = Object.assign({ payload, result, routeName: 'preview' }, extraFlags);
+            applyCalcResult(result, payload, 'preview', calcRequestId, true);
+            return document.getElementById('res-margin-ton').innerText;
+        }, flags);
+        assert.match(await draw({}), /^на 1 т:/);
+        await p.evaluate(() => TcI18n.setLang('en', { explicit: true, noUrl: true }));
+        await settled(p, 'en');
+        await p.waitForTimeout(200);
+        assert.match(await p.evaluate(() => document.getElementById('res-margin-ton').innerText), /^per 1 t:/, 'назва «preview» від користувача не блокує перемальовування');
+        await p.evaluate(() => TcI18n.setLang('uk', { explicit: true, noUrl: true }));
+        await settled(p, 'uk');
+        assert.match(await draw({ preview: true }), /^на 1 т:/);
+        await p.evaluate(() => TcI18n.setLang('en', { explicit: true, noUrl: true }));
+        await settled(p, 'en');
+        await p.waitForTimeout(200);
+        assert.match(await p.evaluate(() => document.getElementById('res-margin-ton').innerText), /^на 1 т:/, 'фікстура прев’ю (preview: true) не перемальовується');
+    });
+});

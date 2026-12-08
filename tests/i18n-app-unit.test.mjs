@@ -129,7 +129,8 @@ test('«Заявка»: у calculate() і formCalcSignature фіксований
     assert.match(fnSource('formCalcSignature'), /canonRouteName\(route && route\.value\) \|\| 'Заявка'/);
     assert.match(fnSource('historyRouteLabel'), /displayRouteName\(fields\.name\)/);
     assert.match(fnSource('applyTripInputs'), /route\.value = displayRouteName\(routeName\)/);
-    assert.equal((html.match(/displayRouteName\(/g) || []).length >= 5, true);
+    // Точна кількість: визначення + syncRouteNameDefault + два місця огляду + historyRouteLabel + applyTripInputs (1b-2: додано «Маршрут 1»).
+    assert.equal((html.match(/displayRouteName\(/g) || []).length, 6);
     assert.equal(/line\('Маршрут \/ заявка', displayRouteName/.test(html), false);
     assert.match(html, /!lastExport\.preview\) \{/);
     assert.match(html, /routeName: 'preview', preview: true/);

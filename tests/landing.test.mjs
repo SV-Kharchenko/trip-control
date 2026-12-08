@@ -241,7 +241,7 @@ test('applyLandingDraft: only allowed ids, skips empty / 0 / unknown options, ro
     const setPlaceText = (wrap, id, value) => places.push([wrap, id, value]);
     const noop = () => {};
     const run = new Function('localStorage', 'document', 'setPlaceText', 'updateContractCurrencyUi', 'updateRouteBar', 'updateStepSummaries', 'STARTER_TRIP',
-        'let contractCurrency = "UAH";\n' + constants + fn + '\nreturn [applyLandingDraft(), contractCurrency];');
+        'let contractCurrency = "UAH";\n' + functionSource(html, 'canonRouteName') + '\n' + constants + fn + '\nreturn [applyLandingDraft(), contractCurrency];');
     const STARTER_TRIP = { 'route-name': 'Демо: типовий рейс зерновоза' };
     const [applied, currency] = run(localStorage, document, setPlaceText, noop, noop, noop, STARTER_TRIP);
     assert.equal(applied, true);

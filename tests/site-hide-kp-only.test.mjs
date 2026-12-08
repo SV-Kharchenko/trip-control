@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const { injectSite, stripInjected } = await import('../apps/kontrol-plus/scripts/site-html.mjs');
 
 function fnSource(name, isAsync) {

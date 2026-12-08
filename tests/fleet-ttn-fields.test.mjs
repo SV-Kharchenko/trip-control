@@ -5,8 +5,11 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+// Текст застосунку для vm-перевірок читається через stripAllI18n (повертає початкові українські рядки); рядки diff-перевірки рахуються по rawHtml.
+const rawHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const html = stripAllI18n(rawHtml);
 
 function sliceBetween(source, start, end) {
     const from = source.indexOf(start);
@@ -120,16 +123,38 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     if (changedLines.every((l) => /TWA|isAndroidApp|data-android-app|trial_day5|tc-billing-refund \{ display: none|btn\.hidden = true;|btn\.onclick = null;|text\.textContent \+= ' Керування|authScreenTwa|mainAppTwa|leaveLanding\(\);|setAttribute\('data-entry', 'app'\)|^[+-]\s*return;$|^[+-]\s*\}$/.test(l))) return;
     // Нова редакція згоди (LEGAL_VERSION, tests/legal-pages.test.mjs) — не картка авто.
     if (changedLines.every((l) => /const LEGAL_VERSION = '\d{4}-\d{2}-\d{2}';/.test(l))) return;
-    const lines = html.split('\n');
+    const lines = rawHtml.split('\n');
     const lineOf = (needle) => lines.findIndex((l) => l.includes(needle)) + 1;
     const fleetCode = [lineOf('    let fleetVehicles = [];'), lineOf('    let fleetVehicles = [];') + 4];
     const fleetFns = [lineOf('    const FLEET_DOCS = ['), lineOf('    function showWeeklyReportText(')];
     const css = [lineOf('#cabinet-screen .tc-fleet-note {'), lineOf('#cabinet-screen .tc-fleet-actions button.is-danger') + 14];
     const preview = [lineOf("{ id: 'preview-fleet-1', label: 'AA0001KA', make_model"), lineOf("{ id: 'preview-fleet-2', label: 'AA0002KA', make_model")];
     const inside = (n) => [fleetCode, fleetFns, css, preview].some(([a, b]) => n >= a && n <= b);
+    // i18n-зміни (PR 1b-1 / 1b-2): блоки картки авто й автопарку після stripAllI18n мають бути рівно такими, як у origin/main, тож змінилися лише обгортки TcI18n.t / appLabel / appDaysWord, а не текст чи логіка.
+    if (/TcI18n\.(t|tHtml|plural)\(|appLabel\(|appDaysWord\(|data-i18n/.test(diff)) {
+        const mainHtml = execFileSync('git', ['show', 'origin/main:index.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).replace(/\r\n/g, '\n');
+        const blocks = (src) => {
+            const all = src.split('\n');
+            const at = (needle, from = 0) => all.findIndex((l, i) => i >= from && l.includes(needle));
+            const part = (a, b) => all.slice(a, b + 1).join('\n');
+            const f0 = at('    let fleetVehicles = [];');
+            const p2 = at("{ id: 'preview-fleet-2', label: 'AA0002KA', make_model");
+            return [
+                part(f0, f0 + 4),
+                part(at('    const FLEET_DOCS = ['), at('    function showWeeklyReportText(')),
+                part(at('#cabinet-screen .tc-fleet-note {'), at('#cabinet-screen .tc-fleet-actions button.is-danger') + 14),
+                part(at("{ id: 'preview-fleet-1', label: 'AA0001KA', make_model"), at('renderVehicleNormSelect();', p2))
+            ];
+        };
+        const a = blocks(stripAllI18n(mainHtml)), b = blocks(stripAllI18n(rawHtml));
+        ['let fleetVehicles', 'FLEET_DOCS … showWeeklyReportText', 'CSS картки авто', 'прев’ю-фікстури'].forEach((name, i) => assert.equal(b[i], a[i], 'після stripAllI18n блок «' + name + '» збігається з origin/main'));
+        for (const marker of ['function calculate(', 'computeTrip', 'renderChart(']) {
+            assert.equal(rawHtml.split(marker).length, mainHtml.split(marker).length, 'кількість «' + marker + '» не змінилась');
+        }
+        return;
+    }
     const hunks = [...diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)].map((m) => [Number(m[1]), m[2] === undefined ? 1 : Number(m[2])]);
-    // TODO(1b-2): переписати цю умову, коли перекладається автопарк (зараз маркер TcI18n.t('app. лише дозволяє зміни поза блоками картки авто).
-    if (diff.includes("TcI18n.t('app.") || diff.includes('studio-nav-history') || diff.includes('tc-f-norm') || diff.includes('tc-f-base') || diff.includes('tc-costs-line') || diff.includes('tc-kpi-bar') || diff.includes('studio-right > .tc-map-frame') || diff.includes("menuGo('fleet')") || diff.includes('calcDocButtons') || diff.includes('routeVariantLabel') || diff.includes('CABINET_REDIRECTS') || diff.includes('doc_emailed') || diff.includes('currentCalcId') || diff.includes('og-1200x630') || diff.includes('outline: 2px solid #FFD166') || diff.includes('mergeCompanySettings') || diff.includes('Відкрити контрагента') || diff.includes('cab-kp-demo') || diff.includes('registry-section') || diff.includes('window.tcKpOrgId') || diff.includes('registryFactNote') || diff.includes('registry-contract') || diff.includes('registryKpCell') || diff.includes('kpRequestInfo') || diff.includes('billingTrial()') || diff.includes('tc-delete-modal')) {
+    if (diff.includes('studio-nav-history') || diff.includes('tc-f-norm') || diff.includes('tc-f-base') || diff.includes('tc-costs-line') || diff.includes('tc-kpi-bar') || diff.includes('studio-right > .tc-map-frame') || diff.includes("menuGo('fleet')") || diff.includes('calcDocButtons') || diff.includes('routeVariantLabel') || diff.includes('CABINET_REDIRECTS') || diff.includes('doc_emailed') || diff.includes('currentCalcId') || diff.includes('og-1200x630') || diff.includes('outline: 2px solid #FFD166') || diff.includes('mergeCompanySettings') || diff.includes('Відкрити контрагента') || diff.includes('cab-kp-demo') || diff.includes('registry-section') || diff.includes('window.tcKpOrgId') || diff.includes('registryFactNote') || diff.includes('registry-contract') || diff.includes('registryKpCell') || diff.includes('kpRequestInfo') || diff.includes('billingTrial()') || diff.includes('tc-delete-modal')) {
         // Інша зміна index.html (вкладка «Історія рейсів» — tests/trip-history-tab.test.mjs; калькулятор на одній сторінці — tests/calc-onepage.test.mjs; перемикачі варіантів маршруту — tests/route-switchers.test.mjs; єдиний «Особистий кабінет» — tests/director-cabinet-ui.test.mjs): картки авто вона торкатися не має.
         for (const [start, count] of hunks) {
             for (let n = start; n < start + count; n += 1) assert.ok(!inside(n) || /mergeCompanySettings|if \(merged\) companySettings = merged;/.test(lines[n - 1]), 'history-tab change touches the vehicle card at line ' + n + ': ' + lines[n - 1]);
