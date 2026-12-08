@@ -38,6 +38,7 @@ function form(initial = {}) {
     get('rate').setAttribute = function (k, v) { this.aria = v; };
     const factory = new Function('get', `
         const document = { getElementById: get };
+        const displayRouteName = (n) => n;
         let contractCurrency = 'UAH';
         let lastCalcData = {}, lastExport = null;
         const calls = [];

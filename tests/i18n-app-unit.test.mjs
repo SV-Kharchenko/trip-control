@@ -118,8 +118,19 @@ test('calculate(): обов\'язкові поля, банер і підказк
         assert.ok(app['app.calc.' + k], k);
     }
     const rerender = fnSource('appRerender');
-    assert.match(rerender, /applyCalcResult\(lastExport\.result, lastExport\.payload, lastExport\.routeName, calcRequestId\)/);
+    assert.match(rerender, /applyCalcResult\(lastExport\.result, lastExport\.payload, lastExport\.routeName, calcRequestId, true\)/);
     assert.match(rerender, /demoHintT\(lastDemoHint\.key/);
     assert.match(rerender, /missingBannerHtml/);
     assert.equal(/'invite\.err\.link', '[^']*', '/.test(html), false, 'зайвого третього аргумента в invite.err.link немає');
+});
+
+test('«Заявка»: у calculate() і formCalcSignature фіксований український літерал; показ лише через displayRouteName; експорти без нього', () => {
+    assert.match(fnSource('calculate'), /canonRouteName\(document\.getElementById\('route-name'\)\.value\) \|\| 'Заявка'/);
+    assert.match(fnSource('formCalcSignature'), /canonRouteName\(route && route\.value\) \|\| 'Заявка'/);
+    assert.match(fnSource('historyRouteLabel'), /displayRouteName\(fields\.name\)/);
+    assert.match(fnSource('applyTripInputs'), /route\.value = displayRouteName\(routeName\)/);
+    assert.equal((html.match(/displayRouteName\(/g) || []).length >= 5, true);
+    assert.equal(/line\('Маршрут \/ заявка', displayRouteName/.test(html), false);
+    assert.match(html, /!lastExport\.preview\) \{/);
+    assert.match(html, /routeName: 'preview', preview: true/);
 });

@@ -202,7 +202,7 @@ function clientContext({ rows = [], userId = LOGIST, role = 'logist', teamFail =
     const parts = [['calcSignature'], ['formCalcSignature'], ['setCurrentCalc'], ['editableCurrentRow'], ['saveCalculation', 1], ['runApproval', 1], ['submitForApproval', 1], ['approveRequest', 1],
         ['sendCurrentForApproval', 1], ['acceptCurrentRequest', 1], ['approvalErrorText'], ['openSaved'], ['clearCalcForm']];
     // clearCalcForm тягне багато залежностей: беремо лише скидання id.
-    vm.runInContext('var currentCalcId = null;\n' + parts.filter(([n]) => n !== 'clearCalcForm').map(([n, a]) => fnSource(n, a)).join('\n') +
+    vm.runInContext('var currentCalcId = null;\nfunction canonRouteName(v) { v = String(v == null ? "" : v); return v === "Request" ? "Заявка" : v; }\n' + parts.filter(([n]) => n !== 'clearCalcForm').map(([n, a]) => fnSource(n, a)).join('\n') +
         '\nfunction resetCalcId() { currentCalcId = null; }', context);
     return context;
 }

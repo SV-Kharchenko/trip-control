@@ -10679,8 +10679,8 @@
         }
         if (lastDemoHint) demoHintT(lastDemoHint.key, lastDemoHint.uk, lastDemoHint.warn);
         // Результат без запиту на сервер і без списання ліміту демо: картки перемальовуються з останньої відповіді (порожній результат не чіпаємо).
-        if (typeof lastExport !== 'undefined' && lastExport && lastExport.result && lastExport.payload && lastExport.routeName !== 'preview') {
-            try { applyCalcResult(lastExport.result, lastExport.payload, lastExport.routeName, calcRequestId); } catch (e) { /* результат оновиться при наступному розрахунку */ }
+        if (typeof lastExport !== 'undefined' && lastExport && lastExport.result && lastExport.payload && !lastExport.preview) {
+            try { applyCalcResult(lastExport.result, lastExport.payload, lastExport.routeName, calcRequestId, true); } catch (e) { /* результат оновиться при наступному розрахунку */ }
         } else {
             const beOp = document.getElementById('res-breakeven-op');
             if (beOp && !lastExport && /—/.test(beOp.textContent) && !/\d/.test(beOp.textContent)) beOp.textContent = TcI18n.t('app.calc.margin_ebitda_empty', 'маржа — · EBITDA —');
@@ -14435,14 +14435,14 @@
         });
         box.hidden = false;
     }
-    function applyCalcResult(result, payload, routeName, requestId) {
+    function applyCalcResult(result, payload, routeName, requestId, silent) {
         if (requestId != null && !calcResultIsFresh(requestId, calcRequestId)) return;
         lastCalcVatMode = !!(payload && payload.calcType === 'безготівковий');
         const trailerType = payload.trailerType;
         const safeVolume = result.assignedTonnage > 0
             ? result.assignedTonnage
             : (parseFloat(payload.volume) > 0 ? parseFloat(payload.volume) : 1);
-        ['res-income','res-margin','res-ebitda','res-profit','res-breakeven-full'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.classList.remove('tc-flash'); void el.offsetWidth; el.classList.add('tc-flash'); } });
+        ['res-income','res-margin','res-ebitda','res-profit','res-breakeven-full'].forEach(function(id){ var el=document.getElementById(id); if(el && !silent){ el.classList.remove('tc-flash'); void el.offsetWidth; el.classList.add('tc-flash'); } });
         document.getElementById('res-income').innerText = displayMinus(formatMoney(result.grossIncome));
         document.getElementById('res-income-net').innerText = displayMinus(TcI18n.t('app.result.net_p1_p2', 'Чистий: {p1}{p2}', { p1: formatMoney(result.netIncome), p2: fxSuffix(result.netIncome) }));
         document.getElementById('res-margin').innerText = displayMinus(formatMoney(result.marginalIncome));
@@ -14604,7 +14604,7 @@
             return;
         }
 
-        const routeName = document.getElementById('route-name').value || TcI18n.t('app.calc.request_default', 'Заявка');
+        const routeName = canonRouteName(document.getElementById('route-name').value) || 'Заявка'; // у даних завжди українське (мова інтерфейсу не впливає)
 
         try {
             // Токен доступу живе ~1 годину: беремо актуальний (getSession сам оновлює його при потребі),
@@ -14943,9 +14943,17 @@
         return from || to ? from + '|' + to : '||' + norm(routeName);
     }
     // Підпис того, що зараз у формі (так само рахується при збереженні, тож відкрита заявка без змін збігається).
+    // Назва заявки за замовчуванням зберігається українською; «Request» міг потрапити з preview-деплою. Переклад лише для показу.
+    function canonRouteName(name) {
+        const v = String(name == null ? '' : name);
+        return (v === 'Заявка' || v === 'Request' || v === TcI18n.t('app.calc.request_default', 'Заявка')) ? 'Заявка' : v;
+    }
+    function displayRouteName(name) {
+        return (name === 'Заявка' || name === 'Request') ? TcI18n.t('app.calc.request_default', 'Заявка') : name;
+    }
     function formCalcSignature() {
         const route = document.getElementById('route-name');
-        return calcSignature(tripPlaces(), (route && route.value) || TcI18n.t('app.calc.request_default', 'Заявка'));
+        return calcSignature(tripPlaces(), canonRouteName(route && route.value) || 'Заявка');
     }
     function setCurrentCalc(id, sig, name) {
         currentCalcId = id || null;
@@ -15461,7 +15469,7 @@
         const losses = rows.filter(function (row) { return Number(row.netProfit) < 0; }).length;
         const list = idle.length
             ? idle.slice(0, 5).map(function (item) {
-                return '<div class="tc-ov-list-row"><span>' + escHtml(item.row.routeName || item.row.name || 'Рейс') + '</span>' +
+                return '<div class="tc-ov-list-row"><span>' + escHtml(displayRouteName(item.row.routeName || item.row.name || 'Рейс')) + '</span>' +
                     '<b class="soon">' + escHtml(ovNum(item.days, Number.isInteger(item.days) ? 0 : 1) + ' ' + ukDaysLabel(item.days)) + '</b></div>';
             }).join('')
             : '<p class="tc-ov-note">Рейсів із закладеним простоєм немає.</p>';
@@ -15528,7 +15536,7 @@
             const profit = Number(row.netProfit);
             const id = escHtml(row.id);
             return '<tr onclick="openOverviewSaved(\'' + id + '\')">' +
-                '<td><button type="button" class="tc-ov-open" onclick="event.stopPropagation(); openOverviewSaved(\'' + id + '\')">' + escHtml(row.routeName || row.name || 'Рейс') + '</button></td>' +
+                '<td><button type="button" class="tc-ov-open" onclick="event.stopPropagation(); openOverviewSaved(\'' + id + '\')">' + escHtml(displayRouteName(row.routeName || row.name || 'Рейс')) + '</button></td>' +
                 '<td class="muted">' + teamEsc(savedAuthorLabel(row.userId)) + '</td>' +
                 '<td class="num">' + (Number.isFinite(volume) && volume > 0 ? escHtml(ovNum(volume, Number.isInteger(volume) ? 0 : 1)) + ' т' : '—') + '</td>' +
                 '<td class="num">' + (Number.isFinite(Number(row.grossIncome)) ? escHtml(displayMinus(numPlain(row.grossIncome))) : '—') + '</td>' +
@@ -15760,7 +15768,7 @@
     }
     function historyRouteLabel(fields) {
         if (fields.from && fields.to) return fields.from + ' → ' + fields.to;
-        return fields.name;
+        return displayRouteName(fields.name);
     }
     // Фільтр «Авто»: номери з автопарку + номери зі збережених рейсів, яких уже нема в парку.
     const HISTORY_NO_VEHICLE = '__none__';
@@ -17737,7 +17745,7 @@
             }
         }
         const route = document.getElementById('route-name');
-        if (route && routeName) route.value = routeName;
+        if (route && routeName) route.value = displayRouteName(routeName);
         const currency = data.contractCurrency || 'UAH';
         const currencySelect = document.getElementById('contract-currency');
         if (currencySelect) currencySelect.value = currency;
@@ -19245,7 +19253,7 @@
             const el = document.getElementById(pair[0]);
             if (el && !el.value) el.value = pair[1];
         });
-        lastExport = { payload: {}, routeName: 'preview', result: { grossIncome: 184250, netIncome: 184250, marginalIncome: 70000, ebitda: 48000, netProfit: 28450, profitabilityPct: 15.4, breakevenFullPerTon: 612, marginPerTon: 0, ebitdaPerTon: 0, fuelAndAdblueTotal: 62000, extrasTotal: 0, taxesTotal: 9000, overheadTotal: 12000 } };
+        lastExport = { payload: {}, routeName: 'preview', preview: true, result: { grossIncome: 184250, netIncome: 184250, marginalIncome: 70000, ebitda: 48000, netProfit: 28450, profitabilityPct: 15.4, breakevenFullPerTon: 612, marginPerTon: 0, ebitdaPerTon: 0, fuelAndAdblueTotal: 62000, extrasTotal: 0, taxesTotal: 9000, overheadTotal: 12000 } };
         updateOnePage();
         refreshSetupChecklist();
         // Прев’ю оплати: ?billing=pay [&billing_state=paid|soon] [&billing_role=logist]

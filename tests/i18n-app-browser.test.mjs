@@ -232,3 +232,37 @@ test('браузер: банер незаповнених полів перек�
         assert.match(await p.evaluate(() => document.getElementById('res-breakeven-op').textContent), /^margin — · EBITDA —$/);
     });
 });
+
+test('браузер: назва «Заявка» не залежить від мови: підпис однаковий, показ перекладається, експорти й дані лишаються українськими', async (t) => {
+    await withApp(t, async (open) => {
+        const p = await open(1366, 768);
+        await settled(p, 'uk');
+        const probe = () => p.evaluate(() => {
+            document.getElementById('route-name').value = '';
+            return { sig: formCalcSignature(), show: displayRouteName('Заявка'), showEn: displayRouteName('Request'), custom: displayRouteName('Умань — Ізмаїл'), canon: canonRouteName('Request') };
+        });
+        const uk = await probe();
+        assert.equal(uk.show, 'Заявка');
+        assert.equal(uk.custom, 'Умань — Ізмаїл');
+        await p.evaluate(() => TcI18n.setLang('en', { explicit: true, noUrl: true }));
+        await settled(p, 'en');
+        const en = await probe();
+        assert.equal(en.show, 'Request');
+        assert.equal(en.showEn, 'Request');
+        assert.equal(en.custom, 'Умань — Ізмаїл');
+        assert.equal(en.canon, 'Заявка');
+        assert.equal(en.sig, uk.sig, 'підпис не залежить від мови');
+        // відкрита збережена заявка: у полі показаний переклад, підпис рахується від збереженого значення
+        await p.evaluate(() => { applyTripInputs({}, 'Заявка'); });
+        assert.equal(await p.evaluate(() => document.getElementById('route-name').value), 'Request');
+        assert.equal(await p.evaluate(() => formCalcSignature()), uk.sig);
+        // перемальовування не запускає анімацію KPI
+        await p.evaluate(() => {
+            const result = { grossIncome: 1, netIncome: 1, marginalIncome: 1, ebitda: 1, netProfit: 1, profitabilityPct: 1, breakevenFullPerTon: 1, marginPerTon: 1, ebitdaPerTon: 1, assignedTonnage: 1, detailedRows: [] };
+            lastExport = { payload: { volume: 1, rate: 1 }, result, routeName: 'preview' };
+            document.querySelectorAll('.tc-flash').forEach((e) => e.classList.remove('tc-flash'));
+            appRerender();
+        });
+        assert.equal(await p.evaluate(() => document.querySelectorAll('.tc-flash').length), 0);
+    });
+});

@@ -56,6 +56,7 @@ function runOverview(state) {
         currentOrgRole: 'owner',
         currentUserId: 'u-owner',
         teamState: { members: [], seats: { used: 0, limit: 3 } },
+        displayRouteName: function (n) { return n; },
         escHtml: function (t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
         numPlain: function (n) { return new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }).format(Math.round(n)); },
         formatMoney: function (n) { return new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }).format(n) + ' грн'; },
