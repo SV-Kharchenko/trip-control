@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const hintsJs = read('assets/cost-hints.js');
 const landingJs = read('assets/landing.js');
 
@@ -187,7 +188,7 @@ test('styles in assets/cost-hints.css (cabinet does not depend on landing.css); 
         assert.match(html, new RegExp('<link rel="stylesheet" href="/assets/' + asset.replace('.', '\\.') + '\\?v=' + (asset === 'landing.css' ? '2026-12-08' : '2026-10-20') + '">'), asset); // landing.css: версія піднята разом із меню з продуктами
     }
     for (const asset of ['cost-hints.js', 'landing.js']) {
-        assert.match(html, new RegExp('<script src="/assets/' + asset.replace('.', '\\.') + '\\?v=' + (asset === 'landing.js' ? '2026-12-08' : '2026-10-20') + '" defer></script>'), asset); // landing.js: версія піднята разом з перекладом (i18n)
+        assert.match(html, new RegExp('<script src="/assets/' + asset.replace('.', '\\.') + '\\?v=' + (asset === 'landing.js' ? '2026-12-08' : '2026-12-10') + '" defer></script>'), asset); // landing.js: версія піднята разом з перекладом (i18n)
     }
     // Step 5 note on «ви».
     assert.match(html, /\(вкладки Парк, Пальне, Водій, ТО\): вводите один раз, і вони підставляються в кожен розрахунок/);

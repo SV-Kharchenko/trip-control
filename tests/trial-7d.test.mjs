@@ -7,9 +7,10 @@ import { isOrgReadOnly, isReadOnlyAccess, loadPaidUntil, trialInfo } from '../li
 import { buildTrialEmail } from '../lib/billing/mail.js';
 import { createBillingHandler } from '../lib/billing/service.js';
 import { baseEnv, DAY, fakeNet, memoryStore, NOW, ORG, OTHER_ORG, request, response } from './billing-fakes.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const migration = read('supabase/migrations/20261117090000_trial_7d.sql');
 
 // Реєстрація 14.10.2026 10:00 за Києвом → кінець тріалу = початок доби 21.10 за Києвом (20.10 21:00 UTC), NOW = 18.10 12:00 за Києвом.

@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = stripI18n(read('index.html')); // розмітка без data-i18n*: переклади перевіряють tests/i18n-*.test.mjs
+const html = stripAllI18n(read('index.html')); // розмітка без data-i18n*: переклади перевіряють tests/i18n-*.test.mjs
 const landingJs = read('assets/landing.js');
 const osmJs = read('assets/osm-geo.js');
 const landingCss = read('assets/landing.css');
@@ -329,7 +329,7 @@ test('OSM honesty: switch, hint, attribution, fallback text, client-side normali
     assert.match(html, /Відстань за OpenStreetMap, можна виправити/);
     assert.match(landing, /<p class="lp-t-note lp-osm-only" id="t-dist-hint">Відстань за OpenStreetMap, можна виправити<\/p>/);
     assert.match(landing, /© OpenStreetMap contributors/);
-    assert.match(osmJs, /FAIL: 'Не вдалося визначити відстань — введи вручну, км'/);
+    assert.match(osmJs, /get FAIL\(\) \{ return T\('app\.osm\.distance_failed', 'Не вдалося визначити відстань — введи вручну, км'\); \}/); // текст через T() (переклад en)
     assert.match(osmJs, /var MIN_CHARS = 3;/);
     assert.match(osmJs, /var DEBOUNCE_MS = 300;/);
     assert.match(osmJs, /if \(ctrl\) ctrl\.abort\(\);/);

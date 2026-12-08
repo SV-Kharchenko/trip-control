@@ -148,7 +148,7 @@ test('перевірка ловить помилки: відсутній пер�
     const { join } = await import('node:path');
     const root = mkdtempSync(join(tmpdir(), 'i18n-check-'));
     const src = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-    for (const f of ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html', 'assets/landing.js', 'assets/product-pages.js', 'assets/cost-hints.js', 'assets/i18n/i18n.js']) {
+    for (const f of ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html', 'assets/landing.js', 'assets/product-pages.js', 'assets/cost-hints.js', 'assets/osm-geo.js', 'assets/calc-menu.js', 'assets/i18n/i18n.js']) {
         mkdirSync(join(root, f, '..'), { recursive: true });
         cpSync(join(src, f), join(root, f));
     }
@@ -156,6 +156,7 @@ test('перевірка ловить помилки: відсутній пер�
     mkdirSync(join(root, 'assets/i18n/pl'), { recursive: true });
     cpSync(join(src, 'assets/i18n/en/site.js'), join(root, 'assets/i18n/en/site.js'));
     cpSync(join(src, 'assets/i18n/en/common.js'), join(root, 'assets/i18n/en/common.js'));
+    cpSync(join(src, 'assets/i18n/en/app.js'), join(root, 'assets/i18n/en/app.js'));
     writeFileSync(join(root, 'assets/i18n/pl/site.js'), "TcI18n.register('pl', 'site', { 'site.upd.onovyty': 'Привіт', 'auth.err.rate_limit': 'za {minuta} min', 'unused.key': { one: 'a', other: 'b' }, 'site.upd.ie_onovlennia': 'ы' });\n");
     writeFileSync(join(root, 'assets/i18n/pl/common.js'), "TcI18n.register('pl', 'common', {});\n");
     const { errors } = check(root);

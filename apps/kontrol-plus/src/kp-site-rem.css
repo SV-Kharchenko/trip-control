@@ -566,6 +566,7 @@
 :where(html[data-app="kp"]) #tc-user-menu .tc-menu-item { gap: 0.5rem; min-height: 2.5rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem; font: 600 0.875rem/1.2 Manrope, sans-serif; }
 :where(html[data-app="kp"]) #tc-user-menu .tc-menu-meta { font-size: 0.75rem; }
 :where(html[data-app="kp"]) .tc-menu-badge { min-width: 1.25rem; height: 1.25rem; padding: 0 0.375rem; border-radius: 62.4375rem; font: 700 0.75rem/1.25rem Manrope, sans-serif; }
+:where(html[data-app="kp"]) .tc-menu-lang { padding: 0.375rem 0.75rem 0.125rem; }
 :where(html[data-app="kp"]) .tc-menu-foot { gap: 0.375rem; padding: 0.5rem 0.5rem 0.25rem; margin-top: 0.25rem; font-size: 0.75rem; }
 :where(html[data-app="kp"]) .tc-menu-foot .tc-legal-footer { padding: 0.625rem 0.5rem 0.375rem; font-size: 0.6875rem; }
 :where(html[data-app="kp"]) body.layout-studio .tc-menu-foot .tc-legal-footer__links a { padding: 0.25rem 0; }

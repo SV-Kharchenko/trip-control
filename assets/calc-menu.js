@@ -5,6 +5,9 @@
   'use strict';
   var STORAGE_KEY = 'tc.calc.section';
   var DEFAULT_KEY = 'route';
+  // Переклад підписів: TcI18n (assets/i18n/i18n.js); без нього лишається українська (Контроль+, тести).
+  function tr(key, def) { return root.TcI18n && root.TcI18n.t ? root.TcI18n.t(key, def) : def; }
+  function numLocale() { return root.TcI18n && root.TcI18n.locale ? root.TcI18n.locale() : 'uk-UA'; }
 
   function svg(body) {
     return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
@@ -19,9 +22,14 @@
   ];
 
   function keys() { return SECTIONS.map(function (s) { return s.key; }); }
-  function sectionMeta(key) {
+  function rawSection(key) {
     for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].key === key) return SECTIONS[i];
     return SECTIONS[0];
+  }
+  // Підписи секції беруться зі словника за ключами app.calcmenu.<секція>.<поле> (name, short, sub).
+  function sectionMeta(key) {
+    var sec = rawSection(key);
+    return { key: sec.key, icon: sec.icon, short: tr('app.calcmenu.' + sec.key + '.short', sec.short), name: tr('app.calcmenu.' + sec.key + '.name', sec.name), sub: tr('app.calcmenu.' + sec.key + '.sub', sec.sub) };
   }
   function normalizeKey(key) { return keys().indexOf(key) >= 0 ? key : DEFAULT_KEY; }
 
@@ -41,7 +49,7 @@
   function cityOf(text) { return String(text == null ? '' : text).split(',')[0].trim(); }
   function kmText(km) {
     var n = Number(km);
-    return n > 0 ? new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }).format(Math.round(n)).replace(/ /g, ' ') + ' км' : '';
+    return n > 0 ? new Intl.NumberFormat(numLocale(), { maximumFractionDigits: 0 }).format(Math.round(n)).replace(/ /g, ' ') + ' ' + tr('units.km', 'км') : '';
   }
   // «Житомир → Одеса · 575 км»; порожньо — «Не задано».
   function routeSummary(from, to, km) {
@@ -50,24 +58,24 @@
     var dist = kmText(km);
     var path = a && b ? a + ' → ' + b : (a || b || '');
     if (path && dist) return path + ' · ' + dist;
-    return path || dist || 'Не задано';
+    return path || dist || tr('app.calcmenu.not_set', 'Не задано');
   }
   function recentSummary(count) {
     var n = Number(count) || 0;
-    return n > 0 ? n + ' збережені' : 'Немає';
+    return n > 0 ? n + ' ' + tr('app.calcmenu.saved', 'збережені') : tr('app.calcmenu.none', 'Немає');
   }
   // Одне авто — його назва; кілька — «N авто»; нічого не вибрано — увесь парк.
   function vehicleSummary(labels) {
     var list = (labels || []).map(function (l) { return String(l || '').trim(); }).filter(Boolean);
-    if (!list.length) return 'Весь автопарк';
-    return list.length === 1 ? list[0] : list.length + ' авто';
+    if (!list.length) return tr('app.calcmenu.whole_fleet', 'Весь автопарк');
+    return list.length === 1 ? list[0] : list.length + ' ' + tr('app.calcmenu.vehicles', 'авто');
   }
   // «Немає …» вимагає родового відмінка: «пробіг між ТО» → «пробігу між ТО».
   var GENITIVE = { 'пробіг між ТО': 'пробігу між ТО', 'ресурс шини': 'ресурсу шини' };
   function costsSummary(total, missing) {
-    if (missing && missing.length) return 'Немає ' + missing.map(function (m) { return GENITIVE[m] || m; }).join(', ');
+    if (missing && missing.length) return tr('app.calcmenu.missing_prefix', 'Немає ') + missing.map(function (m) { return GENITIVE[m] || m; }).join(', ');
     var n = Number(total);
-    return n > 0 ? 'з витратної частини · ' + new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }).format(Math.round(n)).replace(/ /g, ' ') + ' грн' : 'з витратної частини компанії';
+    return n > 0 ? tr('app.calcmenu.from_costs', 'з витратної частини ·') + ' ' + new Intl.NumberFormat(numLocale(), { maximumFractionDigits: 0 }).format(Math.round(n)).replace(/ /g, ' ') + ' ' + tr('units.uah', 'грн') : tr('app.calcmenu.from_costs_company', 'з витратної частини компанії');
   }
 
   // mount({ doc, storage, host, rows, summary(key), hasError(key), show(key, on), onSelect(key, meta), actions: [Element] })
@@ -79,10 +87,10 @@
     var nav = doc.createElement('nav');
     nav.id = 'tc-calc-nav';
     nav.className = 'tc-nav';
-    nav.setAttribute('aria-label', 'Розрахунок рейсу');
+    nav.setAttribute('aria-label', tr('app.calcmenu.nav_label', 'Розрахунок рейсу'));
     var title = doc.createElement('div');
     title.className = 'tc-nav-title';
-    title.textContent = 'Розрахунок';
+    title.textContent = tr('app.calcmenu.title', 'Розрахунок');
     var list = doc.createElement('div');
     list.className = 'tc-nav-list';
     var actions = doc.createElement('div');
@@ -94,7 +102,8 @@
 
     var items = {};
     var order = [];
-    SECTIONS.forEach(function (sec) {
+    SECTIONS.forEach(function (sec0) {
+      var sec = sectionMeta(sec0.key);
       if (!opts.rows[sec.key]) return;
       order.push(sec.key);
       var btn = doc.createElement('button');
@@ -104,7 +113,7 @@
       btn.setAttribute('aria-controls', opts.rows[sec.key].id || '');
       btn.innerHTML = '<span class="tc-nav-ico">' + sec.icon + '</span>'
         + '<span class="tc-nav-text"><b class="tc-nav-name"></b><small class="tc-nav-sum"></small></span>'
-        + '<i class="tc-nav-dot" hidden><span class="visually-hidden">Є незаповнені поля</span></i>'
+        + '<i class="tc-nav-dot" hidden><span class="visually-hidden">' + tr('app.calcmenu.has_errors', 'Є незаповнені поля') + '</span></i>'
         + '<span class="tc-nav-tip" role="tooltip"><b></b><small></small></span>';
       var nameEl = btn.querySelector('.tc-nav-name');
       nameEl.textContent = sec.name;
@@ -171,8 +180,10 @@
           sum.title = text;
           var bad0 = !!(opts.hasError && opts.hasError(k));
           var sec0 = sectionMeta(k);
+          var nm = item.querySelector('.tc-nav-name');
+          if (nm && nm.textContent !== sec0.name) { nm.textContent = sec0.name; nm.setAttribute('data-short', sec0.short || sec0.name); var tipB = item.querySelector('.tc-nav-tip b'); if (tipB) tipB.textContent = sec0.name; }
           item.title = sec0.name + (text ? ' — ' + text : '');
-          item.setAttribute('aria-label', sec0.name + (text ? ': ' + text : '') + (bad0 ? '. Є незаповнені поля' : ''));
+          item.setAttribute('aria-label', sec0.name + (text ? ': ' + text : '') + (bad0 ? '. ' + tr('app.calcmenu.has_errors', 'Є незаповнені поля') : ''));
           var bad = !!(opts.hasError && opts.hasError(k));
           item.classList.toggle('has-error', bad);
           item.querySelector('.tc-nav-dot').hidden = !bad;

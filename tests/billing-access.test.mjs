@@ -8,10 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { addDaysYmd, hasPaidAccess, isDemoAccess, kyivYmd, loadPaidUntil } from '../lib/billing/access.js';
 import { addMonthsUtc, extendPaidUntil, PLANS, planFor } from '../lib/billing/plans.js';
 import { usersPage, userCardById } from '../lib/telegram-admin.js';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const NOW = Date.parse('2026-10-18T09:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 

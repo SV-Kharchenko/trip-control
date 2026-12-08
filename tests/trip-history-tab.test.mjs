@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { handleFakeConfig } from './helpers/fake-config.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const fixture = createBrowserFixture();
 before(() => fixture.warmUp());
 after(() => fixture.close());
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 
 function fnBody(name) {
     const start = html.indexOf('function ' + name + '(');

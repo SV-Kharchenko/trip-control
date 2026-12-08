@@ -2,15 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = stripI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
+const html = stripAllI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
 const app = html.slice(html.indexOf('<div id="auth-screen">'));
 const landing = html.slice(html.indexOf('<div id="landing-screen" hidden>'), html.indexOf('<div id="auth-screen">'));
 const LABEL = "Об'єм (загальна вага) по заявці";
 
 test("підпис #volume: «Об'єм (загальна вага) по заявці» у компактній розкладці й у вихідному HTML, «Вага вантажу» зникла", () => {
-    assert.ok(html.includes(`opCell('tc-f-weight', "${LABEL}", [opRowOf('volume')])`));
+    // лапки: після зняття TcI18n.t() літерал лишається в одинарних лапках
+    assert.ok(html.includes(`opCell('tc-f-weight', "${LABEL}", [opRowOf('volume')])`) || html.includes(`opCell('tc-f-weight', '${LABEL.split("'").join("\\'")}', [opRowOf('volume')])`));
     assert.ok(html.includes(`<label>${LABEL}:</label>
                     <input type="number" id="volume"`));
     assert.equal(html.includes('Вага вантажу'), false);
@@ -27,10 +28,10 @@ test('лендинг (гостьовий калькулятор) не зміне
 });
 
 test('довідка біля нормативної ваги: ⓘ + підказка з точним текстом; підпис не перейменовано', () => {
-    assert.match(app, /<label>Нормативна вага на авто: <button type="button" class="tc-info" id="norm-weight-info-btn"[^>]*aria-expanded="false" aria-controls="norm-weight-info-tip" onclick="toggleNormWeightInfo\(event\)">ⓘ<\/button><\/label>/);
+    assert.match(app, /<label>(?:<span>)?Нормативна вага на авто:(?:<\/span>)? <button type="button" class="tc-info" id="norm-weight-info-btn"[^>]*aria-expanded="false" aria-controls="norm-weight-info-tip" onclick="toggleNormWeightInfo\(event\)">ⓘ<\/button><\/label>/);
     assert.match(app, /<p id="norm-weight-info-tip" class="tc-tip" role="tooltip" hidden>Яка вага планується до перевезення одним авто<\/p>/);
     // Підказка позиціюється від рядка поля (position: relative), бо абсолютне .tc-tip раніше було зав'язане на .tc-vehicle-label.
-    assert.match(app, /<div class="form-row tc-has-tip">\s*<label>Нормативна вага на авто:/);
+    assert.match(app, /<div class="form-row tc-has-tip">\s*<label>(?:<span>)?Нормативна вага на авто:/);
     assert.match(html, /\.tc-has-tip \{ position: relative; \}/);
     assert.match(html, /<input type="number" id="norm-weight" tabindex="6" step="0.5" oninput="calculate\(\)">/);
     // Кнопка й підказка — всередині того самого рядка, що переїжджає в «Маршрут» (група .tc-sg.trip, підпис «Норма на авто»).

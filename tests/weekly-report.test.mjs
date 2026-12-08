@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 import {
     buildWeeklyReport,
     previousWeekRange,
@@ -12,7 +12,7 @@ import {
     deliverReport
 } from '../lib/weekly-report.js';
 
-const html = stripI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const api = readFileSync(new URL('../api/weekly-report.js', import.meta.url), 'utf8');
 const migration = readFileSync(
     new URL('../supabase/migrations/20261012230000_weekly_reports.sql', import.meta.url),

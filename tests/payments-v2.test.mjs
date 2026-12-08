@@ -6,6 +6,7 @@ import { isDemoAccess } from '../lib/billing/access.js';
 import { createBillingHandler } from '../lib/billing/service.js';
 import { LEGAL_VERSION } from '../lib/legal.js';
 import { baseEnv, DAY, fakeNet, memoryStore, NOW, ORG, request, response, WFP_MERCHANT, WFP_SECRET } from './billing-fakes.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -103,7 +104,7 @@ test('POI search (api/poi.js) lets a paid company in, same rule as /api/calculat
 });
 
 test('client: the billing screen exists only when the server says payments_enabled', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     assert.match(html, /<button type="button" role="menuitem" class="tc-menu-item" id="tc-menu-billing" hidden onclick="menuGo\('billing'\)">Тариф і оплата<\/button>/);
     assert.match(html, /setBillingEnabled\(summary\.payments_enabled === true\);/);
     assert.match(html, /catch \(e\) \{\n\s+setBillingEnabled\(false\);/);
@@ -114,10 +115,10 @@ test('client: the billing screen exists only when the server says payments_enabl
 });
 
 test('merge with main keeps the landing, cost hints and 365 work days', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     assert.match(html, /<div id="landing-screen" hidden>/);
     assert.match(html, /\/assets\/landing\.js\?v=2026-12-08/); // версія піднята разом з перекладом (i18n)
-    assert.match(html, /\/assets\/cost-hints\.js\?v=2026-10-20/);
+    assert.match(html, /\/assets\/cost-hints\.js\?v=2026-12-10/);
     assert.match(html, /else if \(landingDraftApplied\) showToast\('Підставили дані з головної — натисни «Розрахувати»'\);\n\s+refreshBillingAvailability\(\)/);
     assert.match(html, /#rt-info\.is-warning \{ color: var\(--warning-text\) !important; \}\n\s+\/\* Тариф і оплата/);
     assert.match(read('api/calculate.js'), /const workDaysYear = 365;/);

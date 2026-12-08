@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { FAKE_CONFIG_JS, handleFakeConfig } from './helpers/fake-config.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const menuSrc = readFileSync(new URL('../assets/calc-menu.js', import.meta.url), 'utf8');
 
 function sliceBetween(source, startMark, endMark) {
@@ -70,7 +71,8 @@ test('panel «Параметри заявки»: 3 accordion rows + the costs li
     // Назва → Звідки → Куди → Подача (стоянка) → «Розрахувати відстань» (route tools) → Відстань | Подача, км → Вага, Тариф → Повернення, ТЗ.
     assert.ok(at("'Звідки'") > -1 && at("'Звідки'") < at("'Куди'") && at("'Куди'") < at("'tc-f-base'"));
     assert.ok(at("'tc-f-base'") < at('if (routeTools)') && at('if (routeTools)') < at("'Відстань'") && at("'Відстань'") < at("'tc-f-podacha'"));
-    assert.ok(at("'tc-f-podacha'") < at('"Об\'єм (загальна вага) по заявці"') && at('"Об\'єм (загальна вага) по заявці"') < at('rate'));
+    const volumeAt = Math.max(at('"Об\'єм (загальна вага) по заявці"'), at("'Об\\'єм (загальна вага) по заявці'")); // лапки залежать від того, чи знято TcI18n.t()
+    assert.ok(at("'tc-f-podacha'") < volumeAt && volumeAt < at('rate'));
     assert.ok(at('rate') < at("'Повернення'") && at("'Повернення'") < at('truck]'));
     // Блок «Податки і накладні» прибрано; ставки водія, ТО, шини, накладні й склад парку — видимі в рядку «Витрати і накладні».
     assert.equal(/Податки і накладні/.test(build), false);

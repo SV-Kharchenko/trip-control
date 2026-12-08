@@ -4,13 +4,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 const { calculateTrip } = await import('../api/calculate.js');
 const S0 = JSON.parse(fs.readFileSync(new URL('./fixtures/s0-fop.json', import.meta.url), 'utf8'));
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 function fnSource(name) {
     const start = html.indexOf(/^(async )?function /.test(name) ? name : 'function ' + name + '(');
     assert.ok(start > 0, name);

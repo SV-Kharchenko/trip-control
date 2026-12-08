@@ -11,7 +11,9 @@ import vm from 'node:vm';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const HTML_FILES = ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html'];
-export const JS_FILES = ['assets/landing.js', 'assets/product-pages.js', 'assets/i18n/i18n.js'];
+export const JS_FILES = ['assets/landing.js', 'assets/product-pages.js', 'assets/i18n/i18n.js', 'assets/cost-hints.js', 'assets/osm-geo.js', 'assets/calc-menu.js'];
+// Ключі застосунку (неймспейс app): app.<область>.<елемент>, англійською, без транслітерації; довжина ≤ 56.
+export const APP_KEY_FORMAT = /^app\.[a-z0-9_]+(\.[A-Za-z0-9_]+)+$/;
 // Ключі, які можуть лишатися у словнику без використання в розмітці (реєстр ролей для наступних PR).
 export const RESERVED = [/^roles\./, /^units\./];
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
@@ -77,11 +79,20 @@ function dynamicUses(root) {
         out.push({ key: 'lp.hint.intro', def: hints.intro, kind: 'js', file: 'assets/cost-hints.js' });
         for (const [k, v] of Object.entries(hints.fields)) out.push({ key: 'lp.hint.' + k, def: v, kind: 'js', file: 'assets/cost-hints.js' });
     }
+    // Підписи секцій меню «Розрахунку рейсу»: app.calcmenu.<секція>.<name|short|sub> (assets/calc-menu.js, TCCalcMenu.sectionMeta).
+    const menuSandbox = { window: {}, document: {}, console };
+    menuSandbox.globalThis = menuSandbox.window;
+    vm.runInNewContext(readFileSync(join(root, 'assets/calc-menu.js'), 'utf8'), menuSandbox);
+    const menu = menuSandbox.window.TCCalcMenu;
+    if (menu) for (const key of menu.keys()) {
+        const meta = menu.sectionMeta(key);
+        for (const field of ['name', 'short', 'sub']) out.push({ key: 'app.calcmenu.' + key + '.' + field, def: meta[field], kind: 'js', file: 'assets/calc-menu.js' });
+    }
     return out;
 }
 function scanCode(src, file, uses) {
     const str = "'((?:[^'\\\\\\n]|\\\\.)*)'";
-    const own = file.endsWith('i18n/i18n.js') ? '|(?<![.\\w])t' : ''; // всередині рантайму функція зветься t()
+    const own = file.endsWith('i18n/i18n.js') ? '|(?<![.\\w])t' : file.endsWith('calc-menu.js') ? '|\\btr' : ''; // у рантаймі функція зветься t(), у calc-menu.js — tr()
     const tRe = new RegExp('(?:TcI18n\\.t|\\bT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
     let m;
     while ((m = tRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
@@ -126,7 +137,9 @@ export function check(root = ROOT) {
         if (defs.length > 1) errors.push('ключ «' + key + '» має різні українські тексти: ' + defs.map((d) => JSON.stringify(d.slice(0, 50))).join(' / '));
         for (const u of list) if (u.def && RU.test(u.def)) errors.push('російська літера в українському тексті ключа «' + key + '» (' + u.file + ')');
     }
+    for (const key of byKey.keys()) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
     for (const [code, dict] of Object.entries(dicts)) {
+        for (const key of Object.keys(dict)) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('[' + code + '] ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
         const intl = code === 'en' ? 'en-GB' : code;
         for (const key of byKey.keys()) if (!(key in dict)) errors.push('[' + code + '] немає перекладу для «' + key + '» (' + byKey.get(key)[0].file + ')');
         for (const [key, value] of Object.entries(dict)) {

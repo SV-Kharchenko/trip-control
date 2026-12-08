@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { stripI18n } from './helpers/i18n-strip.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -110,23 +109,6 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     }
     // Заміна контактного email (gmail → support@trip-control.com) не стосується картки авто.
     const changedLines = diff.split('\n').filter((l) => /^[+-](?![+-])/.test(l));
-    // Локалізація публічного сайту (PR 1a) і прибирання вкладок кабінету міняють index.html масово, але не картку авто й не формули:
-    // блоки картки авто / автопарку й маркери розрахунку порівнюються з origin/main як є (після зняття data-i18n*).
-    if (changedLines.some((l) => /tc-i18n-page/.test(l))) {
-        const showMain = execFileSync('git', ['show', 'origin/main:index.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-        const main = stripI18n(showMain.split('\r\n').join('\n'));
-        const cur = stripI18n(html);
-        const block = (src, a, b) => { const from = src.indexOf(a); const to = src.indexOf(b, from); assert.ok(from >= 0 && to > from, a); return src.slice(from, to); };
-        const blocks = [
-            ["    let fleetVehicles = [];", "    let isAdmin = false;"],
-            ['    const FLEET_DOCS = [', '    function showWeeklyReportText('],
-            ['#cabinet-screen .tc-fleet-note {', '#cabinet-screen .tc-fleet-actions button.is-danger'],
-            ["{ id: 'preview-fleet-1', label: 'AA0001KA', make_model", 'renderVehicleNormSelect();']
-        ];
-        for (const [a, b] of blocks) assert.equal(block(cur, a, b), block(main, a, b), 'блок картки авто не змінений: ' + a);
-        for (const marker of ['function calculate(', 'computeTrip', 'renderChart(']) assert.equal(cur.split(marker).length, main.split(marker).length, marker + ' без змін');
-        return;
-    }
     if (changedLines.every((l) => /tripcontrol\.com@gmail\.com|support@trip-control\.com/.test(l))) return;
     // Конфіг бази з env (/api/config) замість зашитих значень — ініціалізація Supabase, а не картка авто (tests/public-config.test.mjs).
     if (changedLines.every((l) => /TC_CONFIG|SUPABASE_URL|SUPABASE_ANON_KEY|api\/config|qkfqjorzsxcajcneohoy|sb_publishable_|auth-token|const cfg = window|Адреса бази|Ключ сесії supabase-js|ref береться|Не вдалося завантажити конфігурацію|^[+-]\s*\}\s*$/.test(l))) return;
@@ -146,7 +128,7 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     const preview = [lineOf("{ id: 'preview-fleet-1', label: 'AA0001KA', make_model"), lineOf("{ id: 'preview-fleet-2', label: 'AA0002KA', make_model")];
     const inside = (n) => [fleetCode, fleetFns, css, preview].some(([a, b]) => n >= a && n <= b);
     const hunks = [...diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)].map((m) => [Number(m[1]), m[2] === undefined ? 1 : Number(m[2])]);
-    if (diff.includes('studio-nav-history') || diff.includes('tc-f-norm') || diff.includes('tc-f-base') || diff.includes('tc-costs-line') || diff.includes('tc-kpi-bar') || diff.includes('studio-right > .tc-map-frame') || diff.includes("menuGo('fleet')") || diff.includes('calcDocButtons') || diff.includes('routeVariantLabel') || diff.includes('CABINET_REDIRECTS') || diff.includes('doc_emailed') || diff.includes('currentCalcId') || diff.includes('og-1200x630') || diff.includes('outline: 2px solid #FFD166') || diff.includes('mergeCompanySettings') || diff.includes('Відкрити контрагента') || diff.includes('cab-kp-demo') || diff.includes('registry-section') || diff.includes('window.tcKpOrgId') || diff.includes('registryFactNote') || diff.includes('registry-contract') || diff.includes('registryKpCell') || diff.includes('kpRequestInfo') || diff.includes('billingTrial()') || diff.includes('tc-delete-modal')) {
+    if (diff.includes("TcI18n.t('app.") || diff.includes('studio-nav-history') || diff.includes('tc-f-norm') || diff.includes('tc-f-base') || diff.includes('tc-costs-line') || diff.includes('tc-kpi-bar') || diff.includes('studio-right > .tc-map-frame') || diff.includes("menuGo('fleet')") || diff.includes('calcDocButtons') || diff.includes('routeVariantLabel') || diff.includes('CABINET_REDIRECTS') || diff.includes('doc_emailed') || diff.includes('currentCalcId') || diff.includes('og-1200x630') || diff.includes('outline: 2px solid #FFD166') || diff.includes('mergeCompanySettings') || diff.includes('Відкрити контрагента') || diff.includes('cab-kp-demo') || diff.includes('registry-section') || diff.includes('window.tcKpOrgId') || diff.includes('registryFactNote') || diff.includes('registry-contract') || diff.includes('registryKpCell') || diff.includes('kpRequestInfo') || diff.includes('billingTrial()') || diff.includes('tc-delete-modal')) {
         // Інша зміна index.html (вкладка «Історія рейсів» — tests/trip-history-tab.test.mjs; калькулятор на одній сторінці — tests/calc-onepage.test.mjs; перемикачі варіантів маршруту — tests/route-switchers.test.mjs; єдиний «Особистий кабінет» — tests/director-cabinet-ui.test.mjs): картки авто вона торкатися не має.
         for (const [start, count] of hunks) {
             for (let n = start; n < start + count; n += 1) assert.ok(!inside(n) || /mergeCompanySettings|if \(merged\) companySettings = merged;/.test(lines[n - 1]), 'history-tab change touches the vehicle card at line ' + n + ': ' + lines[n - 1]);

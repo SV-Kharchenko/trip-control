@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const html = stripI18n(read('index.html'));
+const html = stripAllI18n(read('index.html'));
 const migration = read('supabase/migrations/20261124100000_trial_maps_cap.sql');
 const landing = html.slice(html.indexOf('<div id="landing-screen" hidden>'), html.indexOf('<div id="auth-screen">'));
 const authScreen = html.slice(html.indexOf('<div id="auth-screen">'), html.indexOf('<div id="auth-screen">') + 6000);

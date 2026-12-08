@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
 
 function sliceBetween(source, start, end) {
     const from = source.indexOf(start);
@@ -20,7 +21,7 @@ test('the company tab follows the mockup field order and keeps the field ids', (
     assert.match(company, /class="cab-company-sub">Обов’язкові поля/);
     const order = ['id="cab-name"', 'byKey.coEdrpou', 'byKey.coCountry', 'byKey.coCity', 'byKey.coAddress',
         'byKey.coPhone', 'byKey.coWebsite', 'byKey.coReportEmail', 'id="cab-tax"', 'byKey.coOwnership',
-        'byKey.coZip', 'byKey.coTimezone', 'byKey.coLang'];
+        'byKey.coZip', 'byKey.coTimezone'];
     const positions = order.map(function (mark) { return company.indexOf(mark); });
     positions.forEach(function (pos, i) { assert.ok(pos > 0, order[i]); });
     assert.deepEqual(positions.slice().sort(function (a, b) { return a - b; }), positions);
