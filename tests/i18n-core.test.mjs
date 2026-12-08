@@ -66,7 +66,7 @@ test('шляхи: /en/ ↔ / на публічних сторінках, інш�
 test('явний вибір мови: пише tc_lang, міняє URL публічної сторінки через replaceState, повідомляє слухачів', () => {
     const { T, store, history } = load({ path: '/kontrol-plus' });
     const seen = [];
-    T.register('en', 'common', {});
+    T.register('en', 'common', {}); T.register('en', 'app', {});
     T.register('en', 'site', {});
     T.onChange((lang, info) => seen.push([lang, !!info.explicit]));
     assert.equal(T.setLang('en', { explicit: true }), true);
@@ -157,7 +157,7 @@ test('форматери: числа, дати (Europe/Kyiv) і гроші че�
     const norm = (s) => s.replace(/[  ]/g, ' ');
     assert.equal(norm(T.fmt.number(1234.5)), '1 234,5');
     assert.equal(norm(T.fmt.money(6687)), '6 687 грн');
-    T.register('en', 'common', { 'units.uah': 'UAH' });
+    T.register('en', 'common', { 'units.uah': 'UAH' }); T.register('en', 'app', {});
     T.setLang('en');
     assert.equal(T.fmt.number(1234.5), '1,234.5');
     assert.equal(norm(T.fmt.money(6687)), '6,687 UAH');
@@ -196,7 +196,7 @@ test('data-i18n, data-i18n-html, data-i18n-attr: en перекладає, пов
     const b = fakeEl({ 'data-i18n-html': 'x.b' }, null, 'Рейс <em>вигідний</em>');
     const c = fakeEl({ 'data-i18n-attr': 'placeholder:x.c;aria-label:x.d', placeholder: 'напр. 60', 'aria-label': 'Закрити' }, '');
     doc.querySelectorAll = () => [a, b, c];
-    T.register('en', 'common', {});
+    T.register('en', 'common', {}); T.register('en', 'app', {});
     T.register('en', 'site', { 'x.a': 'Hello', 'x.b': 'Trip <i>pays</i><script>1</script>', 'x.c': 'e.g. 60', 'x.d': 'Close' });
     T.setLang('en');
     assert.equal(a.textContent, 'Hello');
@@ -245,7 +245,7 @@ test('CSS перемикача: дужки збалансовані, у прав
 
 test('safeHref відкидає протокол-відносні та "/\\" посилання; href внутрішніх сторінок переписується на /en/ і відновлюється', () => {
     const { T } = load();
-    T.register('en', 'common', {});
+    T.register('en', 'common', {}); T.register('en', 'app', {});
     const BS = String.fromCharCode(92);
     T.register('en', 'site', { 'x.h': '<a href="/' + BS + 'evil.example">a</a><a href="/' + BS + '/evil">b</a><a href="/offer">c</a>' });
     T.setLang('en');
@@ -254,7 +254,7 @@ test('safeHref відкидає протокол-відносні та "/\\" п�
     const links = ['/', '/kontrol-plus', '/park-control', '/offer'].map((href) => fakeEl({ href }, 'x'));
     doc.querySelectorAll = (sel) => (sel.startsWith('a[href') ? links : []);
     const k = load({ doc });
-    k.T.register('en', 'common', {});
+    k.T.register('en', 'common', {}); k.T.register('en', 'app', {});
     k.T.register('en', 'site', {});
     k.T.setLang('en');
     assert.deepEqual(links.map((l) => l.attrs.href), ['/en/', '/en/kontrol-plus', '/en/park-control', '/offer']);

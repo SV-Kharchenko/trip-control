@@ -3,6 +3,8 @@
    «?» відкриває текст кліком / тапом; Esc або клік поза підказкою її закриває. Стилі — assets/cost-hints.css. */
 (function () {
   'use strict';
+  // Переклад: TcI18n (assets/i18n/i18n.js); без нього лишається українська (Контроль+, старі сторінки).
+  var T = function (key, def, params) { return window.TcI18n && window.TcI18n.t ? window.TcI18n.t(key, def, params) : String(def).replace(/\{(\w+)\}/g, function (all, n) { return params && params[n] != null ? params[n] : all; }); };
   var COST_HINTS = {
     intro: 'Усі суми в цьому блоці — річні, на весь парк. Паливо, ТО, шини, водія, дороги й податок з виручки сюди не вносьте — їх уже пораховано.',
     fields: {
@@ -30,10 +32,10 @@
   // Кнопка «?» біля підпису; текст — окремим блоком під полем (hintText), відкривається кліком / тапом.
   function hintButton(key, idPrefix, label) {
     return '<button type="button" class="tc-hint-btn" aria-expanded="false" aria-controls="' + idPrefix + key
-      + '" aria-label="Підказка: ' + esc(label || '') + '">?</button>';
+      + '" aria-label="' + esc(T('lp.hint.aria', 'Підказка: {label}', { label: label || '' })) + '">?</button>';
   }
   function hintText(key, idPrefix) {
-    return '<p class="tc-hint-text" id="' + idPrefix + key + '" hidden>' + esc(COST_HINTS.fields[key]) + '</p>';
+    return '<p class="tc-hint-text" id="' + idPrefix + key + '" hidden>' + esc(T('lp.hint.' + key, COST_HINTS.fields[key])) + '</p>';
   }
 
   function setOpen(button, open) {

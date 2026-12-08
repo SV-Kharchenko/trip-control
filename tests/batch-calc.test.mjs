@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const start = html.indexOf('function buildOnePage');
 const build = html.slice(start, start + 20000);
 

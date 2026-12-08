@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n } from '../../../tests/helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const site = (path) => readFileSync(new URL('../../../' + path, import.meta.url), 'utf8');
+const site = (path) => { const text = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8'); return path === 'index.html' ? stripAllI18n(text) : text; }; // index.html без data-i18n* і TcI18n.t()
 const html = site('index.html');
 const kpCss = read('src/kp-calc.css');
 const css = html.slice(html.indexOf('/*TC-COMPACT-START*/'), html.indexOf('/*TC-COMPACT-END*/'));

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const migration = readFileSync(new URL('../supabase/migrations/20261013100000_poi_cache.sql', import.meta.url), 'utf8');
 const poiSource = readFileSync(new URL('../api/poi.js', import.meta.url), 'utf8');
 const {

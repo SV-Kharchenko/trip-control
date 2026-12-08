@@ -1,5 +1,110 @@
-// Розмітка публічних сторінок несе атрибути data-i18n*: старі тести перевіряють українську розмітку як вона була,
-// тож вони читають HTML через stripI18n() і бачать ті самі рядки, що й раніше. Переклади перевіряють tests/i18n-*.test.mjs.
+// Розмітка й код публічного сайту та застосунку несуть data-i18n* і виклики TcI18n.t('ключ', 'український текст', …).
+// Старі тести перевіряють українське джерело як воно було: вони читають файл через stripI18n() (лише атрибути розмітки)
+// або stripAllI18n() (атрибути + повернення TcI18n.t(...) до українського літерала). Переклади перевіряють tests/i18n-*.test.mjs.
 export function stripI18n(html) {
     return String(html).replace(/ data-i18n(?:-html|-attr)?="[^"]*"/g, '');
+}
+
+// Розбір аргументів виклику: повертає { args: [рядки], end } для тексту, що починається одразу після «(».
+function parseArgs(src, i) {
+    const args = [];
+    let depth = 0, start = i, q = null;
+    for (; i < src.length; i++) {
+        const c = src[i];
+        if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; continue; }
+        if (c === "'" || c === '"' || c === '`') { q = c; continue; }
+        if (c === '(' || c === '{' || c === '[') depth++;
+        else if (c === ')' || c === '}' || c === ']') {
+            if (depth === 0) { args.push(src.slice(start, i).trim()); return { args, end: i + 1 }; }
+            depth--;
+        } else if (c === ',' && depth === 0) { args.push(src.slice(start, i).trim()); start = i + 1; }
+    }
+    return null;
+}
+function paramsOf(objText, strip) {
+    const out = {};
+    const body = objText.trim().replace(/^\{|\}$/g, '');
+    let depth = 0, q = null, start = 0;
+    const parts = [];
+    for (let i = 0; i <= body.length; i++) {
+        const c = body[i];
+        if (i < body.length) {
+            if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; continue; }
+            if (c === "'" || c === '"' || c === '`') { q = c; continue; }
+            if (c === '(' || c === '{' || c === '[') depth++;
+            else if (c === ')' || c === '}' || c === ']') depth--;
+        }
+        if (i === body.length || (c === ',' && depth === 0)) { parts.push(body.slice(start, i)); start = i + 1; }
+    }
+    for (const p of parts) { const k = p.indexOf(':'); if (k > 0) out[p.slice(0, k).trim()] = strip(p.slice(k + 1).trim()); }
+    return out;
+}
+export function stripCode(src) {
+    const marker = /TcI18n\.(t|href)\(/g;
+    let out = '', last = 0, m;
+    while ((m = marker.exec(src))) {
+        if (m.index < last) continue;
+        const parsed = parseArgs(src, m.index + m[0].length);
+        if (!parsed) continue;
+        const [a0, a1, a2] = parsed.args;
+        let literal, params = null;
+        if (m[1] === 'href') literal = a0;
+        else {
+            const d = /^'((?:[^'\\]|\\.)*)'$/.exec(a1 || '');
+            if (!d) continue; // динамічний дефолт лишаємо як є
+            literal = a1;
+            if (a2) params = paramsOf(a2, stripCode);
+        }
+        let before = out + src.slice(last, m.index);
+        let after = src.slice(parsed.end);
+        const body = literal.slice(1, -1);
+        let text = body, quote = "'";
+        if (params) {
+            text = body.replace(/\{(\w+)\}/g, (all, n) => (n in params ? '${' + params[n] + '}' : all));
+            quote = '`';
+        }
+        const left = /(['`])\s*\+\s*$/.exec(before);
+        const right = /^\s*\+\s*(['`])/.exec(after);
+        // лапки сусіднього літерала: зливаємо лише коли вони сумісні з вмістом (шаблон із ${…} не вкладається в одинарні лапки)
+        const okQuote = (m) => !!m && !(params && m[1] === "'");
+        const leftOk = okQuote(left), rightOk = okQuote(right);
+        if (leftOk && rightOk && left[1] !== right[1]) { /* різні лапки: зливаємо лише з лівим */ }
+        if (leftOk) quote = left[1]; else if (rightOk) quote = right[1];
+        // літерал з апострофом у початковому коді був у подвійних лапках: відновлюємо їх, коли не зливаємося з сусідами
+        if (!leftOk && !rightOk && !params && body.indexOf("\\'") >= 0) { quote = '"'; text = body.split("\\'").join("'"); }
+        let piece = text;
+        if (leftOk) before = before.slice(0, left.index); else piece = quote + piece;
+        const mergeRight = rightOk && right[1] === quote;
+        if (mergeRight) after = after.slice(right[0].length); else piece = piece + quote;
+        out = before + piece;
+        last = parsed.end;
+        src = src.slice(0, last) + after;
+        marker.lastIndex = last;
+    }
+    return out + src.slice(last);
+}
+// Хелпери формату застосунку (appNF, appNum, appDate, appDateTime, appMoney, appLocale) → початкові виклики з 'uk-UA',
+// щоб старі тести, які виконують витягнуті функції в vm без цих хелперів, бачили той самий код.
+export function stripHelpers(src) {
+    let out = src.replace(/(?<!function )\bappLocale\(\)/g, "'uk-UA'");
+    out = out.replace(/(?<!function )\bappNF\(/g, "new Intl.NumberFormat('uk-UA', ");
+    const re = /(?<!function )\b(appNum|appDateTime|appDate|appMoney)\(/g;
+    let res = '', last = 0, m;
+    while ((m = re.exec(out))) {
+        const parsed = parseArgs(out, m.index + m[0].length);
+        if (!parsed) continue;
+        const [a, b] = parsed.args;
+        let repl;
+        if (m[1] === 'appNum') repl = "new Intl.NumberFormat('uk-UA', " + (b || '{}') + ').format(' + a + ')';
+        else if (m[1] === 'appMoney') repl = "new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }).format(" + a + ") + ' грн'";
+        else if (m[1] === 'appDate') repl = 'new Date(' + a + ").toLocaleDateString('uk-UA'" + (b ? ', ' + b : '') + ')';
+        else repl = 'new Date(' + a + ").toLocaleString('uk-UA'" + (b ? ', ' + b : '') + ')';
+        res += out.slice(last, m.index) + repl;
+        last = parsed.end;
+        re.lastIndex = last;
+    }
+    return res + out.slice(last);
+}
+export function stripAllI18n(text) {
+    return stripHelpers(stripCode(stripI18n(text)));
 }

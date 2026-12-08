@@ -1,5 +1,6 @@
 // Видалення акаунта (вимога Google Play): публічна сторінка /account-deletion, пункт «Видалити акаунт» у меню профілю,
 // посилання у футері, оновлена політика конфіденційності. Нічого не видаляється з коду: лише лист на support@trip-control.com.
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -12,7 +13,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8').replace(/\r\n/g, '\n');
 const page = read('legal/account-deletion.html');
 const privacy = read('legal/privacy.html');
-const index = read('index.html');
+const index = stripAllI18n(read('index.html'));
 const ROLES = ['owner', 'director', 'logist', 'repair_manager', 'requester'];
 
 test('vercel.json (сайт і app): /account-deletion → legal/account-deletion.html, /delete-account → 301 на /account-deletion', () => {

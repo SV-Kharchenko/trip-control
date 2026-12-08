@@ -202,8 +202,8 @@ test('9: fleet cards offer only real AdBlue and trailer choices', () => {
 });
 
 test('10: saves show one shared toast with a success or an error tone', () => {
-    assert.match(html, /function notifySaved\(\) \{\n\s+showToast\('✓ Збережено', 2500, 'ok'\);/);
-    assert.match(html, /showToast\('Помилка збереження: ' \+ text, 4000, 'error'\);/);
+    assert.match(html, /function notifySaved\(\) \{\n\s+showToast\(TcI18n\.t\('app\.msg\.saved', '✓ Збережено'\), 2500, 'ok'\);/);
+    assert.match(html, /showToast\(TcI18n\.t\('app\.msg\.save_error', 'Помилка збереження:'\) \+ ' ' \+ text, 4000, 'error'\);/);
     assert.match(html, /#tc-toast \{[\s\S]*?z-index: 13000;/);
     const fleet = sliceBetween(html, 'async function saveFleetVehicle(id)', 'async function removeFleetVehicle(id)');
     assert.equal((fleet.match(/notifySaved\(\)/g) || []).length, 2);

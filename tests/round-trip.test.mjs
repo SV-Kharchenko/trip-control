@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test-service-role-key';
 
 const { calculateTrip, sumVehicleTrips, missingRequiredFields, REQUIRED_FIELD_LABELS } = await import('../api/calculate.js');
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = stripI18n(read('index.html'));
+const html = stripAllI18n(read('index.html'));
 const calcSource = read('api/calculate.js');
 const S0 = JSON.parse(read('tests/fixtures/s0-fop.json'));
 

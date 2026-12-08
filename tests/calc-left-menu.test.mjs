@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import { FAKE_CONFIG_JS } from './helpers/fake-config.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const menuSrc = read('assets/calc-menu.js');
 const sandbox = {};
 runInNewContext(menuSrc, sandbox);
@@ -286,7 +287,7 @@ test('jsdom: ↑/↓/Home/End переносять фокус між пункт�
 });
 
 test('кеш: src з новим ключем версії, bindHeight викликається лише якщо є функція, у try/catch', () => {
-    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-07-1"></script>'));
+    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-10"></script>'));
     assert.equal(html.includes('calc-menu.js?v=2026-11-12"'), false);
     const at = html.indexOf("typeof window.TCCalcMenu.bindHeight === 'function'");
     assert.ok(at > -1);

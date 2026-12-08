@@ -6,12 +6,12 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-09';
+    var I18N_VERSION = '2026-12-11';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
     ];
-    var NAMESPACES = ['common', 'site'];
+    var NAMESPACES = ['common', 'site', 'app'];
     var DEFAULT_LANG = 'uk';
     var STORE_KEY = 'tc_lang';
     var TIME_ZONE = 'Europe/Kyiv';
@@ -345,7 +345,9 @@
         code = baseCode(code);
         if (!findLang(code) || !state.active) return false;
         state.lang = code;
-        if (opts.explicit) { writeStored(code); syncUrl(); }
+        // explicit — вибір користувача (пишемо tc_lang); store — застосувати й запам'ятати мову з профілю; noUrl — усередині застосунку URL не чіпаємо.
+        if (opts.explicit || opts.store) writeStored(code);
+        if (opts.explicit && !opts.noUrl) syncUrl();
         if (code === DEFAULT_LANG) { unhide(); render(); emit(opts); return true; }
         if (doc && doc.documentElement) doc.documentElement.classList.add('i18n-loading');
         var timer = root.setTimeout ? root.setTimeout(unhide, FAIL_OPEN_MS) : null;
@@ -357,6 +359,9 @@
         });
         return true;
     }
+    // Locale для Intl і локалізований шлях публічної сторінки (/, /kontrol-plus, /park-control).
+    function locale() { return intlCode(); }
+    function href(path) { return translating() ? localizedPath(path, state.lang) : localizedPath(path, DEFAULT_LANG); }
     function onChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
 
     // ---------- Перемикач мови ----------
@@ -373,7 +378,7 @@
         '.tc-lang-opt{display:block;width:auto;min-width:100%;padding:8px 12px !important;border:0;border-radius:8px !important;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;white-space:nowrap;cursor:pointer}',
         '.tc-lang-opt:hover,.tc-lang-opt[aria-selected="true"]{background:var(--border-soft,rgba(128,128,128,.16))}',
         '.tc-lang-opt[aria-selected="true"]{font-weight:700}',
-        'html.i18n-loading #landing-screen,html.i18n-loading #auth-screen{visibility:hidden}',
+        'html.i18n-loading #landing-screen,html.i18n-loading #auth-screen,html.i18n-loading #main-app{visibility:hidden}',
         'html.i18n-loading[data-i18n-page]:not([data-i18n-page="index"]):not([data-i18n-page="legal"]) body{visibility:hidden}',
         '.tc-legal-footer__lang{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:10px}',
         '.tc-legal-note{margin:0;font-size:12px;line-height:1.4;opacity:.8}',
@@ -432,7 +437,23 @@
         el.__tcLang = true;
 
         var index = 0;
+        // Усередині меню з прокруткою (overflow) список не повинен обрізатися: позиціонуємо його від вікна (fixed).
+        var floating = !!(wrap.closest && wrap.closest('.tc-user-menu'));
+        function placeFixed() {
+            var b = btn.getBoundingClientRect(), vw = root.innerWidth || doc.documentElement.clientWidth, vh = root.innerHeight || doc.documentElement.clientHeight;
+            list.style.position = 'fixed';
+            list.style.right = 'auto';
+            list.style.bottom = 'auto';
+            var lr = list.getBoundingClientRect();
+            var left = Math.max(8, Math.min(b.left, vw - lr.width - 8));
+            var top = b.bottom + 6;
+            if (top + lr.height > vh - 8) top = Math.max(8, b.top - lr.height - 6);
+            list.style.left = left + 'px';
+            list.style.top = top + 'px';
+        }
+        function unplaceFixed() { list.style.position = list.style.left = list.style.top = list.style.right = list.style.bottom = ''; }
         function place() {
+            if (floating) { placeFixed(); return; }
             wrap.classList.remove('tc-lang--end', 'tc-lang--up');
             if (opts.align === 'end') wrap.classList.add('tc-lang--end');
             if (opts.up) wrap.classList.add('tc-lang--up');
@@ -455,12 +476,13 @@
         }
         function close(refocus) {
             list.hidden = true;
+            if (floating) unplaceFixed();
             btn.setAttribute('aria-expanded', 'false');
             if (refocus) btn.focus();
         }
         function choose(code) {
             close(true);
-            setLang(code, { explicit: true });
+            setLang(code, { explicit: true, noUrl: !!opts.noUrl });
         }
         btn.addEventListener('click', function () { if (list.hidden) open(); else close(false); });
         btn.addEventListener('keydown', function (e) {
@@ -501,7 +523,8 @@
             var f = footers[i];
             var inLanding = !!(f.closest && f.closest('#landing-screen'));
             var inAuth = !!(f.closest && f.closest('#auth-screen'));
-            if (page === 'index' ? !(inLanding || inAuth) : !page) continue;
+            var inApp = !!(f.closest && f.closest('#main-app, #cabinet-screen, #tc-user-menu'));
+            if (page === 'index' ? !(inLanding || inAuth || inApp) : !page) continue;
             var row = f.querySelector('.tc-legal-footer__lang');
             if (!row) {
                 row = doc.createElement('div');
@@ -510,7 +533,7 @@
                 note.className = 'tc-legal-note';
                 row.appendChild(note);
                 f.appendChild(row);
-                if (!inAuth) {
+                if (!inAuth && !inApp) {
                     var slot = doc.createElement('span');
                     row.insertBefore(slot, note);
                     mountSwitcher(slot, { up: true });
@@ -526,7 +549,7 @@
         if (!doc || isKP()) return;
         var nodes = (scope || doc).querySelectorAll('[data-lang-switch]');
         for (var i = 0; i < nodes.length; i++) {
-            mountSwitcher(nodes[i], { align: nodes[i].getAttribute('data-lang-align') === 'end' ? 'end' : '', up: nodes[i].hasAttribute('data-lang-up') });
+            mountSwitcher(nodes[i], { align: nodes[i].getAttribute('data-lang-align') === 'end' ? 'end' : '', up: nodes[i].hasAttribute('data-lang-up'), noUrl: nodes[i].hasAttribute('data-lang-nourl') });
         }
     }
 
@@ -556,7 +579,7 @@
         resolveLang: resolveLang, pathLang: pathLang, stripLangPath: stripLangPath, localizedPath: localizedPath, isPublicPath: isPublicPath,
         t: t, plural: plural, tHtml: tHtml, sanitizeHtml: sanitizeHtml, interpolate: interpolate, fmt: fmt,
         register: register, apply: apply, applyMeta: applyMeta, setLang: setLang, onChange: onChange, loadLang: loadLang,
-        mountSwitcher: mountSwitcher, mountAll: mountAll,
+        mountSwitcher: mountSwitcher, mountAll: mountAll, locale: locale, href: href, readStored: readStored,
         getLang: function () { return state.lang; },
         isActive: function () { return state.active; },
         supported: supported

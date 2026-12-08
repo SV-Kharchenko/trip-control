@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 
 const { createTeamHandler } = await import('../api/team.js');
 const { calculateTrip } = await import('../api/calculate.js');
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const S0 = JSON.parse(readFileSync(new URL('./fixtures/s0-fop.json', import.meta.url), 'utf8'));
 
 const ORG = '11111111-1111-4111-8111-111111111111';
@@ -201,7 +202,7 @@ function clientContext({ rows = [], userId = LOGIST, role = 'logist', teamFail =
     const parts = [['calcSignature'], ['formCalcSignature'], ['setCurrentCalc'], ['editableCurrentRow'], ['saveCalculation', 1], ['runApproval', 1], ['submitForApproval', 1], ['approveRequest', 1],
         ['sendCurrentForApproval', 1], ['acceptCurrentRequest', 1], ['approvalErrorText'], ['openSaved'], ['clearCalcForm']];
     // clearCalcForm тягне багато залежностей: беремо лише скидання id.
-    vm.runInContext('var currentCalcId = null;\n' + parts.filter(([n]) => n !== 'clearCalcForm').map(([n, a]) => fnSource(n, a)).join('\n') +
+    vm.runInContext('var currentCalcId = null;\nfunction canonRouteName(v) { v = String(v == null ? "" : v); return v === "Request" ? "Заявка" : v; }\n' + parts.filter(([n]) => n !== 'clearCalcForm').map(([n, a]) => fnSource(n, a)).join('\n') +
         '\nfunction resetCalcId() { currentCalcId = null; }', context);
     return context;
 }

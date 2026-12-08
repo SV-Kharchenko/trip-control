@@ -10,6 +10,7 @@ import { buildReminderEmail } from '../lib/billing/mail.js';
 import { parseRegularOrderReference, wayforpayDate } from '../lib/billing/wayforpay.js';
 import { LEGAL_VERSION } from '../lib/legal.js';
 import { baseEnv, DAY, fakeNet, memoryStore, NOW, ORG, request, response, WFP_MERCHANT, WFP_SECRET } from './billing-fakes.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const WFP_PASSWORD = 'test-wfp-merchant-password';
@@ -1049,7 +1050,7 @@ test('admin API and CRM: cancel_auto_renew action, block stops auto-renew, state
     assert.match(admin, /if \(action === 'cancel_auto_renew'\) \{\n\s+const orgId = body\.org_id;\n\s+if \(!isUuid\(orgId\)\) return res\.status\(400\)\.json\(\{ error: 'org_id must be a UUID' \}\);\n\s+const result = autoRenewResult\(await billing\.adminCancelAutoRenew\(orgId\)\);/);
     assert.match(admin, /if \(status === 'blocked'\) \{[\s\S]*?billing\.orgBlocked\(orgId\)/);
     assert.match(admin, /auto_renew: autoRenew\[o\.id\] \|\| null/);
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     assert.match(html, /onclick="adminCancelAutoRenew\(\\'' \+ c\.org_id \+ '\\'\)">Скасувати автопродовження<\/button>/);
     assert.match(html, /adminApi\('POST', \{ action: 'cancel_auto_renew', org_id: orgId \}\)/);
     assert.match(html, /\(ADMIN_AUTO_RENEW_RESULT\[res\.auto_renew\] \|\| ''\)/);
@@ -1125,7 +1126,7 @@ test('renewal price comes from the first payment (offer 4.15), not from the curr
 });
 
 test('client: with auto-renew on, the 3-day banner does not offer a manual payment', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     const banner = html.slice(html.indexOf('function syncBillingBanner()'), html.indexOf('async function loadCabinetAutoRenew()'));
     assert.match(banner, /owner && billingAutoRenewOn \? ' Автопродовження увімкнено: продовжимо автоматично\.'/);
     assert.match(banner, /document\.getElementById\('billing-banner-btn'\)\.hidden = !owner \|\| billingAutoRenewOn;/);
@@ -1190,7 +1191,7 @@ test('wayforpayDate: Kyiv calendar date as dd.mm.yyyy', () => {
 });
 
 test('client: the box is separate, unchecked, WayForPay only, sends auto_renew only when ticked', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     const modal = html.slice(html.indexOf('<div id="tc-billing-modal"'), html.indexOf('<div id="tc-toast"'));
     assert.match(modal, /<label class="tc-billing-consent tc-billing-autorenew" id="billing-autorenew-box" hidden><input type="checkbox" id="billing-autorenew"><span id="billing-autorenew-text">/);
     assert.equal(/id="billing-autorenew"[^>]*checked/.test(modal), false);
@@ -1212,7 +1213,7 @@ test('client: the box is separate, unchecked, WayForPay only, sends auto_renew o
 });
 
 test('client: CREATE_INVOICE fallback (auto_renew false) — owner is told it is one-off; redirect only on a second click', async () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     const src = html.slice(html.indexOf('async function startBillingPayment()'), html.indexOf('function showBillingReturn('));
     const els = {
         'billing-consent': { checked: true },
@@ -1270,7 +1271,7 @@ test('client: CREATE_INVOICE fallback (auto_renew false) — owner is told it is
 });
 
 test('client: cabinet shows the status and the cancel button to the owner only', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     const cabinet = html.slice(html.indexOf('<div id="cabinet-screen">'), html.indexOf('<div id="admin-screen">'));
     assert.match(cabinet, /<div class="cab-autorenew" id="cab-autorenew" hidden>/);
     assert.match(cabinet, /<button type="button" class="btn cab-autorenew-cancel" id="cab-autorenew-cancel" onclick="cancelAutoRenew\(\)">Скасувати автопродовження<\/button>/);

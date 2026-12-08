@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
@@ -10,7 +11,7 @@ const { calculateTrip, sumVehicleTrips, emptyCostWarnings, DEFAULT_ADBLUE_RATE, 
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const S0 = JSON.parse(read('tests/fixtures/s0-fop.json'));
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const keys = (result) => result.warnings.map((item) => item.key);
 const row = (result, needle) => result.detailedRows.find((item) => item.name.indexOf(needle) !== -1).val;
 

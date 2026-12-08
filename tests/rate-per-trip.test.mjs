@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 const { calculateTrip } = await import('../api/calculate.js');
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const html = stripAllI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
 const S0 = JSON.parse(fs.readFileSync(new URL('./fixtures/s0-fop.json', import.meta.url), 'utf8'));
 
 function functionSource(source, name) {
@@ -37,6 +38,7 @@ function form(initial = {}) {
     get('rate').setAttribute = function (k, v) { this.aria = v; };
     const factory = new Function('get', `
         const document = { getElementById: get };
+        const displayRouteName = (n) => n;
         let contractCurrency = 'UAH';
         let lastCalcData = {}, lastExport = null;
         const calls = [];

@@ -3,6 +3,8 @@
    OSM_GEO = false вимикає підказки й відстань: лишається ручне введення км. Платні акаунти — Google, тут не задіяні. */
 (function () {
   'use strict';
+  // Переклад: TcI18n (assets/i18n/i18n.js); без нього (Контроль+, старі сторінки) лишається українська.
+  var T = function (key, def) { return window.TcI18n && window.TcI18n.t ? window.TcI18n.t(key, def) : def; };
   var OSM_GEO = true;
   var MIN_CHARS = 3;
   var DEBOUNCE_MS = 300;
@@ -109,10 +111,10 @@
       geocode(q, ctrl ? ctrl.signal : undefined).then(function (found) {
         if (normalizeQuery(input.value) !== normalizeQuery(q)) return;
         items = found;
-        render(items.length ? '' : 'Нічого не знайшли, спробуй інакше');
+        render(items.length ? '' : T('app.osm.no_results', 'Нічого не знайшли, спробуй інакше'));
       }).catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        items = []; render('Підказки недоступні, введи відстань вручну');
+        items = []; render(T('app.osm.suggestions_unavailable', 'Підказки недоступні, введи відстань вручну'));
       });
     }
     input.addEventListener('input', function () {
@@ -144,7 +146,7 @@
     pointParam: pointParam,
     normalizeQuery: normalizeQuery,
     ATTRIBUTION: '© OpenStreetMap contributors',
-    HINT: 'Відстань за OpenStreetMap, можна виправити',
-    FAIL: 'Не вдалося визначити відстань — введи вручну, км'
+    get HINT() { return T('app.osm.distance_hint', 'Відстань за OpenStreetMap, можна виправити'); },
+    get FAIL() { return T('app.osm.distance_failed', 'Не вдалося визначити відстань — введи вручну, км'); }
   };
 })();

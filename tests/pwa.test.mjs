@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { stripI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = stripI18n(read('index.html'));
+const html = stripAllI18n(read('index.html'));
 const ORIGIN = 'https://trip-control.com';
 
 // sw.js у пісочниці: fake self / caches / fetch, усі обробники подій — щоб перевірити і правила, і поведінку.
@@ -133,7 +133,7 @@ test('sw: offline navigation answers with offline.html; activate removes old tc-
 });
 
 test('offline page: Ukrainian text, «Спробувати ще», nothing from the network', () => {
-    const page = stripI18n(read('offline.html'));
+    const page = stripAllI18n(read('offline.html'));
     assert.match(page, /<h1>Немає зʼєднання з інтернетом<\/h1>/);
     assert.match(page, /<p>Trip Control працює онлайн, перевір мережу\.<\/p>/);
     assert.match(page, /<button type="button" onclick="location\.reload\(\)">Спробувати ще<\/button>/);

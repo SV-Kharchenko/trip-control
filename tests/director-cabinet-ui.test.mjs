@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 
 function fnSource(name) {
     const start = html.indexOf('function ' + name + '(');
@@ -24,7 +25,7 @@ function buildFor({ role, mode }) {
         document: { getElementById: (id) => (id === 'cabinet-fields' ? box : { addEventListener() {}, style: {}, value: '' }), querySelector: () => null, querySelectorAll: () => [] },
         currentOrgRole: role,
         currentWorkMode: mode,
-        COMPANY_PROFILE_FIELDS: ['coEdrpou', 'coCountry', 'coCity', 'coAddress', 'coPhone', 'coWebsite', 'coReportEmail', 'coOwnership', 'coZip', 'coTimezone', 'coLang']
+        COMPANY_PROFILE_FIELDS: ['coEdrpou', 'coCountry', 'coCity', 'coAddress', 'coPhone', 'coWebsite', 'coReportEmail', 'coOwnership', 'coZip', 'coTimezone']
             .map((key) => ({ key, label: key })),
         window: {},
     });
