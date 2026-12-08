@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
@@ -141,7 +142,7 @@ test('обробник: метод, ліміт за IP (429), валідація
 });
 
 test('лендинг: секції, ціна, тексти оплати, форма, футер як на інших сторінках, тема, без онлайн-оплати', () => {
-    const html = read('landing/kontrol-plus.html');
+    const html = stripI18n(read('landing/kontrol-plus.html'));
     for (const id of ['features', 'price', 'custom', 'faq', 'demo']) assert.match(html, new RegExp('id="' + id + '"'));
     for (const text of ['Замовити демо', 'Доопрацювання під вас', '250', '100', 'разово', 'у.е./міс', 'Оплата за договором і рахунком на ФОП, без онлайн-оплати карткою',
         'режим лише для читання', 'Дані не видаляються', 'Дякуємо, зв’яжемося протягом робочого дня', 'оцінюються й оплачуються окремо']) assert.ok(html.includes(text), text);
@@ -233,12 +234,12 @@ test('дубль сторінки: /landing/kontrol-plus.html → 301 на /kont
         { source: '/landing/park-control.html', destination: '/park-control', statusCode: 301 },
         { source: '/delete-account', destination: '/account-deletion', statusCode: 301 }
     ]); // правило /lib/ — tests/lib-private.test.mjs
-    assert.equal(vercel.rewrites.length, 7); // + /park-control, /account-deletion
+    assert.equal(vercel.rewrites.length, 11); // + /park-control, /account-deletion, 4 × /en/* (локалізація)
     assert.deepEqual(vercel.rewrites.find((r) => r.source === '/kontrol-plus'), { source: '/kontrol-plus', destination: '/landing/kontrol-plus.html' });
 });
 
 test('шапка на вузьких екранах: меню другим рядком, кнопка теми не менше 40×40', () => {
-    const html = read('landing/kontrol-plus.html');
+    const html = stripI18n(read('landing/kontrol-plus.html'));
     const css = read('assets/product-pages.css');
     assert.ok(css.includes('.kp-theme { min-width: 40px; min-height: 40px;'));
     assert.ok(css.includes('.kp-nav { order: 3; width: 100%;'));

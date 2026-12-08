@@ -4,9 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { stripI18n } from './helpers/i18n-strip.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = stripI18n(read('index.html'));
 const migration = read('supabase/migrations/20261124100000_trial_maps_cap.sql');
 const landing = html.slice(html.indexOf('<div id="landing-screen" hidden>'), html.indexOf('<div id="auth-screen">'));
 const authScreen = html.slice(html.indexOf('<div id="auth-screen">'), html.indexOf('<div id="auth-screen">') + 6000);
@@ -47,7 +48,7 @@ test('лендинг: старого «5 розрахунків на добу» 
     assert.match(authScreen, /Після реєстрації — <b>14 днів повного доступу<\/b>/);
     // Гостьовий калькулятор: відстань через OSM, решта — після оплати.
     assert.match(landing, /id="t-dist-hint">Відстань за OpenStreetMap, можна виправити<\/p>/);
-    assert.match(landing, /lp-osm-only">Обери адресу з підказок[^<]*<small class="lp-osm-attr">© OpenStreetMap contributors/);
+    assert.match(landing, /lp-osm-only">(?:<span>)?Обери адресу з підказок[^<]*(?:<\/span> )?<small class="lp-osm-attr">© OpenStreetMap contributors/); // текст у <span> під переклад (data-i18n)
 });
 
 test('міграція ліміту: 20 на добу за Києвом, таблиця закрита, платним без ліміту, без прав запису клієнтам', () => {

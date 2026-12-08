@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripI18n } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const migration = readFileSync(
     new URL('../supabase/migrations/20261012240000_fleet_vehicles.sql', import.meta.url),
     'utf8'

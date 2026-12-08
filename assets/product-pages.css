@@ -147,3 +147,6 @@ section.kp-block { padding: 36px 0; }
   .kp-hero h1 { font-size: 3.4rem; }
   .kp-hero p.lead { font-size: 1.2rem; }
 }
+
+/* Перемикач мови (assets/i18n/i18n.js) у шапці сторінки продукту: за розміром вмісту. */
+.kp-lang { display: flex; align-items: center; }

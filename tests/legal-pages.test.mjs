@@ -5,8 +5,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+import { stripI18n } from './helpers/i18n-strip.mjs';
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
-const html = read('index.html');
+const html = stripI18n(read('index.html'));
 const PAGES = [
     { file: 'legal/offer.html', url: '/offer' },
     { file: 'legal/privacy.html', url: '/privacy' },
@@ -42,7 +43,7 @@ test('three legal pages: full page around <article class="legal-doc">, canonical
         assert.match(page, /<a class="legal-back" href="\/">← Trip Control<\/a>/);
         // Єдиний дозволений скрипт — власна знеособлена аналітика Vercel (same-origin, без cookies).
         const scripts = [...page.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1]);
-        assert.deepEqual(scripts, ['/_vercel/insights/script.js'], file + ': external script');
+        assert.deepEqual(scripts.filter((src) => !src.startsWith('/assets/i18n/i18n.js?v=')), ['/_vercel/insights/script.js'], file + ': external script'); // + рантайм i18n (перемикач, примітка)
         // The document text may name processors (e.g. Supabase); the page code around it must not load them.
         const shell = page.replace(/<article class="legal-doc"[\s\S]*<\/article>/, '');
         assert.equal(/supabase|googletagmanager|gtag\(|analytics/i.test(shell), false, file + ': analytics / Supabase');
@@ -59,7 +60,7 @@ test('three legal pages: full page around <article class="legal-doc">, canonical
 
 test('vercel.json: rewrites to legal/*.html, headers and CSP untouched', () => {
     const config = JSON.parse(read('vercel.json'));
-    assert.deepEqual(config.rewrites, [
+    assert.deepEqual(config.rewrites.filter((r) => !/^\/en(\/|$)/.test(r.source)), [ // /en/* — окремо, tests/i18n-site.test.mjs
         { source: '/offer', destination: '/legal/offer.html' },
         { source: '/privacy', destination: '/legal/privacy.html' },
         { source: '/payment-refund', destination: '/legal/payment-refund.html' },
@@ -83,8 +84,8 @@ test('index.html links only to the short URLs', () => {
 });
 
 test('one footer component with the three links, payments and seller on every page', () => {
-    const pages = { 'index.html': html, '404.html': read('404.html') };
-    for (const { file } of PAGES) pages[file] = read(file);
+    const pages = { 'index.html': html, '404.html': stripI18n(read('404.html')) };
+    for (const { file } of PAGES) pages[file] = stripI18n(read(file));
     const reference = normalize(footersOf(html)[0] || '');
     assert.ok(reference, 'footer in index.html');
     // On the legal pages the footer links open in the same tab; otherwise the markup is identical.
@@ -165,7 +166,7 @@ test('signup consent: exact text, both links, unchecked, required for regular an
     const auth = sliceBetween(html, 'async function handleAuth(type) {', 'async function handleLogout()');
     const check = auth.indexOf("if (!consent || !consent.checked)");
     assert.ok(check > 0 && check < auth.indexOf('const signupOptions = invite'));
-    assert.match(auth, /if \(!consent \|\| !consent\.checked\) \{\n\s+authMsg\.innerText = 'Потрібна згода з Публічною офертою та Політикою конфіденційності\.';\n\s+return;/);
+    assert.match(auth, /if \(!consent \|\| !consent\.checked\) \{\n\s+authMsg\.innerText = TcI18n\.t\('auth\.err\.need_consent', 'Потрібна згода з Публічною офертою та Політикою конфіденційності\.'\);\n\s+return;/);
 });
 
 test('signUp sends consent_* = LEGAL_VERSION for both branches; one version everywhere', () => {

@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
+  <meta name="tc-i18n-page" content="404">
+  <script>
+  /* i18n: для англійської ховаємо сторінку, поки не завантажились словники (fail-open 1.5 с). Решту робить assets/i18n/i18n.js. */
+  (function () {
+  var d = document.documentElement;
+  if (d.getAttribute('data-app') === 'kp') return;
+  var l = /^\/en(\/|$)/.test(location.pathname) ? 'en' : '';
+  if (!l) { try { l = localStorage.getItem('tc_lang') || ''; } catch (e) {} }
+  if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
+  })();
+  </script>
+  <script src="/assets/i18n/i18n.js?v=2026-12-09"></script>
   <title>Сторінку не знайдено — TRIP-CONTROL</title>
   <meta name="description" content="Такої сторінки на TRIP-CONTROL немає. Поверніться на головну, щоб увійти або розрахувати рейс.">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -69,16 +81,16 @@
       <circle cx="51" cy="15" r="2.4" fill="#d8c3a0"></circle>
       <text x="78" y="43" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="5"><tspan fill="#f2ede4">TRIP</tspan><tspan fill="#d8c3a0">CONTROL</tspan></text>
     </svg>
-    <h1>Сторінку не знайдено</h1>
-    <p class="lead">Такої адреси немає. Можливо, посилання застаріло або в ньому друкарська помилка.</p>
-    <a class="home" href="/">На головну</a>
+    <h1 data-i18n="e404.e404.storinku_ne_znaideno">Сторінку не знайдено</h1>
+    <p class="lead" data-i18n="e404.e404.takoi_adresy_nemaie_mozhlyvo">Такої адреси немає. Можливо, посилання застаріло або в ньому друкарська помилка.</p>
+    <a class="home" href="/" data-i18n="e404.e404.na_holovnu">На головну</a>
   </main>
   <footer class="tc-legal-footer">
-      <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
-          <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
-          <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
-          <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
-          <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
+      <nav class="tc-legal-footer__links" aria-label="Юридична інформація" data-i18n-attr="aria-label:e404.e404.iurydychna_informatsiia">
+          <a href="/offer" target="_blank" rel="noopener" data-i18n="e404.e404.publichna_oferta">Публічна оферта</a>
+          <a href="/privacy" target="_blank" rel="noopener" data-i18n="e404.e404.polityka_konfidentsiinosti">Політика конфіденційності</a>
+          <a href="/account-deletion" target="_blank" rel="noopener" data-i18n="e404.e404.vydalyty_akaunt">Видалити акаунт</a>
+          <a href="/payment-refund" target="_blank" rel="noopener" data-i18n="e404.e404.oplata_ta_povernennia">Оплата та повернення</a>
       </nav>
       <div class="tc-legal-footer__pay">
           <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
@@ -86,9 +98,9 @@
           <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
           <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
           <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
-          <span class="tc-legal-footer__paytext">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
+          <span class="tc-legal-footer__paytext" data-i18n="e404.e404.oplata_kartkoiu_cherez_plata">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
       </div>
-      <p class="tc-legal-footer__seller">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
+      <p class="tc-legal-footer__seller" data-i18n-html="e404.e404.fop_kharchenko_s_v">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
   </footer>
 </body>
 </html>

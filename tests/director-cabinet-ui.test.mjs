@@ -44,9 +44,11 @@ function buildFor({ role, mode }) {
 const tabsOf = (markup) => [...markup.matchAll(/class="cab-tab[^"]*"[^>]*data-tab="([a-z]+)"/g)].map((m) => m[1]);
 const panelsOf = (markup) => [...markup.matchAll(/class="cab-panel[^"]*" data-panel="([a-z]+)"/g)].map((m) => m[1]);
 
-test('one cabinet: the owner of a team gets Profile, Requisites, Notifications, Team, Statistics (+ Fleet) in that order', () => {
+test('one cabinet: the owner of a team gets Profile, Requisites, Costs, Notifications (+ Fleet) tabs; Team and Statistics are panels without tabs', () => {
     const markup = buildFor({ role: 'owner', mode: 'team' });
-    assert.deepEqual(tabsOf(markup), ['company', 'requisites', 'costs', 'notifications', 'team', 'stats', 'docs']);
+    assert.deepEqual(tabsOf(markup), ['company', 'requisites', 'costs', 'notifications', 'docs']);
+    assert.equal(markup.includes('data-tab="team"'), false);
+    assert.equal(markup.includes('data-tab="stats"'), false);
     assert.deepEqual(panelsOf(markup).sort(), ['company', 'costs', 'docs', 'notifications', 'requisites', 'stats', 'team']);
     assert.match(markup, />Профіль</);
     assert.match(markup, />Реквізити</);
@@ -56,9 +58,10 @@ test('one cabinet: the owner of a team gets Profile, Requisites, Notifications, 
     assert.match(markup, /id="cab-stats-slot"/);
 });
 
-test('a solo owner has no Team tab; the invitation block stays in the Profile', () => {
+test('a solo owner has no Team panel; the invitation block stays in the Profile; Statistics is a panel without a tab', () => {
     const markup = buildFor({ role: 'owner', mode: 'solo' });
-    assert.deepEqual(tabsOf(markup), ['company', 'requisites', 'costs', 'notifications', 'stats', 'docs']);
+    assert.deepEqual(tabsOf(markup), ['company', 'requisites', 'costs', 'notifications', 'docs']);
+    assert.deepEqual(panelsOf(markup).sort(), ['company', 'costs', 'docs', 'notifications', 'requisites', 'stats']);
     assert.match(markup, /enableTeamAndInvite\(\)/);
 });
 
@@ -82,7 +85,7 @@ function redirectContext({ userId = 'u1', hash = '', search = '' } = {}) {
         history: { replaceState: (_s, _t, url) => { location.hash = url.slice(url.indexOf('#')); calls.push('url:' + url); } },
         currentUserId: userId,
         openCabinetTab: (tab) => calls.push('open:' + tab),
-        document: { querySelector: () => ({ getAttribute: () => lastTab.value }) },
+        document: { getElementById: () => ({ dataset: { get cabTab() { return lastTab.value; } } }) },
         window: { addEventListener() {} },
     });
     const lastTab = { value: 'company' };
@@ -120,7 +123,7 @@ test('other hashes (calculator, Контроль+ sections) and a signed-out vis
 
 test('a tab the role does not have falls back to Profile; only Profile shows Save / Cancel', () => {
     const fn = fnSource('switchCabTab');
-    assert.match(fn, /cab-tab\[data-tab="' \+ id \+ '"\]'\)\) id = 'company'/);
+    assert.match(fn, /cab-panel\[data-panel="' \+ id \+ '"\]'\)\) id = 'company'/, 'validity is checked on the panel, not on the tab button');
     assert.match(fn, /actions\.style\.display = id === 'company' \? '' : 'none'/);
     assert.match(fn, /new CustomEvent\('tc:cabinet-tab', \{ detail: \{ tab: id \} \}\)/);
 });
@@ -235,4 +238,64 @@ test('the unread badge keeps WCAG AA contrast (≥ 4.5) in every theme: root, li
         };
         assert.ok(ratio(token('danger'), token('surface')) >= 4.5, head + ' badge contrast ' + ratio(token('danger'), token('surface')).toFixed(2));
     }
+});
+
+// switchCabTab() у sandbox із мінімальним DOM: які панелі є, такі й відкриваються; team/stats ховають смугу вкладок.
+function cabSandbox(panels) {
+    const classes = new Set();
+    const screen = { dataset: {}, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } };
+    const events = [];
+    const context = vm.createContext({
+        document: {
+            getElementById: (id) => (id === 'cabinet-screen' ? screen : null),
+            querySelector: (sel) => { const m = /data-panel="([a-z]+)"/.exec(sel); return m ? (panels.includes(m[1]) ? {} : null) : null; },
+            querySelectorAll: () => [],
+        },
+        window: { dispatchEvent: (e) => events.push(e.detail.tab) },
+        CustomEvent: class { constructor(_n, o) { this.detail = o.detail; } },
+        loadNotifications() {}, updateCabVisibility() {}, refreshCabOverheadSum() {},
+    });
+    vm.runInContext(html.slice(html.indexOf('const CABINET_STANDALONE'), html.indexOf('function switchCabTab(')) + fnSource('switchCabTab'), context);
+    return { screen, classes, events, open: (id) => vm.runInContext('switchCabTab(' + JSON.stringify(id) + ')', context) };
+}
+
+test('switchCabTab opens team and stats by panel (no tab button), hides the tab strip for them and shows it again for the rest', () => {
+    const sb = cabSandbox(['company', 'costs', 'notifications', 'docs', 'team', 'stats']);
+    sb.open('team');
+    assert.equal(sb.screen.dataset.cabTab, 'team');
+    assert.ok(sb.classes.has('cab-standalone'));
+    sb.open('stats');
+    assert.equal(sb.screen.dataset.cabTab, 'stats');
+    assert.ok(sb.classes.has('cab-standalone'));
+    sb.open('costs');
+    assert.equal(sb.screen.dataset.cabTab, 'costs');
+    assert.equal(sb.classes.has('cab-standalone'), false);
+    assert.deepEqual(sb.events, ['team', 'stats', 'costs']);
+});
+
+test('a role without the team / stats panel falls back to Profile (no standalone strip)', () => {
+    const sb = cabSandbox(['company', 'costs', 'notifications']);
+    for (const id of ['team', 'stats', 'nonsense']) {
+        sb.open(id);
+        assert.equal(sb.screen.dataset.cabTab, 'company', id);
+        assert.equal(sb.classes.has('cab-standalone'), false, id);
+    }
+});
+
+test('Settings (openCabinet) never reopens on team / stats; the tab strip hides for standalone panels; team and stats panels have headings', () => {
+    assert.match(fnSource('openCabinet'), /CABINET_STANDALONE\.indexOf\(document\.getElementById\('cabinet-screen'\)\.dataset\.cabTab\) >= 0\) switchCabTab\('company'\)/);
+    assert.match(html, /#cabinet-screen\.cab-standalone \.cab-tabs \{ display: none; \}/);
+    const markup = buildFor({ role: 'owner', mode: 'team' });
+    assert.match(markup, /data-panel="stats"><div class="cab-card"><div class="cab-card-head"><h3>Статистика<\/h3>/);
+    assert.match(markup, /data-panel="team"><div class="cab-card"><div class="cab-card-head tc-team-head"><h3>Команда /);
+});
+
+test('the Team and Statistics entry points still exist: menuGo, post-invite and mode-switch openers, ?cab=, redirects', () => {
+    const go = fnSource('menuGo');
+    assert.match(go, /action === 'team'\) openCabinetTab\('team'\)/);
+    assert.match(go, /action === 'stats'\) openCabinetTab\('stats'\)/);
+    assert.match(html, /switchCabTab\('team'\);/);
+    assert.match(html, /switchCabTab\(currentWorkMode === 'team' \? 'team' : 'company'\)/);
+    assert.match(html, /cabParam === 'team'/);
+    assert.match(html, /'#\/team': 'team', '#\/stats': 'stats'/);
 });

@@ -1,6 +1,8 @@
 /* Сторінки /kontrol-plus і /park-control: перемикач теми та форма заявки (наявний POST /api/kp-lead).
    Атрибути форми: data-lead-endpoint — адреса, data-lead-prefix — позначка продукту на початку коментаря. */
 (function () {
+  // Переклад: TcI18n (assets/i18n/i18n.js); без нього — український дефолт.
+  var T = function (key, def) { var i = window.TcI18n; return i && i.t ? i.t(key, def) : def; };
   var root = document.documentElement;
   var themeBtn = document.getElementById('kp-theme');
   function label() { if (themeBtn) themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; }
@@ -27,13 +29,13 @@
   }
   function localErrors(d) {
     var e = {};
-    if (!d.name) e.name = 'Вкажіть ім’я.';
-    if (!d.company) e.company = 'Вкажіть компанію.';
+    if (!d.name) e.name = T('pp.err.name', 'Вкажіть ім’я.');
+    if (!d.company) e.company = T('pp.err.company', 'Вкажіть компанію.');
     var digits = d.phone.replace(/\D/g, '');
-    if (!d.phone || digits.length < 9 || digits.length > 15) e.phone = 'Вкажіть коректний телефон.';
-    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = 'Некоректний email.';
-    if (d.vehicles && !/^\d+$/.test(d.vehicles)) e.vehicles = 'Кількість машин — ціле число.';
-    if (!d.consent) e.consent = 'Потрібна згода з політикою конфіденційності.';
+    if (!d.phone || digits.length < 9 || digits.length > 15) e.phone = T('pp.err.phone', 'Вкажіть коректний телефон.');
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = T('pp.err.email', 'Некоректний email.');
+    if (d.vehicles && !/^\d+$/.test(d.vehicles)) e.vehicles = T('pp.err.vehicles', 'Кількість машин — ціле число.');
+    if (!d.consent) e.consent = T('pp.err.consent', 'Потрібна згода з політикою конфіденційності.');
     return e;
   }
   form.addEventListener('submit', function (ev) {
@@ -46,7 +48,7 @@
     var errors = localErrors(data);
     setErrors(errors);
     statusEl.textContent = ''; statusEl.className = 'kp-status';
-    if (Object.keys(errors).length) { statusEl.textContent = 'Перевірте виділені поля.'; statusEl.className = 'kp-status is-error'; return; }
+    if (Object.keys(errors).length) { statusEl.textContent = T('pp.status.check', 'Перевірте виділені поля.'); statusEl.className = 'kp-status is-error'; return; }
     if (prefix) data.comment = (prefix + (data.comment ? '\n' + data.comment : '')).slice(0, 2000);
     submit.disabled = true;
     fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -58,12 +60,12 @@
           return;
         }
         if (res.body && res.body.errors) setErrors(res.body.errors);
-        statusEl.textContent = res.status === 429 ? 'Забагато спроб. Спробуйте за хвилину.' : (res.body && res.body.error) || 'Не вдалося надіслати. Спробуйте ще раз.';
+        statusEl.textContent = res.status === 429 ? T('pp.status.rate', 'Забагато спроб. Спробуйте за хвилину.') : (res.body && res.body.error) || T('pp.status.fail', 'Не вдалося надіслати. Спробуйте ще раз.');
         statusEl.className = 'kp-status is-error';
         submit.disabled = false;
       })
       .catch(function () {
-        statusEl.textContent = 'Немає звʼязку. Спробуйте ще раз або напишіть на support@trip-control.com.';
+        statusEl.textContent = T('pp.status.offline', 'Немає звʼязку. Спробуйте ще раз або напишіть на support@trip-control.com.');
         statusEl.className = 'kp-status is-error';
         submit.disabled = false;
       });

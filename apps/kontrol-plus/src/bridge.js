@@ -960,9 +960,10 @@ export async function startBridge() {
     window.addEventListener('tc:cabinet-tab', onCabinetTab);
     onHash();
     // Кабінет міг відкритися на «Реквізитах» (#/cabinet/requisites) раніше, ніж міст був готовий.
-    const openTab = document.querySelector && document.querySelector('#cabinet-screen .cab-tab.active');
-    if (openTab && SLOT_IDS[openTab.getAttribute('data-tab')]) fillCabinetSlot(openTab.getAttribute('data-tab'));
-    if (openTab && openTab.getAttribute('data-tab') === 'team') fillRequestersBlock();
+    const cabEl = document.getElementById && document.getElementById('cabinet-screen');
+    const openTab = (cabEl && cabEl.dataset && cabEl.dataset.cabTab) || null;
+    if (openTab && SLOT_IDS[openTab]) fillCabinetSlot(openTab);
+    if (openTab === 'team') fillRequestersBlock();
     patchSiteFleet();
     if (!state.route) await refreshGpsTab();
     await topUpSiteFleet();

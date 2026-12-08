@@ -39,7 +39,7 @@ test('вкладки кабінету: «Реквізити» і «Статис�
     const at = html.indexOf("{ id: 'company', title: 'Профіль' }");
     const block = html.slice(at, at + 1500);
     assert.ok(block.includes("if (isKP()) tabs.splice(1, 0, { id: 'requisites', title: 'Реквізити' });"));
-    assert.ok(block.includes("if (isOwner && isKP()) tabs.push({ id: 'stats', title: 'Статистика' });"));
+    assert.equal(block.includes("id: 'stats'"), false, '«Статистика» — не вкладка кабінету, лише панель');
     assert.ok(block.includes("if (isOwner) tabs.push({ id: 'docs', title: 'Автопарк' });"));
     assert.equal(block.includes("{ id: 'requisites', title: 'Реквізити' }\n"), false, 'у базовому списку немає «Реквізитів»');
     assert.ok(html.includes("if (isKP()) html += '<div class=\"cab-panel\" data-panel=\"requisites\">"), 'панель «Реквізити» лише в Контроль+');

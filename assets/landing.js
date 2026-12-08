@@ -4,9 +4,17 @@
    Адреси й відстань — через наш /api/poi (OpenStreetMap), див. assets/osm-geo.js. */
 (function () {
   'use strict';
+  // Переклад: TcI18n (assets/i18n/i18n.js); без нього (тести, vm) повертається український дефолт.
+  var T = function (key, def, params) {
+    var i = window.TcI18n;
+    if (i && i.t) return i.t(key, def, params);
+    return String(def).replace(/\{(\w+)\}/g, function (all, name) { return params && params[name] != null ? params[name] : all; });
+  };
   var DRAFT_KEY = 'tc_draft_trip';
   var STEPS = 5;
-  var STEP_TITLES = ['', 'Маршрут', 'Вантаж і тариф', 'Пальне', 'Додатково', 'Норми авто'];
+  function stepTitle(n) {
+    return ['', T('lp.step.route', 'Маршрут'), T('lp.step.cargo', 'Вантаж і тариф'), T('lp.step.fuel', 'Пальне'), T('lp.step.extra', 'Додатково'), T('lp.step.norms', 'Норми авто')][n];
+  }
   // Як REQUIRED_FIELDS у застосунку: значення має бути більше 0 (обсяг не потрібен для разового рейсу).
   var REQUIRED = [['dist', 'Відстань'], ['volume', 'Обсяг'], ['norm-weight', 'Норма завантаження'], ['cars-count', 'Кількість авто'],
     ['days-per-trip', 'Днів на рейс'], ['rate', 'Ставка'], ['fuel-load', 'Витрата з вантажем'], ['fuel-empty', 'Витрата порожнім'],
@@ -85,16 +93,22 @@
   });
 
   // ---- Тарифи: місяць / рік (lib/billing/plans.js: 250 грн / 2 500 грн) ----
-  var PLANS = {
-    month: { name: 'Місяць', amt: '250', unit: 'грн / міс', save: '' },
-    year: { name: 'Рік', amt: '2 500', unit: 'грн / рік', save: '2 місяці в подарунок: 2 500 грн замість 3 000 грн' }
-  };
+  function planFor(period) {
+    return period === 'year'
+      ? { name: T('lp.plan.year', 'Рік'), amt: T('lp.plan.year_amt', '2 500'), unit: T('lp.plan.year_unit', 'грн / рік'), save: T('lp.plan.year_save', '2 місяці в подарунок: 2 500 грн замість 3 000 грн') }
+      : { name: T('lp.plan.month', 'Місяць'), amt: '250', unit: T('lp.plan.month_unit', 'грн / міс'), save: '' };
+  }
+  var planPeriod = 'month';
+  function renderPlan() {
+    var p = planFor(planPeriod);
+    $('lp-plan-name').textContent = p.name; $('lp-plan-amt').textContent = p.amt;
+    $('lp-plan-unit').textContent = p.unit; $('lp-plan-save').textContent = p.save;
+  }
   $$('.lp-bill-toggle button').forEach(function (b) {
     b.addEventListener('click', function () {
-      var p = PLANS[b.getAttribute('data-period')];
+      planPeriod = b.getAttribute('data-period') === 'year' ? 'year' : 'month';
       $$('.lp-bill-toggle button').forEach(function (o) { var on = o === b; o.classList.toggle('lp-on', on); o.setAttribute('aria-selected', String(on)); });
-      $('lp-plan-name').textContent = p.name; $('lp-plan-amt').textContent = p.amt;
-      $('lp-plan-unit').textContent = p.unit; $('lp-plan-save').textContent = p.save;
+      renderPlan();
     });
   });
 
@@ -111,8 +125,8 @@
       $('t-panel-' + i).hidden = !on;
       tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
     }
-    $('t-step-title').textContent = STEP_TITLES[step];
-    $('t-step-kicker').textContent = 'Крок ' + step + ' з ' + STEPS;
+    $('t-step-title').textContent = stepTitle(step);
+    $('t-step-kicker').textContent = T('lp.step.kicker', 'Крок {n} з {total}', { n: step, total: STEPS });
     var buttons = stepButtons(step);
     $('t-back').hidden = buttons.backHidden; $('t-next').hidden = buttons.nextHidden; $('t-calc').hidden = buttons.calcHidden;
     var t = $('t-tab-' + step);
@@ -144,14 +158,35 @@
       head.appendChild(label);
       head.insertAdjacentHTML('beforeend', hints.button(key, 'lp-hint-', label.textContent));
       row.insertAdjacentHTML('afterend', hints.text(key, 'lp-hint-'));
+      var text = $('lp-hint-' + key);
+      if (text) text.setAttribute('data-hint-key', key);
     });
-    var group = $$('.lp-t-group', panel).filter(function (g) { return /накладні/.test(g.textContent); })[0];
+    var group = $$('.lp-t-group', panel).filter(function (g) { return g.getAttribute('data-group') === 'overhead'; })[0];
     if (group && !$('lp-cost-intro')) {
       group.insertAdjacentHTML('afterend', '<p class="lp-t-note" id="lp-cost-intro"></p>');
       $('lp-cost-intro').textContent = hints.intro;
     }
+    translateHints();
+  }
+  // Тексти підказок живуть в assets/cost-hints.js (спільні з кабінетом, лишаються українською); у панелі їх перекладаємо за ключами lp.hint.<ключ>.
+  function translateHints() {
+    var hints = window.TcCostHints;
+    if (!hints) return;
+    var intro = $('lp-cost-intro');
+    if (intro) intro.textContent = T('lp.hint.intro', hints.intro);
+    $$('.tc-hint-text[data-hint-key]', panel).forEach(function (p) {
+      var key = p.getAttribute('data-hint-key');
+      p.textContent = T('lp.hint.' + key, hints.fields[key]);
+      var btn = panel.querySelector('.tc-hint-btn[aria-controls="' + p.id + '"]');
+      var label = btn && btn.parentNode.querySelector('label');
+      if (btn && label) btn.setAttribute('aria-label', T('lp.hint.aria', 'Підказка: {label}', { label: label.textContent }));
+    });
   }
   addCostHints();
+  // Динамічні тексти (тариф, крок, одиниці) перемальовуються після завантаження словника й зміни мови.
+  if (window.TcI18n && window.TcI18n.onChange) {
+    window.TcI18n.onChange(function () { renderPlan(); showStep(step); syncVisibility(); translateHints(); });
+  }
 
   // Поля, що з'являються залежно від вибору (як у застосунку)
   function syncVisibility() {
@@ -163,12 +198,14 @@
     });
     $('t-round-box').hidden = field('round-trip-enable').value !== 'on';
     $('t-extras-box').hidden = field('extras-enable').value !== 'on';
-    var c = field('contract-currency').value, unit = c === 'UAH' ? 'грн' : c;
-    $('t-rate-unit').textContent = unit + '/т'; $('t-rt-unit').textContent = unit + '/т'; $('t-idle-unit').textContent = unit + '/доба';
+    var c = field('contract-currency').value, unit = c === 'UAH' ? T('units.uah', 'грн') : c;
+    var perT = c === 'UAH' ? T('units.uah_t', 'грн/т') : c + '/' + T('units.t', 'т');
+    var perDay = c === 'UAH' ? T('units.uah_day', 'грн/доба') : c + '/' + T('units.day', 'доба');
+    $('t-rate-unit').textContent = perT; $('t-rt-unit').textContent = perT; $('t-idle-unit').textContent = perDay;
     ['t-u-toll', 't-u-border', 't-u-broker', 't-u-green', 't-u-ferry'].forEach(function (id) { $(id).textContent = unit; });
     $('t-fx-note').textContent = c === 'UAH'
-      ? 'Розцінка, простій, зворотний вантаж і супутні витрати. Решта витрат компанії лишається в гривні.'
-      : 'Розцінка, простій, зворотний вантаж і супутні витрати в ' + c + ' за курсом НБУ. Решта витрат компанії лишається в гривні.';
+      ? T('lp.fx.uah', 'Розцінка, простій, зворотний вантаж і супутні витрати. Решта витрат компанії лишається в гривні.')
+      : T('lp.fx.other', 'Розцінка, простій, зворотний вантаж і супутні витрати в {cur} за курсом НБУ. Решта витрат компанії лишається в гривні.', { cur: c });
   }
 
   // Чернетка
@@ -217,11 +254,11 @@
     var hint = $('t-hint');
     hint.textContent = '';
     if (!missing.length) { hint.hidden = true; return; }
-    hint.appendChild(document.createTextNode('⚠️ Підсвічено поля, без яких рахувати не можна: '));
+    hint.appendChild(document.createTextNode(T('lp.hint.prefix', '⚠️ Підсвічено поля, без яких рахувати не можна: ')));
     missing.forEach(function (pair, i) {
       if (i) hint.appendChild(document.createTextNode(', '));
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'lp-link-btn'; b.setAttribute('data-goto', pair[0]); b.textContent = pair[1];
+      b.type = 'button'; b.className = 'lp-link-btn'; b.setAttribute('data-goto', pair[0]); b.textContent = T('lp.req.' + pair[0], pair[1]);
       hint.appendChild(b);
     });
     hint.appendChild(document.createTextNode('.'));
@@ -308,12 +345,12 @@
     var a = coordsOf('osm-from'), b = coordsOf('osm-to'), base = coordsOf('osm-base');
     if (!geo || !a || !b) return;
     var seq = ++routeSeq;
-    setStatus('Рахую відстань…', 'wait');
+    setStatus(T('lp.route.wait', 'Рахую відстань…'), 'wait');
     geo.route({ from: a, to: b, base: base }).then(function (r) {
       if (seq !== routeSeq) return;
       var parts = [];
-      setNumber('dist', r.km); parts.push('Відстань за дорогами: ' + r.km + ' км');
-      if (base && r.podacha_km != null) { setNumber('podacha-dist', r.podacha_km); parts.push('Подача: ' + r.podacha_km + ' км'); }
+      setNumber('dist', r.km); parts.push(T('lp.route.dist', 'Відстань за дорогами: {km} км', { km: r.km }));
+      if (base && r.podacha_km != null) { setNumber('podacha-dist', r.podacha_km); parts.push(T('lp.route.podacha', 'Подача: {km} км', { km: r.podacha_km })); }
       setStatus(parts.join(' · '), 'ok');
     }).catch(function () {
       if (seq !== routeSeq) return;

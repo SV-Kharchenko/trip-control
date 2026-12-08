@@ -42,7 +42,7 @@ html[data-screen="landing"] { scroll-behavior: smooth; }
 #landing-screen .lp-hero > .lp-wrap { width: 100%; }
 #landing-screen .lp-hero-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center; position: relative; }
 #landing-screen .lp-hero h1 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.07; font-weight: 800; letter-spacing: -.02em; margin-bottom: 20px; }
-#landing-screen .lp-hero h1 em { font-style: normal; color: var(--brand-beige); }
+#landing-screen .lp-hero h1 em, #landing-screen .lp-hero h1 i { font-style: normal; color: var(--brand-beige); }
 #landing-screen .lp-hero .lp-lead { font-size: 18px; margin-bottom: 30px; }
 #landing-screen .lp-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
 #landing-screen .lp-hero-points { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; color: var(--tab-muted); font-size: 14px; }
@@ -442,7 +442,16 @@ body.lp-try-open { overflow: hidden; }
 /* ---- Світла тема: бежевий бренду на кремовому фоні читається погано — беремо --gold теми ---- */
 [data-theme="light"] #landing-screen .lp-kicker,
 [data-theme="light"] #landing-screen .lp-hero h1 em,
+[data-theme="light"] #landing-screen .lp-hero h1 i,
 [data-theme="light"] #landing-screen .lp-fgroup,
 [data-theme="light"] #landing-screen .lp-who .lp-sub,
 [data-theme="light"] #landing-screen .lp-t-group,
 [data-theme="light"] #landing-screen .lp-ro-badge { color: var(--gold); }
+
+/* Перемикач мови (assets/i18n/i18n.js): у шапці, коли видно меню розділів (≥1181), інакше в бургер-меню окремим рядком. Кнопка за розміром вмісту. */
+#landing-screen .lp-lang-head { display: flex; align-items: center; }
+#landing-screen .lp-mnav-lang { display: none; padding: 12px 4px; }
+@media (max-width: 1180px) {
+  #landing-screen .lp-lang-head { display: none; }
+  #landing-screen .lp-mnav-lang { display: block; }
+}

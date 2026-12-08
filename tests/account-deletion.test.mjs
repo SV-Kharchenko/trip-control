@@ -54,7 +54,7 @@ test('legal/account-deletion.html: mailto на support@trip-control.com із т�
     assert.match(page, /директор — власник акаунта компанії/);
     // Статична сторінка: без форм, полів, API і зовнішніх скриптів (крім аналітики Vercel).
     assert.doesNotMatch(page, /<form|<input|<textarea|fetch\(|XMLHttpRequest|supabase|googletagmanager/i);
-    assert.deepEqual([...page.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1]), ['/_vercel/insights/script.js']);
+    assert.deepEqual([...page.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1]).filter((src) => !src.startsWith('/assets/i18n/i18n.js?v=')), ['/_vercel/insights/script.js']); // + рантайм i18n
     assert.doesNotMatch(page, /\.legal-btn[^}]*[\s;{]width:\s*100%/);
     assert.match(page, /\[data-theme="dark"\] \{[\s\S]*--bg: #0E1117;/);
 });

@@ -10,9 +10,32 @@
       gtag('js', new Date());
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="tc-i18n-page" content="index">
+    <script>
+        /* i18n: для англійської ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). Решту робить assets/i18n/i18n.js. */
+        (function () {
+            var d = document.documentElement;
+            if (d.getAttribute('data-app') === 'kp') return;
+            var l = /^\/en(\/|$)/.test(location.pathname) ? 'en' : '';
+            if (!l) { try { l = localStorage.getItem('tc_lang') || ''; } catch (e) {} }
+            if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
+        })();
+    </script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-09"></script>
+    <script>
+        /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
+        window.TcI18n = window.TcI18n || {
+            t: function (key, def, params) { return String(def).replace(/\{(\w+)\}/g, function (all, name) { return params && params[name] != null ? params[name] : all; }); },
+            getLang: function () { return 'uk'; },
+            onChange: function () {}
+        };
+    </script>
     <title>TRIP-CONTROL · розрахунок рейсу: прибутковість вантажних перевезень</title>
     <meta name="description" content="Порахуй, чи вигідний рейс, ще до того, як погодився. Пальне, AdBlue, водій, ТО, шини й податки. 14 днів повного доступу після реєстрації.">
     <link rel="canonical" href="https://trip-control.com/">
+    <link rel="alternate" hreflang="uk" href="https://trip-control.com/">
+    <link rel="alternate" hreflang="en" href="https://trip-control.com/en/">
+    <link rel="alternate" hreflang="x-default" href="https://trip-control.com/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="uk_UA">
     <meta property="og:site_name" content="TRIP-CONTROL">
@@ -36,12 +59,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
-    <link rel="stylesheet" href="/assets/landing.css?v=2026-11-23">
+    <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-11-06" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-07-1"></script>
     <script src="/assets/cost-hints.js?v=2026-10-20" defer></script>
-    <script src="/assets/landing.js?v=2026-10-20" defer></script>
+    <script src="/assets/landing.js?v=2026-12-08" defer></script>
 <style>
         :root {
             --bg-color: #0b111b; --card-bg: rgba(16,22,34,0.82); --border-color: rgba(125,211,252,0.18);
@@ -838,6 +861,7 @@
             padding: 8px 22px 0; margin: 0;
             border-bottom: 1px solid var(--border);
         }
+        #cabinet-screen.cab-standalone .cab-tabs { display: none; }
         #cabinet-screen .cab-tab {
             flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
             min-height: 44px; padding: 10px 0; cursor: pointer;
@@ -1675,7 +1699,8 @@
         #auth-screen::before { display: none; }
         /* Форма реєстрації з футером вища за екран: прокрутка замість обрізання; margin:auto центрує, коли місця досить. */
         #auth-screen { overflow-y: auto; align-items: flex-start; }
-        #auth-screen > .auth-card { margin: auto 0; }
+        #auth-screen > .auth-card { margin: auto 0; position: relative; }
+        #auth-screen .auth-lang { position: absolute; top: 12px; right: 12px; z-index: 3; }
         .auth-card {
             position: relative; z-index: 1;
             background: rgba(8,14,20,0.88); border: 1px solid rgba(184,151,90,0.45);
@@ -4746,6 +4771,10 @@
         } catch (e) {}
         const entry = tcEntryScreen(hasSession, location.search, location.hash);
         document.documentElement.setAttribute('data-entry', entry);
+        // Застосунок живе на «/»: префікс /en/ прибираємо, мова вже визначена рантаймом i18n (assets/i18n/i18n.js).
+        if (entry === 'app' && /^\/en(\/|$)/.test(location.pathname)) {
+            try { history.replaceState(history.state, '', '/' + location.search + location.hash); } catch (e) {}
+        }
         if (entry === 'landing') document.documentElement.setAttribute('data-screen', 'landing');
         // Темна тема одразу, без спалаху світлої (restoreTheme() у onload зробить те саме).
         if (theme === 'dark' || theme === 'control') document.body.setAttribute('data-theme', 'dark');
@@ -4755,9 +4784,9 @@
 <!-- Смуга назви програми: видно лише в режимі Window Controls Overlay (встановлена програма). -->
 <div class="tc-wco-title" aria-hidden="true"><img src="/assets/brand/icon-192.png" alt="" width="16" height="16">Trip Control</div>
 <div class="tc-update-bar" id="tc-update-bar" role="status" aria-live="polite" hidden>
-    <span>Є оновлення</span>
-    <button type="button" class="tc-update-go" onclick="applyAppUpdate()">Оновити</button>
-    <button type="button" class="tc-update-close" aria-label="Закрити" onclick="dismissAppUpdate()">✕</button>
+    <span data-i18n="site.upd.ie_onovlennia">Є оновлення</span>
+    <button type="button" class="tc-update-go" onclick="applyAppUpdate()" data-i18n="site.upd.onovyty">Оновити</button>
+    <button type="button" class="tc-update-close" aria-label="Закрити" onclick="dismissAppUpdate()" data-i18n-attr="aria-label:site.upd.zakryty">✕</button>
 </div>
 
 <!-- Лендинг для гостя (той самий URL «/»). Видно лише при html[data-screen="landing"]. -->
@@ -4769,7 +4798,7 @@
 <!-- 1. Шапка -->
 <header class="lp-site-head">
   <div class="lp-wrap">
-    <a href="#lp-top" class="lp-brand" aria-label="TRIP-CONTROL, на початок">
+    <a href="#lp-top" class="lp-brand" aria-label="TRIP-CONTROL, на початок" data-i18n-attr="aria-label:site.head.trip_control_na_pochatok">
       <svg class="tc-logo-svg" viewBox="0 0 330 64" aria-hidden="true">
         <path class="tc-logo-road" d="M13 49C27 49 22 30 35 30S44 18 51 15" fill="none" stroke-width="4.5" stroke-linecap="round"></path>
         <path class="tc-logo-dash" d="M13 49C27 49 22 30 35 30S44 18 51 15" fill="none" stroke-width="1.2" stroke-dasharray="2.5 3.5"></path>
@@ -4779,31 +4808,33 @@
         <text x="78" y="43" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="5"><tspan class="tc-logo-trip">TRIP</tspan><tspan class="tc-logo-control">CONTROL</tspan></text>
       </svg>
     </a>
-    <nav class="lp-site-nav" aria-label="Розділи">
-      <a href="#try" class="lp-nav-try" data-try>Спробувати розрахунок</a>
-      <a href="#example">Приклад</a>
-      <a href="#features">Можливості</a>
-      <a href="#who">Для кого</a>
-      <a href="#pricing">Тарифи</a>
-      <a href="#faq">Питання</a>
-      <a href="/kontrol-plus" class="lp-nav-product">Контроль+</a>
+    <nav class="lp-site-nav" aria-label="Розділи" data-i18n-attr="aria-label:site.head.rozdily">
+      <a href="#try" class="lp-nav-try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Спробувати розрахунок</a>
+      <a href="#example" data-i18n="site.head.pryklad">Приклад</a>
+      <a href="#features" data-i18n="site.head.mozhlyvosti">Можливості</a>
+      <a href="#who" data-i18n="site.head.dlia_koho">Для кого</a>
+      <a href="#pricing" data-i18n="site.head.taryfy">Тарифи</a>
+      <a href="#faq" data-i18n="site.head.pytannia">Питання</a>
+      <a href="/kontrol-plus" class="lp-nav-product" data-i18n="site.head.kontrol">Контроль+</a>
       <a href="/park-control" class="lp-nav-product">Park-Control</a>
     </nav>
     <div class="lp-head-actions">
-      <a class="lp-btn lp-btn-ghost lp-btn-sm" href="#login" data-auth="login">Увійти</a>
-      <a class="lp-btn lp-btn-primary lp-btn-sm" href="#signup" data-auth="signup">Реєстрація</a>
-      <button class="lp-burger" type="button" id="lp-burger" aria-label="Меню" aria-expanded="false" aria-controls="lp-mnav"><span></span><span></span><span></span></button>
+      <div class="lp-lang-head" data-lang-switch data-lang-align="end"></div>
+      <a class="lp-btn lp-btn-ghost lp-btn-sm" href="#login" data-auth="login" data-i18n="site.head.uviity">Увійти</a>
+      <a class="lp-btn lp-btn-primary lp-btn-sm" href="#signup" data-auth="signup" data-i18n="site.head.reiestratsiia">Реєстрація</a>
+      <button class="lp-burger" type="button" id="lp-burger" aria-label="Меню" aria-expanded="false" aria-controls="lp-mnav" data-i18n-attr="aria-label:site.head.meniu"><span></span><span></span><span></span></button>
     </div>
   </div>
-  <nav class="lp-mnav" id="lp-mnav" aria-label="Розділи" hidden>
-    <a href="#try" data-try>Спробувати розрахунок</a>
-    <a href="#example">Приклад</a>
-    <a href="#features">Можливості</a>
-    <a href="#who">Для кого</a>
-    <a href="#pricing">Тарифи</a>
-    <a href="#faq">Питання</a>
-    <a href="/kontrol-plus">Контроль+</a>
+  <nav class="lp-mnav" id="lp-mnav" aria-label="Розділи" hidden data-i18n-attr="aria-label:site.head.rozdily">
+    <a href="#try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Спробувати розрахунок</a>
+    <a href="#example" data-i18n="site.head.pryklad">Приклад</a>
+    <a href="#features" data-i18n="site.head.mozhlyvosti">Можливості</a>
+    <a href="#who" data-i18n="site.head.dlia_koho">Для кого</a>
+    <a href="#pricing" data-i18n="site.head.taryfy">Тарифи</a>
+    <a href="#faq" data-i18n="site.head.pytannia">Питання</a>
+    <a href="/kontrol-plus" data-i18n="site.head.kontrol">Контроль+</a>
     <a href="/park-control">Park-Control</a>
+    <div class="lp-mnav-lang" data-lang-switch></div>
   </nav>
 </header>
 
@@ -4813,38 +4844,38 @@
 <section class="lp-hero">
   <div class="lp-wrap lp-hero-grid">
     <div>
-      <div class="lp-kicker">Розрахунок прибутковості вантажних рейсів</div>
-      <h1>Порахуй, чи вигідний рейс, <em>ще до того, як погодився</em></h1>
-      <p class="lp-lead">Вводиш ставку, відстань і тоннаж. <span style="white-space:nowrap">TRIP-CONTROL</span> віднімає пальне, AdBlue, зарплату водія, ТО, шини й податки та показує чистий прибуток рейсу і ставку беззбитковості за тонну.</p>
+      <div class="lp-kicker" data-i18n="site.hero.rozrakhunok_prybutkovosti_vant">Розрахунок прибутковості вантажних рейсів</div>
+      <h1 data-i18n-html="site.hero.porakhui_chy_vyhidnyi_reis">Порахуй, чи вигідний рейс, <em>ще до того, як погодився</em></h1>
+      <p class="lp-lead"><span data-i18n="site.hero.vvodysh_stavku_vidstan_i">Вводиш ставку, відстань і тоннаж.</span> <span style="white-space:nowrap">TRIP-CONTROL</span> <span data-i18n="site.hero.vidnimaie_palne_adblue_zarplat">віднімає пальне, AdBlue, зарплату водія, ТО, шини й податки та показує чистий прибуток рейсу і ставку беззбитковості за тонну.</span></p>
       <div class="lp-hero-ctas">
-        <a class="lp-btn lp-btn-primary lp-btn-lg" href="#try" data-try>Спробувати розрахунок</a>
-        <a class="lp-btn lp-btn-ghost lp-btn-lg" href="#example">Дивитись приклад</a>
+        <a class="lp-btn lp-btn-primary lp-btn-lg" href="#try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Спробувати розрахунок</a>
+        <a class="lp-btn lp-btn-ghost lp-btn-lg" href="#example" data-i18n="site.hero.dyvytys_pryklad">Дивитись приклад</a>
       </div>
       <ul class="lp-hero-points">
-        <li>14 днів повного доступу після реєстрації</li>
-        <li>Курси НБУ для ставок у EUR і USD</li>
-        <li>Без автосписань</li>
+        <li data-i18n="site.hero.14_dniv_povnoho_dostupu">14 днів повного доступу після реєстрації</li>
+        <li data-i18n="site.hero.kursy_nbu_dlia_stavok">Курси НБУ для ставок у EUR і USD</li>
+        <li data-i18n="site.hero.bez_avtospysan">Без автосписань</li>
       </ul>
     </div>
     <div class="lp-hero-card">
       <div class="lp-card lp-result-dock">
-        <span class="lp-tag">Реальний розрахунок</span>
-        <div class="lp-tc-profit-kicker">Чистий прибуток рейсу</div>
-        <div class="lp-tc-profit-value">6 687 грн</div>
+        <span class="lp-tag" data-i18n="site.hero.realnyi_rozrakhunok">Реальний розрахунок</span>
+        <div class="lp-tc-profit-kicker" data-i18n="site.hero.chystyi_prybutok_reisu">Чистий прибуток рейсу</div>
+        <div class="lp-tc-profit-value" data-i18n="site.hero.6_687_hrn">6 687 грн</div>
         <div class="lp-kpi-row">
-          <div class="lp-kpi"><b>7.4%</b><span>рентабельність</span></div>
-          <div class="lp-kpi"><b>111</b><span>грн/т</span></div>
-          <div class="lp-kpi"><b>3 344</b><span>грн/добу</span></div>
+          <div class="lp-kpi"><b>7.4%</b><span data-i18n="site.hero.rentabelnist">рентабельність</span></div>
+          <div class="lp-kpi"><b>111</b><span data-i18n="units.uah_t">грн/т</span></div>
+          <div class="lp-kpi"><b>3 344</b><span data-i18n="units.uah_day_acc">грн/добу</span></div>
         </div>
         <div class="lp-be-box">
-          <div><div class="lp-lbl">Беззбитковість</div><div class="lp-val">1 381 грн/т</div></div>
-          <span class="lp-tc-gap-pill">+119 грн/т запасу</span>
+          <div><div class="lp-lbl" data-i18n="site.hero.bezzbytkovist">Беззбитковість</div><div class="lp-val" data-i18n="site.hero.1_381_hrn_t">1 381 грн/т</div></div>
+          <span class="lp-tc-gap-pill" data-i18n="site.hero.119_hrn_t_zapasu">+119 грн/т запасу</span>
         </div>
-        <div class="lp-tc-cascade-row" style="margin-top:12px"><span>Дохід</span><span class="lp-tc-cascade-num">90 000 грн</span></div>
-        <div class="lp-tc-cascade-row lp-is-muted"><span>− Змінні витрати</span><span class="lp-tc-cascade-num">77 913 грн</span></div>
-        <div class="lp-tc-cascade-row lp-is-muted"><span>− Амортизація, податки</span><span class="lp-tc-cascade-num">5 400 грн</span></div>
-        <div class="lp-tc-cascade-row lp-is-profit"><span>Чистий прибуток</span><span class="lp-tc-cascade-num">6 687 грн</span></div>
-        <div class="lp-src">Зерновоз · 542 км · 60 т за ставкою 1 500 грн/т · ФОП 3 група</div>
+        <div class="lp-tc-cascade-row" style="margin-top:12px"><span data-i18n="site.hero.dokhid">Дохід</span><span class="lp-tc-cascade-num" data-i18n="site.hero.90_000_hrn">90 000 грн</span></div>
+        <div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.hero.zminni_vytraty">− Змінні витрати</span><span class="lp-tc-cascade-num" data-i18n="site.hero.77_913_hrn">77 913 грн</span></div>
+        <div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.hero.amortyzatsiia_podatky">− Амортизація, податки</span><span class="lp-tc-cascade-num" data-i18n="site.hero.5_400_hrn">5 400 грн</span></div>
+        <div class="lp-tc-cascade-row lp-is-profit"><span data-i18n="site.hero.chystyi_prybutok">Чистий прибуток</span><span class="lp-tc-cascade-num" data-i18n="site.hero.6_687_hrn">6 687 грн</span></div>
+        <div class="lp-src" data-i18n="site.hero.zernovoz_542_km_60">Зерновоз · 542 км · 60 т за ставкою 1 500 грн/т · ФОП 3 група</div>
       </div>
     </div>
   </div>
@@ -4854,127 +4885,127 @@
 <section class="lp-example" id="example">
   <div class="lp-wrap">
     <div class="lp-sec-head">
-      <div class="lp-kicker">Живий приклад</div>
-      <h2>Ось так виглядає розрахунок одного рейсу</h2>
-      <p class="lp-lead">Цифри нижче порахував той самий рушій, що працює в кабінеті. Змінювати дані тут не можна, свої рейси рахуєш після реєстрації.</p>
+      <div class="lp-kicker" data-i18n="site.ex.zhyvyi_pryklad">Живий приклад</div>
+      <h2 data-i18n="site.ex.os_tak_vyhliadaie_rozrakhunok">Ось так виглядає розрахунок одного рейсу</h2>
+      <p class="lp-lead" data-i18n="site.ex.tsyfry_nyzhche_porakhuvav_toi">Цифри нижче порахував той самий рушій, що працює в кабінеті. Змінювати дані тут не можна, свої рейси рахуєш після реєстрації.</p>
     </div>
 
     <div class="lp-ex-grid">
       <!-- Вхідні дані: сірі, з оверлеєм -->
-      <div class="lp-card lp-inputs" aria-label="Вхідні дані прикладу">
-        <div class="lp-fields" id="lp-ex-fields" title="Свої рейси рахуй після реєстрації">
-          <div class="lp-fgroup">Рейс</div>
-          <div class="lp-field"><label>Форма розрахунку</label><div class="lp-in lp-sel">ФОП (3 група: 5% + ВЗ 1%)</div></div>
-          <div class="lp-field"><label>Логістика повернення</label><div class="lp-in lp-sel">Циклічний вивіз</div></div>
+      <div class="lp-card lp-inputs" aria-label="Вхідні дані прикладу" data-i18n-attr="aria-label:site.ex.vkhidni_dani_prykladu">
+        <div class="lp-fields" id="lp-ex-fields" title="Свої рейси рахуй після реєстрації" data-i18n-attr="title:site.ex.svoi_reisy_rakhui_pislia">
+          <div class="lp-fgroup" data-i18n="site.ex.reis">Рейс</div>
+          <div class="lp-field"><label data-i18n="site.ex.forma_rozrakhunku">Форма розрахунку</label><div class="lp-in lp-sel" data-i18n="site.ex.fop_3_hrupa_5">ФОП (3 група: 5% + ВЗ 1%)</div></div>
+          <div class="lp-field"><label data-i18n="site.ex.lohistyka_povernennia">Логістика повернення</label><div class="lp-in lp-sel" data-i18n="site.ex.tsyklichnyi_vyviz">Циклічний вивіз</div></div>
           <div class="lp-f2">
-            <div class="lp-field"><label>Тип причепа</label><div class="lp-in lp-sel">Зерновоз</div></div>
-            <div class="lp-field"><label>Валюта контракту</label><div class="lp-in lp-sel">Гривня</div></div>
+            <div class="lp-field"><label data-i18n="site.ex.typ_prychepa">Тип причепа</label><div class="lp-in lp-sel" data-i18n="site.ex.zernovoz">Зерновоз</div></div>
+            <div class="lp-field"><label data-i18n="site.ex.valiuta_kontraktu">Валюта контракту</label><div class="lp-in lp-sel" data-i18n="site.ex.hryvnia">Гривня</div></div>
           </div>
           <div class="lp-f2">
-            <div class="lp-field"><label>Відстань перевезення</label><div class="lp-in"><span class="lp-mono">542</span><span class="lp-u">км</span></div></div>
-            <div class="lp-field"><label>Подача авто</label><div class="lp-in"><span class="lp-mono">50</span><span class="lp-u">км</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.vidstan_perevezennia">Відстань перевезення</label><div class="lp-in"><span class="lp-mono">542</span><span class="lp-u" data-i18n="units.km">км</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.podacha_avto">Подача авто</label><div class="lp-in"><span class="lp-mono">50</span><span class="lp-u" data-i18n="units.km">км</span></div></div>
           </div>
-          <div class="lp-fgroup">Вантаж і тариф</div>
+          <div class="lp-fgroup" data-i18n="site.ex.vantazh_i_taryf">Вантаж і тариф</div>
           <div class="lp-f2">
-            <div class="lp-field"><label>Об'єм контракту</label><div class="lp-in"><span class="lp-mono">60</span><span class="lp-u">т</span></div></div>
-            <div class="lp-field"><label>Вага на авто</label><div class="lp-in"><span class="lp-mono">20</span><span class="lp-u">т</span></div></div>
-          </div>
-          <div class="lp-f2">
-            <div class="lp-field"><label>Розцінка</label><div class="lp-in"><span class="lp-mono">1 500</span><span class="lp-u">грн/т</span></div></div>
-            <div class="lp-field"><label>Діб на ходку</label><div class="lp-in"><span class="lp-mono">2</span><span class="lp-u">доби</span></div></div>
-          </div>
-          <div class="lp-fgroup">Пальне і екіпаж</div>
-          <div class="lp-f2">
-            <div class="lp-field"><label>ДП з вантажем</label><div class="lp-in"><span class="lp-mono">37</span><span class="lp-u">л/100</span></div></div>
-            <div class="lp-field"><label>ДП порожнім</label><div class="lp-in"><span class="lp-mono">32</span><span class="lp-u">л/100</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.ob_iem_kontraktu">Об'єм контракту</label><div class="lp-in"><span class="lp-mono">60</span><span class="lp-u" data-i18n="units.t">т</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.vaha_na_avto">Вага на авто</label><div class="lp-in"><span class="lp-mono">20</span><span class="lp-u" data-i18n="units.t">т</span></div></div>
           </div>
           <div class="lp-f2">
-            <div class="lp-field"><label>Вартість ДП</label><div class="lp-in"><span class="lp-mono">57</span><span class="lp-u">грн/л</span></div></div>
-            <div class="lp-field"><label>Добові</label><div class="lp-in"><span class="lp-mono">850</span><span class="lp-u">грн</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.roztsinka">Розцінка</label><div class="lp-in"><span class="lp-mono">1 500</span><span class="lp-u" data-i18n="units.uah_t">грн/т</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.dib_na_khodku">Діб на ходку</label><div class="lp-in"><span class="lp-mono">2</span><span class="lp-u" data-i18n="units.days_gen">доби</span></div></div>
+          </div>
+          <div class="lp-fgroup" data-i18n="site.ex.palne_i_ekipazh">Пальне і екіпаж</div>
+          <div class="lp-f2">
+            <div class="lp-field"><label data-i18n="site.ex.dp_z_vantazhem">ДП з вантажем</label><div class="lp-in"><span class="lp-mono">37</span><span class="lp-u" data-i18n="units.l100">л/100</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.dp_porozhnim">ДП порожнім</label><div class="lp-in"><span class="lp-mono">32</span><span class="lp-u" data-i18n="units.l100">л/100</span></div></div>
           </div>
           <div class="lp-f2">
-            <div class="lp-field"><label>AdBlue, витрата</label><div class="lp-in"><span class="lp-mono">2.85</span><span class="lp-u">л/100</span></div></div>
-            <div class="lp-field"><label>AdBlue, ціна</label><div class="lp-in"><span class="lp-mono">18</span><span class="lp-u">грн/л</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.vartist_dp">Вартість ДП</label><div class="lp-in"><span class="lp-mono">57</span><span class="lp-u" data-i18n="units.uah_l">грн/л</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.dobovi">Добові</label><div class="lp-in"><span class="lp-mono">850</span><span class="lp-u" data-i18n="units.uah">грн</span></div></div>
           </div>
           <div class="lp-f2">
-            <div class="lp-field"><label>Водій з вантажем</label><div class="lp-in"><span class="lp-mono">4.03</span><span class="lp-u">грн/км</span></div></div>
-            <div class="lp-field"><label>Водій порожнім</label><div class="lp-in"><span class="lp-mono">2.3</span><span class="lp-u">грн/км</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.adblue_vytrata">AdBlue, витрата</label><div class="lp-in"><span class="lp-mono">2.85</span><span class="lp-u" data-i18n="units.l100">л/100</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.adblue_tsina">AdBlue, ціна</label><div class="lp-in"><span class="lp-mono">18</span><span class="lp-u" data-i18n="units.uah_l">грн/л</span></div></div>
           </div>
           <div class="lp-f2">
-            <div class="lp-field"><label>ТО / 50 тис. км</label><div class="lp-in"><span class="lp-mono">18 000</span><span class="lp-u">грн</span></div></div>
-            <div class="lp-field"><label>Шина ×14 / 150 тис.</label><div class="lp-in"><span class="lp-mono">16 500</span><span class="lp-u">грн</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.vodii_z_vantazhem">Водій з вантажем</label><div class="lp-in"><span class="lp-mono">4.03</span><span class="lp-u" data-i18n="units.uah_km">грн/км</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.vodii_porozhnim">Водій порожнім</label><div class="lp-in"><span class="lp-mono">2.3</span><span class="lp-u" data-i18n="units.uah_km">грн/км</span></div></div>
+          </div>
+          <div class="lp-f2">
+            <div class="lp-field"><label data-i18n="site.ex.to_50_tys_km">ТО / 50 тис. км</label><div class="lp-in"><span class="lp-mono">18 000</span><span class="lp-u" data-i18n="units.uah">грн</span></div></div>
+            <div class="lp-field"><label data-i18n="site.ex.shyna_14_150_tys">Шина ×14 / 150 тис.</label><div class="lp-in"><span class="lp-mono">16 500</span><span class="lp-u" data-i18n="units.uah">грн</span></div></div>
           </div>
         </div>
-        <div class="lp-ro-badge" aria-hidden="true">🔒 Лише перегляд · натисни на поле</div>
+        <div class="lp-ro-badge" aria-hidden="true" data-i18n="site.ex.lyshe_perehliad_natysny_na">🔒 Лише перегляд · натисни на поле</div>
         <div class="lp-lock" id="lp-lock-toast" role="status" aria-live="polite">
-          <button class="lp-lock-x" type="button" aria-label="Закрити" data-close-lock>×</button>
+          <button class="lp-lock-x" type="button" aria-label="Закрити" data-close-lock data-i18n-attr="aria-label:site.upd.zakryty">×</button>
           <div class="lp-ico" aria-hidden="true">🔒</div>
-          <b>Свої рейси рахуй після реєстрації</b>
-          <p>14 днів повного доступу безкоштовно після реєстрації, без картки.</p>
-          <a class="lp-btn lp-btn-primary" href="#signup" data-auth="signup">Зареєструватися</a>
+          <b data-i18n="site.ex.svoi_reisy_rakhui_pislia_2">Свої рейси рахуй після реєстрації</b>
+          <p data-i18n="site.ex.14_dniv_povnoho_dostupu">14 днів повного доступу безкоштовно після реєстрації, без картки.</p>
+          <a class="lp-btn lp-btn-primary" href="#signup" data-auth="signup" data-i18n="site.ex.zareiestruvatysia">Зареєструватися</a>
         </div>
       </div>
 
       <div class="lp-ex-right">
         <div class="lp-card lp-result-dock">
           <div>
-            <div class="lp-tc-profit-kicker">Чистий прибуток</div>
-            <div class="lp-tc-profit-value">6 687 грн</div>
+            <div class="lp-tc-profit-kicker" data-i18n="site.hero.chystyi_prybutok">Чистий прибуток</div>
+            <div class="lp-tc-profit-value" data-i18n="site.hero.6_687_hrn">6 687 грн</div>
           </div>
           <div class="lp-kpi-row">
-            <div class="lp-kpi"><b>11</b><span>грн/км</span></div>
-            <div class="lp-kpi"><b>3 344</b><span>грн/добу</span></div>
-            <div class="lp-kpi"><b>111</b><span>грн/т</span></div>
-            <div class="lp-kpi"><b>7.4%</b><span>рентабельність</span></div>
+            <div class="lp-kpi"><b>11</b><span data-i18n="units.uah_km">грн/км</span></div>
+            <div class="lp-kpi"><b>3 344</b><span data-i18n="units.uah_day_acc">грн/добу</span></div>
+            <div class="lp-kpi"><b>111</b><span data-i18n="units.uah_t">грн/т</span></div>
+            <div class="lp-kpi"><b>7.4%</b><span data-i18n="site.hero.rentabelnist">рентабельність</span></div>
           </div>
           <div class="lp-be-box">
-            <div class="lp-lbl">Беззбитковість</div>
-            <div class="lp-val">1 381 грн/т</div>
-            <span class="lp-tc-gap-pill">+119 грн/т</span>
+            <div class="lp-lbl" data-i18n="site.hero.bezzbytkovist">Беззбитковість</div>
+            <div class="lp-val" data-i18n="site.hero.1_381_hrn_t">1 381 грн/т</div>
+            <span class="lp-tc-gap-pill" data-i18n="site.ex.119_hrn_t">+119 грн/т</span>
           </div>
         </div>
 
         <div class="lp-card lp-card-pad">
-          <div class="lp-card-title">Від доходу до прибутку <small>натисни на рядок</small></div>
-<button type="button" class="lp-tc-cascade-row lp-casc-x" aria-expanded="false" aria-controls="cx-inc"><span><i class="lp-caret">▸</i>Дохід</span><span class="lp-tc-cascade-num">90 000 грн</span></button><div class="lp-casc-det" id="cx-inc" hidden><div class="lp-casc-sub"><span>60 т × 1 500 грн/т</span><span class="lp-tc-cascade-num">90 000 грн</span></div></div><div class="lp-tc-cascade-row"><span>Чистий дохід</span><span class="lp-tc-cascade-num">90 000 грн</span></div><button type="button" class="lp-tc-cascade-row lp-is-muted lp-casc-x" aria-expanded="false" aria-controls="cx-var"><span><i class="lp-caret">▸</i>− Змінні витрати</span><span class="lp-tc-cascade-num">77 913 грн</span></button><div class="lp-casc-det" id="cx-var" hidden><div class="lp-casc-sub"><span>⛽ Пальне (завантажений + порожній + подача)</span><span class="lp-tc-cascade-num">54 977 грн</span></div><div class="lp-casc-sub"><span>💧 Рідина AdBlue</span><span class="lp-tc-cascade-num">1 416 грн</span></div><div class="lp-casc-sub"><span>👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + добові</span><span class="lp-tc-cascade-num">16 276 грн</span></div><div class="lp-casc-sub"><span>🔧 ТО, шини та ремонти</span><span class="lp-tc-cascade-num">5 244 грн</span></div></div><div class="lp-tc-cascade-row lp-is-strong"><span>Маржинальний дохід</span><span class="lp-tc-cascade-num">12 087 грн<span class="lp-tc-cascade-note">на 1 т: 201 грн</span></span></div><button type="button" class="lp-tc-cascade-row lp-is-muted lp-casc-x" aria-expanded="false" aria-controls="cx-ovh"><span><i class="lp-caret">▸</i>− Накладні</span><span class="lp-tc-cascade-num">0 грн</span></button><div class="lp-casc-det" id="cx-ovh" hidden><div class="lp-casc-sub"><span>🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)</span><span class="lp-tc-cascade-num">0 грн</span></div></div><div class="lp-tc-cascade-row lp-is-strong"><span>EBITDA</span><span class="lp-tc-cascade-num">12 087 грн<span class="lp-tc-cascade-note">на 1 т: 201 грн</span></span></div><button type="button" class="lp-tc-cascade-row lp-is-muted lp-casc-x" aria-expanded="false" aria-controls="cx-tax"><span><i class="lp-caret">▸</i>− Амортизація, податки</span><span class="lp-tc-cascade-num">5 400 грн</span></button><div class="lp-casc-det" id="cx-tax" hidden><div class="lp-casc-sub"><span>📉 Амортизація та фінансові витрати</span><span class="lp-tc-cascade-num">0 грн</span></div><div class="lp-casc-sub"><span>🏛️ Податки (ФОП 3 група: 5% + ВЗ 1%)</span><span class="lp-tc-cascade-num">5 400 грн</span></div></div><div class="lp-tc-cascade-row lp-is-profit"><span>Чистий прибуток</span><span class="lp-tc-cascade-num">6 687 грн</span></div>
+          <div class="lp-card-title"><span data-i18n="site.ex.vid_dokhodu_do_prybutku">Від доходу до прибутку</span> <small data-i18n="site.ex.natysny_na_riadok">натисни на рядок</small></div>
+<button type="button" class="lp-tc-cascade-row lp-casc-x" aria-expanded="false" aria-controls="cx-inc"><span><i class="lp-caret">▸</i><span data-i18n="site.hero.dokhid">Дохід</span></span><span class="lp-tc-cascade-num" data-i18n="site.hero.90_000_hrn">90 000 грн</span></button><div class="lp-casc-det" id="cx-inc" hidden><div class="lp-casc-sub"><span data-i18n="site.ex.60_t_1_500">60 т × 1 500 грн/т</span><span class="lp-tc-cascade-num" data-i18n="site.hero.90_000_hrn">90 000 грн</span></div></div><div class="lp-tc-cascade-row"><span data-i18n="site.ex.chystyi_dokhid">Чистий дохід</span><span class="lp-tc-cascade-num" data-i18n="site.hero.90_000_hrn">90 000 грн</span></div><button type="button" class="lp-tc-cascade-row lp-is-muted lp-casc-x" aria-expanded="false" aria-controls="cx-var"><span><i class="lp-caret">▸</i><span data-i18n="site.hero.zminni_vytraty">− Змінні витрати</span></span><span class="lp-tc-cascade-num" data-i18n="site.hero.77_913_hrn">77 913 грн</span></button><div class="lp-casc-det" id="cx-var" hidden><div class="lp-casc-sub"><span data-i18n="site.ex.palne_zavantazhenyi_porozhnii_">⛽ Пальне (завантажений + порожній + подача)</span><span class="lp-tc-cascade-num" data-i18n="site.ex.54_977_hrn">54 977 грн</span></div><div class="lp-casc-sub"><span data-i18n="site.ex.ridyna_adblue">💧 Рідина AdBlue</span><span class="lp-tc-cascade-num" data-i18n="site.ex.1_416_hrn">1 416 грн</span></div><div class="lp-casc-sub"><span data-i18n="site.ex.zarplata_ekipazhu_iesv_22">👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + добові</span><span class="lp-tc-cascade-num" data-i18n="site.ex.16_276_hrn">16 276 грн</span></div><div class="lp-casc-sub"><span data-i18n="site.ex.to_shyny_ta_remonty">🔧 ТО, шини та ремонти</span><span class="lp-tc-cascade-num" data-i18n="site.ex.5_244_hrn">5 244 грн</span></div></div><div class="lp-tc-cascade-row lp-is-strong"><span data-i18n="site.ex.marzhynalnyi_dokhid">Маржинальний дохід</span><span class="lp-tc-cascade-num"><span data-i18n="site.ex.12_087_hrn">12 087 грн</span><span class="lp-tc-cascade-note" data-i18n="site.ex.na_1_t_201">на 1 т: 201 грн</span></span></div><button type="button" class="lp-tc-cascade-row lp-is-muted lp-casc-x" aria-expanded="false" aria-controls="cx-ovh"><span><i class="lp-caret">▸</i><span data-i18n="site.ex.nakladni">− Накладні</span></span><span class="lp-tc-cascade-num" data-i18n="site.ex.0_hrn">0 грн</span></button><div class="lp-casc-det" id="cx-ovh" hidden><div class="lp-casc-sub"><span data-i18n="site.ex.nakladni_do_ebitda_admin">🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)</span><span class="lp-tc-cascade-num" data-i18n="site.ex.0_hrn">0 грн</span></div></div><div class="lp-tc-cascade-row lp-is-strong"><span>EBITDA</span><span class="lp-tc-cascade-num"><span data-i18n="site.ex.12_087_hrn">12 087 грн</span><span class="lp-tc-cascade-note" data-i18n="site.ex.na_1_t_201">на 1 т: 201 грн</span></span></div><button type="button" class="lp-tc-cascade-row lp-is-muted lp-casc-x" aria-expanded="false" aria-controls="cx-tax"><span><i class="lp-caret">▸</i><span data-i18n="site.hero.amortyzatsiia_podatky">− Амортизація, податки</span></span><span class="lp-tc-cascade-num" data-i18n="site.hero.5_400_hrn">5 400 грн</span></button><div class="lp-casc-det" id="cx-tax" hidden><div class="lp-casc-sub"><span data-i18n="site.ex.amortyzatsiia_ta_finansovi_vyt">📉 Амортизація та фінансові витрати</span><span class="lp-tc-cascade-num" data-i18n="site.ex.0_hrn">0 грн</span></div><div class="lp-casc-sub"><span data-i18n="site.ex.podatky_fop_3_hrupa">🏛️ Податки (ФОП 3 група: 5% + ВЗ 1%)</span><span class="lp-tc-cascade-num" data-i18n="site.hero.5_400_hrn">5 400 грн</span></div></div><div class="lp-tc-cascade-row lp-is-profit"><span data-i18n="site.hero.chystyi_prybutok">Чистий прибуток</span><span class="lp-tc-cascade-num" data-i18n="site.hero.6_687_hrn">6 687 грн</span></div>
         </div>
 
         <div class="lp-card lp-card-pad">
-          <div class="lp-card-title">Куди йдуть гроші <small>83 313 грн</small></div>
+          <div class="lp-card-title"><span data-i18n="site.ex.kudy_idut_hroshi">Куди йдуть гроші</span> <small data-i18n="site.ex.83_313_hrn">83 313 грн</small></div>
           <div class="lp-scale-bar" aria-hidden="true">
             <i style="width:66.0%;background:var(--gold)"></i><i style="width:1.7%;background:var(--accent)"></i><i style="width:19.5%;background:var(--teal)"></i><i style="width:6.3%;background:var(--muted-on-dark)"></i><i style="width:6.5%;background:var(--chart-neutral)"></i>
           </div>
           <div class="lp-legend">
-            <span style="--c:var(--gold)">Пальне 66.0%</span><span style="--c:var(--accent)">AdBlue 1.7%</span><span style="--c:var(--teal)">Екіпаж 19.5%</span><span style="--c:var(--muted-on-dark)">ТО 6.3%</span><span style="--c:var(--chart-neutral)">Податки 6.5%</span>
+            <span style="--c:var(--gold)" data-i18n="site.ex.palne_66_0">Пальне 66.0%</span><span style="--c:var(--accent)">AdBlue 1.7%</span><span style="--c:var(--teal)" data-i18n="site.ex.ekipazh_19_5">Екіпаж 19.5%</span><span style="--c:var(--muted-on-dark)" data-i18n="site.ex.to_6_3">ТО 6.3%</span><span style="--c:var(--chart-neutral)" data-i18n="site.ex.podatky_6_5">Податки 6.5%</span>
           </div>
           <div class="lp-ex-facts">
-            <span class="lp-chip">3 ходки · 60 т</span>
-            <span class="lp-chip">Пробіг 2 760 км</span>
-            <span class="lp-chip">Подача 50 км: 912 грн</span>
-            <span class="lp-chip">Ставка без ПДВ 1 250 грн/т</span>
+            <span class="lp-chip" data-i18n="site.ex.3_khodky_60_t">3 ходки · 60 т</span>
+            <span class="lp-chip" data-i18n="site.ex.probih_2_760_km">Пробіг 2 760 км</span>
+            <span class="lp-chip" data-i18n="site.ex.podacha_50_km_912">Подача 50 км: 912 грн</span>
+            <span class="lp-chip" data-i18n="site.ex.stavka_bez_pdv_1">Ставка без ПДВ 1 250 грн/т</span>
           </div>
         </div>
 
         <div class="lp-card lp-card-pad lp-cost-table">
-          <div class="lp-card-title">Статті витрат <small>сума · на 1 т · частка</small></div>
+          <div class="lp-card-title"><span data-i18n="site.ex.statti_vytrat">Статті витрат</span> <small data-i18n="site.ex.suma_na_1_t">сума · на 1 т · частка</small></div>
           <table class="lp-ct">
-            <thead><tr><th>Стаття</th><th>Сума</th><th class="lp-hide-sm">На 1 т</th><th>Частка</th></tr></thead>
+            <thead><tr><th data-i18n="site.ex.stattia">Стаття</th><th data-i18n="site.ex.suma">Сума</th><th class="lp-hide-sm" data-i18n="site.ex.na_1_t">На 1 т</th><th data-i18n="site.ex.chastka">Частка</th></tr></thead>
             <tbody>
-              <tr><td><span class="lp-dot" style="--c:var(--gold)"></span>Пальне (завантажений + порожній + подача)</td><td class="lp-mono">54 977 грн</td><td class="lp-mono lp-hide-sm">916</td><td class="lp-mono">66.0%</td></tr>
-              <tr><td><span class="lp-dot" style="--c:var(--accent)"></span>Рідина AdBlue</td><td class="lp-mono">1 416 грн</td><td class="lp-mono lp-hide-sm">24</td><td class="lp-mono">1.7%</td></tr>
-              <tr><td><span class="lp-dot" style="--c:var(--teal)"></span>Зарплата екіпажу + ЄСВ (22%) + добові</td><td class="lp-mono">16 276 грн</td><td class="lp-mono lp-hide-sm">271</td><td class="lp-mono">19.5%</td></tr>
-              <tr><td><span class="lp-dot" style="--c:var(--muted-on-dark)"></span>ТО, шини та ремонти</td><td class="lp-mono">5 244 грн</td><td class="lp-mono lp-hide-sm">87</td><td class="lp-mono">6.3%</td></tr>
-              <tr><td><span class="lp-dot" style="--c:var(--chart-neutral)"></span>Податки (ФОП 3 група: 5% + ВЗ 1%)</td><td class="lp-mono">5 400 грн</td><td class="lp-mono lp-hide-sm">90</td><td class="lp-mono">6.5%</td></tr>
+              <tr><td><span class="lp-dot" style="--c:var(--gold)"></span><span data-i18n="site.ex.palne_zavantazhenyi_porozhnii__2">Пальне (завантажений + порожній + подача)</span></td><td class="lp-mono" data-i18n="site.ex.54_977_hrn">54 977 грн</td><td class="lp-mono lp-hide-sm">916</td><td class="lp-mono">66.0%</td></tr>
+              <tr><td><span class="lp-dot" style="--c:var(--accent)"></span><span data-i18n="site.ex.ridyna_adblue_2">Рідина AdBlue</span></td><td class="lp-mono" data-i18n="site.ex.1_416_hrn">1 416 грн</td><td class="lp-mono lp-hide-sm">24</td><td class="lp-mono">1.7%</td></tr>
+              <tr><td><span class="lp-dot" style="--c:var(--teal)"></span><span data-i18n="site.ex.zarplata_ekipazhu_iesv_22_2">Зарплата екіпажу + ЄСВ (22%) + добові</span></td><td class="lp-mono" data-i18n="site.ex.16_276_hrn">16 276 грн</td><td class="lp-mono lp-hide-sm">271</td><td class="lp-mono">19.5%</td></tr>
+              <tr><td><span class="lp-dot" style="--c:var(--muted-on-dark)"></span><span data-i18n="site.ex.to_shyny_ta_remonty_2">ТО, шини та ремонти</span></td><td class="lp-mono" data-i18n="site.ex.5_244_hrn">5 244 грн</td><td class="lp-mono lp-hide-sm">87</td><td class="lp-mono">6.3%</td></tr>
+              <tr><td><span class="lp-dot" style="--c:var(--chart-neutral)"></span><span data-i18n="site.ex.podatky_fop_3_hrupa_2">Податки (ФОП 3 група: 5% + ВЗ 1%)</span></td><td class="lp-mono" data-i18n="site.hero.5_400_hrn">5 400 грн</td><td class="lp-mono lp-hide-sm">90</td><td class="lp-mono">6.5%</td></tr>
             </tbody>
-            <tfoot><tr><td>Разом витрат</td><td class="lp-mono">83 313 грн</td><td class="lp-mono lp-hide-sm">1 389</td><td class="lp-mono">100%</td></tr></tfoot>
+            <tfoot><tr><td data-i18n="site.ex.razom_vytrat">Разом витрат</td><td class="lp-mono" data-i18n="site.ex.83_313_hrn">83 313 грн</td><td class="lp-mono lp-hide-sm">1 389</td><td class="lp-mono">100%</td></tr></tfoot>
           </table>
         </div>
       </div>
     </div>
-    <p class="lp-ex-note">Розрахунки орієнтовні: результат залежить від даних, які ти вводиш. Платні дороги, кордон, брокер, зелена карта й паром додаються окремими статтями, у цьому прикладі їх немає.</p>
+    <p class="lp-ex-note" data-i18n="site.ex.rozrakhunky_oriientovni_rezult">Розрахунки орієнтовні: результат залежить від даних, які ти вводиш. Платні дороги, кордон, брокер, зелена карта й паром додаються окремими статтями, у цьому прикладі їх немає.</p>
     <div class="lp-card lp-try-cta">
-      <p><b style="color:var(--text)">Хочеш на своїх цифрах?</b> Заповни свій рейс, а результат покажемо після реєстрації.</p>
-      <a class="lp-btn lp-btn-primary" href="#try" data-try>Спробувати розрахунок</a>
+      <p><b style="color:var(--text)" data-i18n="site.ex.khochesh_na_svoikh_tsyfrakh">Хочеш на своїх цифрах?</b> <span data-i18n="site.ex.zapovny_svii_reis_a">Заповни свій рейс, а результат покажемо після реєстрації.</span></p>
+      <a class="lp-btn lp-btn-primary" href="#try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Спробувати розрахунок</a>
     </div>
   </div>
 </section>
@@ -4983,41 +5014,41 @@
 <section id="features" style="padding-top:40px">
   <div class="lp-wrap">
     <div class="lp-sec-head">
-      <div class="lp-kicker">Можливості</div>
-      <h2>Усе, що треба, щоб не возити собі в мінус</h2>
-      <p class="lp-lead">Кожен блок нижче зібраний з тих самих елементів, що й кабінет.</p>
+      <div class="lp-kicker" data-i18n="site.head.mozhlyvosti">Можливості</div>
+      <h2 data-i18n="site.feat.use_shcho_treba_shchob">Усе, що треба, щоб не возити собі в мінус</h2>
+      <p class="lp-lead" data-i18n="site.feat.kozhen_blok_nyzhche_zibranyi">Кожен блок нижче зібраний з тих самих елементів, що й кабінет.</p>
     </div>
     <div class="lp-feat-grid">
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
-          <div class="lp-mini-row"><span>Дохід</span><b>90 000</b></div>
-          <div class="lp-mini-row lp-mut"><span>− Змінні витрати</span><b>77 913</b></div>
+          <div class="lp-mini-row"><span data-i18n="site.hero.dokhid">Дохід</span><b>90 000</b></div>
+          <div class="lp-mini-row lp-mut"><span data-i18n="site.hero.zminni_vytraty">− Змінні витрати</span><b>77 913</b></div>
           <div class="lp-mini-row"><span>EBITDA</span><b>12 087</b></div>
-          <div class="lp-mini-row lp-mut"><span>− Амортизація, податки</span><b>5 400</b></div>
-          <div class="lp-mini-row lp-pos"><span><strong>Чистий прибуток</strong></span><b>6 687</b></div>
+          <div class="lp-mini-row lp-mut"><span data-i18n="site.hero.amortyzatsiia_podatky">− Амортизація, податки</span><b>5 400</b></div>
+          <div class="lp-mini-row lp-pos"><span><strong data-i18n="site.hero.chystyi_prybutok">Чистий прибуток</strong></span><b>6 687</b></div>
         </div>
         <div class="lp-txt">
-          <h3>Каскад прибутку</h3>
-          <p>Від ставки до чистого прибутку: пальне, AdBlue, водій з ЄСВ і добовими, ТО, шини, накладні, податки. Плюс ставка беззбитковості за тонну.</p>
+          <h3 data-i18n="site.feat.kaskad_prybutku">Каскад прибутку</h3>
+          <p data-i18n="site.feat.vid_stavky_do_chystoho">Від ставки до чистого прибутку: пальне, AdBlue, водій з ЄСВ і добовими, ТО, шини, накладні, податки. Плюс ставка беззбитковості за тонну.</p>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
           <div class="lp-truck">
-            <div class="lp-truck-head"><span>Тягач №1 · зерновоз</span><span class="lp-warn">⚠ 1 прострочено</span></div>
+            <div class="lp-truck-head"><span data-i18n="site.feat.tiahach_1_zernovoz">Тягач №1 · зерновоз</span><span class="lp-warn" data-i18n="site.feat.1_prostrocheno">⚠ 1 прострочено</span></div>
             <div class="lp-norms">
-              <div class="lp-norm"><span>З вантажем, л/100</span><b>37</b></div>
-              <div class="lp-norm"><span>Порожнім, л/100</span><b>32</b></div>
-              <div class="lp-norm"><span>AdBlue, л/100</span><b>2.85</b></div>
+              <div class="lp-norm"><span data-i18n="site.feat.z_vantazhem_l_100">З вантажем, л/100</span><b>37</b></div>
+              <div class="lp-norm"><span data-i18n="site.feat.porozhnim_l_100">Порожнім, л/100</span><b>32</b></div>
+              <div class="lp-norm"><span data-i18n="site.feat.adblue_l_100">AdBlue, л/100</span><b>2.85</b></div>
             </div>
-            <div class="lp-docs"><span class="lp-doc">ОСЦПВ</span><span class="lp-doc">Зелена карта</span><span class="lp-doc lp-bad">Техогляд</span><span class="lp-doc lp-soon">Тахограф</span><span class="lp-doc">ТО</span></div>
+            <div class="lp-docs"><span class="lp-doc" data-i18n="site.feat.ostspv">ОСЦПВ</span><span class="lp-doc" data-i18n="site.feat.zelena_karta">Зелена карта</span><span class="lp-doc lp-bad" data-i18n="site.feat.tekhohliad">Техогляд</span><span class="lp-doc lp-soon" data-i18n="site.feat.takhohraf">Тахограф</span><span class="lp-doc" data-i18n="site.feat.to">ТО</span></div>
           </div>
         </div>
         <div class="lp-txt">
-          <h3>Автопарк з нормами</h3>
-          <p>Для кожної машини своя витрата з вантажем і порожнім, AdBlue і причіп. Обираєш авто, і норми підставляються в розрахунок. Строки страховок і техогляду теж тут.</p>
+          <h3 data-i18n="site.feat.avtopark_z_normamy">Автопарк з нормами</h3>
+          <p data-i18n="site.feat.dlia_kozhnoi_mashyny_svoia">Для кожної машини своя витрата з вантажем і порожнім, AdBlue і причіп. Обираєш авто, і норми підставляються в розрахунок. Строки страховок і техогляду теж тут.</p>
         </div>
       </article>
 
@@ -5034,94 +5065,94 @@
               <g font-size="12"><text x="78" y="104">⛽</text><text x="128" y="72">🅿️</text><text x="196" y="56">⛽</text><text x="238" y="52">☕</text><text x="152" y="88">🔧</text><text x="258" y="34">🅿️</text></g>
             </svg>
           </div>
-          <div class="lp-poi-legend"><span class="lp-chip">⛽ АЗС</span><span class="lp-chip">🅿️ TIR</span><span class="lp-chip">☕ Кафе</span><span class="lp-chip">🔧 СТО</span></div>
+          <div class="lp-poi-legend"><span class="lp-chip" data-i18n="site.feat.azs">⛽ АЗС</span><span class="lp-chip">🅿️ TIR</span><span class="lp-chip" data-i18n="site.feat.kafe">☕ Кафе</span><span class="lp-chip" data-i18n="site.feat.sto">🔧 СТО</span></div>
         </div>
         <div class="lp-txt">
-          <h3>Маршрут і точки по дорозі</h3>
-          <p>Відстань і подача за картами Google. АЗС, стоянки TIR, кафе й СТО вздовж коридору маршруту з OpenStreetMap.</p>
-          <span class="lp-paid">У ПОВНОМУ ДОСТУПІ</span>
+          <h3 data-i18n="site.feat.marshrut_i_tochky_po">Маршрут і точки по дорозі</h3>
+          <p data-i18n="site.feat.vidstan_i_podacha_za">Відстань і подача за картами Google. АЗС, стоянки TIR, кафе й СТО вздовж коридору маршруту з OpenStreetMap.</p>
+          <span class="lp-paid" data-i18n="site.feat.u_povnomu_dostupi">У ПОВНОМУ ДОСТУПІ</span>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
-          <div class="lp-rates"><span class="lp-rate-pill">USD <b>курс НБУ</b></span><span class="lp-rate-pill">EUR <b>курс НБУ</b></span></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px">Валюта контракту</div>
-          <div class="lp-ccy"><span>Гривня</span><span>Долар</span><span class="lp-on">Євро</span></div>
-          <div style="font-size:12px;color:var(--muted)">Ставка, простій і супутні витрати перераховуються в гривні за курсом НБУ.</div>
+          <div class="lp-rates"><span class="lp-rate-pill">USD <b data-i18n="site.feat.kurs_nbu">курс НБУ</b></span><span class="lp-rate-pill">EUR <b data-i18n="site.feat.kurs_nbu">курс НБУ</b></span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="site.ex.valiuta_kontraktu">Валюта контракту</div>
+          <div class="lp-ccy"><span data-i18n="site.ex.hryvnia">Гривня</span><span data-i18n="site.feat.dolar">Долар</span><span class="lp-on" data-i18n="site.feat.ievro">Євро</span></div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="site.feat.stavka_prostii_i_suputni">Ставка, простій і супутні витрати перераховуються в гривні за курсом НБУ.</div>
         </div>
         <div class="lp-txt">
-          <h3>Курси НБУ</h3>
-          <p>Ставка в EUR чи USD? Курс підтягується з НБУ автоматично, прибуток рахується в гривнях.</p>
+          <h3 data-i18n="site.feat.kursy_nbu">Курси НБУ</h3>
+          <p data-i18n="site.feat.stavka_v_eur_chy">Ставка в EUR чи USD? Курс підтягується з НБУ автоматично, прибуток рахується в гривнях.</p>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
           <div class="lp-hist">
-            <div><div class="lp-t">Зерновоз · 542 км · 60 т</div><div class="lp-s">1 500 грн/т · ФОП</div></div>
+            <div><div class="lp-t" data-i18n="site.feat.zernovoz_542_km_60">Зерновоз · 542 км · 60 т</div><div class="lp-s" data-i18n="site.feat.1_500_hrn_t">1 500 грн/т · ФОП</div></div>
             <span class="lp-p">6 687</span>
-            <span class="lp-tc-status lp-is-accepted">Прийнято</span>
+            <span class="lp-tc-status lp-is-accepted" data-i18n="site.feat.pryiniato">Прийнято</span>
           </div>
           <div class="lp-status-row">
-            <span class="lp-tc-status lp-is-draft">Чернетка</span><span class="lp-tc-status lp-is-proposed">На погодженні</span><span class="lp-tc-status lp-is-accepted">Прийнято</span><span class="lp-tc-status lp-is-rejected">Відхилено</span><span class="lp-tc-status lp-is-done">Виконано</span>
+            <span class="lp-tc-status lp-is-draft" data-i18n="site.feat.chernetka">Чернетка</span><span class="lp-tc-status lp-is-proposed" data-i18n="site.feat.na_pohodzhenni">На погодженні</span><span class="lp-tc-status lp-is-accepted" data-i18n="site.feat.pryiniato">Прийнято</span><span class="lp-tc-status lp-is-rejected" data-i18n="site.feat.vidkhyleno">Відхилено</span><span class="lp-tc-status lp-is-done" data-i18n="site.feat.vykonano">Виконано</span>
           </div>
-          <div style="display:flex;gap:6px;align-items:center"><span class="lp-mini-btn">Факт</span><span style="font-size:12px;color:var(--muted)">доби, пробіг, простій і витрати рейсу поруч із планом</span></div>
+          <div style="display:flex;gap:6px;align-items:center"><span class="lp-mini-btn" data-i18n="site.feat.fakt">Факт</span><span style="font-size:12px;color:var(--muted)" data-i18n="site.feat.doby_probih_prostii_i">доби, пробіг, простій і витрати рейсу поруч із планом</span></div>
         </div>
         <div class="lp-txt">
-          <h3>Заявки і план/факт</h3>
-          <p>Збережені розрахунки зі статусами. Для прийнятого чи виконаного рейсу вносиш факт і бачиш, де план розійшовся з реальністю.</p>
+          <h3 data-i18n="site.feat.zaiavky_i_plan_fakt">Заявки і план/факт</h3>
+          <p data-i18n="site.feat.zberezheni_rozrakhunky_zi_stat">Збережені розрахунки зі статусами. Для прийнятого чи виконаного рейсу вносиш факт і бачиш, де план розійшовся з реальністю.</p>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
-          <div style="font-weight:800">Шаблони маршрутів</div>
-          <div class="lp-tpl-in"><span class="lp-x">Назва шаблону</span><span class="lp-mini-btn" style="display:grid;place-items:center">Зберегти</span></div>
-          <div class="lp-check"><i>✓</i>Шаблон компанії</div>
-          <div style="font-size:12px;color:var(--muted)">Повторюваний напрямок відкривається в один клік з усіма параметрами.</div>
+          <div style="font-weight:800" data-i18n="site.feat.shablony_marshrutiv">Шаблони маршрутів</div>
+          <div class="lp-tpl-in"><span class="lp-x" data-i18n="site.feat.nazva_shablonu">Назва шаблону</span><span class="lp-mini-btn" style="display:grid;place-items:center" data-i18n="site.feat.zberehty">Зберегти</span></div>
+          <div class="lp-check" data-i18n-html="site.feat.i_i_shablon_kompanii"><i>✓</i>Шаблон компанії</div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="site.feat.povtoriuvanyi_napriamok_vidkry">Повторюваний напрямок відкривається в один клік з усіма параметрами.</div>
         </div>
         <div class="lp-txt">
-          <h3>Шаблони маршрутів</h3>
-          <p>Зберігаєш типовий рейс і наступного разу міняєш лише ставку. Власник може зробити шаблон спільним для всієї компанії.</p>
+          <h3 data-i18n="site.feat.shablony_marshrutiv">Шаблони маршрутів</h3>
+          <p data-i18n="site.feat.zberihaiesh_typovyi_reis_i">Зберігаєш типовий рейс і наступного разу міняєш лише ставку. Директор може зробити шаблон спільним для всієї компанії.</p>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
-          <div class="lp-btn-stack"><span>📊 Експорт у Excel</span><span>📄 Експорт у PDF</span><span>📱 Надіслати у Viber</span><span>✈️ Надіслати в Telegram</span></div>
-          <div style="font-size:12px;color:var(--muted)">Історію рейсів за період вивантажуєш в Excel або CSV.</div>
+          <div class="lp-btn-stack"><span data-i18n="site.feat.eksport_u_excel">📊 Експорт у Excel</span><span data-i18n="site.feat.eksport_u_pdf">📄 Експорт у PDF</span><span data-i18n="site.feat.nadislaty_u_viber">📱 Надіслати у Viber</span><span data-i18n="site.feat.nadislaty_v_telegram">✈️ Надіслати в Telegram</span></div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="site.feat.istoriiu_reisiv_za_period">Історію рейсів за період вивантажуєш в Excel або CSV.</div>
         </div>
         <div class="lp-txt">
-          <h3>Експорт і надсилання</h3>
-          <p>Розрахунок у PDF чи Excel, пропозиція у Viber чи Telegram. Історію за період можна вивантажити в Excel або CSV.</p>
-          <span class="lp-paid">У ПОВНОМУ ДОСТУПІ</span>
+          <h3 data-i18n="site.feat.eksport_i_nadsylannia">Експорт і надсилання</h3>
+          <p data-i18n="site.feat.rozrakhunok_u_pdf_chy">Розрахунок у PDF чи Excel, пропозиція у Viber чи Telegram. Історію за період можна вивантажити в Excel або CSV.</p>
+          <span class="lp-paid" data-i18n="site.feat.u_povnomu_dostupi">У ПОВНОМУ ДОСТУПІ</span>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
           <div class="lp-seats">
-            <div class="lp-seat"><span class="lp-ava">В</span>Власник<span class="lp-r lp-on">керує командою</span></div>
-            <div class="lp-seat"><span class="lp-ava lp-l">Л</span>Логіст<span class="lp-r lp-on">активний</span></div>
-            <div class="lp-seat"><span class="lp-ava lp-l">Л</span>Логіст<span class="lp-r">запрошення на email</span></div>
-            <div class="lp-seat"><span class="lp-ava lp-e">+</span><span style="color:var(--muted)">Вільне місце</span><span class="lp-r">до 3 логістів</span></div>
+            <div class="lp-seat"><span class="lp-ava" data-i18n="site.feat.d">Д</span><span data-i18n="roles.owner">Директор</span><span class="lp-r lp-on" data-i18n="site.feat.keruie_komandoiu">керує командою</span></div>
+            <div class="lp-seat"><span class="lp-ava lp-l" data-i18n="site.feat.l">Л</span><span data-i18n="roles.logist">Логіст</span><span class="lp-r lp-on" data-i18n="site.feat.aktyvnyi">активний</span></div>
+            <div class="lp-seat"><span class="lp-ava lp-l" data-i18n="site.feat.l">Л</span><span data-i18n="roles.logist">Логіст</span><span class="lp-r" data-i18n="site.feat.zaproshennia_na_email">запрошення на email</span></div>
+            <div class="lp-seat"><span class="lp-ava lp-e">+</span><span style="color:var(--muted)" data-i18n="site.feat.vilne_mistse">Вільне місце</span><span class="lp-r" data-i18n="site.feat.do_3_lohistiv">до 3 логістів</span></div>
           </div>
         </div>
         <div class="lp-txt">
-          <h3>Команда</h3>
-          <p>Власник і до 3 логістів в одній компанії. Власник бачить усі рейси команди, логіст свої. Раз на тиждень звіт по рейсах приходить на пошту.</p>
+          <h3 data-i18n="site.feat.komanda">Команда</h3>
+          <p data-i18n="site.feat.dyrektor_i_do_3">Директор і до 3 логістів в одній компанії. Директор бачить усі рейси команди, логіст свої. Раз на тиждень звіт по рейсах приходить на пошту.</p>
         </div>
       </article>
 
       <article class="lp-card lp-feat">
         <div class="lp-ui">
-          <div style="font-size:12px;color:var(--muted)">Форма розрахунку</div>
-          <div class="lp-select"><span>Безготівковий (з ПДВ)</span><span class="lp-on">ФОП (3 група: 5% + ВЗ 1%)</span><span>Готівка</span></div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="site.ex.forma_rozrakhunku">Форма розрахунку</div>
+          <div class="lp-select"><span data-i18n="site.feat.bezhotivkovyi_z_pdv">Безготівковий (з ПДВ)</span><span class="lp-on" data-i18n="site.ex.fop_3_hrupa_5">ФОП (3 група: 5% + ВЗ 1%)</span><span data-i18n="site.feat.hotivka">Готівка</span></div>
         </div>
         <div class="lp-txt">
-          <h3>ФОП, ПДВ чи готівка</h3>
-          <p>Податки рахуються під твою форму: ФОП 3 групи, безготівковий з ПДВ (ставка без ПДВ показується окремо) або готівка.</p>
+          <h3 data-i18n="site.feat.fop_pdv_chy_hotivka">ФОП, ПДВ чи готівка</h3>
+          <p data-i18n="site.feat.podatky_rakhuiutsia_pid_tvoiu">Податки рахуються під твою форму: ФОП 3 групи, безготівковий з ПДВ (ставка без ПДВ показується окремо) або готівка.</p>
         </div>
       </article>
 
@@ -5133,38 +5164,38 @@
 <section id="who" style="padding-top:24px">
   <div class="lp-wrap">
     <div class="lp-sec-head">
-      <div class="lp-kicker">Для кого</div>
-      <h2>Для тих, хто рахує кожну гривню на тонні</h2>
+      <div class="lp-kicker" data-i18n="site.head.dlia_koho">Для кого</div>
+      <h2 data-i18n="site.who.dlia_tykh_khto_rakhuie">Для тих, хто рахує кожну гривню на тонні</h2>
     </div>
     <div class="lp-who-grid">
       <div class="lp-card lp-who">
         <div class="lp-ic">🚛</div>
-        <h3>ФОП з власним тягачем</h3>
-        <div class="lp-sub">Сам собі диспетчер і бухгалтер</div>
+        <h3 data-i18n="site.who.fop_z_vlasnym_tiahachem">ФОП з власним тягачем</h3>
+        <div class="lp-sub" data-i18n="site.who.sam_sobi_dyspetcher_i">Сам собі диспетчер і бухгалтер</div>
         <ul>
-          <li>Бачиш, скільки лишиться після пального, водія й податку 5% + 1%</li>
-          <li>Знаєш мінімальну ставку, нижче якої не варто брати рейс</li>
-          <li>Норми свого авто вводиш один раз</li>
+          <li data-i18n="site.who.bachysh_skilky_lyshytsia_pisli">Бачиш, скільки лишиться після пального, водія й податку 5% + 1%</li>
+          <li data-i18n="site.who.znaiesh_minimalnu_stavku_nyzhc">Знаєш мінімальну ставку, нижче якої не варто брати рейс</li>
+          <li data-i18n="site.who.normy_svoho_avto_vvodysh">Норми свого авто вводиш один раз</li>
         </ul>
       </div>
       <div class="lp-card lp-who">
         <div class="lp-ic">📋</div>
-        <h3>Диспетчер і логіст</h3>
-        <div class="lp-sub">Багато заявок, мало часу</div>
+        <h3 data-i18n="site.who.dyspetcher_i_lohist">Диспетчер і логіст</h3>
+        <div class="lp-sub" data-i18n="site.who.bahato_zaiavok_malo_chasu">Багато заявок, мало часу</div>
         <ul>
-          <li>Порівнюєш варіанти за хвилину, а не в Excel</li>
-          <li>Шаблони для типових напрямків</li>
-          <li>Ставки в EUR і USD за курсом НБУ</li>
+          <li data-i18n="site.who.porivniuiesh_varianty_za_khvyl">Порівнюєш варіанти за хвилину, а не в Excel</li>
+          <li data-i18n="site.who.shablony_dlia_typovykh_napriam">Шаблони для типових напрямків</li>
+          <li data-i18n="site.who.stavky_v_eur_i">Ставки в EUR і USD за курсом НБУ</li>
         </ul>
       </div>
       <div class="lp-card lp-who">
         <div class="lp-ic">🏢</div>
-        <h3>Транспортна компанія</h3>
-        <div class="lp-sub">Директор контролює, які рейси беруть</div>
+        <h3 data-i18n="site.who.transportna_kompaniia">Транспортна компанія</h3>
+        <div class="lp-sub" data-i18n="site.who.dyrektor_kontroliuie_iaki_reis">Директор контролює, які рейси беруть</div>
         <ul>
-          <li>Власник і до 3 логістів під одним тарифом</li>
-          <li>Усі рейси команди зі статусами й автором</li>
-          <li>План/факт і звіт по рейсах щотижня на пошту</li>
+          <li data-i18n="site.who.dyrektor_i_do_3">Директор і до 3 логістів під одним тарифом</li>
+          <li data-i18n="site.who.usi_reisy_komandy_zi">Усі рейси команди зі статусами й автором</li>
+          <li data-i18n="site.who.plan_fakt_i_zvit">План/факт і звіт по рейсах щотижня на пошту</li>
         </ul>
       </div>
     </div>
@@ -5175,44 +5206,44 @@
 <section id="pricing">
   <div class="lp-wrap">
     <div class="lp-sec-head" style="text-align:center">
-      <div class="lp-kicker">Тарифи</div>
-      <h2>Почни безкоштовно. Плати, коли знадобиться більше</h2>
-      <p class="lp-lead" style="margin:0 auto">Після реєстрації компанія отримує 14 днів повного доступу, далі можна обрати місяць або рік. Ціна за компанію, а не за людину. Без ПДВ і без автосписань.</p>
+      <div class="lp-kicker" data-i18n="site.head.taryfy">Тарифи</div>
+      <h2 data-i18n="site.price.pochny_bezkoshtovno_platy_koly">Почни безкоштовно. Плати, коли знадобиться більше</h2>
+      <p class="lp-lead" style="margin:0 auto" data-i18n="site.price.pislia_reiestratsii_kompaniia_">Після реєстрації компанія отримує 14 днів повного доступу, далі можна обрати місяць або рік. Ціна за компанію, а не за людину. Без ПДВ і без автосписань.</p>
     </div>
-    <div class="lp-bill-toggle" role="tablist" aria-label="Період оплати">
-      <button type="button" role="tab" aria-selected="true" data-period="month" class="lp-on">Місяць</button>
-      <button type="button" role="tab" aria-selected="false" data-period="year">Рік <span class="lp-gift">2 місяці в подарунок</span></button>
+    <div class="lp-bill-toggle" role="tablist" aria-label="Період оплати" data-i18n-attr="aria-label:site.price.period_oplaty">
+      <button type="button" role="tab" aria-selected="true" data-period="month" class="lp-on" data-i18n="site.price.misiats">Місяць</button>
+      <button type="button" role="tab" aria-selected="false" data-period="year"><span data-i18n="site.price.rik">Рік</span> <span class="lp-gift" data-i18n="site.price.2_misiatsi_v_podarunok">2 місяці в подарунок</span></button>
     </div>
     <div class="lp-price-grid lp-two">
       <div class="lp-card lp-price">
-        <h3>Тріал 14 днів</h3>
-        <div class="lp-for">Щоб спробувати на своїх рейсах</div>
-        <div class="lp-amt">0 <small>грн</small></div>
+        <h3 data-i18n="site.price.trial_14_dniv">Тріал 14 днів</h3>
+        <div class="lp-for" data-i18n="site.price.shchob_sprobuvaty_na_svoikh">Щоб спробувати на своїх рейсах</div>
+        <div class="lp-amt">0 <small data-i18n="units.uah">грн</small></div>
         <div class="lp-save"></div>
         <ul>
-          <li>14 днів повного доступу після підтвердження email</li>
-          <li>Розрахунки без денного ліміту, збереження заявок і шаблонів</li>
-          <li>Експорт, Viber і Telegram, команда</li>
-          <li>Підказки адрес: OpenStreetMap</li>
-          <li>Карта Google і маршрут: до 20 на добу на компанію</li>
+          <li data-i18n="site.price.14_dniv_povnoho_dostupu">14 днів повного доступу після підтвердження email</li>
+          <li data-i18n="site.price.rozrakhunky_bez_dennoho_limitu">Розрахунки без денного ліміту, збереження заявок і шаблонів</li>
+          <li data-i18n="site.price.eksport_viber_i_telegram">Експорт, Viber і Telegram, команда</li>
+          <li data-i18n="site.price.pidkazky_adres_openstreetmap">Підказки адрес: OpenStreetMap</li>
+          <li data-i18n="site.price.karta_google_i_marshrut">Карта Google і маршрут: до 20 на добу на компанію</li>
         </ul>
-        <a class="lp-btn lp-btn-ghost" href="#signup" data-auth="signup">Спробувати безкоштовно</a>
+        <a class="lp-btn lp-btn-ghost" href="#signup" data-auth="signup" data-i18n="site.price.sprobuvaty_bezkoshtovno">Спробувати безкоштовно</a>
       </div>
       <div class="lp-card lp-price lp-hl">
-        <span class="lp-badge">Повний доступ</span>
+        <span class="lp-badge" data-i18n="site.price.povnyi_dostup">Повний доступ</span>
         <h3 id="lp-plan-name">Місяць</h3>
-        <div class="lp-for">Власник і до 3 логістів, ціна за компанію</div>
+        <div class="lp-for" data-i18n="site.price.dyrektor_i_do_3">Директор і до 3 логістів, ціна за компанію</div>
         <div class="lp-amt"><span id="lp-plan-amt">250</span> <small id="lp-plan-unit">грн / міс</small></div>
         <div class="lp-save" id="lp-plan-save"></div>
         <ul>
-          <li>Розрахунки без денного ліміту</li>
-          <li>Маршрут за картами Google без ліміту, проміжні зупинки, АЗС, TIR, кафе й СТО по дорозі</li>
-          <li>Експорт у PDF, Excel, CSV</li>
-          <li>Надсилання у Viber і Telegram</li>
-          <li>Команда і звіт по рейсах щотижня</li>
-          <li>Рахунок і акт для ФОП і компаній на запит</li>
+          <li data-i18n="site.price.rozrakhunky_bez_dennoho_limitu_2">Розрахунки без денного ліміту</li>
+          <li data-i18n="site.price.marshrut_za_kartamy_google">Маршрут за картами Google без ліміту, проміжні зупинки, АЗС, TIR, кафе й СТО по дорозі</li>
+          <li data-i18n="site.price.eksport_u_pdf_excel">Експорт у PDF, Excel, CSV</li>
+          <li data-i18n="site.price.nadsylannia_u_viber_i">Надсилання у Viber і Telegram</li>
+          <li data-i18n="site.price.komanda_i_zvit_po">Команда і звіт по рейсах щотижня</li>
+          <li data-i18n="site.price.rakhunok_i_akt_dlia">Рахунок і акт для ФОП і компаній на запит</li>
         </ul>
-        <a class="lp-btn lp-btn-primary" href="#signup" data-auth="signup">Зареєструватися</a>
+        <a class="lp-btn lp-btn-primary" href="#signup" data-auth="signup" data-i18n="site.ex.zareiestruvatysia">Зареєструватися</a>
       </div>
     </div>
     <div class="lp-pay-note">
@@ -5221,7 +5252,7 @@
       <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
       <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
       <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
-      <span>Картка, Apple Pay або Google Pay через plata by mono чи WayForPay · Оплачений період продовжується з дати «оплачено до»</span>
+      <span data-i18n="site.price.kartka_apple_pay_abo">Картка, Apple Pay або Google Pay через plata by mono чи WayForPay · Оплачений період продовжується з дати «оплачено до»</span>
     </div>
   </div>
 </section>
@@ -5230,37 +5261,37 @@
 <section id="faq" style="padding-top:24px">
   <div class="lp-wrap">
     <div class="lp-sec-head">
-      <div class="lp-kicker">Питання</div>
-      <h2>Часті питання</h2>
+      <div class="lp-kicker" data-i18n="site.head.pytannia">Питання</div>
+      <h2 data-i18n="site.faq.chasti_pytannia">Часті питання</h2>
     </div>
     <div class="lp-faq">
       <details open>
-        <summary>Що я отримую безкоштовно після реєстрації?</summary>
-        <p>Після підтвердження email компанія отримує 14 днів повного доступу: розрахунки без денного ліміту, збереження заявок і шаблонів, експорт, Viber і Telegram, команда. Підказки адрес на тріалі беремо з OpenStreetMap. Карта Google і побудова маршруту доступні до 20 на добу на компанію, далі відстань рахується через OpenStreetMap, і число можна виправити. Після оплати ліміту Google немає.</p>
+        <summary data-i18n="site.faq.shcho_ia_otrymuiu_bezkoshtovno">Що я отримую безкоштовно після реєстрації?</summary>
+        <p data-i18n="site.faq.pislia_pidtverdzhennia_email_k">Після підтвердження email компанія отримує 14 днів повного доступу: розрахунки без денного ліміту, збереження заявок і шаблонів, експорт, Viber і Telegram, команда. Підказки адрес на тріалі беремо з OpenStreetMap. Карта Google і побудова маршруту доступні до 20 на добу на компанію, далі відстань рахується через OpenStreetMap, і число можна виправити. Після оплати ліміту Google немає.</p>
       </details>
       <details>
-        <summary>Що буде, коли закінчаться 14 днів?</summary>
-        <p>Якщо не оплатити, компанія переходить у режим лише для читання: дані лишаються, а нові розрахунки й документи не створюються. Після оплати повний доступ повертається.</p>
+        <summary data-i18n="site.faq.shcho_bude_koly_zakinchatsia">Що буде, коли закінчаться 14 днів?</summary>
+        <p data-i18n="site.faq.iakshcho_ne_oplatyty_kompaniia">Якщо не оплатити, компанія переходить у режим лише для читання: дані лишаються, а нові розрахунки й документи не створюються. Після оплати повний доступ повертається.</p>
       </details>
       <details>
-        <summary>Наскільки точні розрахунки?</summary>
-        <p>Розрахунок орієнтовний і залежить від даних, які ти вводиш: витрати авто, ціна пального, ставки водію, ТО й шини. Це інструмент для рішення, а не бухгалтерська чи податкова консультація.</p>
+        <summary data-i18n="site.faq.naskilky_tochni_rozrakhunky">Наскільки точні розрахунки?</summary>
+        <p data-i18n="site.faq.rozrakhunok_oriientovnyi_i_zal">Розрахунок орієнтовний і залежить від даних, які ти вводиш: витрати авто, ціна пального, ставки водію, ТО й шини. Це інструмент для рішення, а не бухгалтерська чи податкова консультація.</p>
       </details>
       <details>
-        <summary>Скільки людей може працювати в одній компанії?</summary>
-        <p>Один власник і до 3 логістів. Власник запрошує логістів на email, посилання діє 7 днів. Тариф оплачується один раз на всю компанію.</p>
+        <summary data-i18n="site.faq.skilky_liudei_mozhe_pratsiuvat">Скільки людей може працювати в одній компанії?</summary>
+        <p data-i18n="site.faq.odyn_dyrektor_i_do">Один директор і до 3 логістів. Директор запрошує логістів на email, посилання діє 7 днів. Тариф оплачується один раз на всю компанію.</p>
       </details>
       <details>
-        <summary>Гроші списуватимуться автоматично?</summary>
-        <p>Ні. Автосписань немає, кожен період оплачуєш сам. Якщо продовжити заздалегідь, новий період додається до чинної дати «оплачено до». За 3 дні до кінця нагадаємо на email.</p>
+        <summary data-i18n="site.faq.hroshi_spysuvatymutsia_avtomat">Гроші списуватимуться автоматично?</summary>
+        <p data-i18n="site.faq.ni_avtospysan_nemaie_kozhen">Ні. Автосписань немає, кожен період оплачуєш сам. Якщо продовжити заздалегідь, новий період додається до чинної дати «оплачено до». За 3 дні до кінця нагадаємо на email.</p>
       </details>
       <details>
-        <summary>Що буде з даними, коли оплата закінчиться?</summary>
-        <p>Компанія переходить у режим лише для читання, так само як після тріалу. Заявки, автопарк і команда зберігаються, дані не видаляються, повний доступ повертається після оплати.</p>
+        <summary data-i18n="site.faq.shcho_bude_z_danymy">Що буде з даними, коли оплата закінчиться?</summary>
+        <p data-i18n="site.faq.kompaniia_perekhodyt_u_rezhym">Компанія переходить у режим лише для читання, так само як після тріалу. Заявки, автопарк і команда зберігаються, дані не видаляються, повний доступ повертається після оплати.</p>
       </details>
       <details>
-        <summary>Чи можна повернути гроші?</summary>
-        <p>Так. Повне повернення, якщо звернувся протягом 14 днів з дати оплати і не користувався платними функціями. Для річного тарифу в ці 14 днів повертаємо 2 500 грн мінус 250 грн за кожен розпочатий місяць. Кошти повертаються на ту саму картку. Деталі на сторінці «Оплата та повернення».</p>
+        <summary data-i18n="site.faq.chy_mozhna_povernuty_hroshi">Чи можна повернути гроші?</summary>
+        <p data-i18n="site.faq.tak_povne_povernennia_iakshcho">Так. Повне повернення, якщо звернувся протягом 14 днів з дати оплати і не користувався платними функціями. Для річного тарифу в ці 14 днів повертаємо 2 500 грн мінус 250 грн за кожен розпочатий місяць. Кошти повертаються на ту саму картку. Деталі на сторінці «Оплата та повернення».</p>
       </details>
     </div>
   </div>
@@ -5270,12 +5301,12 @@
   <div class="lp-wrap">
     <div class="lp-card lp-cta-box">
       <div>
-        <h2>Наступний рейс порахуй до дзвінка замовнику</h2>
-        <p>Реєстрація займає хвилину. Після підтвердження email — 14 днів повного доступу безкоштовно.</p>
+        <h2 data-i18n="site.cta.nastupnyi_reis_porakhui_do">Наступний рейс порахуй до дзвінка замовнику</h2>
+        <p data-i18n="site.cta.reiestratsiia_zaimaie_khvylynu">Реєстрація займає хвилину. Після підтвердження email — 14 днів повного доступу безкоштовно.</p>
       </div>
       <div class="lp-hero-ctas" style="margin:0">
-        <a class="lp-btn lp-btn-primary lp-btn-lg" href="#signup" data-auth="signup">Спробувати безкоштовно</a>
-        <a class="lp-btn lp-btn-ghost lp-btn-lg" href="#login" data-auth="login">Увійти</a>
+        <a class="lp-btn lp-btn-primary lp-btn-lg" href="#signup" data-auth="signup" data-i18n="site.price.sprobuvaty_bezkoshtovno">Спробувати безкоштовно</a>
+        <a class="lp-btn lp-btn-ghost lp-btn-lg" href="#login" data-auth="login" data-i18n="site.head.uviity">Увійти</a>
       </div>
     </div>
   </div>
@@ -5297,11 +5328,11 @@
       </svg>
     </div>
     <footer class="tc-legal-footer">
-      <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
-        <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
-        <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
-        <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
-        <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
+      <nav class="tc-legal-footer__links" aria-label="Юридична інформація" data-i18n-attr="aria-label:site.foot.iurydychna_informatsiia">
+        <a href="/offer" target="_blank" rel="noopener" data-i18n="site.foot.publichna_oferta">Публічна оферта</a>
+        <a href="/privacy" target="_blank" rel="noopener" data-i18n="site.foot.polityka_konfidentsiinosti">Політика конфіденційності</a>
+        <a href="/account-deletion" target="_blank" rel="noopener" data-i18n="site.foot.vydalyty_akaunt">Видалити акаунт</a>
+        <a href="/payment-refund" target="_blank" rel="noopener" data-i18n="site.foot.oplata_ta_povernennia">Оплата та повернення</a>
       </nav>
       <div class="tc-legal-footer__pay">
         <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
@@ -5309,9 +5340,9 @@
         <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
         <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
         <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
-        <span class="tc-legal-footer__paytext">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
+        <span class="tc-legal-footer__paytext" data-i18n="site.foot.oplata_kartkoiu_cherez_plata">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
       </div>
-      <p class="tc-legal-footer__seller">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
+      <p class="tc-legal-footer__seller" data-i18n-html="site.foot.fop_kharchenko_s_v">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
     </footer>
   </div>
 </div>
@@ -5322,49 +5353,49 @@
   <div class="lp-try-shell">
     <header class="lp-try-head">
       <div>
-        <div class="lp-kicker" style="margin:0">Спробувати розрахунок</div>
-        <h2 id="try-title">Твій рейс</h2>
+        <div class="lp-kicker" style="margin:0" data-i18n="site.head.sprobuvaty_rozrakhunok">Спробувати розрахунок</div>
+        <h2 id="try-title" data-i18n="site.try.tvii_reis">Твій рейс</h2>
       </div>
-      <button type="button" class="lp-try-x" data-try-close aria-label="Закрити">×</button>
+      <button type="button" class="lp-try-x" data-try-close aria-label="Закрити" data-i18n-attr="aria-label:site.upd.zakryty">×</button>
     </header>
-    <div class="lp-t-tabs" role="tablist" aria-label="Кроки розрахунку"><button type="button" class="lp-t-tab" role="tab" id="t-tab-1" aria-controls="t-panel-1" data-step="1" aria-selected="true"><i>1</i><b>Маршрут</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-2" aria-controls="t-panel-2" data-step="2" aria-selected="false" tabindex="-1"><i>2</i><b>Вантаж і тариф</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-3" aria-controls="t-panel-3" data-step="3" aria-selected="false" tabindex="-1"><i>3</i><b>Пальне</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-4" aria-controls="t-panel-4" data-step="4" aria-selected="false" tabindex="-1"><i>4</i><b>Додатково</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-5" aria-controls="t-panel-5" data-step="5" aria-selected="false" tabindex="-1"><i>5</i><b>Норми авто</b></button></div>
+    <div class="lp-t-tabs" role="tablist" aria-label="Кроки розрахунку" data-i18n-attr="aria-label:site.try.kroky_rozrakhunku"><button type="button" class="lp-t-tab" role="tab" id="t-tab-1" aria-controls="t-panel-1" data-step="1" aria-selected="true"><i>1</i><b data-i18n="site.try.marshrut">Маршрут</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-2" aria-controls="t-panel-2" data-step="2" aria-selected="false" tabindex="-1"><i>2</i><b data-i18n="site.ex.vantazh_i_taryf">Вантаж і тариф</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-3" aria-controls="t-panel-3" data-step="3" aria-selected="false" tabindex="-1"><i>3</i><b data-i18n="site.try.palne">Пальне</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-4" aria-controls="t-panel-4" data-step="4" aria-selected="false" tabindex="-1"><i>4</i><b data-i18n="site.try.dodatkovo">Додатково</b></button><button type="button" class="lp-t-tab" role="tab" id="t-tab-5" aria-controls="t-panel-5" data-step="5" aria-selected="false" tabindex="-1"><i>5</i><b data-i18n="site.try.normy_avto">Норми авто</b></button></div>
     <div class="lp-try-body">
       <form class="lp-try-form lp-card" id="try-form" novalidate autocomplete="off">
         <div class="lp-t-step-head"><b id="t-step-title">Маршрут</b><span id="t-step-kicker">Крок 1 з 5</span></div>
         <div class="lp-t-hint" id="t-hint" role="alert" hidden></div>
-        <div class="lp-t-panel" id="t-panel-1" role="tabpanel" aria-labelledby="t-tab-1"><div class="lp-form-row"><label for="t-route-name">Назва / Маршрут заявки</label><div class="lp-in-wrap"><input type="text" id="t-route-name" name="route-name" placeholder="напр. Житомир → Одеса" maxlength="120" autocomplete="off"></div></div><div class="lp-form-row lp-t-addr-row"><label for="t-osm-base">Подача (стоянка, за бажанням)</label><div class="lp-in-wrap lp-t-ac"><input type="text" id="t-osm-base" name="osm-base" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-osm-base-list" placeholder="Почни вводити місто або адресу" maxlength="160" autocomplete="off" spellcheck="false"><input type="hidden" id="t-osm-base-coords" name="osm-base-coords"><ul class="tc-ac-list" id="t-osm-base-list" role="listbox" aria-label="Підказки адрес" hidden></ul></div></div><div class="lp-form-row lp-t-addr-row"><label for="t-osm-from">Пункт A (Завантаження)</label><div class="lp-in-wrap lp-t-ac"><input type="text" id="t-osm-from" name="osm-from" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-osm-from-list" placeholder="Почни вводити місто або адресу" maxlength="160" autocomplete="off" spellcheck="false"><input type="hidden" id="t-osm-from-coords" name="osm-from-coords"><ul class="tc-ac-list" id="t-osm-from-list" role="listbox" aria-label="Підказки адрес" hidden></ul></div></div><div class="lp-form-row lp-t-addr-row"><label for="t-osm-to">Пункт B (Розвантаження)</label><div class="lp-in-wrap lp-t-ac"><input type="text" id="t-osm-to" name="osm-to" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-osm-to-list" placeholder="Почни вводити місто або адресу" maxlength="160" autocomplete="off" spellcheck="false"><input type="hidden" id="t-osm-to-coords" name="osm-to-coords"><ul class="tc-ac-list" id="t-osm-to-list" role="listbox" aria-label="Підказки адрес" hidden></ul></div></div><div class="lp-t-route-tools"><button type="button" class="lp-btn lp-btn-ghost lp-btn-sm" id="t-swap" aria-label="Поміняти пункти A і B місцями">A ↔ B</button><span class="lp-t-route-status" id="t-route-status" role="status" aria-live="polite"></span></div><p class="lp-t-note lp-osm-only">Обери адресу з підказок: відстань і подачу за дорогами підставимо самі. <small class="lp-osm-attr">© OpenStreetMap contributors</small></p><div class="lp-form-row"><label for="t-podacha-dist">Подача авто (км)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-podacha-dist" name="podacha-dist" placeholder="напр. 40" autocomplete="off"><span class="lp-unit">км</span></div></div><div class="lp-form-row"><label for="t-dist">Відстань перевезення (км)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-dist" name="dist" placeholder="напр. 542" autocomplete="off"><span class="lp-unit">км</span></div></div><p class="lp-t-note lp-osm-only" id="t-dist-hint">Відстань за OpenStreetMap, можна виправити</p></div><div class="lp-t-panel" id="t-panel-2" role="tabpanel" aria-labelledby="t-tab-2" hidden><div class="lp-form-row"><label for="t-trailer-type">Тип причепа</label><div class="lp-in-wrap"><select id="t-trailer-type" name="trailer-type"><option value="зерновоз" selected>Зерновоз</option><option value="рефрижератор">Рефрижератор</option><option value="тент">Тент</option><option value="цистерна">Цистерна</option></select></div></div><div class="lp-form-row"><label for="t-return-mode">Логістика повернення</label><div class="lp-in-wrap"><select id="t-return-mode" name="return-mode"><option value="циклічний">🟢 Циклічний вивіз (весь об'єм, з поверненням)</option><option value="разовий" selected>⚪ Разовий рейс (1 виїзд автопарку, без повернення)</option></select></div></div><div class="lp-form-row"><label for="t-volume">Загальний об'єм контракту</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-volume" name="volume" placeholder="напр. 60" autocomplete="off"><span class="lp-unit">т</span></div></div><div class="lp-form-row"><label for="t-norm-weight">Нормативна вага на авто</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-norm-weight" name="norm-weight" placeholder="напр. 20" autocomplete="off"><span class="lp-unit">т/авто</span></div></div><div class="lp-form-row"><label for="t-cars-count">Кількість залучених авто</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-cars-count" name="cars-count" placeholder="напр. 1" autocomplete="off"><span class="lp-unit">шт</span></div></div><div class="lp-form-row"><label for="t-days-per-trip">Кількість діб на ходку</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-days-per-trip" name="days-per-trip" placeholder="напр. 2" autocomplete="off"><span class="lp-unit">діб</span></div></div><div class="lp-form-row"><label for="t-contract-currency">Валюта контракту</label><div class="lp-in-wrap"><select id="t-contract-currency" name="contract-currency"><option value="UAH" selected>Гривня (UAH)</option><option value="USD">Долар (USD)</option><option value="EUR">Євро (EUR)</option></select></div></div><p class="lp-t-note" id="t-fx-note">Розцінка, простій, зворотний вантаж і супутні витрати. Решта витрат компанії лишається в гривні.</p><div class="lp-form-row"><label for="t-rate">Розцінка (з ПДВ / ФОП)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rate" name="rate" placeholder="напр. 1500" autocomplete="off"><span class="lp-unit" id="t-rate-unit">грн/т</span></div></div></div><div class="lp-t-panel" id="t-panel-3" role="tabpanel" aria-labelledby="t-tab-3" hidden><div class="lp-form-row"><label for="t-season-type">Сезон</label><div class="lp-in-wrap"><select id="t-season-type" name="season-type"><option value="літо">Літо (+5% Кондиціонер)</option><option value="стандарт" selected>Норма (0%)</option><option value="зима">Зима (+10% Прогрів/Зима)</option></select></div></div><div class="lp-form-row"><label for="t-fuel-price">Вартість ДП</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-fuel-price" name="fuel-price" placeholder="напр. 95" autocomplete="off"><span class="lp-unit">грн/л</span></div></div><div class="lp-form-row"><label for="t-adblue-enable">Використання AdBlue</label><div class="lp-in-wrap"><select id="t-adblue-enable" name="adblue-enable"><option value="on" selected>Увімкнено</option><option value="off">Вимкнено</option></select></div></div></div><div class="lp-t-panel" id="t-panel-4" role="tabpanel" aria-labelledby="t-tab-4" hidden><div class="lp-form-row"><label for="t-calc-type">Форма розрахунку</label><div class="lp-in-wrap"><select id="t-calc-type" name="calc-type"><option value="безготівковий">Безготівковий (з ПДВ)</option><option value="фоп" selected>ФОП (3 група: 5% + ВЗ 1%)</option><option value="готівка">Готівка</option></select></div></div><div class="lp-form-row"><label for="t-road-quality">Якість дорожнього покриття</label><div class="lp-in-wrap"><select id="t-road-quality" name="road-quality"><option value="1.0" selected>🟢 Чудова дорога / Траса (1.0)</option><option value="1.06">🟡 Середня дорога / Вторинна (1.06)</option><option value="1.18">🔴 Погана дорога / Бруківка / Ями (1.18)</option></select></div></div><div class="lp-form-row" data-show="ref"><label for="t-ref-fuel-rate">Витрата рефа (л/год)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-ref-fuel-rate" name="ref-fuel-rate" placeholder="напр. 2" autocomplete="off"><span class="lp-unit">л/год</span></div></div><div class="lp-form-row" data-show="ref"><label for="t-ref-hours">Час роботи рефрижератора</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-ref-hours" name="ref-hours" placeholder="напр. 10" autocomplete="off"><span class="lp-unit">годин/рейс</span></div></div><div class="lp-form-row" data-show="wash"><label for="t-wash-cost">Вартість промивки цистерни</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-wash-cost" name="wash-cost" placeholder="напр. 3000" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row" data-show="wash"><label for="t-wash-freq">Промивок на рік</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-wash-freq" name="wash-freq" placeholder="напр. 12" autocomplete="off"><span class="lp-unit">раз/рік</span></div></div><div class="lp-form-row"><label for="t-idle-days">Можливий простій понад норму</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-idle-days" name="idle-days" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">діб/рейс</span></div></div><div class="lp-form-row"><label for="t-idle-rate">Компенсація за простій від замовника</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-idle-rate" name="idle-rate" placeholder="напр. 2000" autocomplete="off"><span class="lp-unit" id="t-idle-unit">грн/доба</span></div></div><div class="lp-form-row lp-is-green"><label for="t-round-trip-enable">🔄 Режим кругорейсу (зворотний вантаж)</label><div class="lp-in-wrap"><select id="t-round-trip-enable" name="round-trip-enable"><option value="off" selected>Вимкнено (без зворотного вантажу)</option><option value="on">Увімкнено (вантаж назад)</option></select></div></div><div class="lp-t-box" id="t-round-box" hidden><p class="lp-t-note">Модель: після розвантаження в пункті B авто їде <b>порожнім</b> до точки довантаження C, звідти <b>вантаженим</b> зворотним вантажем до точки D, і <b>порожнім</b> повертається у пункт A під нове завантаження.</p><div class="lp-form-row"><label for="t-rt-transfer-dist">Плече B→C (порожнім)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-transfer-dist" name="rt-transfer-dist" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">км</span></div></div><div class="lp-form-row"><label for="t-rt-backhaul-dist">Плече C→D (вантаженим)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-backhaul-dist" name="rt-backhaul-dist" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">км</span></div></div><div class="lp-form-row"><label for="t-rt-return-dist">Плече D→A (порожнім)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-return-dist" name="rt-return-dist" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">км</span></div></div><div class="lp-form-row"><label for="t-rt-total-volume">Загальний обсяг зворотного вантажу</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-total-volume" name="rt-total-volume" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">т</span></div></div><div class="lp-form-row"><label for="t-rt-rate">Розцінка зворотного вантажу</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-rate" name="rt-rate" placeholder="напр. 1200" autocomplete="off"><span class="lp-unit" id="t-rt-unit">грн/т</span></div></div></div><div class="lp-form-row lp-is-gold"><label for="t-extras-enable">🌍 Супутні витрати (дороги, кордон, брокер тощо)</label><div class="lp-in-wrap"><select id="t-extras-enable" name="extras-enable"><option value="off" selected>Вимкнено</option><option value="on">Увімкнено</option></select></div></div><div class="lp-t-box" id="t-extras-box" hidden><div class="lp-form-row"><label for="t-toll-cost">Платні дороги (за рейс)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-toll-cost" name="toll-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-toll">грн</span></div></div><div class="lp-form-row"><label for="t-border-cost">Проходження кордону</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-border-cost" name="border-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-border">грн</span></div></div><div class="lp-form-row"><label for="t-broker-cost">Послуги брокера</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-broker-cost" name="broker-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-broker">грн</span></div></div><div class="lp-form-row"><label for="t-green-card-cost">Зелена карта</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-green-card-cost" name="green-card-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-green">грн</span></div></div><div class="lp-form-row"><label for="t-ferry-cost">Паром</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-ferry-cost" name="ferry-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-ferry">грн</span></div></div><p class="lp-t-note">Сума за один рейс/ходку: множиться на кількість ходок автоматично.</p></div></div><div class="lp-t-panel" id="t-panel-5" role="tabpanel" aria-labelledby="t-tab-5" hidden><p class="lp-t-note lp-is-info">У застосунку ці норми живуть у кабінеті (вкладки Парк, Пальне, Водій, ТО): вводите один раз, і вони підставляються в кожен розрахунок. Значення — приклад; у кабінеті вони вже заповнені стартовими нормами.</p><div class="lp-t-group">🚛 Парк і накладні</div><div class="lp-form-row"><label for="t-total-fleet">Всього авто в парку</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-total-fleet" name="total-fleet" placeholder="напр. 1" autocomplete="off"><span class="lp-unit">шт</span></div></div><div class="lp-form-row"><label for="t-overhead-amort">Амортизація (річна)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-amort" name="overhead-amort" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-admin">Адміністративні витрати (річні)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-admin" name="overhead-admin" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-other-op">Інші операційні витрати</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-other-op" name="overhead-other-op" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-other">Інші витрати</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-other" name="overhead-other" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-repair">Ремонти та інші оп. витрати</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-repair" name="overhead-repair" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-fin">Фінансові витрати (кредити)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-fin" name="overhead-fin" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-t-group">⛽ Пальне та AdBlue</div><div class="lp-form-row"><label for="t-fuel-load">Витрата з вантажем</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-fuel-load" name="fuel-load" placeholder="напр. 38" autocomplete="off"><span class="lp-unit">л/100км</span></div></div><div class="lp-form-row"><label for="t-fuel-empty">Витрата порожнім</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-fuel-empty" name="fuel-empty" placeholder="напр. 32" autocomplete="off"><span class="lp-unit">л/100км</span></div></div><div class="lp-form-row" data-show="adblue"><label for="t-adblue-consumption">Витрата AdBlue</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-adblue-consumption" name="adblue-consumption" placeholder="напр. 2.85" autocomplete="off"><span class="lp-unit">л/100км</span></div></div><div class="lp-form-row" data-show="adblue"><label for="t-adblue-price">Ціна AdBlue</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-adblue-price" name="adblue-price" placeholder="напр. 18" autocomplete="off"><span class="lp-unit">грн/л</span></div></div><div class="lp-t-group">👤 Водій</div><div class="lp-form-row"><label for="t-driver-pay-mode">Модель оплати</label><div class="lp-in-wrap"><select id="t-driver-pay-mode" name="driver-pay-mode"><option value="km" selected>За км (грн/км)</option><option value="pct">Відсоток від фрахту</option></select></div></div><div class="lp-form-row" data-show="km"><label for="t-driver-rate-load">Ставка з вантажем</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-driver-rate-load" name="driver-rate-load" placeholder="напр. 4.03" autocomplete="off"><span class="lp-unit">грн/км</span></div></div><div class="lp-form-row" data-show="km"><label for="t-driver-rate-empty">Ставка порожнім</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-driver-rate-empty" name="driver-rate-empty" placeholder="напр. 2.3" autocomplete="off"><span class="lp-unit">грн/км</span></div></div><div class="lp-form-row" data-show="pct"><label for="t-driver-pct-val">Відсоток від фрахту</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-driver-pct-val" name="driver-pct-val" placeholder="напр. 12" autocomplete="off"><span class="lp-unit">%</span></div></div><div class="lp-form-row"><label for="t-per-diem">Добові</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-per-diem" name="per-diem" placeholder="напр. 500" autocomplete="off"><span class="lp-unit">грн/день</span></div></div><div class="lp-t-group">🔧 ТО та шини</div><div class="lp-form-row"><label for="t-to-cost">Вартість ТО</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-to-cost" name="to-cost" value="15000" placeholder="напр. 15000" data-default="15000" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-to-period">Пробіг між ТО</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-to-period" name="to-period" value="50000" placeholder="напр. 50000" data-default="50000" autocomplete="off"><span class="lp-unit">км</span></div></div><div class="lp-form-row"><label for="t-tire-cost">Ціна однієї шини</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-tire-cost" name="tire-cost" value="16500" placeholder="напр. 16500" data-default="16500" autocomplete="off"><span class="lp-unit">грн</span></div></div><div class="lp-form-row"><label for="t-tire-count">Кількість шин на авто</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-tire-count" name="tire-count" value="14" placeholder="напр. 14" data-default="14" autocomplete="off"><span class="lp-unit">шт</span></div></div><div class="lp-form-row"><label for="t-tire-mileage">Ресурс шини</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-tire-mileage" name="tire-mileage" value="100000" placeholder="напр. 100000" data-default="100000" autocomplete="off"><span class="lp-unit">км</span></div></div></div>
+        <div class="lp-t-panel" id="t-panel-1" role="tabpanel" aria-labelledby="t-tab-1"><div class="lp-form-row"><label for="t-route-name" data-i18n="site.try.nazva_marshrut_zaiavky">Назва / Маршрут заявки</label><div class="lp-in-wrap"><input type="text" id="t-route-name" name="route-name" placeholder="напр. Житомир → Одеса" maxlength="120" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_zhytomyr_odesa"></div></div><div class="lp-form-row lp-t-addr-row"><label for="t-osm-base" data-i18n="site.try.podacha_stoianka_za_bazhanniam">Подача (стоянка, за бажанням)</label><div class="lp-in-wrap lp-t-ac"><input type="text" id="t-osm-base" name="osm-base" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-osm-base-list" placeholder="Почни вводити місто або адресу" maxlength="160" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:site.try.pochny_vvodyty_misto_abo"><input type="hidden" id="t-osm-base-coords" name="osm-base-coords"><ul class="tc-ac-list" id="t-osm-base-list" role="listbox" aria-label="Підказки адрес" hidden data-i18n-attr="aria-label:site.try.pidkazky_adres"></ul></div></div><div class="lp-form-row lp-t-addr-row"><label for="t-osm-from" data-i18n="site.try.punkt_a_zavantazhennia">Пункт A (Завантаження)</label><div class="lp-in-wrap lp-t-ac"><input type="text" id="t-osm-from" name="osm-from" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-osm-from-list" placeholder="Почни вводити місто або адресу" maxlength="160" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:site.try.pochny_vvodyty_misto_abo"><input type="hidden" id="t-osm-from-coords" name="osm-from-coords"><ul class="tc-ac-list" id="t-osm-from-list" role="listbox" aria-label="Підказки адрес" hidden data-i18n-attr="aria-label:site.try.pidkazky_adres"></ul></div></div><div class="lp-form-row lp-t-addr-row"><label for="t-osm-to" data-i18n="site.try.punkt_b_rozvantazhennia">Пункт B (Розвантаження)</label><div class="lp-in-wrap lp-t-ac"><input type="text" id="t-osm-to" name="osm-to" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-osm-to-list" placeholder="Почни вводити місто або адресу" maxlength="160" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:site.try.pochny_vvodyty_misto_abo"><input type="hidden" id="t-osm-to-coords" name="osm-to-coords"><ul class="tc-ac-list" id="t-osm-to-list" role="listbox" aria-label="Підказки адрес" hidden data-i18n-attr="aria-label:site.try.pidkazky_adres"></ul></div></div><div class="lp-t-route-tools"><button type="button" class="lp-btn lp-btn-ghost lp-btn-sm" id="t-swap" aria-label="Поміняти пункти A і B місцями" data-i18n-attr="aria-label:site.try.pominiaty_punkty_a_i">A ↔ B</button><span class="lp-t-route-status" id="t-route-status" role="status" aria-live="polite"></span></div><p class="lp-t-note lp-osm-only"><span data-i18n="site.try.obery_adresu_z_pidkazok">Обери адресу з підказок: відстань і подачу за дорогами підставимо самі.</span> <small class="lp-osm-attr">© OpenStreetMap contributors</small></p><div class="lp-form-row"><label for="t-podacha-dist" data-i18n="site.try.podacha_avto_km">Подача авто (км)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-podacha-dist" name="podacha-dist" placeholder="напр. 40" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_40"><span class="lp-unit" data-i18n="units.km">км</span></div></div><div class="lp-form-row"><label for="t-dist" data-i18n="site.try.vidstan_perevezennia_km">Відстань перевезення (км)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-dist" name="dist" placeholder="напр. 542" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_542"><span class="lp-unit" data-i18n="units.km">км</span></div></div><p class="lp-t-note lp-osm-only" id="t-dist-hint" data-i18n="site.try.vidstan_za_openstreetmap_mozhn">Відстань за OpenStreetMap, можна виправити</p></div><div class="lp-t-panel" id="t-panel-2" role="tabpanel" aria-labelledby="t-tab-2" hidden><div class="lp-form-row"><label for="t-trailer-type" data-i18n="site.ex.typ_prychepa">Тип причепа</label><div class="lp-in-wrap"><select id="t-trailer-type" name="trailer-type"><option value="зерновоз" selected data-i18n="site.ex.zernovoz">Зерновоз</option><option value="рефрижератор" data-i18n="site.try.refryzherator">Рефрижератор</option><option value="тент" data-i18n="site.try.tent">Тент</option><option value="цистерна" data-i18n="site.try.tsysterna">Цистерна</option></select></div></div><div class="lp-form-row"><label for="t-return-mode" data-i18n="site.ex.lohistyka_povernennia">Логістика повернення</label><div class="lp-in-wrap"><select id="t-return-mode" name="return-mode"><option value="циклічний" data-i18n="site.try.tsyklichnyi_vyviz_ves_ob">🟢 Циклічний вивіз (весь об'єм, з поверненням)</option><option value="разовий" selected data-i18n="site.try.razovyi_reis_1_vyizd">⚪ Разовий рейс (1 виїзд автопарку, без повернення)</option></select></div></div><div class="lp-form-row"><label for="t-volume" data-i18n="site.try.zahalnyi_ob_iem_kontraktu">Загальний об'єм контракту</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-volume" name="volume" placeholder="напр. 60" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_60"><span class="lp-unit" data-i18n="units.t">т</span></div></div><div class="lp-form-row"><label for="t-norm-weight" data-i18n="site.try.normatyvna_vaha_na_avto">Нормативна вага на авто</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-norm-weight" name="norm-weight" placeholder="напр. 20" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_20"><span class="lp-unit" data-i18n="units.t_per_car">т/авто</span></div></div><div class="lp-form-row"><label for="t-cars-count" data-i18n="site.try.kilkist_zaluchenykh_avto">Кількість залучених авто</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-cars-count" name="cars-count" placeholder="напр. 1" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_1"><span class="lp-unit" data-i18n="units.pcs">шт</span></div></div><div class="lp-form-row"><label for="t-days-per-trip" data-i18n="site.try.kilkist_dib_na_khodku">Кількість діб на ходку</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-days-per-trip" name="days-per-trip" placeholder="напр. 2" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_2"><span class="lp-unit" data-i18n="units.days_pl">діб</span></div></div><div class="lp-form-row"><label for="t-contract-currency" data-i18n="site.ex.valiuta_kontraktu">Валюта контракту</label><div class="lp-in-wrap"><select id="t-contract-currency" name="contract-currency"><option value="UAH" selected data-i18n="site.try.hryvnia_uah">Гривня (UAH)</option><option value="USD" data-i18n="site.try.dolar_usd">Долар (USD)</option><option value="EUR" data-i18n="site.try.ievro_eur">Євро (EUR)</option></select></div></div><p class="lp-t-note" id="t-fx-note">Розцінка, простій, зворотний вантаж і супутні витрати. Решта витрат компанії лишається в гривні.</p><div class="lp-form-row"><label for="t-rate" data-i18n="site.try.roztsinka_z_pdv_fop">Розцінка (з ПДВ / ФОП)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rate" name="rate" placeholder="напр. 1500" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_1500"><span class="lp-unit" id="t-rate-unit">грн/т</span></div></div></div><div class="lp-t-panel" id="t-panel-3" role="tabpanel" aria-labelledby="t-tab-3" hidden><div class="lp-form-row"><label for="t-season-type" data-i18n="site.try.sezon">Сезон</label><div class="lp-in-wrap"><select id="t-season-type" name="season-type"><option value="літо" data-i18n="site.try.lito_5_kondytsioner">Літо (+5% Кондиціонер)</option><option value="стандарт" selected data-i18n="site.try.norma_0">Норма (0%)</option><option value="зима" data-i18n="site.try.zyma_10_prohriv_zyma">Зима (+10% Прогрів/Зима)</option></select></div></div><div class="lp-form-row"><label for="t-fuel-price" data-i18n="site.ex.vartist_dp">Вартість ДП</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-fuel-price" name="fuel-price" placeholder="напр. 95" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_95"><span class="lp-unit" data-i18n="units.uah_l">грн/л</span></div></div><div class="lp-form-row"><label for="t-adblue-enable" data-i18n="site.try.vykorystannia_adblue">Використання AdBlue</label><div class="lp-in-wrap"><select id="t-adblue-enable" name="adblue-enable"><option value="on" selected data-i18n="site.try.uvimkneno">Увімкнено</option><option value="off" data-i18n="site.try.vymkneno">Вимкнено</option></select></div></div></div><div class="lp-t-panel" id="t-panel-4" role="tabpanel" aria-labelledby="t-tab-4" hidden><div class="lp-form-row"><label for="t-calc-type" data-i18n="site.ex.forma_rozrakhunku">Форма розрахунку</label><div class="lp-in-wrap"><select id="t-calc-type" name="calc-type"><option value="безготівковий" data-i18n="site.feat.bezhotivkovyi_z_pdv">Безготівковий (з ПДВ)</option><option value="фоп" selected data-i18n="site.ex.fop_3_hrupa_5">ФОП (3 група: 5% + ВЗ 1%)</option><option value="готівка" data-i18n="site.feat.hotivka">Готівка</option></select></div></div><div class="lp-form-row"><label for="t-road-quality" data-i18n="site.try.iakist_dorozhnoho_pokryttia">Якість дорожнього покриття</label><div class="lp-in-wrap"><select id="t-road-quality" name="road-quality"><option value="1.0" selected data-i18n="site.try.chudova_doroha_trasa_1">🟢 Чудова дорога / Траса (1.0)</option><option value="1.06" data-i18n="site.try.serednia_doroha_vtorynna_1">🟡 Середня дорога / Вторинна (1.06)</option><option value="1.18" data-i18n="site.try.pohana_doroha_brukivka_iamy">🔴 Погана дорога / Бруківка / Ями (1.18)</option></select></div></div><div class="lp-form-row" data-show="ref"><label for="t-ref-fuel-rate" data-i18n="site.try.vytrata_refa_l_hod">Витрата рефа (л/год)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-ref-fuel-rate" name="ref-fuel-rate" placeholder="напр. 2" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_2"><span class="lp-unit" data-i18n="site.try.l_hod">л/год</span></div></div><div class="lp-form-row" data-show="ref"><label for="t-ref-hours" data-i18n="site.try.chas_roboty_refryzheratora">Час роботи рефрижератора</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-ref-hours" name="ref-hours" placeholder="напр. 10" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_10"><span class="lp-unit" data-i18n="site.try.hodyn_reis">годин/рейс</span></div></div><div class="lp-form-row" data-show="wash"><label for="t-wash-cost" data-i18n="site.try.vartist_promyvky_tsysterny">Вартість промивки цистерни</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-wash-cost" name="wash-cost" placeholder="напр. 3000" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_3000"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row" data-show="wash"><label for="t-wash-freq" data-i18n="site.try.promyvok_na_rik">Промивок на рік</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-wash-freq" name="wash-freq" placeholder="напр. 12" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_12"><span class="lp-unit" data-i18n="site.try.raz_rik">раз/рік</span></div></div><div class="lp-form-row"><label for="t-idle-days" data-i18n="site.try.mozhlyvyi_prostii_ponad_normu">Можливий простій понад норму</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-idle-days" name="idle-days" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="site.try.dib_reis">діб/рейс</span></div></div><div class="lp-form-row"><label for="t-idle-rate" data-i18n="site.try.kompensatsiia_za_prostii_vid">Компенсація за простій від замовника</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-idle-rate" name="idle-rate" placeholder="напр. 2000" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_2000"><span class="lp-unit" id="t-idle-unit">грн/доба</span></div></div><div class="lp-form-row lp-is-green"><label for="t-round-trip-enable" data-i18n="site.try.rezhym_kruhoreisu_zvorotnyi_va">🔄 Режим кругорейсу (зворотний вантаж)</label><div class="lp-in-wrap"><select id="t-round-trip-enable" name="round-trip-enable"><option value="off" selected data-i18n="site.try.vymkneno_bez_zvorotnoho_vantaz">Вимкнено (без зворотного вантажу)</option><option value="on" data-i18n="site.try.uvimkneno_vantazh_nazad">Увімкнено (вантаж назад)</option></select></div></div><div class="lp-t-box" id="t-round-box" hidden><p class="lp-t-note" data-i18n-html="site.try.model_pislia_rozvantazhennia_v">Модель: після розвантаження в пункті B авто їде <b>порожнім</b> до точки довантаження C, звідти <b>вантаженим</b> зворотним вантажем до точки D, і <b>порожнім</b> повертається у пункт A під нове завантаження.</p><div class="lp-form-row"><label for="t-rt-transfer-dist" data-i18n="site.try.pleche_b_c_porozhnim">Плече B→C (порожнім)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-transfer-dist" name="rt-transfer-dist" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.km">км</span></div></div><div class="lp-form-row"><label for="t-rt-backhaul-dist" data-i18n="site.try.pleche_c_d_vantazhenym">Плече C→D (вантаженим)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-backhaul-dist" name="rt-backhaul-dist" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.km">км</span></div></div><div class="lp-form-row"><label for="t-rt-return-dist" data-i18n="site.try.pleche_d_a_porozhnim">Плече D→A (порожнім)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-return-dist" name="rt-return-dist" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.km">км</span></div></div><div class="lp-form-row"><label for="t-rt-total-volume" data-i18n="site.try.zahalnyi_obsiah_zvorotnoho_van">Загальний обсяг зворотного вантажу</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-total-volume" name="rt-total-volume" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.t">т</span></div></div><div class="lp-form-row"><label for="t-rt-rate" data-i18n="site.try.roztsinka_zvorotnoho_vantazhu">Розцінка зворотного вантажу</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-rt-rate" name="rt-rate" placeholder="напр. 1200" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_1200"><span class="lp-unit" id="t-rt-unit">грн/т</span></div></div></div><div class="lp-form-row lp-is-gold"><label for="t-extras-enable" data-i18n="site.try.suputni_vytraty_dorohy_kordon">🌍 Супутні витрати (дороги, кордон, брокер тощо)</label><div class="lp-in-wrap"><select id="t-extras-enable" name="extras-enable"><option value="off" selected data-i18n="site.try.vymkneno">Вимкнено</option><option value="on" data-i18n="site.try.uvimkneno">Увімкнено</option></select></div></div><div class="lp-t-box" id="t-extras-box" hidden><div class="lp-form-row"><label for="t-toll-cost" data-i18n="site.try.platni_dorohy_za_reis">Платні дороги (за рейс)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-toll-cost" name="toll-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-toll">грн</span></div></div><div class="lp-form-row"><label for="t-border-cost" data-i18n="site.try.prokhodzhennia_kordonu">Проходження кордону</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-border-cost" name="border-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-border">грн</span></div></div><div class="lp-form-row"><label for="t-broker-cost" data-i18n="site.try.posluhy_brokera">Послуги брокера</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-broker-cost" name="broker-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-broker">грн</span></div></div><div class="lp-form-row"><label for="t-green-card-cost" data-i18n="site.feat.zelena_karta">Зелена карта</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-green-card-cost" name="green-card-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-green">грн</span></div></div><div class="lp-form-row"><label for="t-ferry-cost" data-i18n="site.try.parom">Паром</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-ferry-cost" name="ferry-cost" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" id="t-u-ferry">грн</span></div></div><p class="lp-t-note" data-i18n="site.try.suma_za_odyn_reis">Сума за один рейс/ходку: множиться на кількість ходок автоматично.</p></div></div><div class="lp-t-panel" id="t-panel-5" role="tabpanel" aria-labelledby="t-tab-5" hidden><p class="lp-t-note lp-is-info" data-i18n="site.try.u_zastosunku_tsi_normy">У застосунку ці норми живуть у кабінеті (вкладки Парк, Пальне, Водій, ТО): вводите один раз, і вони підставляються в кожен розрахунок. Значення — приклад; у кабінеті вони вже заповнені стартовими нормами.</p><div class="lp-t-group" data-group="overhead" data-i18n="site.try.park_i_nakladni">🚛 Парк і накладні</div><div class="lp-form-row"><label for="t-total-fleet" data-i18n="site.try.vsoho_avto_v_parku">Всього авто в парку</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-total-fleet" name="total-fleet" placeholder="напр. 1" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_1"><span class="lp-unit" data-i18n="units.pcs">шт</span></div></div><div class="lp-form-row"><label for="t-overhead-amort" data-i18n="site.try.amortyzatsiia_richna">Амортизація (річна)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-amort" name="overhead-amort" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-admin" data-i18n="site.try.administratyvni_vytraty_richni">Адміністративні витрати (річні)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-admin" name="overhead-admin" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-other-op" data-i18n="site.try.inshi_operatsiini_vytraty">Інші операційні витрати</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-other-op" name="overhead-other-op" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-other" data-i18n="site.try.inshi_vytraty">Інші витрати</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-other" name="overhead-other" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-repair" data-i18n="site.try.remonty_ta_inshi_op">Ремонти та інші оп. витрати</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-repair" name="overhead-repair" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-overhead-fin" data-i18n="site.try.finansovi_vytraty_kredyty">Фінансові витрати (кредити)</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-overhead-fin" name="overhead-fin" placeholder="0" data-zero="1" autocomplete="off"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-t-group" data-i18n="site.try.palne_ta_adblue">⛽ Пальне та AdBlue</div><div class="lp-form-row"><label for="t-fuel-load" data-i18n="site.try.vytrata_z_vantazhem">Витрата з вантажем</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-fuel-load" name="fuel-load" placeholder="напр. 38" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_38"><span class="lp-unit" data-i18n="units.l100km">л/100км</span></div></div><div class="lp-form-row"><label for="t-fuel-empty" data-i18n="site.try.vytrata_porozhnim">Витрата порожнім</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-fuel-empty" name="fuel-empty" placeholder="напр. 32" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_32"><span class="lp-unit" data-i18n="units.l100km">л/100км</span></div></div><div class="lp-form-row" data-show="adblue"><label for="t-adblue-consumption" data-i18n="site.try.vytrata_adblue">Витрата AdBlue</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-adblue-consumption" name="adblue-consumption" placeholder="напр. 2.85" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_2_85"><span class="lp-unit" data-i18n="units.l100km">л/100км</span></div></div><div class="lp-form-row" data-show="adblue"><label for="t-adblue-price" data-i18n="site.try.tsina_adblue">Ціна AdBlue</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-adblue-price" name="adblue-price" placeholder="напр. 18" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_18"><span class="lp-unit" data-i18n="units.uah_l">грн/л</span></div></div><div class="lp-t-group" data-i18n="site.try.vodii">👤 Водій</div><div class="lp-form-row"><label for="t-driver-pay-mode" data-i18n="site.try.model_oplaty">Модель оплати</label><div class="lp-in-wrap"><select id="t-driver-pay-mode" name="driver-pay-mode"><option value="km" selected data-i18n="site.try.za_km_hrn_km">За км (грн/км)</option><option value="pct" data-i18n="site.try.vidsotok_vid_frakhtu">Відсоток від фрахту</option></select></div></div><div class="lp-form-row" data-show="km"><label for="t-driver-rate-load" data-i18n="site.try.stavka_z_vantazhem">Ставка з вантажем</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-driver-rate-load" name="driver-rate-load" placeholder="напр. 4.03" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_4_03"><span class="lp-unit" data-i18n="units.uah_km">грн/км</span></div></div><div class="lp-form-row" data-show="km"><label for="t-driver-rate-empty" data-i18n="site.try.stavka_porozhnim">Ставка порожнім</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-driver-rate-empty" name="driver-rate-empty" placeholder="напр. 2.3" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_2_3"><span class="lp-unit" data-i18n="units.uah_km">грн/км</span></div></div><div class="lp-form-row" data-show="pct"><label for="t-driver-pct-val" data-i18n="site.try.vidsotok_vid_frakhtu">Відсоток від фрахту</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-driver-pct-val" name="driver-pct-val" placeholder="напр. 12" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_12"><span class="lp-unit">%</span></div></div><div class="lp-form-row"><label for="t-per-diem" data-i18n="site.ex.dobovi">Добові</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-per-diem" name="per-diem" placeholder="напр. 500" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_500"><span class="lp-unit" data-i18n="site.try.hrn_den">грн/день</span></div></div><div class="lp-t-group" data-i18n="site.try.to_ta_shyny">🔧 ТО та шини</div><div class="lp-form-row"><label for="t-to-cost" data-i18n="site.try.vartist_to">Вартість ТО</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-to-cost" name="to-cost" value="15000" placeholder="напр. 15000" data-default="15000" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_15000"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-to-period" data-i18n="site.try.probih_mizh_to">Пробіг між ТО</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-to-period" name="to-period" value="50000" placeholder="напр. 50000" data-default="50000" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_50000"><span class="lp-unit" data-i18n="units.km">км</span></div></div><div class="lp-form-row"><label for="t-tire-cost" data-i18n="site.try.tsina_odniiei_shyny">Ціна однієї шини</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-tire-cost" name="tire-cost" value="16500" placeholder="напр. 16500" data-default="16500" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_16500"><span class="lp-unit" data-i18n="units.uah">грн</span></div></div><div class="lp-form-row"><label for="t-tire-count" data-i18n="site.try.kilkist_shyn_na_avto">Кількість шин на авто</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-tire-count" name="tire-count" value="14" placeholder="напр. 14" data-default="14" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_14"><span class="lp-unit" data-i18n="units.pcs">шт</span></div></div><div class="lp-form-row"><label for="t-tire-mileage" data-i18n="site.try.resurs_shyny">Ресурс шини</label><div class="lp-in-wrap"><input type="text" inputmode="decimal" id="t-tire-mileage" name="tire-mileage" value="100000" placeholder="напр. 100000" data-default="100000" autocomplete="off" data-i18n-attr="placeholder:site.try.napr_100000"><span class="lp-unit" data-i18n="units.km">км</span></div></div></div>
         <div class="lp-t-nav">
-          <button type="button" class="lp-btn lp-btn-ghost" id="t-back" hidden>← Назад</button>
-          <button type="button" class="lp-btn lp-btn-primary" id="t-next">Далі →</button>
-          <button type="submit" class="lp-btn lp-btn-primary" id="t-calc" hidden>▶ Розрахувати</button>
+          <button type="button" class="lp-btn lp-btn-ghost" id="t-back" hidden data-i18n="site.try.nazad">← Назад</button>
+          <button type="button" class="lp-btn lp-btn-primary" id="t-next" data-i18n="site.try.dali">Далі →</button>
+          <button type="submit" class="lp-btn lp-btn-primary" id="t-calc" hidden data-i18n="site.try.rozrakhuvaty">▶ Розрахувати</button>
         </div>
-        <p class="lp-t-draft" id="t-draft">💾 Дані зберігаються в цьому браузері. Після реєстрації підставимо їх у розрахунок рейсу.</p>
+        <p class="lp-t-draft" id="t-draft" data-i18n="site.try.dani_zberihaiutsia_v_tsomu">💾 Дані зберігаються в цьому браузері. Після реєстрації підставимо їх у розрахунок рейсу.</p>
       </form>
       <section class="lp-try-res lp-card" id="try-res" aria-live="polite">
         <div class="lp-res-empty" id="res-empty">
           <div class="lp-ico" aria-hidden="true">▤</div>
-          <b>Після розрахунку тут буде шлях від доходу до прибутку</b>
-          <p>Заповни кроки й натисни «Розрахувати».</p>
+          <b data-i18n="site.try.pislia_rozrakhunku_tut_bude">Після розрахунку тут буде шлях від доходу до прибутку</b>
+          <p data-i18n="site.try.zapovny_kroky_i_natysny">Заповни кроки й натисни «Розрахувати».</p>
         </div>
         <div class="lp-res-locked" id="res-locked" hidden>
           <div class="lp-res-blur" aria-hidden="true">
-            <div class="lp-tc-profit-kicker">Чистий прибуток</div>
-            <div class="lp-tc-profit-value"><span class="lp-ph">•• ••• грн</span></div>
+            <div class="lp-tc-profit-kicker" data-i18n="site.hero.chystyi_prybutok">Чистий прибуток</div>
+            <div class="lp-tc-profit-value"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></div>
             <div class="lp-kpi-row">
-              <div class="lp-kpi"><b><span class="lp-ph">••,•%</span></b><span>рентабельність</span></div>
-              <div class="lp-kpi"><b><span class="lp-ph">•••</span></b><span>грн/т</span></div>
-              <div class="lp-kpi"><b><span class="lp-ph">•• •••</span></b><span>маржа, грн</span></div>
+              <div class="lp-kpi"><b><span class="lp-ph">••,•%</span></b><span data-i18n="site.hero.rentabelnist">рентабельність</span></div>
+              <div class="lp-kpi"><b><span class="lp-ph">•••</span></b><span data-i18n="units.uah_t">грн/т</span></div>
+              <div class="lp-kpi"><b><span class="lp-ph">•• •••</span></b><span data-i18n="site.try.marzha_hrn">маржа, грн</span></div>
             </div>
-            <div class="lp-be-box"><div><div class="lp-lbl">Беззбитковість</div><div class="lp-val"><span class="lp-ph">• ••• грн/т</span></div></div><span class="lp-tc-gap-pill"><span class="lp-ph">••• грн/т</span></span></div>
-            <div class="lp-card-title" style="margin-top:16px">Від доходу до прибутку</div>
-            <div class="lp-tc-cascade-row"><span>Дохід</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row"><span>Чистий дохід</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-muted"><span>− Змінні витрати</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-strong"><span>Маржинальний дохід</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-muted"><span>− Накладні</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-strong"><span>EBITDA</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-muted"><span>− Амортизація, податки</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-profit"><span>Чистий прибуток</span><span class="lp-tc-cascade-num"><span class="lp-ph">•• ••• грн</span></span></div>
+            <div class="lp-be-box"><div><div class="lp-lbl" data-i18n="site.hero.bezzbytkovist">Беззбитковість</div><div class="lp-val"><span class="lp-ph" data-i18n="site.try.hrn_t">• ••• грн/т</span></div></div><span class="lp-tc-gap-pill"><span class="lp-ph" data-i18n="site.try.hrn_t_2">••• грн/т</span></span></div>
+            <div class="lp-card-title" style="margin-top:16px" data-i18n="site.ex.vid_dokhodu_do_prybutku">Від доходу до прибутку</div>
+            <div class="lp-tc-cascade-row"><span data-i18n="site.hero.dokhid">Дохід</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row"><span data-i18n="site.ex.chystyi_dokhid">Чистий дохід</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.hero.zminni_vytraty">− Змінні витрати</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-strong"><span data-i18n="site.ex.marzhynalnyi_dokhid">Маржинальний дохід</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.ex.nakladni">− Накладні</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-strong"><span>EBITDA</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.hero.amortyzatsiia_podatky">− Амортизація, податки</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div><div class="lp-tc-cascade-row lp-is-profit"><span data-i18n="site.hero.chystyi_prybutok">Чистий прибуток</span><span class="lp-tc-cascade-num"><span class="lp-ph" data-i18n="site.try.hrn">•• ••• грн</span></span></div>
           </div>
           <div class="lp-res-lock">
             <div class="lp-ico" aria-hidden="true">🔒</div>
-            <b>Доступно після реєстрації</b>
-            <p>Твої дані збережуться: після реєстрації результат покажемо одразу.</p>
-            <a class="lp-btn lp-btn-primary" href="#signup" data-auth="signup">Зареєструватись</a>
-            <a class="lp-btn lp-btn-ghost" href="#login" data-auth="login">У мене вже є акаунт</a>
+            <b data-i18n="site.try.dostupno_pislia_reiestratsii">Доступно після реєстрації</b>
+            <p data-i18n="site.try.tvoi_dani_zberezhutsia_pislia">Твої дані збережуться: після реєстрації результат покажемо одразу.</p>
+            <a class="lp-btn lp-btn-primary" href="#signup" data-auth="signup" data-i18n="site.try.zareiestruvatys">Зареєструватись</a>
+            <a class="lp-btn lp-btn-ghost" href="#login" data-auth="login" data-i18n="site.try.u_mene_vzhe_ie">У мене вже є акаунт</a>
           </div>
         </div>
       </section>
@@ -5376,7 +5407,8 @@
 <!-- Екран авторизації -->
 <div id="auth-screen">
     <div class="auth-card">
-        <button type="button" class="auth-landing-back" id="landing-back-btn" hidden onclick="backToLanding()">← На головну</button>
+        <div class="auth-lang" data-lang-switch data-lang-align="end"></div>
+        <button type="button" class="auth-landing-back" id="landing-back-btn" hidden onclick="backToLanding()" data-i18n="site.auth.na_holovnu">← На головну</button>
         <div class="tc-lockup tc-lockup--auth">
             <svg class="tc-logo-svg tc-logo-full" viewBox="0 0 330 64" role="img" aria-label="TRIP-CONTROL">
                 <path class="tc-logo-road" d="M13 49C27 49 22 30 35 30S44 18 51 15" fill="none" stroke-width="4.5" stroke-linecap="round"></path>
@@ -5387,8 +5419,8 @@
                 <text class="tc-logo-word" x="78" y="43" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="5"><tspan class="tc-logo-trip">TRIP</tspan><tspan class="tc-logo-control">CONTROL</tspan></text>
             </svg>
         </div>
-        <p class="auth-tagline">Координуй маршрут. Керуй результатом.</p>
-        <p class="auth-tagline-sub">Після реєстрації — <b>14 днів повного доступу</b>.</p>
+        <p class="auth-tagline" data-i18n="site.auth.koordynui_marshrut_kerui_rezul">Координуй маршрут. Керуй результатом.</p>
+        <p class="auth-tagline-sub" data-i18n-html="site.auth.pislia_reiestratsii_b_14">Після реєстрації — <b>14 днів повного доступу</b>.</p>
         <div class="auth-divider"></div>
         <section class="auth-invite" id="auth-invite" aria-live="polite" hidden>
             <div class="auth-invite-kicker" id="auth-invite-kicker">Запрошення в команду</div>
@@ -5396,106 +5428,106 @@
             <p class="auth-invite-text" id="auth-invite-text"></p>
             <div class="auth-invite-actions" id="auth-invite-actions"></div>
         </section>
-        <div class="auth-tabs" role="tablist" aria-label="Вхід або реєстрація">
-            <button type="button" id="auth-tab-login" class="on" role="tab" aria-selected="true" aria-controls="auth-form" onclick="setAuthTab('login')">Вхід</button>
-            <button type="button" id="auth-tab-signup" role="tab" aria-selected="false" aria-controls="auth-form" onclick="setAuthTab('signup')">Реєстрація</button>
+        <div class="auth-tabs" role="tablist" aria-label="Вхід або реєстрація" data-i18n-attr="aria-label:site.auth.vkhid_abo_reiestratsiia">
+            <button type="button" id="auth-tab-login" class="on" role="tab" aria-selected="true" aria-controls="auth-form" onclick="setAuthTab('login')" data-i18n="site.auth.vkhid">Вхід</button>
+            <button type="button" id="auth-tab-signup" role="tab" aria-selected="false" aria-controls="auth-form" onclick="setAuthTab('signup')" data-i18n="site.head.reiestratsiia">Реєстрація</button>
         </div>
 
         <form id="auth-form" data-mode="login" novalidate onsubmit="return onAuthSubmit(event)">
             <div class="form-row two-cols" style="margin-bottom: 12px; grid-template-columns: 1fr;">
                 <label class="visually-hidden" for="auth-email">Email</label>
                 <input type="email" id="auth-email" name="email" placeholder="Email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
-                <p class="auth-email-hint" id="auth-email-hint">Сюди надсилатимемо службові листи.</p>
+                <p class="auth-email-hint" id="auth-email-hint" data-i18n="site.auth.email_hint">Сюди надсилатимемо службові листи.</p>
             </div>
             <div class="form-row two-cols" id="auth-password-row" style="margin-bottom: 8px; grid-template-columns: 1fr;">
-                <label class="visually-hidden" for="auth-password">Пароль</label>
+                <label class="visually-hidden" for="auth-password" data-i18n="site.auth.parol">Пароль</label>
                 <div class="tc-pass">
-                    <input type="password" id="auth-password" name="password" placeholder="Пароль (мін. 8, літера + цифра)" autocomplete="current-password" required oninput="syncPasswordMatch()">
-                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-password', this)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
+                    <input type="password" id="auth-password" name="password" placeholder="Пароль (мін. 8, літера + цифра)" autocomplete="current-password" required oninput="syncPasswordMatch()" data-i18n-attr="placeholder:site.auth.parol_min_8_litera">
+                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-password', this)" data-i18n-attr="aria-label:site.auth.pokazaty_parol"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
                 </div>
             </div>
             <div class="form-row two-cols" id="auth-password2-row" style="margin-bottom: 8px; grid-template-columns: 1fr;" hidden>
-                <label class="visually-hidden" for="auth-password2">Повторіть пароль</label>
+                <label class="visually-hidden" for="auth-password2" data-i18n="site.auth.povtorit_parol">Повторіть пароль</label>
                 <div class="tc-pass">
-                    <input type="password" id="auth-password2" name="password-confirm" placeholder="Повторіть пароль" autocomplete="new-password" oninput="syncPasswordMatch()">
-                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-password2', this)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
+                    <input type="password" id="auth-password2" name="password-confirm" placeholder="Повторіть пароль" autocomplete="new-password" oninput="syncPasswordMatch()" data-i18n-attr="placeholder:site.auth.povtorit_parol_2">
+                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-password2', this)" data-i18n-attr="aria-label:site.auth.pokazaty_parol"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
                 </div>
                 <p class="auth-pass-match" id="auth-pass-match" aria-live="polite"></p>
             </div>
-            <button type="button" class="auth-forgot" id="auth-forgot-btn" onclick="enterResetMode()">Забули пароль?</button>
+            <button type="button" class="auth-forgot" id="auth-forgot-btn" onclick="enterResetMode()" data-i18n="site.auth.zabuly_parol">Забули пароль?</button>
             <div id="signup-extra">
                 <div class="form-row two-cols auth-owner-only" style="margin-bottom: 12px; grid-template-columns: 1fr;">
-                    <label class="visually-hidden" for="auth-company">Назва компанії або ФОП</label>
-                    <input type="text" id="auth-company" name="organization" placeholder="Назва компанії або ФОП" maxlength="100" autocomplete="organization">
+                    <label class="visually-hidden" for="auth-company" data-i18n="site.auth.nazva_kompanii_abo_fop">Назва компанії або ФОП</label>
+                    <input type="text" id="auth-company" name="organization" placeholder="Назва компанії або ФОП" maxlength="100" autocomplete="organization" data-i18n-attr="placeholder:site.auth.nazva_kompanii_abo_fop_2">
                 </div>
-                <div class="auth-mode-title auth-owner-only">Як ви працюєте?</div>
-                <div class="auth-mode-grid auth-owner-only" role="radiogroup" aria-label="Режим роботи">
+                <div class="auth-mode-title auth-owner-only" data-i18n="site.auth.iak_vy_pratsiuiete">Як ви працюєте?</div>
+                <div class="auth-mode-grid auth-owner-only" role="radiogroup" aria-label="Режим роботи" data-i18n-attr="aria-label:site.auth.rezhym_roboty">
                     <label class="auth-mode-card">
                         <input type="radio" name="work-mode" value="solo">
-                        <strong>👤 Сам</strong>
-                        <small>Один власник або диспетчер. Без зайвих командних розділів.</small>
+                        <strong data-i18n="site.auth.sam">👤 Сам</strong>
+                        <small data-i18n="site.auth.odyn_dyrektor_abo_dyspetcher">Один директор або диспетчер. Без зайвих командних розділів.</small>
                     </label>
                     <label class="auth-mode-card">
                         <input type="radio" name="work-mode" value="team">
-                        <strong>👥 Є логісти / диспетчери</strong>
-                        <small>Окремі входи, ролі, автори розрахунків і контроль доступу.</small>
+                        <strong data-i18n="site.auth.ie_lohisty_dyspetchery">👥 Є логісти / диспетчери</strong>
+                        <small data-i18n="site.auth.okremi_vkhody_roli_avtory">Окремі входи, ролі, автори розрахунків і контроль доступу.</small>
                     </label>
                 </div>
                 <div class="form-row two-cols auth-owner-only" style="margin-bottom: 10px; grid-template-columns: 1fr;">
-                    <label class="visually-hidden" for="auth-ownership">Форма власності</label>
+                    <label class="visually-hidden" for="auth-ownership" data-i18n="site.auth.forma_vlasnosti">Форма власності</label>
                     <select id="auth-ownership" name="ownership" autocomplete="organization" onchange="syncSignupTaxOptions()">
-                        <option value="fop" selected>Форма власності: ФОП</option>
-                        <option value="tov">Форма власності: ТОВ</option>
-                        <option value="other">Форма власності: інше</option>
+                        <option value="fop" selected data-i18n="site.auth.forma_vlasnosti_fop">Форма власності: ФОП</option>
+                        <option value="tov" data-i18n="site.auth.forma_vlasnosti_tov">Форма власності: ТОВ</option>
+                        <option value="other" data-i18n="site.auth.forma_vlasnosti_inshe">Форма власності: інше</option>
                     </select>
                 </div>
                 <div class="form-row two-cols auth-owner-only" style="margin-bottom: 16px; grid-template-columns: 1fr;">
-                    <label class="visually-hidden" for="auth-tax">Система оподаткування</label>
+                    <label class="visually-hidden" for="auth-tax" data-i18n="site.auth.systema_opodatkuvannia">Система оподаткування</label>
                     <select id="auth-tax" name="tax" autocomplete="off">
-                        <option value="безготівковий">Безготівковий (з ПДВ)</option>
-                        <option value="фоп" selected>ФОП (3 група: 5% + ВЗ 1%)</option>
-                        <option value="готівка">Готівка</option>
+                        <option value="безготівковий" data-i18n="site.feat.bezhotivkovyi_z_pdv">Безготівковий (з ПДВ)</option>
+                        <option value="фоп" selected data-i18n="site.ex.fop_3_hrupa_5">ФОП (3 група: 5% + ВЗ 1%)</option>
+                        <option value="готівка" data-i18n="site.feat.hotivka">Готівка</option>
                     </select>
                 </div>
                 <div class="auth-legal" id="auth-legal-box">
                     <label>
                         <input type="checkbox" id="auth-consent" name="consent" required>
-                        <span>Погоджуюсь з <a href="/offer" target="_blank" rel="noopener">Публічною офертою</a> та <a href="/privacy" target="_blank" rel="noopener">Політикою конфіденційності</a></span>
+                        <span data-i18n-html="site.auth.pohodzhuius_z_a_href">Погоджуюсь з <a href="/offer" target="_blank" rel="noopener">Публічною офертою</a> та <a href="/privacy" target="_blank" rel="noopener">Політикою конфіденційності</a></span>
                     </label>
                 </div>
             </div>
             <button type="submit" id="auth-login-btn" class="btn btn-success btn-block" style="margin-bottom: 10px;">Увійти</button>
-            <button type="button" id="auth-back-btn" class="btn btn-block" hidden onclick="exitResetMode()">Назад до входу</button>
+            <button type="button" id="auth-back-btn" class="btn btn-block" hidden onclick="exitResetMode()" data-i18n="site.auth.nazad_do_vkhodu">Назад до входу</button>
         </form>
 
         <form id="auth-recovery-form" hidden novalidate onsubmit="return submitNewPassword(event)">
-            <p class="auth-tagline" style="margin-bottom: 12px;">Задайте новий пароль для цього акаунта.</p>
+            <p class="auth-tagline" style="margin-bottom: 12px;" data-i18n="site.auth.zadaite_novyi_parol_dlia">Задайте новий пароль для цього акаунта.</p>
             <div class="form-row two-cols" style="margin-bottom: 10px; grid-template-columns: 1fr;">
-                <label class="visually-hidden" for="auth-new-password">Новий пароль</label>
+                <label class="visually-hidden" for="auth-new-password" data-i18n="site.auth.novyi_parol">Новий пароль</label>
                 <div class="tc-pass">
-                    <input type="password" id="auth-new-password" name="new-password" placeholder="Новий пароль (мін. 8, літера + цифра)" autocomplete="new-password" required>
-                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-new-password', this)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
+                    <input type="password" id="auth-new-password" name="new-password" placeholder="Новий пароль (мін. 8, літера + цифра)" autocomplete="new-password" required data-i18n-attr="placeholder:site.auth.novyi_parol_min_8">
+                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-new-password', this)" data-i18n-attr="aria-label:site.auth.pokazaty_parol"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
                 </div>
             </div>
             <div class="form-row two-cols" style="margin-bottom: 14px; grid-template-columns: 1fr;">
-                <label class="visually-hidden" for="auth-new-password-2">Повторіть новий пароль</label>
+                <label class="visually-hidden" for="auth-new-password-2" data-i18n="site.auth.povtorit_novyi_parol">Повторіть новий пароль</label>
                 <div class="tc-pass">
-                    <input type="password" id="auth-new-password-2" name="new-password-confirm" placeholder="Повторіть новий пароль" autocomplete="new-password" required>
-                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-new-password-2', this)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
+                    <input type="password" id="auth-new-password-2" name="new-password-confirm" placeholder="Повторіть новий пароль" autocomplete="new-password" required data-i18n-attr="placeholder:site.auth.povtorit_novyi_parol_2">
+                    <button type="button" class="tc-pass-eye" aria-label="Показати пароль" aria-pressed="false" onclick="togglePasswordVisibility('auth-new-password-2', this)" data-i18n-attr="aria-label:site.auth.pokazaty_parol"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tc-pass-slash" d="M4 4l16 16"/></svg></button>
                 </div>
             </div>
-            <button type="submit" class="btn btn-success btn-block">Зберегти пароль</button>
+            <button type="submit" class="btn btn-success btn-block" data-i18n="site.auth.zberehty_parol">Зберегти пароль</button>
         </form>
 
         <div id="auth-message" style="font-size: 0.9rem; margin-top: 15px; color: var(--warning); line-height: 1.4;"></div>
-        <button id="logout-btn" class="btn btn-danger btn-block" style="display:none; margin-top: 15px;" onclick="handleLogout()">Вийти з акаунта</button>
+        <button id="logout-btn" class="btn btn-danger btn-block" style="display:none; margin-top: 15px;" onclick="handleLogout()" data-i18n="site.auth.vyity_z_akaunta">Вийти з акаунта</button>
         <div class="tc-footer">
             <footer class="tc-legal-footer">
-                <nav class="tc-legal-footer__links" aria-label="Юридична інформація">
-                    <a href="/offer" target="_blank" rel="noopener">Публічна оферта</a>
-                    <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
-                    <a href="/account-deletion" target="_blank" rel="noopener">Видалити акаунт</a>
-                    <a href="/payment-refund" target="_blank" rel="noopener">Оплата та повернення</a>
+                <nav class="tc-legal-footer__links" aria-label="Юридична інформація" data-i18n-attr="aria-label:site.foot.iurydychna_informatsiia">
+                    <a href="/offer" target="_blank" rel="noopener" data-i18n="site.foot.publichna_oferta">Публічна оферта</a>
+                    <a href="/privacy" target="_blank" rel="noopener" data-i18n="site.foot.polityka_konfidentsiinosti">Політика конфіденційності</a>
+                    <a href="/account-deletion" target="_blank" rel="noopener" data-i18n="site.foot.vydalyty_akaunt">Видалити акаунт</a>
+                    <a href="/payment-refund" target="_blank" rel="noopener" data-i18n="site.foot.oplata_ta_povernennia">Оплата та повернення</a>
                 </nav>
                 <div class="tc-legal-footer__pay">
                     <img class="tc-pay-logo tc-pay-logo--plata tc-pay-logo--on-light" src="/assets/payments/plata-by-mono.svg?v=2026-10-20b" alt="plata by mono" width="97" height="20">
@@ -5503,9 +5535,9 @@
                     <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-light" src="/assets/payments/visa.svg" alt="Visa" width="62" height="20">
                     <img class="tc-pay-logo tc-pay-logo--visa tc-pay-logo--on-dark" src="/assets/payments/visa-white.svg" alt="Visa" width="62" height="20">
                     <img class="tc-pay-logo tc-pay-logo--mc" src="/assets/payments/mastercard.svg" alt="Mastercard" width="32" height="20">
-                    <span class="tc-legal-footer__paytext">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
+                    <span class="tc-legal-footer__paytext" data-i18n="site.foot.oplata_kartkoiu_cherez_plata">Оплата карткою через plata by mono та WayForPay · Apple Pay / Google Pay</span>
                 </div>
-                <p class="tc-legal-footer__seller">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
+                <p class="tc-legal-footer__seller" data-i18n-html="site.foot.fop_kharchenko_s_v">ФОП Харченко С.В. · <a href="mailto:support@trip-control.com">support@trip-control.com</a> · <a href="tel:+380730888252">+380730888252</a> · <a href="/offer#requisites">Реквізити</a></p>
             </footer>
         </div>
     </div>
@@ -8639,8 +8671,7 @@
         const tab = cabinetTabFromLocation();
         if (!tab) return false;
         openCabinetTab(tab);
-        const shown = document.querySelector('#cabinet-screen .cab-tab.active');
-        const finalTab = shown ? shown.getAttribute('data-tab') : 'company';
+        const finalTab = document.getElementById('cabinet-screen').dataset.cabTab || 'company';
         try { history.replaceState(null, '', location.pathname + location.search + '#/cabinet/' + finalTab); } catch (e) { /* file:// */ }
         return true;
     }
@@ -8973,11 +9004,11 @@
     const INVITE_NOTICE_KEY = 'tc_invite_notice';
     const INVITE_SNOOZE_KEY = 'tc_invite_snoozed';
     const INVITE_STATUS_TEXT = {
-        accepted: 'Це запрошення вже прийнято.',
-        declined: 'Це запрошення відхилено. Попросіть власника надіслати нове.',
-        expired: 'Термін дії запрошення минув. Попросіть власника надіслати нове.',
-        revoked: 'Власник скасував це запрошення.',
-        unavailable: 'Компанія зараз недоступна.'
+        accepted: TcI18n.t('invite.status.accepted', 'Це запрошення вже прийнято.'),
+        declined: TcI18n.t('invite.status.declined', 'Це запрошення відхилено. Попросіть директора надіслати нове.'),
+        expired: TcI18n.t('invite.status.expired', 'Термін дії запрошення минув. Попросіть директора надіслати нове.'),
+        revoked: TcI18n.t('invite.status.revoked', 'Директор скасував це запрошення.'),
+        unavailable: TcI18n.t('invite.status.unavailable', 'Компанія зараз недоступна.')
     };
     let inviteInfoCache = null;
     let inviteFlowBusy = false;
@@ -9026,7 +9057,7 @@
         });
         const json = await response.json().catch(() => ({}));
         if (!response.ok) {
-            const error = new Error(json.error || 'Не вдалося перевірити запрошення.');
+            const error = new Error(json.error || TcI18n.t('invite.err.check', 'Не вдалося перевірити запрошення.'));
             error.code = json.code || 'INVITE_INFO_FAILED';
             throw error;
         }
@@ -9045,16 +9076,16 @@
         return 'join';
     }
     function inviteCompanyTitle(info) {
-        return 'Вас запросили в «' + ((info && info.org_name) || 'компанію') + '»';
+        return (info && info.org_name) ? TcI18n.t('invite.title', 'Вас запросили в «{org}»', { org: info.org_name }) : TcI18n.t('invite.title_nameless', 'Вас запросили в компанію');
     }
     function inviteJoinText(info) {
-        return (info.inviter_email ? 'Запросив: ' + info.inviter_email + '. ' : '') +
-            'Ви приєднаєтеся як логіст: рахуєте рейси компанії за її нормами, налаштування задає власник.';
+        return (info.inviter_email ? TcI18n.t('invite.invited_by', 'Запросив: {email}. ', { email: info.inviter_email }) : '') +
+            TcI18n.t('invite.join_text', 'Ви приєднаєтеся як логіст: рахуєте рейси компанії за її нормами, налаштування задає директор.');
     }
     function renderInviteBox(options) {
         const box = document.getElementById('auth-invite');
         if (!box) return;
-        document.getElementById('auth-invite-kicker').textContent = options.kicker || 'Запрошення в команду';
+        document.getElementById('auth-invite-kicker').textContent = options.kicker || TcI18n.t('invite.kicker', 'Запрошення в команду');
         document.getElementById('auth-invite-title').textContent = options.title || '';
         const text = document.getElementById('auth-invite-text');
         text.textContent = options.text || '';
@@ -9099,20 +9130,20 @@
         checkUserAccess();
     }
     async function acceptInviteFromScreen(token, info) {
-        showInviteScreen({ title: inviteCompanyTitle(info), text: 'Приєднуємо…' });
+        showInviteScreen({ title: inviteCompanyTitle(info), text: TcI18n.t('invite.joining', 'Приєднуємо…') });
         try {
             await teamApi('POST', { action: 'accept', token: token });
             clearUrlInviteToken();
-            rememberInviteNotice('Ви приєдналися до «' + (info.org_name || 'компанії') + '» як логіст.');
+            rememberInviteNotice(info.org_name ? TcI18n.t('invite.joined', 'Ви приєдналися до «{org}» як логіст.', { org: info.org_name }) : TcI18n.t('invite.joined_nameless', 'Ви приєдналися до компанії як логіст.'));
             location.reload();
         } catch (error) {
             showInviteScreen({
                 title: inviteCompanyTitle(info),
-                text: error.message || 'Не вдалося приєднатися.',
+                text: error.message || TcI18n.t('invite.err.join', 'Не вдалося приєднатися.'),
                 error: true,
                 actions: [
-                    { label: 'Продовжити без приєднання', run: function () { continueWithoutInvite(info); } },
-                    { label: 'Відхилити запрошення', run: function () { declineInviteFromScreen(token, info); } }
+                    { label: TcI18n.t('invite.btn.continue_without', 'Продовжити без приєднання'), run: function () { continueWithoutInvite(info); } },
+                    { label: TcI18n.t('invite.btn.decline_invite', 'Відхилити запрошення'), run: function () { declineInviteFromScreen(token, info); } }
                 ]
             });
         }
@@ -9121,14 +9152,14 @@
         try {
             await teamApi('POST', { action: 'decline', token: token });
             clearUrlInviteToken();
-            rememberInviteNotice('Запрошення в «' + (info.org_name || 'компанію') + '» відхилено.');
+            rememberInviteNotice(info.org_name ? TcI18n.t('invite.declined', 'Запрошення в «{org}» відхилено.', { org: info.org_name }) : TcI18n.t('invite.declined_nameless', 'Запрошення в компанію відхилено.'));
             location.reload();
         } catch (error) {
             showInviteScreen({
                 title: inviteCompanyTitle(info),
-                text: error.message || 'Не вдалося відхилити запрошення.',
+                text: error.message || TcI18n.t('invite.err.decline', 'Не вдалося відхилити запрошення.'),
                 error: true,
-                actions: [{ label: 'Продовжити', run: function () { continueWithoutInvite(info); } }]
+                actions: [{ label: TcI18n.t('invite.btn.continue', 'Продовжити'), run: function () { continueWithoutInvite(info); } }]
             });
         }
     }
@@ -9137,21 +9168,21 @@
             title: inviteCompanyTitle(info),
             text: inviteJoinText(info),
             actions: [
-                { label: 'Приєднатися', primary: true, run: function () { acceptInviteFromScreen(token, info); } },
-                { label: 'Відхилити', run: function () { declineInviteFromScreen(token, info); } }
+                { label: TcI18n.t('invite.btn.join', 'Приєднатися'), primary: true, run: function () { acceptInviteFromScreen(token, info); } },
+                { label: TcI18n.t('invite.btn.decline', 'Відхилити'), run: function () { declineInviteFromScreen(token, info); } }
             ]
         });
     }
     function showInviteMismatch(info, user) {
         const current = (user && user.email) || '—';
         showInviteScreen({
-            kicker: 'Запрошення для іншого email',
+            kicker: TcI18n.t('invite.mismatch.kicker', 'Запрошення для іншого email'),
             title: inviteCompanyTitle(info),
-            text: 'Запрошення надіслано на ' + info.email + ', а ви увійшли як ' + current + '.',
+            text: TcI18n.t('invite.mismatch.text', 'Запрошення надіслано на {email}, а ви увійшли як {current}.', { email: info.email, current: current }),
             error: true,
             actions: [
                 {
-                    label: 'Вийти й увійти як ' + info.email,
+                    label: TcI18n.t('invite.mismatch.relogin', 'Вийти й увійти як {email}', { email: info.email }),
                     primary: true,
                     run: async function () {
                         await supabaseClient.auth.signOut();
@@ -9159,7 +9190,7 @@
                         checkUserAccess();
                     }
                 },
-                { label: 'Продовжити як ' + current, run: function () { continueWithoutInvite(info); } }
+                { label: TcI18n.t('invite.mismatch.continue_as', 'Продовжити як {current}', { current: current }), run: function () { continueWithoutInvite(info); } }
             ]
         });
     }
@@ -9175,13 +9206,13 @@
                 info = await fetchInviteInfo(token);
             } catch (error) {
                 clearUrlInviteToken();
-                rememberInviteNotice('Запрошення: ' + (error.message || 'посилання недійсне.'));
+                rememberInviteNotice(TcI18n.t('invite.notice_prefix', 'Запрошення: {reason}', { reason: error.message || TcI18n.t('invite.err.link', 'посилання недійсне.', 'the link is invalid.') }));
                 return false;
             }
             const decision = inviteDecision(info, user);
             if (decision === 'inactive') {
                 clearUrlInviteToken();
-                rememberInviteNotice(INVITE_STATUS_TEXT[info.status] || 'Запрошення недійсне.');
+                rememberInviteNotice(INVITE_STATUS_TEXT[info.status] || TcI18n.t('invite.invalid', 'Запрошення недійсне.'));
                 return false;
             }
             if (decision === 'mismatch') {
@@ -9224,20 +9255,20 @@
             info = await fetchInviteInfo(token);
         } catch (error) {
             hideInviteBox();
-            renderInviteBox({ title: 'Запрошення недійсне', text: error.message || 'Посилання недійсне.', error: true });
+            renderInviteBox({ title: TcI18n.t('invite.invalid_title', 'Запрошення недійсне'), text: error.message || TcI18n.t('invite.err.link_cap', 'Посилання недійсне.'), error: true });
             return;
         }
         if (info.status !== 'sent') {
             hideInviteBox();
-            renderInviteBox({ title: inviteCompanyTitle(info), text: INVITE_STATUS_TEXT[info.status] || 'Запрошення недійсне.', error: true });
+            renderInviteBox({ title: inviteCompanyTitle(info), text: INVITE_STATUS_TEXT[info.status] || TcI18n.t('invite.invalid', 'Запрошення недійсне.'), error: true });
             return;
         }
         renderInviteBox({
             title: inviteCompanyTitle(info),
-            text: (info.inviter_email ? 'Запросив: ' + info.inviter_email + '. ' : '') +
+            text: (info.inviter_email ? TcI18n.t('invite.invited_by', 'Запросив: {email}. ', { email: info.inviter_email }) : '') +
                 (info.account_exists
-                    ? 'Увійдіть як ' + info.email + ', щоб приєднатися.'
-                    : 'Створіть пароль для ' + info.email + ' — анкета компанії не потрібна.')
+                    ? TcI18n.t('invite.login_as', 'Увійдіть як {email}, щоб приєднатися.', { email: info.email })
+                    : TcI18n.t('invite.create_pw', 'Створіть пароль для {email} — анкета компанії не потрібна.', { email: info.email }))
         });
         const form = document.getElementById('auth-form');
         form.classList.add('is-invite');
@@ -10197,7 +10228,7 @@
         const s = authRateState();
         if (s.until && Date.now() < s.until) {
             const min = Math.ceil((s.until - Date.now()) / 60000);
-            return 'Забагато спроб входу. Спробуйте через ~' + min + ' хв.';
+            return TcI18n.t('auth.err.rate_limit', 'Забагато спроб входу. Спробуйте через ~{min} хв.', { min: min });
         }
         return null;
     }
@@ -10212,9 +10243,9 @@
     }
     function authRateOk() { authRateSave({ n: 0, until: 0 }); }
     function passwordStrongEnough(pw) {
-        if (!pw || pw.length < 8) return 'Пароль мінімум 8 символів.';
+        if (!pw || pw.length < 8) return TcI18n.t('auth.pw.min8', 'Пароль мінімум 8 символів.');
         if (!/[A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(pw) || !/\d/.test(pw)) {
-            return 'Пароль має містити літеру та цифру.';
+            return TcI18n.t('auth.pw.letter_digit', 'Пароль має містити літеру та цифру.');
         }
         return null;
     }
@@ -10228,22 +10259,22 @@
         const code = String((error && (error.code || error.error_code || error.error)) || '');
         const msg = (raw + ' ' + code).toLowerCase();
         const rules = [
-            [/invalid login credentials|invalid_credentials/, 'Невірна електронна пошта або пароль.'],
-            [/email not confirmed|email_not_confirmed/, 'Підтвердіть email за посиланням у листі, потім увійдіть.'],
-            [/user already registered|already been registered|user_already_exists/, 'Цей email уже зареєстровано. Увійдіть або скиньте пароль.'],
-            [/unable to validate email|invalid email|invalid format|email_address_invalid/, 'Вкажіть коректну електронну пошту.'],
-            [/password should be at least|weak password|weak_password/, 'Пароль занадто слабкий. Потрібні щонайменше 8 символів, літера та цифра.'],
-            [/signups not allowed|signup_disabled/, 'Реєстрацію зараз вимкнено.'],
-            [/rate limit|too many requests|over_request_rate_limit|only request this|for security purposes/, 'Забагато запитів. Зачекайте трохи і спробуйте знову.'],
-            [/different from the old|same_password/, 'Новий пароль має відрізнятися від попереднього.'],
-            [/expired|otp_expired|invalid.*token|flow_state_expired/, 'Посилання недійсне або застаріло. Надішліть лист для скидання ще раз.'],
-            [/network|failed to fetch|load failed/, 'Немає з’єднання з сервером. Перевірте інтернет і спробуйте знову.'],
-            [/user banned|user_banned/, 'Цей акаунт заблоковано.']
+            [/invalid login credentials|invalid_credentials/, TcI18n.t('auth.err.invalid_credentials', 'Невірна електронна пошта або пароль.')],
+            [/email not confirmed|email_not_confirmed/, TcI18n.t('auth.err.email_not_confirmed', 'Підтвердіть email за посиланням у листі, потім увійдіть.')],
+            [/user already registered|already been registered|user_already_exists/, TcI18n.t('auth.err.already_registered', 'Цей email уже зареєстровано. Увійдіть або скиньте пароль.')],
+            [/unable to validate email|invalid email|invalid format|email_address_invalid/, TcI18n.t('auth.err.invalid_email', 'Вкажіть коректну електронну пошту.')],
+            [/password should be at least|weak password|weak_password/, TcI18n.t('auth.err.weak_password', 'Пароль занадто слабкий. Потрібні щонайменше 8 символів, літера та цифра.')],
+            [/signups not allowed|signup_disabled/, TcI18n.t('auth.err.signups_disabled', 'Реєстрацію зараз вимкнено.')],
+            [/rate limit|too many requests|over_request_rate_limit|only request this|for security purposes/, TcI18n.t('auth.err.too_many', 'Забагато запитів. Зачекайте трохи і спробуйте знову.')],
+            [/different from the old|same_password/, TcI18n.t('auth.err.same_password', 'Новий пароль має відрізнятися від попереднього.')],
+            [/expired|otp_expired|invalid.*token|flow_state_expired/, TcI18n.t('auth.err.link_expired', 'Посилання недійсне або застаріло. Надішліть лист для скидання ще раз.')],
+            [/network|failed to fetch|load failed/, TcI18n.t('auth.err.network', 'Немає з’єднання з сервером. Перевірте інтернет і спробуйте знову.')],
+            [/user banned|user_banned/, TcI18n.t('auth.err.banned', 'Цей акаунт заблоковано.')]
         ];
         for (let i = 0; i < rules.length; i++) {
             if (rules[i][0].test(msg)) return rules[i][1];
         }
-        return 'Не вдалося виконати дію. Спробуйте ще раз або зверніться до підтримки.';
+        return TcI18n.t('auth.err.default', 'Не вдалося виконати дію. Спробуйте ще раз або зверніться до підтримки.');
     }
 
     function hashParams() {
@@ -10262,7 +10293,7 @@
         return { message: decodeURIComponent(String(desc).replace(/\+/g, ' ')), code: code };
     }
     function passwordResetRedirect() {
-        return location.origin + location.pathname;
+        return location.origin + '/'; // без /en/: allow-list редіректів Supabase не бачить мовного префікса
     }
     function showAuthForm() {
         const form = document.getElementById('auth-form');
@@ -10345,7 +10376,7 @@
         const logoutBtn = document.getElementById('logout-btn');
         if (logoutBtn) logoutBtn.style.display = 'none';
         const msg = document.getElementById('auth-message');
-        if (msg && !msg.innerText) msg.innerText = 'Посилання дійсне. Задайте новий пароль.';
+        if (msg && !msg.innerText) msg.innerText = TcI18n.t('auth.recovery.valid', 'Посилання дійсне. Задайте новий пароль.');
     }
     function setAuthTabsVisible(visible) {
         const tabs = document.querySelector('.auth-tabs');
@@ -10393,8 +10424,8 @@
         setConfirmPasswordVisible(false);
         document.getElementById('auth-forgot-btn').hidden = true;
         document.getElementById('auth-back-btn').hidden = false;
-        document.getElementById('auth-login-btn').textContent = 'Надіслати лист';
-        document.getElementById('auth-message').innerText = 'Вкажіть email — надішлемо посилання для нового пароля.';
+        document.getElementById('auth-login-btn').textContent = TcI18n.t('auth.reset.send', 'Надіслати лист');
+        document.getElementById('auth-message').innerText = TcI18n.t('auth.reset.hint', 'Вкажіть email — надішлемо посилання для нового пароля.');
         document.getElementById('auth-email').focus();
     }
     function exitResetMode() {
@@ -10417,7 +10448,7 @@
         loginBtn.hidden = false;
         loginBtn.type = 'submit';
         loginBtn.onclick = null;
-        loginBtn.textContent = form.classList.contains('is-invite') ? 'Створити акаунт і приєднатися' : 'Створити акаунт';
+        loginBtn.textContent = form.classList.contains('is-invite') ? TcI18n.t('auth.signup.create_join', 'Створити акаунт і приєднатися') : TcI18n.t('auth.signup.create', 'Створити акаунт');
         syncSignupTaxOptions();
         document.getElementById('auth-message').innerText = '';
     }
@@ -10435,7 +10466,7 @@
         loginBtn.hidden = false;
         loginBtn.type = 'submit';
         loginBtn.onclick = null;
-        loginBtn.textContent = 'Увійти';
+        loginBtn.textContent = TcI18n.t('auth.login.submit', 'Увійти');
         document.getElementById('auth-message').innerText = '';
     }
     function setConfirmPasswordVisible(show) {
@@ -10467,10 +10498,10 @@
             note.textContent = '';
             note.className = 'auth-pass-match';
         } else if (ok) {
-            note.textContent = '✓ Паролі збігаються';
+            note.textContent = TcI18n.t('auth.pw.match', '✓ Паролі збігаються');
             note.className = 'auth-pass-match is-ok';
         } else {
-            note.textContent = 'Паролі не збігаються';
+            note.textContent = TcI18n.t('auth.pw.mismatch', 'Паролі не збігаються');
             note.className = 'auth-pass-match is-bad';
         }
         btn.disabled = !ok;
@@ -10483,7 +10514,7 @@
         input.type = show ? 'text' : 'password';
         if (btn) {
             btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-            btn.setAttribute('aria-label', show ? 'Сховати пароль' : 'Показати пароль');
+            btn.setAttribute('aria-label', show ? TcI18n.t('auth.pw.hide', 'Сховати пароль') : TcI18n.t('auth.pw.show', 'Показати пароль'));
         }
     }
     function onAuthSubmit(e) {
@@ -10498,12 +10529,12 @@
         const authMsg = document.getElementById('auth-message');
         const email = document.getElementById('auth-email').value.trim();
         if (!isValidEmail(email)) {
-            authMsg.innerText = 'Вкажіть коректну електронну пошту — на неї надішлемо посилання.';
+            authMsg.innerText = TcI18n.t('auth.reset.bad_email', 'Вкажіть коректну електронну пошту — на неї надішлемо посилання.');
             return;
         }
         const locked = authRateLocked();
         if (locked) { authMsg.innerText = locked; return; }
-        authMsg.innerText = 'Надсилаємо лист…';
+        authMsg.innerText = TcI18n.t('auth.reset.sending', 'Надсилаємо лист…');
         try {
             const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
                 redirectTo: passwordResetRedirect()
@@ -10512,7 +10543,7 @@
                 authMsg.innerText = translateAuthError(error);
                 return;
             }
-            authMsg.innerText = 'Якщо цей email зареєстровано, ми надіслали лист із посиланням для нового пароля. Перевірте пошту, зокрема папку «Спам».';
+            authMsg.innerText = TcI18n.t('auth.reset.sent', 'Якщо цей email зареєстровано, ми надіслали лист із посиланням для нового пароля. Перевірте пошту, зокрема папку «Спам».');
         } catch (e) {
             authMsg.innerText = translateAuthError(e);
         }
@@ -10524,17 +10555,17 @@
         const b = document.getElementById('auth-new-password-2').value;
         const weak = passwordStrongEnough(a);
         if (weak) { authMsg.innerText = weak; return false; }
-        if (a !== b) { authMsg.innerText = 'Паролі не збігаються.'; return false; }
+        if (a !== b) { authMsg.innerText = TcI18n.t('auth.pw.mismatch_dot', 'Паролі не збігаються.'); return false; }
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) {
-            authMsg.innerText = 'Сесія відновлення не знайдена або посилання застаріло. Надішліть лист ще раз.';
+            authMsg.innerText = TcI18n.t('auth.reset.no_session', 'Сесія відновлення не знайдена або посилання застаріло. Надішліть лист ще раз.');
             return false;
         }
         const { error } = await supabaseClient.auth.updateUser({ password: a });
         if (error) { authMsg.innerText = translateAuthError(error); return false; }
         recoveryMode = false;
         try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
-        authMsg.innerText = 'Пароль оновлено. Відкриваємо кабінет…';
+        authMsg.innerText = TcI18n.t('auth.reset.updated', 'Пароль оновлено. Відкриваємо кабінет…');
         document.getElementById('auth-recovery-form').hidden = true;
         checkUserAccess();
         return false;
@@ -10551,11 +10582,11 @@
         return Number.isFinite(at) && at > Date.now();
     }
     function accountBlockedHtml() {
-        return '⛔ <b>Акаунт заблоковано, зверніться в підтримку.</b>' +
+        return '⛔ <b>' + TcI18n.t('auth.blocked.title', 'Акаунт заблоковано, зверніться в підтримку.') + '</b>' +
             '<div class="auth-blocked-help">' +
             'Email: <a href="mailto:support@trip-control.com">support@trip-control.com</a><br>' +
-            'Телефон: <a href="tel:+380966888252">+380 96 688 82 52</a> (Viber · Telegram · WhatsApp)<br>' +
-            '<button type="button" class="auth-forgot" onclick="openHelpModal()">Усі контакти підтримки</button>' +
+            TcI18n.t('auth.blocked.phone', 'Телефон:') + ' <a href="tel:+380966888252">+380 96 688 82 52</a> (Viber · Telegram · WhatsApp)<br>' +
+            '<button type="button" class="auth-forgot" onclick="openHelpModal()">' + TcI18n.t('auth.blocked.contacts', 'Усі контакти підтримки') + '</button>' +
             '</div>';
     }
     function showAccountBlocked() {
@@ -10575,6 +10606,24 @@
         const msg = document.getElementById('auth-message');
         if (msg) msg.innerHTML = accountBlockedHtml();
     }
+
+    // Явна зміна мови залогіненим: user_metadata.lang (сервер у цьому PR мову не читає, це підготовка до листів і Telegram).
+    if (window.TcI18n) TcI18n.onChange(function (lang, info) {
+        if (!info || !info.explicit || !currentUserId) return;
+        try {
+            Promise.resolve(supabaseClient.auth.updateUser({ data: { lang: lang } })).catch(function () { /* мова змінюється й без цього */ });
+        } catch (e) { /* не блокує */ }
+    });
+    // Текст кнопки входу залежить від режиму форми: після зміни мови оновлюємо його.
+    if (window.TcI18n) TcI18n.onChange(function () {
+        const form = document.getElementById('auth-form');
+        const btn = document.getElementById('auth-login-btn');
+        if (!form || !btn || form.hidden) return;
+        const mode = form.dataset.mode || 'login';
+        btn.textContent = mode === 'reset' ? TcI18n.t('auth.reset.send', 'Надіслати лист')
+            : mode === 'signup' ? (form.classList.contains('is-invite') ? TcI18n.t('auth.signup.create_join', 'Створити акаунт і приєднатися') : TcI18n.t('auth.signup.create', 'Створити акаунт'))
+            : TcI18n.t('auth.login.submit', 'Увійти');
+    });
 
     // Сповіщення власнику в Telegram шле сервер; тут лише «постукати». Відповідь не чекаємо — реєстрація не залежить від неї.
     function notifyOwnerAboutSignup(userId) {
@@ -10598,11 +10647,11 @@
         const password = document.getElementById('auth-password').value;
 
         if (!email || !password) {
-            authMsg.innerText = 'Введіть email та пароль.';
+            authMsg.innerText = TcI18n.t('auth.err.need_both', 'Введіть email та пароль.');
             return;
         }
         if (!isValidEmail(email)) {
-            authMsg.innerText = 'Вкажіть коректну електронну пошту. Вхід за іменем користувача не підтримується.';
+            authMsg.innerText = TcI18n.t('auth.err.bad_email', 'Вкажіть коректну електронну пошту. Вхід за іменем користувача не підтримується.');
             return;
         }
 
@@ -10622,7 +10671,7 @@
         } else {
             const weak = passwordStrongEnough(password);
             if (weak) { authMsg.innerText = weak; return; }
-            if (!syncPasswordMatch()) { authMsg.innerText = 'Паролі не збігаються.'; return; }
+            if (!syncPasswordMatch()) { authMsg.innerText = TcI18n.t('auth.pw.mismatch_dot', 'Паролі не збігаються.'); return; }
             // За запрошенням: без анкети власника; лист підтвердження повертає з тим самим інвайтом.
             const invite = document.getElementById('auth-form').classList.contains('is-invite') ? inviteInfoCache : null;
             const company = document.getElementById('auth-company').value.trim();
@@ -10630,14 +10679,14 @@
             const ownership = document.getElementById('auth-ownership').value;
             const workModeEl = document.querySelector('input[name="work-mode"]:checked');
             const workMode = workModeEl ? workModeEl.value : '';
-            if (!invite && !company) { authMsg.innerText = 'Введіть назву компанії або ФОП.'; return; }
+            if (!invite && !company) { authMsg.innerText = TcI18n.t('auth.err.need_company', 'Введіть назву компанії або ФОП.'); return; }
             if (!invite && !['solo', 'team'].includes(workMode)) {
-                authMsg.innerText = 'Оберіть, як ви працюєте: самостійно чи з командою.';
+                authMsg.innerText = TcI18n.t('auth.err.need_mode', 'Оберіть, як ви працюєте: самостійно чи з командою.');
                 return;
             }
             const consent = document.getElementById('auth-consent');
             if (!consent || !consent.checked) {
-                authMsg.innerText = 'Потрібна згода з Публічною офертою та Політикою конфіденційності.';
+                authMsg.innerText = TcI18n.t('auth.err.need_consent', 'Потрібна згода з Публічною офертою та Політикою конфіденційності.');
                 return;
             }
             const signupOptions = invite
@@ -10645,6 +10694,7 @@
                     emailRedirectTo: location.origin + '/?team_invite=' + encodeURIComponent(invite.token),
                     data: {
                         invite_id: invite.info.invite_id,
+                        lang: TcI18n.getLang(),
                         consent_offer_version: LEGAL_VERSION,
                         consent_privacy_version: LEGAL_VERSION
                     }
@@ -10655,6 +10705,7 @@
                         tax_mode: taxMode,
                         ownership: ownership,
                         work_mode: workMode,
+                        lang: TcI18n.getLang(),
                         consent_offer_version: LEGAL_VERSION,
                         consent_privacy_version: LEGAL_VERSION
                     }
@@ -10666,13 +10717,15 @@
             if (error) authMsg.innerText = translateAuthError(error);
             else if (data && data.user && !data.session) {
                 authMsg.innerText = invite
-                    ? '✅ Акаунт створено. Підтвердіть email за посиланням у листі — після цього ви одразу потрапите в «' + (invite.info.org_name || 'компанію') + '».'
-                    : '✅ Акаунт створено. Підтвердіть email за посиланням у листі, потім увійдіть.';
+                    ? (invite.info.org_name
+                        ? TcI18n.t('auth.signup.done_invite', '✅ Акаунт створено. Підтвердіть email за посиланням у листі — після цього ви одразу потрапите в «{org}».', { org: invite.info.org_name })
+                        : TcI18n.t('auth.signup.done_invite_nameless', '✅ Акаунт створено. Підтвердіть email за посиланням у листі — після цього ви одразу потрапите в компанію.'))
+                    : TcI18n.t('auth.signup.done', '✅ Акаунт створено. Підтвердіть email за посиланням у листі, потім увійдіть.');
             } else if (invite) {
-                authMsg.innerText = '✅ Акаунт створено. Приєднуємо до компанії…';
+                authMsg.innerText = TcI18n.t('auth.signup.joining', '✅ Акаунт створено. Приєднуємо до компанії…');
                 setTimeout(() => checkUserAccess(), 300);
             } else {
-                authMsg.innerText = '✅ Акаунт створено. Відкриваємо кабінет — вкладка «Витратна частина»…';
+                authMsg.innerText = TcI18n.t('auth.signup.opening', '✅ Акаунт створено. Відкриваємо кабінет — вкладка «Витратна частина»…');
                 setTimeout(() => checkUserAccess(), 1500);
             }
         }
@@ -12367,9 +12420,17 @@
         refreshSetupChecklist();
     }
 
+    // Панелі без кнопки у смузі вкладок: відкриваються з меню; смуга тоді схована (#cabinet-screen.cab-standalone).
+    const CABINET_STANDALONE = ['team', 'stats'];
     function switchCabTab(id) {
-        // Вкладки залежать від ролі: якої немає (логіст просить «Команду»), там відкриваємо «Профіль».
-        if (!document.querySelector('#cabinet-screen .cab-tab[data-tab="' + id + '"]')) id = 'company';
+        // Панелі залежать від ролі й режиму (team: директор + режим team; stats: директор + Контроль+): якої немає — «Профіль».
+        // Перевіряємо панель, а не кнопку: «Команда» і «Статистика» відкриваються з меню без кнопок у смузі вкладок.
+        if (!document.querySelector('#cabinet-screen .cab-panel[data-panel="' + id + '"]')) id = 'company';
+        const cabScreen = document.getElementById('cabinet-screen');
+        if (cabScreen) {
+            cabScreen.dataset.cabTab = id;
+            cabScreen.classList.toggle('cab-standalone', CABINET_STANDALONE.indexOf(id) >= 0);
+        }
         document.querySelectorAll('#cabinet-screen .cab-tab').forEach(t => {
             const on = t.dataset.tab === id;
             t.classList.toggle('active', on);
@@ -12499,8 +12560,7 @@
         ];
         if (isKP()) tabs.splice(1, 0, { id: 'requisites', title: 'Реквізити' });
         if (isOwner || currentOrgRole === 'logist') tabs.push({ id: 'notifications', title: 'Сповіщення', badge: 'cab-tab-unread' });
-        if (isOwner && currentWorkMode === 'team') tabs.push({ id: 'team', title: 'Команда' });
-        if (isOwner && isKP()) tabs.push({ id: 'stats', title: 'Статистика' });
+        // «Команда» і «Статистика» — окремі сторінки (ліве меню Контроль+, меню користувача сайту), не вкладки кабінету: панелі нижче лишаються.
         if (isOwner) tabs.push({ id: 'docs', title: 'Автопарк' });
         let html = '<div class="cab-tabs" role="tablist">' + tabs.map((t, i) =>
             '<button type="button" class="cab-tab' + (i === 0 ? ' active' : '') + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" data-tab="' + t.id + '" onclick="switchCabTab(\'' + t.id + '\')">' +
@@ -13273,6 +13333,8 @@
     }
     function openCabinet() {
         buildCabinet();
+        // «Налаштування» завжди відкриваються на «Профілі», а не на «Команді» / «Статистиці», де кабінет закрили востаннє.
+        if (CABINET_STANDALONE.indexOf(document.getElementById('cabinet-screen').dataset.cabTab) >= 0) switchCabTab('company');
         document.getElementById('cab-name').value = companyName || '';
         document.getElementById('cab-tax').value = companyTax || 'фоп';
         const workMode = document.getElementById('cab-work-mode');
@@ -13329,6 +13391,8 @@
         if (!box) return;
         box.innerHTML = '';
         delete box.dataset.built;
+        const cabScreen = document.getElementById('cabinet-screen');
+        if (cabScreen) { delete cabScreen.dataset.cabTab; cabScreen.classList.remove('cab-standalone'); }
     }
 
     function teamEsc(value) {

@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { FAKE_CONFIG_JS, handleFakeConfig } from './helpers/fake-config.mjs';
+import { stripI18n } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const menuSrc = readFileSync(new URL('../assets/calc-menu.js', import.meta.url), 'utf8');
 
 function sliceBetween(source, startMark, endMark) {

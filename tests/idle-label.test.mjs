@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = stripI18n(read('index.html'));
 const OLD_LABEL = 'Фактичний простій';
 const NEW_LABEL = 'Можливий простій понад норму';
 

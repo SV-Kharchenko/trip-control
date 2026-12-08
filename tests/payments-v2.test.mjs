@@ -116,7 +116,7 @@ test('client: the billing screen exists only when the server says payments_enabl
 test('merge with main keeps the landing, cost hints and 365 work days', () => {
     const html = read('index.html');
     assert.match(html, /<div id="landing-screen" hidden>/);
-    assert.match(html, /\/assets\/landing\.js\?v=2026-10-20/);
+    assert.match(html, /\/assets\/landing\.js\?v=2026-12-08/); // версія піднята разом з перекладом (i18n)
     assert.match(html, /\/assets\/cost-hints\.js\?v=2026-10-20/);
     assert.match(html, /else if \(landingDraftApplied\) showToast\('Підставили дані з головної — натисни «Розрахувати»'\);\n\s+refreshBillingAvailability\(\)/);
     assert.match(html, /#rt-info\.is-warning \{ color: var\(--warning-text\) !important; \}\n\s+\/\* Тариф і оплата/);
