@@ -47,7 +47,7 @@ async function requireOwner(req) {
     if (authError || !user) throw new HttpError(401, 'BAD_TOKEN', 'Недійсний токен.', { key: 'srv.err.auth.bad_token' }); // srv.err.auth.bad_token
     const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('id, org_id, org_role, member_status, organizations(status)')
+        .select('id, org_id, org_role, member_status, organizations(status, plan)')
         .eq('id', user.id)
         .single();
     if (profileError || !profile || !profile.org_id) {
@@ -62,7 +62,7 @@ async function requireOwner(req) {
     if (profile.org_role !== 'owner') {
         throw new HttpError(403, 'REPORT_FORBIDDEN', 'Тижневий звіт доступний власнику.', { key: 'srv.err.report.report_forbidden' });
     }
-    return profile;
+    return Object.assign({}, profile, { authUser: user });
 }
 
 async function loadTrips(orgId, period) {
@@ -112,7 +112,7 @@ async function ownerLang(ownerId) {
 
 async function compose(orgId, now, requestedLang) {
     const [orgRes, profileRes, ownerRes, settingsRes] = await Promise.all([
-        supabase.from('organizations').select('id, name, status').eq('id', orgId).single(),
+        supabase.from('organizations').select('id, name, status, plan').eq('id', orgId).single(),
         supabase.from('org_company_profiles').select('report_email').eq('org_id', orgId).maybeSingle(),
         supabase.from('profiles')
             .select('id, email')
@@ -134,7 +134,8 @@ async function compose(orgId, now, requestedLang) {
     const trips = await loadTrips(orgId, period);
     const settings = settingsRes.data && settingsRes.data.settings;
     const ownerRow = (ownerRes.data || [])[0];
-    const lang = requestedLang || await ownerLang(ownerRow && ownerRow.id);
+    // Контроль+ — завжди uk; інакше мова запиту (ручне надсилання), інакше user_metadata.lang власника (cron), інакше uk
+    const lang = orgRes.data.plan === 'control_plus' ? 'uk' : (requestedLang || await ownerLang(ownerRow && ownerRow.id));
     const report = buildWeeklyReport({
         i18n: mailI18n(lang),
         orgName: orgRes.data.name,
@@ -275,7 +276,7 @@ async function runCron(now) {
 }
 
 export default async function handler(req, res) {
-    const lang = requestLang(req);
+    let lang = requestLang(req);
     localizeResponse(res, () => lang);
     if (req.method !== 'GET' && req.method !== 'POST') {
         return res.status(405).json({ error: 'Method Not Allowed' });
@@ -291,6 +292,8 @@ export default async function handler(req, res) {
             });
         }
         const owner = await requireOwner(req);
+        // Ручне надсилання: заголовок, інакше user_metadata.lang власника, інакше uk; Контроль+ — uk
+        lang = requestLang(req, owner.authUser, { plan: owner.organizations && owner.organizations.plan });
         const action = req.method === 'GET' ? 'preview' : String((req.body || {}).action || '');
         if (action === 'preview') {
             const composed = await compose(owner.org_id, undefined, lang);

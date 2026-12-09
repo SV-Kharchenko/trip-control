@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { localizeResponse, requestLang } from '../../lib/i18n-server.js';
 import { createBillingHandler } from '../../lib/billing/service.js';
 import { createSupabaseStore } from '../../lib/billing/store.js';
 import { enforceRateLimit } from '../../lib/rate-limit.js';
@@ -25,7 +26,10 @@ const supabase = env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
     ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
     : null;
 
-const unavailable = async (req, res) => res.status(503).json({ error: 'Оплата тимчасово недоступна.' }); // srv.err.billing.payments_disabled
+const unavailable = async (req, res) => {
+    localizeResponse(res, () => requestLang(req));
+    return res.status(503).json({ error: 'Оплата тимчасово недоступна.' }); // srv.err.billing.payments_disabled
+};
 
 // Ліміт запитів за IP — для користувацьких маршрутів. Вебхуки провайдерів (підписані) і cron (Bearer CRON_SECRET) не лімітуємо:
 // їх не можна відхиляти за IP, а підроблені відсікає перевірка підпису / секрету.

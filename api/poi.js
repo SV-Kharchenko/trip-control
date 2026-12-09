@@ -820,9 +820,10 @@ export default async function handler(req, res) {
         const admin = supabaseAdmin();
         const { data: profile } = await admin
             .from('profiles')
-            .select('is_approved, org_id, member_status, organizations(status)')
+            .select('is_approved, org_id, member_status, organizations(status, plan)')
             .eq('id', user.id)
             .single();
+        L.lang = requestLang(req, user, { plan: profile && profile.organizations && profile.organizations.plan });
         if (profile?.member_status === 'disabled') {
             return res.status(403).json({ code: 'MEMBER_DISABLED', error: 'Доступ до компанії відключено.' }); // srv.err.auth.member_disabled
         }

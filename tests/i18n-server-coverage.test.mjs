@@ -72,7 +72,7 @@ export function analyzeServer() {
 const R = analyzeServer();
 
 // Орієнтир за регіонами ≈ 200–230 рядків (Telegram, адмін, Park-Control, kp-lead-mail, текст результату calculate, домени).
-const BASELINE = { untranslated: 0, ignoredRegionLines: 194, keepLines: 41 }; // фактичні значення на кінець 1c: лише спадають
+const BASELINE = { untranslated: 0, ignoredRegionLines: 194, keepLines: 43 }; // фактичні значення на кінець 1c: лише спадають
 
 test('сервер: маркери парні, не вкладені, з причиною', () => {
     assert.deepEqual(R.errors, []);
@@ -93,4 +93,37 @@ test('діагностика: поточні рівні', () => {
         for (const l of R.untranslated) console.log('# bad ' + l);
         for (const [f, n] of Object.entries(R.perFile)) console.log('# region ' + f + ' ' + n);
     }
+});
+
+// Тег «// srv.<ключ>» у кінці рядка не декоративний: ключ має бути відомим механізму локалізації, а рядок — містити відповідний український текст.
+// Ключ з UK_BODIES → у рядку його точний текст; srv.field.* → мітка з UK_FIELDS; інші (параметричні й HttpError-ключі) → є в en-словнику, і рядок має кирилицю.
+test('сервер: кожен тег «// srv.<ключ>» має ключ у UK_BODIES / UK_FIELDS / en-словнику і відповідний український текст у рядку', async () => {
+    const { UK_BODIES, UK_FIELDS } = await import('../lib/i18n/uk-bodies.js');
+    const { default: EN } = await import('../lib/i18n/en.js');
+    const problems = [];
+    let tags = 0;
+    for (const file of [...files('api'), ...files('lib')]) {
+        readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n').split('\n').forEach((line, idx) => {
+            const m = /\/\/ (srv\.(?:err|mail|field)\.[\w.]+)\s*$/.exec(line);
+            if (!m) return;
+            tags += 1;
+            const key = m[1], where = file + ':' + (idx + 1) + ' ' + key;
+            const code = line.slice(0, m.index);
+            if (UK_BODIES[key]) { if (!code.includes(UK_BODIES[key])) problems.push(where + ': у рядку немає тексту «' + UK_BODIES[key] + '»'); return; }
+            if (key.startsWith('srv.field.')) {
+                const label = UK_FIELDS[key.slice('srv.field.'.length)];
+                if (!label) problems.push(where + ': немає в UK_FIELDS');
+                else if (!code.includes(label)) problems.push(where + ': у рядку немає мітки «' + label + '»');
+                return;
+            }
+            // Параметричні відповіді (PARAMETRIC / fields) або рядок, що сам несе ключ в HttpError ({ key: '…' }); решта мусить бути в UK_BODIES
+            const PARAM = ['srv.err.poi.too_many_points', 'srv.err.calc.demo_limit', 'srv.err.calc.fill_in', 'srv.err.calc.fact_check'];
+            const carriesKey = code.includes("key: '" + key + "'");
+            if (!(key in EN)) problems.push(where + ': ключа немає в en-словнику');
+            else if (!PARAM.includes(key) && !carriesKey) problems.push(where + ': ключ не в UK_BODIES і не параметричний: відповідь не локалізується за текстом');
+            else if (!CYR.test(code)) problems.push(where + ': у рядку немає українського тексту');
+        });
+    }
+    assert.ok(tags > 50, 'знайдено тегів: ' + tags);
+    assert.deepEqual(problems, []);
 });

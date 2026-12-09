@@ -70,8 +70,8 @@ test('serverT / serverPlural / дата / гроші: uk вербатим, en з
     assert.equal(serverT('uk', 'srv.err.auth.required', 'Необхідна авторизація.'), 'Необхідна авторизація.');
     assert.equal(serverT('en', 'srv.err.auth.required', 'Необхідна авторизація.'), 'Authorization is required.');
     assert.equal(serverT('en', 'srv.err.nope', 'Ось {name}', { name: 'Х' }), 'Ось Х');
-    assert.equal(serverT('en', 'srv.err.team.member_limit_2', 'Уже зайнято {used} з {limit} логістів.', { used: 3, limit: 3 }), '3 of 3 dispatcher seats are already taken.');
-    assert.equal(serverT('uk', 'srv.err.team.member_limit_2', 'Уже зайнято {used} з {limit} логістів.', { used: 3, limit: 3 }), 'Уже зайнято 3 з 3 логістів.');
+    assert.equal(serverT('en', 'srv.err.team.seats_taken', 'Уже зайнято {used} з {limit} логістів.', { used: 3, limit: 3 }), '3 of 3 dispatcher seats are already taken.');
+    assert.equal(serverT('uk', 'srv.err.team.seats_taken', 'Уже зайнято {used} з {limit} логістів.', { used: 3, limit: 3 }), 'Уже зайнято 3 з 3 логістів.');
     const forms = { one: '{n} доба', few: '{n} доби', many: '{n} діб', other: '{n} доби' };
     EN['srv.mail.test.days'] = { one: '{n} day', other: '{n} days' };
     try {
@@ -91,7 +91,7 @@ test('serverT / serverPlural / дата / гроші: uk вербатим, en з
 test('HttpError: спільний клас (re-export із team і billing), message вербатим, localizeError за мовою; без ключа — зворотний пошук за текстом', () => {
     assert.equal(TeamHttpError, HttpError);
     assert.equal(BillingHttpError, HttpError);
-    const e = new HttpError(409, 'MEMBER_LIMIT', 'Уже зайнято 3 з 3 логістів.', { key: 'srv.err.team.member_limit_2', params: { used: 3, limit: 3 } });
+    const e = new HttpError(409, 'MEMBER_LIMIT', 'Уже зайнято 3 з 3 логістів.', { key: 'srv.err.team.seats_taken', params: { used: 3, limit: 3 } });
     assert.equal(e.message, 'Уже зайнято 3 з 3 логістів.');
     assert.equal(localizeError('uk', e), 'Уже зайнято 3 з 3 логістів.');
     assert.equal(localizeError('en', e), '3 of 3 dispatcher seats are already taken.');
