@@ -96,7 +96,73 @@
       "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
       "podachaText": "",
       "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
-      "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+      "adblueSummaryText": "💧 AdBlue: витрати 2493 грн",
+      "view": {
+        "rows": [
+          {
+            "key": "fuel",
+            "flags": {},
+            "val": 97880
+          },
+          {
+            "key": "adblue",
+            "flags": {},
+            "val": 2493
+          },
+          {
+            "key": "crew",
+            "flags": {},
+            "val": 30676
+          },
+          {
+            "key": "maintenance",
+            "flags": {},
+            "val": 9234
+          },
+          {
+            "key": "overhead",
+            "flags": {},
+            "val": 0
+          },
+          {
+            "key": "amort",
+            "flags": {},
+            "val": 0
+          },
+          {
+            "key": "taxes",
+            "flags": {},
+            "val": 5746
+          }
+        ],
+        "volume": {
+          "kind": "export",
+          "volume": 126,
+          "tripsCount": 6
+        },
+        "rtInfo": {
+          "kind": "available_unused",
+          "n": 3
+        },
+        "podacha": null,
+        "fuel": {
+          "kind": "single",
+          "km": 4860,
+          "cost": 97880
+        },
+        "adblue": {
+          "used": true,
+          "cost": 2493
+        },
+        "warnings": [
+          "amort",
+          "admin",
+          "otherOperating",
+          "otherExpenses",
+          "repair",
+          "fin"
+        ]
+      }
     }
   },
   {
@@ -200,7 +266,73 @@
       "rtInfoText": "Доступно зворотних ходок: 18 | Використано: 0 (обмежено обсягом вантажу)",
       "podachaText": "Витрати на подачу: 1459 грн (80 км)",
       "fuelSummaryText": "⛽ Пальне: заг. пробіг 30100 км | Витрати: 594054 грн",
-      "adblueSummaryText": "💧 AdBlue: витрати 15441 грн"
+      "adblueSummaryText": "💧 AdBlue: витрати 15441 грн",
+      "view": {
+        "rows": [
+          {
+            "key": "fuel",
+            "flags": {},
+            "val": 594054
+          },
+          {
+            "key": "adblue",
+            "flags": {},
+            "val": 15441
+          },
+          {
+            "key": "crew",
+            "flags": {},
+            "val": 151808
+          },
+          {
+            "key": "maintenance",
+            "flags": {},
+            "val": 58242
+          },
+          {
+            "key": "overhead",
+            "flags": {},
+            "val": 1315
+          },
+          {
+            "key": "amort",
+            "flags": {},
+            "val": 3156
+          },
+          {
+            "key": "taxes",
+            "flags": {},
+            "val": 41280
+          }
+        ],
+        "volume": {
+          "kind": "export",
+          "volume": 430,
+          "tripsCount": 20
+        },
+        "rtInfo": {
+          "kind": "available_unused",
+          "n": 18
+        },
+        "podacha": {
+          "kind": "single",
+          "cost": 1459,
+          "km": 80
+        },
+        "fuel": {
+          "kind": "single",
+          "km": 30100,
+          "cost": 594054
+        },
+        "adblue": {
+          "used": true,
+          "cost": 15441
+        },
+        "warnings": [
+          "otherOperating",
+          "otherExpenses"
+        ]
+      }
     }
   },
   {
@@ -299,7 +431,75 @@
       "rtInfoText": "",
       "podachaText": "Витрати на подачу: 274 грн (15 км)",
       "fuelSummaryText": "⛽ Пальне: заг. пробіг 490 км | Витрати: 10291 грн",
-      "adblueSummaryText": "💧 AdBlue: витрати 251 грн"
+      "adblueSummaryText": "💧 AdBlue: витрати 251 грн",
+      "view": {
+        "rows": [
+          {
+            "key": "fuel",
+            "flags": {},
+            "val": 10291
+          },
+          {
+            "key": "adblue",
+            "flags": {},
+            "val": 251
+          },
+          {
+            "key": "crew",
+            "flags": {},
+            "val": 3227
+          },
+          {
+            "key": "maintenance",
+            "flags": {},
+            "val": 931
+          },
+          {
+            "key": "overhead",
+            "flags": {},
+            "val": 0
+          },
+          {
+            "key": "amort",
+            "flags": {},
+            "val": 0
+          },
+          {
+            "key": "taxes",
+            "flags": {},
+            "val": 1440
+          }
+        ],
+        "volume": {
+          "kind": "one_off",
+          "volume": 20,
+          "carsCount": 1,
+          "normWeight": 20
+        },
+        "rtInfo": null,
+        "podacha": {
+          "kind": "single",
+          "cost": 274,
+          "km": 15
+        },
+        "fuel": {
+          "kind": "single",
+          "km": 490,
+          "cost": 10291
+        },
+        "adblue": {
+          "used": true,
+          "cost": 251
+        },
+        "warnings": [
+          "amort",
+          "admin",
+          "otherOperating",
+          "otherExpenses",
+          "repair",
+          "fin"
+        ]
+      }
     }
   },
   {
@@ -405,7 +605,78 @@
       "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
       "podachaText": "",
       "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 81567 грн",
-      "adblueSummaryText": "💧 AdBlue: витрати 2078 грн"
+      "adblueSummaryText": "💧 AdBlue: витрати 2078 грн",
+      "view": {
+        "rows": [
+          {
+            "key": "fuel",
+            "flags": {},
+            "val": 81567
+          },
+          {
+            "key": "adblue",
+            "flags": {},
+            "val": 2078
+          },
+          {
+            "key": "crew",
+            "flags": {},
+            "val": 30676
+          },
+          {
+            "key": "maintenance",
+            "flags": {},
+            "val": 7695
+          },
+          {
+            "key": "extras",
+            "flags": {},
+            "val": 21600
+          },
+          {
+            "key": "overhead",
+            "flags": {},
+            "val": 0
+          },
+          {
+            "key": "amort",
+            "flags": {},
+            "val": 0
+          },
+          {
+            "key": "taxes",
+            "flags": {},
+            "val": 0
+          }
+        ],
+        "volume": {
+          "kind": "export",
+          "volume": 126,
+          "tripsCount": 6
+        },
+        "rtInfo": {
+          "kind": "available_unused",
+          "n": 3
+        },
+        "podacha": null,
+        "fuel": {
+          "kind": "single",
+          "km": 4860,
+          "cost": 81567
+        },
+        "adblue": {
+          "used": true,
+          "cost": 2078
+        },
+        "warnings": [
+          "amort",
+          "admin",
+          "otherOperating",
+          "otherExpenses",
+          "repair",
+          "fin"
+        ]
+      }
     }
   }
 ]
