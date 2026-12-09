@@ -2,6 +2,7 @@ import { enforceRateLimit, LIMIT_AUTHED_POI } from '../lib/rate-limit.js';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { USER_BLOCKED_ERROR, userIsBlocked } from '../lib/account-block.js';
+import { localizeResponse, requestLang } from '../lib/i18n-server.js';
 import { isDemoAccess, loadPaidUntil, withManualAccess } from '../lib/billing/access.js';
 
 // Клієнт Supabase створюємо лише на шляху POI (перший виклик), а не при імпорті модуля: режими geocode / route
@@ -37,10 +38,10 @@ export const POI_POINTS_LIMIT = 40;
 export const POI_CORRIDOR_BUFFER_M = 3000;
 export const POI_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const POI_ERROR_TEXT = {
-    OVERPASS_TIMEOUT: 'Сервіс карт не встиг відповісти',
-    OVERPASS_RATE_LIMIT: 'Сервіс карт перевантажений, спробуй за хвилину',
-    OVERPASS_UNAVAILABLE: 'Сервіс карт тимчасово недоступний',
-    NETWORK: 'Помилка мережі'
+    OVERPASS_TIMEOUT: 'Сервіс карт не встиг відповісти', // srv.err.poi.timeout
+    OVERPASS_RATE_LIMIT: 'Сервіс карт перевантажений, спробуй за хвилину', // srv.err.poi.rate_limit
+    OVERPASS_UNAVAILABLE: 'Сервіс карт тимчасово недоступний', // srv.err.poi.unavailable
+    NETWORK: 'Помилка мережі' // srv.err.poi.network
 };
 const GEOHASH_BASE = '0123456789bcdefghjkmnpqrstuvwxyz';
 
@@ -508,11 +509,11 @@ export const OSM_GEO_CACHE_CONTROL = {
 };
 export const OSM_GEO_ATTRIBUTION = '© OpenStreetMap contributors';
 export const OSM_GEO_ERRORS = {
-    GEO_BAD_INPUT: { status: 400, error: 'Некоректний запит адреси або координат.' },
-    GEO_NO_ROUTE: { status: 404, error: 'Маршрут між цими точками не знайдено. Введіть відстань вручну.' },
-    GEO_RATE_LIMIT: { status: 429, error: 'Забагато запитів. Спробуйте за хвилину або введіть відстань вручну.' },
-    GEO_UNAVAILABLE: { status: 502, error: 'Сервіс карт тимчасово недоступний. Введіть відстань вручну.' },
-    GEO_TIMEOUT: { status: 504, error: 'Сервіс карт не відповів вчасно. Введіть відстань вручну.' }
+    GEO_BAD_INPUT: { status: 400, error: 'Некоректний запит адреси або координат.' }, // srv.err.poi.geo_bad_input
+    GEO_NO_ROUTE: { status: 404, error: 'Маршрут між цими точками не знайдено. Введіть відстань вручну.' }, // srv.err.poi.geo_no_route
+    GEO_RATE_LIMIT: { status: 429, error: 'Забагато запитів. Спробуйте за хвилину або введіть відстань вручну.' }, // srv.err.poi.geo_rate_limit
+    GEO_UNAVAILABLE: { status: 502, error: 'Сервіс карт тимчасово недоступний. Введіть відстань вручну.' }, // srv.err.poi.geo_unavailable
+    GEO_TIMEOUT: { status: 504, error: 'Сервіс карт не відповів вчасно. Введіть відстань вручну.' } // srv.err.poi.geo_timeout
 };
 // Межі для координат: Європа з запасом (рейси з України в ЄС, Туреччину, Кавказ).
 export const OSM_GEO_BOUNDS = { minLat: 34, maxLat: 72, minLon: -25, maxLon: 60 };
@@ -790,6 +791,8 @@ export async function handleGeo(req, res, options = {}) {
 }
 
 export default async function handler(req, res) {
+    const L = { lang: requestLang(req) };
+    localizeResponse(res, () => L.lang);
     if (!(await enforceRateLimit(req, res, 'poi', { authed: LIMIT_AUTHED_POI }))) return;
     if (geoRequestMode(req)) {
         return handleGeo(req, res);
@@ -802,13 +805,14 @@ export default async function handler(req, res) {
     try {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({ error: 'Необхідна авторизація.' });
+            return res.status(401).json({ error: 'Необхідна авторизація.' }); // srv.err.auth.required
         }
         const token = authHeader.split(' ')[1];
         const { data: { user }, error: authError } = await supabaseAdmin().auth.getUser(token);
         if (authError || !user) {
-            return res.status(401).json({ error: 'Недійсний токен.' });
+            return res.status(401).json({ error: 'Недійсний токен.' }); // srv.err.auth.bad_token
         }
+        L.lang = requestLang(req, user);
         if (userIsBlocked(user)) {
             return res.status(403).json(USER_BLOCKED_ERROR);
         }
@@ -819,15 +823,15 @@ export default async function handler(req, res) {
             .eq('id', user.id)
             .single();
         if (profile?.member_status === 'disabled') {
-            return res.status(403).json({ code: 'MEMBER_DISABLED', error: 'Доступ до компанії відключено.' });
+            return res.status(403).json({ code: 'MEMBER_DISABLED', error: 'Доступ до компанії відключено.' }); // srv.err.auth.member_disabled
         }
         // Повний доступ: ручне схвалення (is_approved) або оплачена компанія — як у api/calculate.js.
         if (profile) Object.assign(profile, await withManualAccess(admin, profile.org_id, profile)); // Контроль+: ручний доступ = договір
         if (!profile || isDemoAccess(profile, profile.is_approved ? null : await loadPaidUntil(admin, profile.org_id))) {
-            return res.status(403).json({ error: 'Акаунт очікує підтвердження адміністратора.' });
+            return res.status(403).json({ error: 'Акаунт очікує підтвердження адміністратора.' }); // srv.err.auth.pending_approval
         }
         if (profile.organizations && profile.organizations.status === 'blocked') {
-            return res.status(403).json({ code: 'ORG_BLOCKED', error: 'Доступ компанії заблоковано адміністратором.' });
+            return res.status(403).json({ code: 'ORG_BLOCKED', error: 'Доступ компанії заблоковано адміністратором.' }); // srv.err.auth.org_blocked_admin
         }
 
         const body = req.body || {};
@@ -835,22 +839,22 @@ export default async function handler(req, res) {
             ? body.segments
             : [Array.isArray(body.points) ? body.points : []];
         if (segmentInputs.length > POI_SEGMENTS_PER_CALL) {
-            return res.status(400).json({ error: 'Забагато відрізків за один виклик. Максимум 2.' });
+            return res.status(400).json({ error: 'Забагато відрізків за один виклик. Максимум 2.' }); // srv.err.poi.too_many_segments
         }
         const planned = poiJobsFromSegments(segmentInputs);
         const totalPoints = planned.totalPoints;
         if (!totalPoints) {
-            return res.status(400).json({ error: 'Не передано жодної точки маршруту.' });
+            return res.status(400).json({ error: 'Не передано жодної точки маршруту.' }); // srv.err.poi.no_points
         }
         if (!poiPointsWithinLimit(totalPoints)) {
             return res.status(400).json({
                 code: 'POI_POINTS_LIMIT',
-                error: 'Забагато точок маршруту. Максимум ' + POI_POINTS_LIMIT + '.'
+                error: 'Забагато точок маршруту. Максимум ' + POI_POINTS_LIMIT + '.' // srv.err.poi.too_many_points
             });
         }
         const types = selectedPoiTypes(body);
         if (!types.length) {
-            return res.status(400).json({ error: 'Оберіть хоча б одну категорію.' });
+            return res.status(400).json({ error: 'Оберіть хоча б одну категорію.' }); // srv.err.poi.no_category
         }
 
         const chunks = planned.jobs.map(job => job.points);
@@ -908,6 +912,6 @@ export default async function handler(req, res) {
         });
     } catch (err) {
         console.error('POI proxy error:', err);
-        return res.status(500).json({ error: 'Не вдалося знайти об’єкти вздовж маршруту.' });
+        return res.status(500).json({ error: 'Не вдалося знайти об’єкти вздовж маршруту.' }); // srv.err.poi.search_failed
     }
 }

@@ -25,7 +25,7 @@ const supabase = env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
     ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
     : null;
 
-const unavailable = async (req, res) => res.status(503).json({ error: 'Оплата тимчасово недоступна.' });
+const unavailable = async (req, res) => res.status(503).json({ error: 'Оплата тимчасово недоступна.' }); // srv.err.billing.payments_disabled
 
 // Ліміт запитів за IP — для користувацьких маршрутів. Вебхуки провайдерів (підписані) і cron (Bearer CRON_SECRET) не лімітуємо:
 // їх не можна відхиляти за IP, а підроблені відсікає перевірка підпису / секрету.

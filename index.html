@@ -70,7 +70,7 @@
     <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
-    <script src="/assets/osm-geo.js?v=2026-12-10" defer></script>
+    <script src="/assets/osm-geo.js?v=2026-12-15" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-10"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
     <script src="/assets/landing.js?v=2026-12-08" defer></script>
@@ -8588,6 +8588,11 @@
     // ==========================================
     // ЛОГІКА АВТОРИЗАЦІЇ
     // ==========================================
+    // Мова інтерфейсу для сервера (помилки й листи): uk | en; у Контроль+ завжди uk. Сервер ігнорує будь-що інше.
+    function tcLang() {
+        if (document.documentElement.getAttribute('data-app') === 'kp') return 'uk';
+        return window.TcI18n && TcI18n.getLang && TcI18n.getLang() === 'en' ? 'en' : 'uk';
+    }
     async function teamApi(method, body) {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) throw new Error(TcI18n.t('app.team.no_active_session', 'Немає активної сесії.'));
@@ -8595,7 +8600,8 @@
             method: method,
             headers: {
                 Authorization: 'Bearer ' + session.access_token,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-TC-Lang': tcLang()
             }
         };
         if (body) options.body = JSON.stringify(body);
@@ -9279,7 +9285,7 @@
         if (inviteInfoCache && inviteInfoCache.token === token) return inviteInfoCache.info;
         const response = await fetch('/api/team', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-TC-Lang': tcLang() },
             body: JSON.stringify({ action: 'invite_info', token: token })
         });
         const json = await response.json().catch(() => ({}));
@@ -9935,7 +9941,7 @@
     async function billingFetch(path, init) {
         const { data: { session } } = await supabaseClient.auth.getSession();
         const token = session ? session.access_token : currentSessionToken;
-        const headers = Object.assign({ Authorization: 'Bearer ' + token }, (init && init.headers) || {});
+        const headers = Object.assign({ Authorization: 'Bearer ' + token, 'X-TC-Lang': tcLang() }, (init && init.headers) || {});
         const res = await fetch('/api/billing/' + path, Object.assign({}, init || {}, { headers: headers }));
         let json = {};
         try { json = await res.json(); } catch (e) { json = {}; }
@@ -13644,7 +13650,8 @@
             method: action === 'preview' ? 'GET' : 'POST',
             headers: {
                 Authorization: 'Bearer ' + session.access_token,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-TC-Lang': tcLang()
             },
             body: action === 'preview' ? undefined : JSON.stringify({ action: 'send' })
         });
@@ -14928,6 +14935,7 @@
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-TC-Lang': tcLang(),
                     'Authorization': 'Bearer ' + currentSessionToken
                 },
                 body: JSON.stringify(payload)
@@ -17791,7 +17799,7 @@
             if (session) currentSessionToken = session.access_token;
             const response = await fetch('/api/calculate?mode=fact', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + currentSessionToken },
+                headers: { 'Content-Type': 'application/json', 'X-TC-Lang': tcLang(), 'Authorization': 'Bearer ' + currentSessionToken },
                 body: JSON.stringify({ calculationId: row.id, fact: values })
             });
             const json = await response.json().catch(function () { return {}; });
@@ -19402,6 +19410,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-TC-Lang': tcLang(),
                         'Authorization': 'Bearer ' + (currentSessionToken || '')
                     },
                     body: JSON.stringify({

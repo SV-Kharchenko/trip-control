@@ -24,13 +24,14 @@ const supabase = createClient(
 async function requireAdmin(req, res) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        res.status(401).json({ error: 'Необхідна авторизація.' });
+// i18n-uk-source:start адмін-панель власника платформи: внутрішній канал власника платформи: лишається українським (docs/i18n.md, «Сервер (PR 1c)»)
+        res.status(401).json({ error: 'Необхідна авторизація.' }); // srv.err.auth.required
         return null;
     }
     const token = authHeader.split(' ')[1];
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) {
-        res.status(401).json({ error: 'Недійсний токен.' });
+        res.status(401).json({ error: 'Недійсний токен.' }); // srv.err.auth.bad_token
         return null;
     }
     const { data: profile } = await supabase
@@ -135,6 +136,7 @@ export default async function handler(req, res) {
                     .eq('id', userId)
                     .single();
                 if (!target) return res.status(404).json({ error: 'Профіль не знайдено' });
+// i18n-uk-source:end
                 const { error } = await supabase
                     .from('profiles')
                     .update({ is_approved: approved })

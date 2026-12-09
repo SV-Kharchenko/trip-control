@@ -51,7 +51,7 @@
     if (Object.keys(errors).length) { statusEl.textContent = T('pp.status.check', 'Перевірте виділені поля.'); statusEl.className = 'kp-status is-error'; return; }
     if (prefix) data.comment = (prefix + (data.comment ? '\n' + data.comment : '')).slice(0, 2000);
     submit.disabled = true;
-    fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-TC-Lang': window.TcI18n && window.TcI18n.getLang && window.TcI18n.getLang() === 'en' ? 'en' : 'uk' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); })
       .then(function (res) {
         if (res.ok) {

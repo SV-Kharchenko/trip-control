@@ -11,6 +11,7 @@ export default async function agroSso(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
+// i18n-uk-source:start Park-Control SSO: фаза 3 (docs/i18n.md)
         return res.status(405).json({ code: 'METHOD_NOT_ALLOWED', error: 'Дозволено лише POST.' });
     }
     const auth = String((req.headers && req.headers.authorization) || '');
@@ -20,6 +21,7 @@ export default async function agroSso(req, res) {
     if (!handler) {
         const problem = configProblem(process.env);
         if (problem) return res.status(503).json({ code: problem, error: 'Вхід в Park-Control ще не налаштовано на сервері.' });
+// i18n-uk-source:end
         const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
         handler = createAgroSsoHandler({ store: createAgroStore(supabase), env: process.env });
     }

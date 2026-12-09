@@ -7,6 +7,8 @@ import { sendTelegram, statusKeyboard } from '../lib/signup-notify.js';
 import { APPROVAL_MODES, cleanCancelReason, cleanRejectReason, normalizeApprovalMode, planDelete, planTransition, planUpdate } from '../lib/approvals.js';
 import { recalculateRequest } from './calculate.js';
 import { requestOrigin } from '../lib/request-origin.js';
+import { HttpError } from '../lib/http-error.js';
+import { localizeError, requestLang, serverT } from '../lib/i18n-server.js';
 import { isOrgReadOnly, loadOrgContract } from '../lib/billing/access.js';
 
 // Logist seats only. The owner is a fourth person and does not consume one.
@@ -27,13 +29,7 @@ const INVITE_HISTORY_MS = 30 * 24 * 60 * 60 * 1000;
 const INVITE_HISTORY_LIMIT = 20;
 const INVITE_COLUMNS = 'id, org_id, email, org_role, expires_at, accepted_at, revoked_at, declined_at, created_at, invited_by';
 
-export class HttpError extends Error {
-    constructor(status, code, message) {
-        super(message);
-        this.status = status;
-        this.code = code;
-    }
-}
+export { HttpError };
 
 export function tokenHash(token) {
     return createHash('sha256').update(String(token)).digest('hex');
@@ -51,7 +47,7 @@ function inviteSigningPayload(invite) {
 function inviteSigningSecret(secret) {
     const value = secret === undefined ? process.env.INVITE_SIGNING_SECRET : secret;
     if (!value) {
-        throw new HttpError(500, 'INVITE_SECRET_MISSING', 'Не налаштовано INVITE_SIGNING_SECRET.');
+        throw new HttpError(500, 'INVITE_SECRET_MISSING', 'Не налаштовано INVITE_SIGNING_SECRET.', { key: 'srv.err.team.invite_secret_missing' });
     }
     return String(value);
 }
@@ -142,14 +138,14 @@ export function secondActiveOwnerBlocked(otherActiveOwners) {
     return (Number(otherActiveOwners) || 0) >= 1;
 }
 
-function profileWriteError(error, ownerMessage) {
+function profileWriteError(error, ownerMessage, ownerKey) {
     const mapped = inviteRpcHttpError(error && error.message);
     if (mapped) return mapped;
     if (String(error && error.message || '').includes('LAST_ACTIVE_OWNER')) {
-        return new HttpError(409, 'LAST_ACTIVE_OWNER', ownerMessage);
+        return new HttpError(409, 'LAST_ACTIVE_OWNER', ownerMessage, { key: ownerKey });
     }
     if (String(error && error.message || '').includes('SECOND_ACTIVE_OWNER')) {
-        return new HttpError(409, 'SECOND_ACTIVE_OWNER', 'У компанії вже є активний власник.');
+        return new HttpError(409, 'SECOND_ACTIVE_OWNER', 'У компанії вже є активний власник.', { key: 'srv.err.team.second_active_owner' });
     }
     return null;
 }
@@ -158,46 +154,46 @@ export function canManageMember(actorRole, targetRole) {
     return actorRole === 'owner' && TEAM_ROLES.has(targetRole);
 }
 
-export const OLD_ORG_HAS_DATA_MESSAGE = 'У вашому акаунті вже є дані: розрахунки, автопарк, налаштування або інші учасники. ' +
-    'Щоб їх не втратити, приєднатися цим акаунтом не можна. Попросіть власника надіслати запрошення на інший email.';
+export const OLD_ORG_HAS_DATA_MESSAGE = 'У вашому акаунті вже є дані: розрахунки, автопарк, налаштування або інші учасники. ' + // srv.err.team.old_org_has_data
+    'Щоб їх не втратити, приєднатися цим акаунтом не можна. Попросіть власника надіслати запрошення на інший email.'; // srv.err.team.old_org_has_data
 
 export function inviteRpcHttpError(message) {
     const text = String(message || '');
     if (text.includes('INVITE_NOT_ACTIVE')) {
-        return new HttpError(404, 'INVITE_NOT_ACTIVE', 'Запрошення не знайдено або воно вже використане.');
+        return new HttpError(404, 'INVITE_NOT_ACTIVE', 'Запрошення не знайдено або воно вже використане.', { key: 'srv.err.team.invite_not_active' });
     }
     if (text.includes('INVITE_DECLINED')) {
-        return new HttpError(409, 'INVITE_DECLINED', 'Запрошення відхилено. Попросіть власника надіслати нове.');
+        return new HttpError(409, 'INVITE_DECLINED', 'Запрошення відхилено. Попросіть власника надіслати нове.', { key: 'srv.err.team.invite_declined' });
     }
     if (text.includes('INVITE_EXPIRED')) {
-        return new HttpError(410, 'INVITE_EXPIRED', 'Термін дії запрошення минув.');
+        return new HttpError(410, 'INVITE_EXPIRED', 'Термін дії запрошення минув.', { key: 'srv.err.team.invite_expired' });
     }
     if (text.includes('INVITE_EMAIL_MISMATCH')) {
-        return new HttpError(403, 'INVITE_EMAIL_MISMATCH', 'Запрошення призначене для іншого email.');
+        return new HttpError(403, 'INVITE_EMAIL_MISMATCH', 'Запрошення призначене для іншого email.', { key: 'srv.err.team.invite_email_mismatch' });
     }
     if (text.includes('INVITE_ORG_BLOCKED')) {
-        return new HttpError(403, 'INVITE_ORG_BLOCKED', 'Компанія недоступна.');
+        return new HttpError(403, 'INVITE_ORG_BLOCKED', 'Компанія недоступна.', { key: 'srv.err.team.invite_org_blocked' });
     }
     if (text.includes('OLD_ORG_HAS_DATA')) {
-        return new HttpError(409, 'OLD_ORG_HAS_DATA', OLD_ORG_HAS_DATA_MESSAGE);
+        return new HttpError(409, 'OLD_ORG_HAS_DATA', OLD_ORG_HAS_DATA_MESSAGE, { key: 'srv.err.team.old_org_has_data' });
     }
     if (text.includes('ACCOUNT_ALREADY_IN_ORG')) {
-        return new HttpError(409, 'ACCOUNT_ALREADY_IN_ORG', OLD_ORG_HAS_DATA_MESSAGE);
+        return new HttpError(409, 'ACCOUNT_ALREADY_IN_ORG', OLD_ORG_HAS_DATA_MESSAGE, { key: 'srv.err.team.old_org_has_data' });
     }
     if (text.includes('MEMBER_LIMIT')) {
-        return new HttpError(409, 'MEMBER_LIMIT', `Можна мати лише ${MAX_TEAM_SEATS} логістів, включно з активними запрошеннями.`);
+        return new HttpError(409, 'MEMBER_LIMIT', `Можна мати лише ${MAX_TEAM_SEATS} логістів, включно з активними запрошеннями.`, { key: 'srv.err.team.member_limit', params: { max_team_seats: MAX_TEAM_SEATS } });
     }
     return null;
 }
 
 const STATUS_ERRORS = {
-    accepted: () => new HttpError(404, 'INVITE_NOT_ACTIVE', 'Запрошення вже прийнято.'),
-    revoked: () => new HttpError(404, 'INVITE_NOT_ACTIVE', 'Запрошення скасовано власником.'),
-    declined: () => new HttpError(409, 'INVITE_DECLINED', 'Запрошення відхилено. Попросіть власника надіслати нове.'),
-    expired: () => new HttpError(410, 'INVITE_EXPIRED', 'Термін дії запрошення минув. Попросіть власника надіслати нове.')
+    accepted: () => new HttpError(404, 'INVITE_NOT_ACTIVE', 'Запрошення вже прийнято.', { key: 'srv.err.team.invite_not_active_2' }),
+    revoked: () => new HttpError(404, 'INVITE_NOT_ACTIVE', 'Запрошення скасовано власником.', { key: 'srv.err.team.invite_not_active_3' }),
+    declined: () => new HttpError(409, 'INVITE_DECLINED', 'Запрошення відхилено. Попросіть власника надіслати нове.', { key: 'srv.err.team.invite_declined' }),
+    expired: () => new HttpError(410, 'INVITE_EXPIRED', 'Термін дії запрошення минув. Попросіть власника надіслати нове.', { key: 'srv.err.team.invite_expired_2' })
 };
 
-const BAD_LINK = () => new HttpError(400, 'BAD_INVITE_TOKEN', 'Посилання запрошення недійсне або застаріле. Попросіть власника надіслати нове.');
+const BAD_LINK = () => new HttpError(400, 'BAD_INVITE_TOKEN', 'Посилання запрошення недійсне або застаріле. Попросіть власника надіслати нове.', { key: 'srv.err.team.bad_invite_token' });
 
 // Everything that touches Supabase, mail or Telegram. deps: { supabase, fetch, env }.
 export function createTeamService(deps) {
@@ -208,16 +204,16 @@ export function createTeamService(deps) {
     async function requireUser(req, options = {}) {
         const authHeader = req.headers && req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            throw new HttpError(401, 'AUTH_REQUIRED', 'Необхідна авторизація.');
+            throw new HttpError(401, 'AUTH_REQUIRED', 'Необхідна авторизація.', { key: 'srv.err.auth.required' }); // srv.err.auth.required
         }
 
         const token = authHeader.slice('Bearer '.length);
         const { data: { user }, error: authError } = await supabase.auth.getUser(token);
         if (authError || !user) {
-            throw new HttpError(401, 'BAD_TOKEN', 'Недійсний токен.');
+            throw new HttpError(401, 'BAD_TOKEN', 'Недійсний токен.', { key: 'srv.err.auth.bad_token' }); // srv.err.auth.bad_token
         }
         if (userIsBlocked(user)) {
-            throw new HttpError(403, USER_BLOCKED_ERROR.code, USER_BLOCKED_ERROR.error);
+            throw new HttpError(403, USER_BLOCKED_ERROR.code, USER_BLOCKED_ERROR.error, { key: 'srv.err.auth.user_blocked' });
         }
 
         const { data: profile, error: profileError } = await supabase
@@ -227,13 +223,13 @@ export function createTeamService(deps) {
             .single();
 
         if (profileError || !profile || !profile.org_id) {
-            throw new HttpError(403, 'NO_PROFILE', 'Профіль користувача не знайдено.');
+            throw new HttpError(403, 'NO_PROFILE', 'Профіль користувача не знайдено.', { key: 'srv.err.auth.no_profile' }); // srv.err.auth.no_profile
         }
         if (profile.member_status !== 'active' && options.allowDisabled !== true) {
-            throw new HttpError(403, 'MEMBER_DISABLED', 'Доступ до компанії відключено.');
+            throw new HttpError(403, 'MEMBER_DISABLED', 'Доступ до компанії відключено.', { key: 'srv.err.auth.member_disabled' }); // srv.err.auth.member_disabled
         }
         if (!profile.organizations || profile.organizations.status === 'blocked') {
-            throw new HttpError(403, 'ORG_BLOCKED', 'Доступ компанії заблоковано.');
+            throw new HttpError(403, 'ORG_BLOCKED', 'Доступ компанії заблоковано.', { key: 'srv.err.auth.org_blocked' }); // srv.err.auth.org_blocked
         }
 
         return { user, profile };
@@ -241,7 +237,7 @@ export function createTeamService(deps) {
 
     function requireOwner(actor) {
         if (actor.profile.org_role !== 'owner') {
-            throw new HttpError(403, 'OWNER_ONLY', 'Ця дія доступна лише власнику.');
+            throw new HttpError(403, 'OWNER_ONLY', 'Ця дія доступна лише власнику.', { key: 'srv.err.team.owner_only' });
         }
     }
 
@@ -280,7 +276,7 @@ export function createTeamService(deps) {
             .gte('at', since);
         if (error) throw error;
         if (inviteActionRateLimited(count)) {
-            throw new HttpError(429, 'INVITE_RATE_LIMIT', 'Забагато запрошень за останню годину. Спробуйте пізніше.');
+            throw new HttpError(429, 'INVITE_RATE_LIMIT', 'Забагато запрошень за останню годину. Спробуйте пізніше.', { key: 'srv.err.team.invite_rate_limit' });
         }
     }
 
@@ -438,13 +434,13 @@ export function createTeamService(deps) {
         const role = String(body.org_role || 'logist');
 
         if (!validEmail(email)) {
-            throw new HttpError(400, 'BAD_EMAIL', 'Вкажіть коректний email.');
+            throw new HttpError(400, 'BAD_EMAIL', 'Вкажіть коректний email.', { key: 'srv.err.team.bad_email' });
         }
         if (!INVITE_ROLES.has(role)) {
-            throw new HttpError(400, 'BAD_ROLE', 'Запросити можна лише логіста.');
+            throw new HttpError(400, 'BAD_ROLE', 'Запросити можна лише логіста.', { key: 'srv.err.team.bad_role' });
         }
         if (!canInviteRole(actor.profile.org_role, role)) {
-            throw new HttpError(403, 'OWNER_ONLY', 'Запрошення доступні лише власнику.');
+            throw new HttpError(403, 'OWNER_ONLY', 'Запрошення доступні лише власнику.', { key: 'srv.err.team.owner_only_2' });
         }
 
         const { data: existingMember, error: existingMemberError } = await supabase
@@ -455,12 +451,12 @@ export function createTeamService(deps) {
             .maybeSingle();
         if (existingMemberError) throw existingMemberError;
         if (existingMember?.member_status === 'active') {
-            throw new HttpError(409, 'ALREADY_MEMBER', 'Цей користувач уже в команді.');
+            throw new HttpError(409, 'ALREADY_MEMBER', 'Цей користувач уже в команді.', { key: 'srv.err.team.already_member' });
         }
 
         const enablingTeam = (actor.profile.organizations.work_mode || 'solo') === 'solo';
         if (enablingTeam && body.enable_team !== true) {
-            throw new HttpError(409, 'TEAM_MODE_REQUIRED', 'Спочатку підтвердьте командний режим.');
+            throw new HttpError(409, 'TEAM_MODE_REQUIRED', 'Спочатку підтвердьте командний режим.', { key: 'srv.err.team.team_mode_required' });
         }
 
         // A new invite to the same email replaces the old one (sent, expired or declined).
@@ -478,7 +474,7 @@ export function createTeamService(deps) {
         // The invite being replaced does not hold a second seat.
         const seats = await teamSeatUsage(orgId, pendingInvite ? pendingInvite.id : null);
         if (seats.used >= seats.limit) {
-            throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`);
+            throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`, { key: 'srv.err.team.member_limit_2', params: { used: seats.used, limit: seats.limit } });
         }
         await assertInviteRate(orgId);
 
@@ -636,11 +632,11 @@ export function createTeamService(deps) {
 
     async function acceptInvite(actor, body) {
         if (!actor.user.email_confirmed_at) {
-            throw new HttpError(403, 'EMAIL_NOT_CONFIRMED', 'Спочатку підтвердьте email за посиланням з листа.');
+            throw new HttpError(403, 'EMAIL_NOT_CONFIRMED', 'Спочатку підтвердьте email за посиланням з листа.', { key: 'srv.err.team.email_not_confirmed' });
         }
         const token = String(body.token || '');
         if (token.length < 32 || token.length > 512) {
-            throw new HttpError(400, 'BAD_INVITE_TOKEN', 'Некоректне посилання запрошення.');
+            throw new HttpError(400, 'BAD_INVITE_TOKEN', 'Некоректне посилання запрошення.', { key: 'srv.err.team.bad_invite_token_2' });
         }
 
         let hash;
@@ -675,7 +671,7 @@ export function createTeamService(deps) {
         const invite = await loadSignedInvite(body.token);
         const email = String(actor.user.email || '').trim().toLowerCase();
         if (email !== String(invite.email || '').trim().toLowerCase()) {
-            throw new HttpError(403, 'INVITE_EMAIL_MISMATCH', 'Запрошення призначене для іншого email.');
+            throw new HttpError(403, 'INVITE_EMAIL_MISMATCH', 'Запрошення призначене для іншого email.', { key: 'srv.err.team.invite_email_mismatch' });
         }
         const status = inviteStatus(invite, now());
         if (STATUS_ERRORS[status]) throw STATUS_ERRORS[status]();
@@ -691,7 +687,7 @@ export function createTeamService(deps) {
             .maybeSingle();
         if (error) throw error;
         if (!declined) {
-            throw new HttpError(409, 'INVITE_CHANGED', 'Запрошення вже прийнято або відкликано.');
+            throw new HttpError(409, 'INVITE_CHANGED', 'Запрошення вже прийнято або відкликано.', { key: 'srv.err.team.invite_changed' });
         }
         await audit(actor.user.id, invite.org_id, 'decline_invite', 'org_invites', invite.id, { email });
         return { ok: true, invite_id: invite.id };
@@ -702,7 +698,7 @@ export function createTeamService(deps) {
         const userId = String(body.user_id || '');
         const role = String(body.org_role || '');
         if (!userId || !TEAM_ROLES.has(role)) {
-            throw new HttpError(400, 'BAD_ROLE_CHANGE', 'Некоректний користувач або роль.');
+            throw new HttpError(400, 'BAD_ROLE_CHANGE', 'Некоректний користувач або роль.', { key: 'srv.err.team.bad_role_change' });
         }
 
         const { data: target, error: targetError } = await supabase
@@ -712,13 +708,13 @@ export function createTeamService(deps) {
             .eq('org_id', actor.profile.org_id)
             .single();
         if (targetError || !target) {
-            throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.');
+            throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.', { key: 'srv.err.team.member_not_found' });
         }
 
         if (role === 'owner' && target.member_status === 'active' && target.org_role !== 'owner') {
             const others = await activeOwnerCount(actor.profile.org_id, userId);
             if (secondActiveOwnerBlocked(others)) {
-                throw new HttpError(409, 'SECOND_ACTIVE_OWNER', 'У компанії вже є активний власник.');
+                throw new HttpError(409, 'SECOND_ACTIVE_OWNER', 'У компанії вже є активний власник.', { key: 'srv.err.team.second_active_owner' });
             }
         }
 
@@ -731,7 +727,7 @@ export function createTeamService(deps) {
                 pendingInvites: seats.pending,
                 wasActiveLogist
             })) {
-                throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`);
+                throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`, { key: 'srv.err.team.member_limit_2', params: { used: seats.used, limit: seats.limit } });
             }
         }
 
@@ -741,7 +737,7 @@ export function createTeamService(deps) {
             .eq('id', userId)
             .eq('org_id', actor.profile.org_id);
         if (error) {
-            const mapped = profileWriteError(error, 'Не можна понизити останнього активного власника.');
+            const mapped = profileWriteError(error, 'Не можна понизити останнього активного власника.', 'srv.err.team.last_owner_demote');
             if (mapped) throw mapped;
             throw error;
         }
@@ -757,7 +753,7 @@ export function createTeamService(deps) {
         requireOwner(actor);
         const userId = String(body.user_id || '');
         if (!userId || userId === actor.user.id) {
-            throw new HttpError(400, 'BAD_DISABLE_TARGET', 'Не можна відключити власний поточний доступ.');
+            throw new HttpError(400, 'BAD_DISABLE_TARGET', 'Не можна відключити власний поточний доступ.', { key: 'srv.err.team.bad_disable_target' });
         }
 
         const { data: target, error: targetError } = await supabase
@@ -767,7 +763,7 @@ export function createTeamService(deps) {
             .eq('org_id', actor.profile.org_id)
             .single();
         if (targetError || !target) {
-            throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.');
+            throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.', { key: 'srv.err.team.member_not_found' });
         }
         const update = supabase
             .from('profiles')
@@ -778,12 +774,12 @@ export function createTeamService(deps) {
             .select('id')
             .maybeSingle();
         if (error) {
-            const mapped = profileWriteError(error, 'Не можна відключити останнього активного власника.');
+            const mapped = profileWriteError(error, 'Не можна відключити останнього активного власника.', 'srv.err.team.last_owner_disable');
             if (mapped) throw mapped;
             throw error;
         }
         if (!disabled) {
-            throw new HttpError(409, 'MEMBER_ROLE_CHANGED', 'Роль учасника вже змінилася. Оновіть список команди.');
+            throw new HttpError(409, 'MEMBER_ROLE_CHANGED', 'Роль учасника вже змінилася. Оновіть список команди.', { key: 'srv.err.team.member_role_changed' });
         }
 
         await audit(actor.user.id, actor.profile.org_id, 'disable_member', 'profiles', userId, {
@@ -796,7 +792,7 @@ export function createTeamService(deps) {
         requireOwner(actor);
         const userId = String(body.user_id || '');
         if (!userId || userId === actor.user.id) {
-            throw new HttpError(400, 'BAD_ENABLE_TARGET', 'Некоректний учасник.');
+            throw new HttpError(400, 'BAD_ENABLE_TARGET', 'Некоректний учасник.', { key: 'srv.err.team.bad_enable_target' });
         }
 
         const { data: target, error: targetError } = await supabase
@@ -806,7 +802,7 @@ export function createTeamService(deps) {
             .eq('org_id', actor.profile.org_id)
             .single();
         if (targetError || !target) {
-            throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.');
+            throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.', { key: 'srv.err.team.member_not_found' });
         }
         if (target.member_status === 'active') {
             return { ok: true, user_id: userId, member_status: 'active' };
@@ -815,7 +811,7 @@ export function createTeamService(deps) {
         if (target.org_role === 'owner') {
             const others = await activeOwnerCount(actor.profile.org_id, userId);
             if (secondActiveOwnerBlocked(others)) {
-                throw new HttpError(409, 'SECOND_ACTIVE_OWNER', 'У компанії вже є активний власник.');
+                throw new HttpError(409, 'SECOND_ACTIVE_OWNER', 'У компанії вже є активний власник.', { key: 'srv.err.team.second_active_owner' });
             }
         }
 
@@ -826,7 +822,7 @@ export function createTeamService(deps) {
                 pendingInvites: seats.pending,
                 wasActiveLogist: false
             })) {
-                throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`);
+                throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`, { key: 'srv.err.team.member_limit_2', params: { used: seats.used, limit: seats.limit } });
             }
         }
 
@@ -839,12 +835,12 @@ export function createTeamService(deps) {
             .select('id')
             .maybeSingle();
         if (error) {
-            const mapped = profileWriteError(error, 'Не можна увімкнути цього учасника.');
+            const mapped = profileWriteError(error, 'Не можна увімкнути цього учасника.', 'srv.err.team.enable_member');
             if (mapped) throw mapped;
             throw error;
         }
         if (!enabled) {
-            throw new HttpError(409, 'MEMBER_ROLE_CHANGED', 'Статус учасника вже змінився. Оновіть список команди.');
+            throw new HttpError(409, 'MEMBER_ROLE_CHANGED', 'Статус учасника вже змінився. Оновіть список команди.', { key: 'srv.err.team.member_role_changed_2' });
         }
 
         await audit(actor.user.id, actor.profile.org_id, 'enable_member', 'profiles', userId, {
@@ -865,7 +861,7 @@ export function createTeamService(deps) {
             .is('revoked_at', null)
             .single();
         if (inviteError || !invite) {
-            throw new HttpError(404, 'INVITE_NOT_FOUND', 'Активне запрошення не знайдено.');
+            throw new HttpError(404, 'INVITE_NOT_FOUND', 'Активне запрошення не знайдено.', { key: 'srv.err.team.invite_not_found' });
         }
         const { data: revoked, error } = await supabase
             .from('org_invites')
@@ -877,7 +873,7 @@ export function createTeamService(deps) {
             .maybeSingle();
         if (error) throw error;
         if (!revoked) {
-            throw new HttpError(409, 'INVITE_CHANGED', 'Запрошення вже прийнято або відкликано.');
+            throw new HttpError(409, 'INVITE_CHANGED', 'Запрошення вже прийнято або відкликано.', { key: 'srv.err.team.invite_changed' });
         }
 
         await audit(actor.user.id, actor.profile.org_id, 'revoke_invite', 'org_invites', inviteId);
@@ -897,12 +893,12 @@ export function createTeamService(deps) {
             .is('revoked_at', null)
             .single();
         if (existingError || !existing) {
-            throw new HttpError(404, 'INVITE_NOT_FOUND', 'Активне запрошення не знайдено.');
+            throw new HttpError(404, 'INVITE_NOT_FOUND', 'Активне запрошення не знайдено.', { key: 'srv.err.team.invite_not_found' });
         }
 
         const seats = await teamSeatUsage(actor.profile.org_id, inviteId);
         if (seats.used >= seats.limit) {
-            throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`);
+            throw new HttpError(409, 'MEMBER_LIMIT', `Уже зайнято ${seats.used} з ${seats.limit} логістів.`, { key: 'srv.err.team.member_limit_2', params: { used: seats.used, limit: seats.limit } });
         }
         await assertInviteRate(actor.profile.org_id);
 
@@ -927,7 +923,7 @@ export function createTeamService(deps) {
             throw error;
         }
         if (!invite) {
-            throw new HttpError(409, 'INVITE_CHANGED', 'Запрошення вже прийнято або відкликано.');
+            throw new HttpError(409, 'INVITE_CHANGED', 'Запрошення вже прийнято або відкликано.', { key: 'srv.err.team.invite_changed' });
         }
 
         const url = inviteUrl(invite, actor.req);
@@ -949,7 +945,7 @@ export function createTeamService(deps) {
         requireOwner(actor);
         const mode = String(body.work_mode || '');
         if (!['solo', 'team'].includes(mode)) {
-            throw new HttpError(400, 'BAD_WORK_MODE', 'Некоректний режим роботи.');
+            throw new HttpError(400, 'BAD_WORK_MODE', 'Некоректний режим роботи.', { key: 'srv.err.team.bad_work_mode' });
         }
         const previous = actor.profile.organizations.work_mode || 'solo';
         if (mode === previous) return { ok: true, work_mode: mode };
@@ -960,7 +956,7 @@ export function createTeamService(deps) {
             .eq('id', actor.profile.org_id);
         if (error) {
             if (String(error.message).includes('SOLO_HAS_ACTIVE_MEMBERS')) {
-                throw new HttpError(409, 'SOLO_HAS_ACTIVE_MEMBERS', 'Спочатку відключіть інших активних учасників.');
+                throw new HttpError(409, 'SOLO_HAS_ACTIVE_MEMBERS', 'Спочатку відключіть інших активних учасників.', { key: 'srv.err.team.solo_has_active_members' });
             }
             throw error;
         }
@@ -1001,7 +997,7 @@ export function createTeamService(deps) {
 
     async function loadCalculation(actor, id, options = {}) {
         const calcId = String(id || '');
-        if (!UUID_RE.test(calcId)) throw new HttpError(400, 'BAD_CALC_ID', 'Некоректна заявка.');
+        if (!UUID_RE.test(calcId)) throw new HttpError(400, 'BAD_CALC_ID', 'Некоректна заявка.', { key: 'srv.err.team.bad_calc_id' });
         const { data, error } = await supabase
             .from('calculations')
             .select('id, org_id, user_id, status, inputs, results')
@@ -1021,7 +1017,7 @@ export function createTeamService(deps) {
                 return { ...foreign, viaDirector: true };
             }
         }
-        throw new HttpError(404, 'CALC_NOT_FOUND', 'Заявку не знайдено.');
+        throw new HttpError(404, 'CALC_NOT_FOUND', 'Заявку не знайдено.', { key: 'srv.err.team.calc_not_found' });
     }
 
     function approvalContext(actor, calc) {
@@ -1071,11 +1067,11 @@ export function createTeamService(deps) {
 
     function approvalDbError(error) {
         const text = String((error && (error.message || error.code)) || '');
-        if (text.includes('CANCEL_REASON_REQUIRED')) return new HttpError(400, 'CANCEL_REASON_REQUIRED', 'Вкажіть причину скасування.');
-        if (text.includes('DONE_CANNOT_CANCEL')) return new HttpError(403, 'DONE_LOCKED', 'Виконану заявку скасувати не можна.');
-        if (text.includes('CANCELLED_FINAL')) return new HttpError(409, 'CANCELLED_FINAL', 'Скасована заявка більше не змінюється.');
+        if (text.includes('CANCEL_REASON_REQUIRED')) return new HttpError(400, 'CANCEL_REASON_REQUIRED', 'Вкажіть причину скасування.', { key: 'srv.err.team.cancel_reason_required' });
+        if (text.includes('DONE_CANNOT_CANCEL')) return new HttpError(403, 'DONE_LOCKED', 'Виконану заявку скасувати не можна.', { key: 'srv.err.team.done_locked' });
+        if (text.includes('CANCELLED_FINAL')) return new HttpError(409, 'CANCELLED_FINAL', 'Скасована заявка більше не змінюється.', { key: 'srv.err.team.cancelled_final' });
         if (String(error && error.code) === '42501' || text.includes('APPROVAL_FORBIDDEN')) {
-            return new HttpError(403, 'APPROVAL_FORBIDDEN', 'Немає прав на цю зміну статусу.');
+            return new HttpError(403, 'APPROVAL_FORBIDDEN', 'Немає прав на цю зміну статусу.', { key: 'srv.err.team.approval_forbidden' });
         }
         return null;
     }
@@ -1083,8 +1079,10 @@ export function createTeamService(deps) {
     async function moveCalculation(actor, calc, to, extra = {}, opts = {}) {
         // Тріал скінчився без оплати — лише читання: статуси заявок не змінюємо (у БД те саме: 42501 TRIAL_EXPIRED).
         if (await isOrgReadOnly(supabase, calc.org_id, null)) {
-            const next = (await loadOrgContract(supabase, calc.org_id)) === null ? 'Оплатіть тариф' : 'Замовте договір';
-            throw new HttpError(403, 'TRIAL_EXPIRED', 'Тріал закінчився: акаунт у режимі «лише читання». ' + next + ', щоб змінювати заявки.');
+            const payFirst = (await loadOrgContract(supabase, calc.org_id)) === null;
+            const next = payFirst ? 'Оплатіть тариф' : 'Замовте договір'; // i18n-keep: український дефолт тексту, переклад — ключі trial_expired_pay / trial_expired_contract
+            throw new HttpError(403, 'TRIAL_EXPIRED', 'Тріал закінчився: акаунт у режимі «лише читання». ' + next + ', щоб змінювати заявки.', { key: payFirst ? 'srv.err.team.trial_expired_pay' : 'srv.err.team.trial_expired_contract' });
+            // i18n-keep: український дефолт складається з тих самих двох фраз, що й англійські ключі
         }
         const plan = planTransition(await approvalDecisionContext(actor, calc), calc.status, to, opts);
         if (!plan.ok) throw denyFrom(plan);
@@ -1110,7 +1108,7 @@ export function createTeamService(deps) {
             .select('id, status')
             .maybeSingle();
         if (error) throw approvalDbError(error) || error;
-        if (!data) throw new HttpError(409, 'STATUS_CHANGED', 'Статус заявки вже змінився. Оновіть сторінку.');
+        if (!data) throw new HttpError(409, 'STATUS_CHANGED', 'Статус заявки вже змінився. Оновіть сторінку.', { key: 'srv.err.team.status_changed' });
         await audit(actor.user.id, calc.org_id, 'calc_' + to, 'calculations', calc.id, { from: calc.status, to, ...(to === 'cancelled' ? { reason: patch.cancel_reason } : {}) });
         const out = { ok: true, id: calc.id, status: data.status };
         // Номер реєстру присвоює база при першому переході в accepted. До міграції колонки немає — без номера.
@@ -1139,7 +1137,7 @@ export function createTeamService(deps) {
         if (error || !Array.isArray(data)) return [];
         return data.map((row) => {
             const snap = row.snapshot && typeof row.snapshot === 'object' ? row.snapshot : {};
-            return { ...(snap.resolved || {}), id: row.vehicle_id, label: snap.label || 'Авто', tonnage: Number(row.tonnage), snapshot: snap };
+            return { ...(snap.resolved || {}), id: row.vehicle_id, label: snap.label || 'Авто', tonnage: Number(row.tonnage), snapshot: snap }; // i18n-keep: дані: назва авто за замовчуванням у збереженому рейсі
         });
     }
 
@@ -1164,17 +1162,17 @@ export function createTeamService(deps) {
         const find = (index) => (Number.isInteger(index) ? variants.find((item) => item && item.index === index) : null);
         const chosen = find(asked);
         const logist = find(logistIndex);
-        if (!chosen || !logist) throw new HttpError(400, 'BAD_VARIANT', 'Такого варіанта маршруту в заявці немає.');
+        if (!chosen || !logist) throw new HttpError(400, 'BAD_VARIANT', 'Такого варіанта маршруту в заявці немає.', { key: 'srv.err.team.bad_variant' });
         const chosenKm = variantKm(chosen);
         const logistKm = variantKm(logist);
         // Варіант логіста мав дати ті самі км, що лежать у розрахунку заявки: інакше збережені варіанти не відповідають їй.
         const sameKm = logistKm && logistKm.dist === Number(inputs.dist) && logistKm.podachaDist === (Number(inputs.podachaDist) || 0);
-        if (!chosenKm || !sameKm) throw new HttpError(400, 'BAD_VARIANT', 'Збережені варіанти маршруту не збігаються з розрахунком заявки.');
+        if (!chosenKm || !sameKm) throw new HttpError(400, 'BAD_VARIANT', 'Збережені варіанти маршруту не збігаються з розрахунком заявки.', { key: 'srv.err.team.bad_variant_2' });
 
         const vehicles = await loadCalcVehicles(calc, actor);
         const run = (km) => {
             const done = recalculateRequest({ ...inputs, ...km }, vehicles.length ? vehicles : inputs.vehicles);
-            if (!done.result) throw new HttpError(400, 'RECALC_FAILED', done.error || 'Не вдалося перерахувати заявку.');
+            if (!done.result) throw new HttpError(400, 'RECALC_FAILED', done.error || 'Не вдалося перерахувати заявку.', done.error ? undefined : { key: 'srv.err.team.recalc_failed' });
             return done.result;
         };
         const logistResults = run(logistKm);
@@ -1200,7 +1198,7 @@ export function createTeamService(deps) {
     async function decideCalc(actor, body) {
         const decision = String(body.decision || '');
         if (decision !== 'accepted' && decision !== 'rejected') {
-            throw new HttpError(400, 'BAD_DECISION', 'Невідоме рішення.');
+            throw new HttpError(400, 'BAD_DECISION', 'Невідоме рішення.', { key: 'srv.err.team.bad_decision' });
         }
         const calc = await loadCalculation(actor, body.id, { allowDirector: true });
         const extra = decision === 'rejected' ? { reject_reason: cleanRejectReason(body.reason) } : { reject_reason: null };
@@ -1223,9 +1221,9 @@ export function createTeamService(deps) {
     async function setApprovalMode(actor, body) {
         requireOwner(actor);
         const mode = String(body.approval_mode || '');
-        if (!APPROVAL_MODES.includes(mode)) throw new HttpError(400, 'BAD_APPROVAL_MODE', 'Невідомий режим прийняття заявок.');
+        if (!APPROVAL_MODES.includes(mode)) throw new HttpError(400, 'BAD_APPROVAL_MODE', 'Невідомий режим прийняття заявок.', { key: 'srv.err.team.bad_approval_mode' });
         if ((actor.profile.organizations && actor.profile.organizations.work_mode) !== 'team') {
-            throw new HttpError(409, 'TEAM_MODE_ONLY', 'Режим прийняття заявок налаштовується лише в режимі «Команда».');
+            throw new HttpError(409, 'TEAM_MODE_ONLY', 'Режим прийняття заявок налаштовується лише в режимі «Команда».', { key: 'srv.err.team.team_mode_only' });
         }
         const { error } = await supabase.rpc('set_approval_mode', { p_org: actor.profile.org_id, p_mode: mode });
         if (error) throw error;
@@ -1245,7 +1243,7 @@ export function createTeamService(deps) {
             .not('status', 'in', '(accepted,done)')
             .select('id');
         if (error) throw error;
-        if (!data || !data.length) throw new HttpError(409, 'STATUS_CHANGED', 'Статус заявки вже змінився. Оновіть сторінку.');
+        if (!data || !data.length) throw new HttpError(409, 'STATUS_CHANGED', 'Статус заявки вже змінився. Оновіть сторінку.', { key: 'srv.err.team.status_changed' });
         await audit(actor.user.id, actor.profile.org_id, 'calc_deleted', 'calculations', calc.id, { status: calc.status });
         return { ok: true, id: calc.id };
     }
@@ -1258,18 +1256,18 @@ export function createTeamService(deps) {
         if (!plan.ok) throw denyFrom(plan);
         const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
         const name = String(body.name == null ? '' : body.name).trim().slice(0, 500);
-        if (!name || !isObj(body.inputs) || !isObj(body.results)) throw new HttpError(400, 'BAD_CALC', 'Некоректні дані заявки.');
+        if (!name || !isObj(body.inputs) || !isObj(body.results)) throw new HttpError(400, 'BAD_CALC', 'Некоректні дані заявки.', { key: 'srv.err.team.bad_calc' });
         // 1. Уся валідація — до першого запису.
         if (JSON.stringify(body.inputs).length > CALC_JSON_MAX || JSON.stringify(body.results).length > CALC_JSON_MAX) {
-            throw new HttpError(413, 'CALC_TOO_LARGE', 'Заявка завелика.');
+            throw new HttpError(413, 'CALC_TOO_LARGE', 'Заявка завелика.', { key: 'srv.err.team.calc_too_large' });
         }
         const vehicles = Array.isArray(body.inputs.vehicles) ? body.inputs.vehicles : [];
-        if (vehicles.length > CALC_VEHICLES_MAX) throw new HttpError(400, 'CALC_TOO_MANY_VEHICLES', 'У заявці забагато авто.');
+        if (vehicles.length > CALC_VEHICLES_MAX) throw new HttpError(400, 'CALC_TOO_MANY_VEHICLES', 'У заявці забагато авто.', { key: 'srv.err.team.calc_too_many_vehicles' });
         const rows = vehicles
             .filter((v) => v && UUID_RE.test(String(v.id || '')) && Number(v.tonnage) > 0)
             .map((v) => ({ calc_id: calc.id, vehicle_id: v.id, tonnage: Number(v.tonnage), snapshot: isObj(v.snapshot) ? v.snapshot : {} }));
         if (rows.some((r) => JSON.stringify(r.snapshot).length > CALC_SNAPSHOT_MAX)) {
-            throw new HttpError(413, 'CALC_TOO_LARGE', 'Дані авто в заявці завеликі.');
+            throw new HttpError(413, 'CALC_TOO_LARGE', 'Дані авто в заявці завеликі.', { key: 'srv.err.team.calc_too_large_2' });
         }
         // calc_vehicles_guard пропускає service role, тож належність авто організації перевіряємо тут.
         const carIds = [...new Set(rows.map((r) => r.vehicle_id))];
@@ -1281,7 +1279,7 @@ export function createTeamService(deps) {
                 .in('id', carIds);
             if (ownError) throw ownError;
             const have = new Set((own || []).map((r) => r.id));
-            if (carIds.some((id) => !have.has(id))) throw new HttpError(403, 'CALC_VEHICLE_FORBIDDEN', 'Авто не належить вашій компанії.');
+            if (carIds.some((id) => !have.has(id))) throw new HttpError(403, 'CALC_VEHICLE_FORBIDDEN', 'Авто не належить вашій компанії.', { key: 'srv.err.team.calc_vehicle_forbidden' });
         }
         // 2. Заявка.
         const { data, error } = await supabase
@@ -1293,14 +1291,14 @@ export function createTeamService(deps) {
             .select('id, status')
             .maybeSingle();
         if (error) throw error;
-        if (!data) throw new HttpError(409, 'STATUS_CHANGED', 'Статус заявки вже змінився. Оновіть сторінку.');
+        if (!data) throw new HttpError(409, 'STATUS_CHANGED', 'Статус заявки вже змінився. Оновіть сторінку.', { key: 'srv.err.team.status_changed' });
         // 3. Авто: таблиці може не бути до міграції (42P01 / PGRST205), будь-яка інша помилка — 500.
         let vehiclesSaved = true;
         const missing = (e) => /42P01|PGRST205/.test(String((e && (e.code || e.message)) || ''));
         const vehicleFail = (e) => {
             if (missing(e)) { vehiclesSaved = false; return; }
             console.error('team api: calc_update vehicles:', e);
-            throw new HttpError(500, 'CALC_VEHICLES_FAILED', 'Заявку збережено, але авто до неї не прив’язались. Спробуйте ще раз.');
+            throw new HttpError(500, 'CALC_VEHICLES_FAILED', 'Заявку збережено, але авто до неї не прив’язались. Спробуйте ще раз.', { key: 'srv.err.team.calc_vehicles_failed' });
         };
         const del = await supabase.from('calc_vehicles').delete().eq('calc_id', calc.id);
         if (del && del.error) vehicleFail(del.error);
@@ -1335,14 +1333,14 @@ export function createTeamService(deps) {
     async function setPermissions(actor, body) {
         requireOwner(actor);
         const userId = String(body.user_id || '');
-        if (!UUID_PATTERN.test(userId)) throw new HttpError(400, 'BAD_MEMBER', 'Некоректний учасник.');
+        if (!UUID_PATTERN.test(userId)) throw new HttpError(400, 'BAD_MEMBER', 'Некоректний учасник.', { key: 'srv.err.team.bad_enable_target' });
         const patch = body.permissions;
         if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
-            throw new HttpError(400, 'BAD_PERMISSIONS', 'Не вказано права.');
+            throw new HttpError(400, 'BAD_PERMISSIONS', 'Не вказано права.', { key: 'srv.err.team.bad_permissions' });
         }
         const keys = Object.keys(patch);
         if (!keys.length || keys.some(key => !MEMBER_PERMISSIONS.includes(key) || typeof patch[key] !== 'boolean')) {
-            throw new HttpError(400, 'BAD_PERMISSIONS', 'Невідоме право або значення не true/false.');
+            throw new HttpError(400, 'BAD_PERMISSIONS', 'Невідоме право або значення не true/false.', { key: 'srv.err.team.bad_permissions_2' });
         }
         const { data: target, error: targetError } = await supabase
             .from('profiles')
@@ -1351,9 +1349,9 @@ export function createTeamService(deps) {
             .eq('org_id', actor.profile.org_id)
             .maybeSingle();
         if (targetError) throw targetError;
-        if (!target) throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.');
+        if (!target) throw new HttpError(404, 'MEMBER_NOT_FOUND', 'Учасника не знайдено.', { key: 'srv.err.team.member_not_found' });
         if (target.org_role !== 'logist') {
-            throw new HttpError(400, 'OWNER_ALL_RIGHTS', 'Директор має всі права завжди.');
+            throw new HttpError(400, 'OWNER_ALL_RIGHTS', 'Директор має всі права завжди.', { key: 'srv.err.team.owner_all_rights' });
         }
         const rows = await loadPermissionRows(actor.profile.org_id);
         const next = { ...permissionsOf(target, rows), ...patch };
@@ -1452,7 +1450,7 @@ export function createTeamService(deps) {
         const all = body && body.all === true;
         const ids = Array.isArray(body && body.ids) ? body.ids : [];
         if (!all && (!ids.length || ids.length > NOTIFICATIONS_LIMIT || ids.some(id => !UUID_PATTERN.test(String(id))))) {
-            throw new HttpError(400, 'BAD_NOTIFICATIONS', 'Не вказано сповіщення.');
+            throw new HttpError(400, 'BAD_NOTIFICATIONS', 'Не вказано сповіщення.', { key: 'srv.err.team.bad_notifications' });
         }
         const mark = async (withRecipient) => {
             let query = supabase
@@ -1507,6 +1505,7 @@ export function createTeamHandler(deps) {
     return async function handler(req, res) {
         // Ліміт запитів за IP; у тестах deps.rateLimit не передають.
         if (deps.rateLimit && !(await deps.rateLimit(req, res))) return;
+        let lang = requestLang(req);
         try {
             const body = req.body || {};
             const action = String(body.action || '');
@@ -1520,6 +1519,7 @@ export function createTeamHandler(deps) {
                 allowDisabled: req.method === 'POST' && INVITEE_ACTIONS.has(action)
             });
             actor.req = req;
+            lang = requestLang(req, actor.user);
 
             if (req.method === 'GET') {
                 return res.status(200).json(await service.listTeam(actor));
@@ -1550,7 +1550,7 @@ export function createTeamHandler(deps) {
             else if (action === 'set_approval_mode') result = await service.setApprovalMode(actor, body);
             else if (action === 'calc_update') result = await service.updateCalc(actor, body);
             else if (action === 'calc_delete') result = await service.deleteCalc(actor, body);
-            else throw new HttpError(400, 'UNKNOWN_ACTION', 'Невідома дія.');
+            else throw new HttpError(400, 'UNKNOWN_ACTION', 'Невідома дія.', { key: 'srv.err.team.unknown_action' }); // srv.err.report.bad_action
 
             return res.status(200).json(result);
         } catch (error) {
@@ -1559,7 +1559,7 @@ export function createTeamHandler(deps) {
             if (status >= 500) console.error('team api:', error);
             return res.status(status).json({
                 code,
-                error: error instanceof HttpError ? error.message : 'Не вдалося виконати дію з командою.'
+                error: error instanceof HttpError ? localizeError(lang, error) : serverT(lang, 'srv.err.team.action_failed', 'Не вдалося виконати дію з командою.')
             });
         }
     };
