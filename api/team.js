@@ -416,7 +416,8 @@ export function createTeamService(deps) {
             orgName: actor.profile.organizations.name,
             inviterEmail: actor.profile.email || actor.user.email || '',
             url,
-            expiresAt: invite.expires_at
+            expiresAt: invite.expires_at,
+            lang: requestLang(actor.req, actor.user)
         });
         try {
             await sendInviteEmail(invite.email, message, { fetch: deps.fetch, env, timeoutMs: deps.mailTimeoutMs });

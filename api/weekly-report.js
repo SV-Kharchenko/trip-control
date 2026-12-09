@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { HttpError } from '../lib/http-error.js';
-import { localizeError, localizeResponse, requestLang } from '../lib/i18n-server.js';
+import { localizeError, localizeResponse, mailI18n, requestLang } from '../lib/i18n-server.js';
 import {
     buildWeeklyReport,
     previousWeekRange,
@@ -99,12 +99,23 @@ async function loadTrips(orgId, period) {
     }));
 }
 
-async function compose(orgId, now) {
+// Мова звіту: ручне надсилання — мова запиту; cron — user_metadata.lang власника (інакше uk).
+async function ownerLang(ownerId) {
+    try {
+        if (!ownerId || !supabase.auth || !supabase.auth.admin) return 'uk';
+        const { data } = await supabase.auth.admin.getUserById(ownerId);
+        return requestLang(null, data && data.user);
+    } catch {
+        return 'uk';
+    }
+}
+
+async function compose(orgId, now, requestedLang) {
     const [orgRes, profileRes, ownerRes, settingsRes] = await Promise.all([
         supabase.from('organizations').select('id, name, status').eq('id', orgId).single(),
         supabase.from('org_company_profiles').select('report_email').eq('org_id', orgId).maybeSingle(),
         supabase.from('profiles')
-            .select('email')
+            .select('id, email')
             .eq('org_id', orgId)
             .eq('org_role', 'owner')
             .eq('member_status', 'active')
@@ -122,7 +133,10 @@ async function compose(orgId, now) {
     const period = previousWeekRange(now || new Date());
     const trips = await loadTrips(orgId, period);
     const settings = settingsRes.data && settingsRes.data.settings;
+    const ownerRow = (ownerRes.data || [])[0];
+    const lang = requestedLang || await ownerLang(ownerRow && ownerRow.id);
     const report = buildWeeklyReport({
+        i18n: mailI18n(lang),
         orgName: orgRes.data.name,
         periodStart: period.start,
         periodEnd: period.end,
@@ -227,7 +241,7 @@ async function sendComposed(orgId, composed) {
 }
 
 async function sendForOrg(orgId, options = {}) {
-    const composed = await compose(orgId, options.now);
+    const composed = await compose(orgId, options.now, options.lang);
     if (!options.allowEmpty && composed.report.summary.tripCount === 0) {
         return { ok: true, skipped: true, status: 200, report: composed.report, recipient: composed.recipient };
     }
@@ -279,7 +293,7 @@ export default async function handler(req, res) {
         const owner = await requireOwner(req);
         const action = req.method === 'GET' ? 'preview' : String((req.body || {}).action || '');
         if (action === 'preview') {
-            const composed = await compose(owner.org_id);
+            const composed = await compose(owner.org_id, undefined, lang);
             return res.status(200).json({
                 ok: true,
                 preview: true,
@@ -292,7 +306,7 @@ export default async function handler(req, res) {
             });
         }
         if (action === 'send') {
-            const result = await sendForOrg(owner.org_id, { allowEmpty: true });
+            const result = await sendForOrg(owner.org_id, { allowEmpty: true, lang });
             return res.status(result.status).json(publicBody(result));
         }
         return res.status(400).json({ error: 'Невідома дія.', code: 'BAD_ACTION' }); // srv.err.report.bad_action
