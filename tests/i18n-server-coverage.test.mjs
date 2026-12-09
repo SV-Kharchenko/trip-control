@@ -73,7 +73,6 @@ const R = analyzeServer();
 
 // Орієнтир за регіонами ≈ 200–230 рядків (Telegram, адмін, Park-Control, kp-lead-mail, текст результату calculate, домени).
 const BASELINE = { untranslated: 0, ignoredRegionLines: 194, keepLines: 41 }; // фактичні значення на кінець 1c: лише спадають
-     ignoredRegionLines: 100000, keepLines: 100000 };
 
 test('сервер: маркери парні, не вкладені, з причиною', () => {
     assert.deepEqual(R.errors, []);

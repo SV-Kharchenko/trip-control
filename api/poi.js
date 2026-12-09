@@ -763,6 +763,7 @@ export function geoRequestMode(req) {
 }
 
 export async function handleGeo(req, res, options = {}) {
+    localizeResponse(res, () => requestLang(req)); // публічний режим: лише заголовок X-TC-Lang
     const mode = geoRequestMode(req);
     const query = geoRequestQuery(req);
     const store = options.rateStore || geoRateStore;
@@ -791,8 +792,6 @@ export async function handleGeo(req, res, options = {}) {
 }
 
 export default async function handler(req, res) {
-    const L = { lang: requestLang(req) };
-    localizeResponse(res, () => L.lang);
     if (!(await enforceRateLimit(req, res, 'poi', { authed: LIMIT_AUTHED_POI }))) return;
     if (geoRequestMode(req)) {
         return handleGeo(req, res);
@@ -803,6 +802,8 @@ export default async function handler(req, res) {
     }
 
     try {
+        const L = { lang: requestLang(req) };
+        localizeResponse(res, () => L.lang);
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
             return res.status(401).json({ error: 'Необхідна авторизація.' }); // srv.err.auth.required
