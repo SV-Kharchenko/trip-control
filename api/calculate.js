@@ -1,10 +1,11 @@
 import { enforceRateLimit } from '../lib/rate-limit.js';
 import { createClient } from '@supabase/supabase-js';
 import { USER_BLOCKED_ERROR, userIsBlocked } from '../lib/account-block.js';
+import { localizeResponse, requestLang } from '../lib/i18n-server.js';
 import { isDemoAccess, isOrgReadOnly, loadOrgContract, loadPaidUntil, withManualAccess } from '../lib/billing/access.js';
 
-const TRIAL_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Оплатіть тариф, щоб створювати розрахунки.';
-const CONTRACT_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Замовте договір, щоб створювати розрахунки.';
+const TRIAL_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Оплатіть тариф, щоб створювати розрахунки.'; // srv.err.calc.trial_expired_pay
+const CONTRACT_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Замовте договір, щоб створювати розрахунки.'; // srv.err.calc.trial_expired_contract
 async function trialExpiredText(supabase, orgId) {
     return (await loadOrgContract(supabase, orgId)) === null ? TRIAL_EXPIRED_TEXT : CONTRACT_EXPIRED_TEXT;
 }
@@ -25,6 +26,7 @@ export const DEFAULT_ADBLUE_PRICE = 18;   // грн/л
 // Необов'язкові статті: порожньо чи 0 → стаття рахується як 0, і про це
 // повертаємо попередження. Типових значень тут не підставляємо.
 const OPTIONAL_COSTS = [
+    // i18n-uk-source:start мітки статей витрат для тексту результату: канон у даних, переклад на клієнті в 1d
     { key: 'amort', label: 'Амортизація' },
     { key: 'admin', label: 'Адміністративні витрати' },
     { key: 'otherOperating', label: 'Інші операційні витрати' },
@@ -42,6 +44,7 @@ const OPTIONAL_COSTS = [
     { key: 'washFreq', label: 'Промивок на рік', when: b => (b.trailerType || 'зерновоз') === 'цистерна' },
     { key: 'refFuelRate', label: 'Витрата пального рефрижератора', when: b => (b.trailerType || 'зерновоз') === 'рефрижератор' },
     { key: 'refHours', label: 'Години роботи рефрижератора', when: b => (b.trailerType || 'зерновоз') === 'рефрижератор' }
+    // i18n-uk-source:end
 ];
 
 export function emptyCostWarnings(body) {
@@ -68,9 +71,9 @@ function computeTrip(body, fact) {
     body = body || {};
 
     // 1. Вхідні параметри
-    const calcType = body.calcType || 'фоп';
-    const returnMode = body.returnMode || 'циклічний';
-    const trailerType = body.trailerType || 'зерновоз';
+    const calcType = body.calcType || 'фоп'; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
+    const returnMode = body.returnMode || 'циклічний'; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
+    const trailerType = body.trailerType || 'зерновоз'; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     const roadQuality = parseFloat(body.roadQuality) || 1.0;
     const dist = parseFloat(body.dist);
     const podachaDist = parseFloat(body.podachaDist) || 0;
@@ -90,24 +93,24 @@ function computeTrip(body, fact) {
             return {
                 status: 400,
                 code: 'BAD_FX',
-                error: 'Немає курсу НБУ для валюти контракту. Оновіть сторінку.'
+                error: 'Немає курсу НБУ для валюти контракту. Оновіть сторінку.' // srv.err.calc.bad_fx
             };
         }
     } else if (contractCurrency !== 'UAH') {
-        return { status: 400, code: 'BAD_CCY', error: 'Валюта контракту: гривня, долар або євро.' };
+        return { status: 400, code: 'BAD_CCY', error: 'Валюта контракту: гривня, долар або євро.' }; // srv.err.calc.bad_currency
     }
     const idleRate = (parseFloat(body.idleRate) || 0) * fxRate;
     const rate = parseFloat(body.rate) * fxRate;
 
     // ПДВ-кредит на вхідні витрати отримує лише платник ПДВ (безготівковий розрахунок).
     // ФОП і готівка платять повну ціну — тому дільник застосовуємо умовно, а не завжди.
-    const vatDivisor = calcType === 'безготівковий' ? 1.2 : 1.0;
+    const vatDivisor = calcType === 'безготівковий' ? 1.2 : 1.0; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
 
     // 2. Пальне та AdBlue
-    const season = body.season || 'стандарт';
+    const season = body.season || 'стандарт'; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     let seasonCoeff = 1.0;
-    if (season === 'літо') seasonCoeff = 1.05;
-    else if (season === 'зима') seasonCoeff = 1.10;
+    if (season === 'літо') seasonCoeff = 1.05; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
+    else if (season === 'зима') seasonCoeff = 1.10; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
 
     const fuelLoadRate = parseFloat(body.fuelLoad) * seasonCoeff * roadQuality;
     const fuelEmptyRate = parseFloat(body.fuelEmpty) * seasonCoeff * roadQuality;
@@ -161,7 +164,7 @@ function computeTrip(body, fact) {
     let totalEmptyKm = 0;
     const totalPodachaKm = podachaDist * carsCount;
 
-    if (returnMode === 'разовий') {
+    if (returnMode === 'разовий') { // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         tripsCount = carsCount;
         actualVolume = normWeight * carsCount;
         totalLoadedKm = dist * carsCount;
@@ -191,14 +194,14 @@ function computeTrip(body, fact) {
             return {
                 status: 400,
                 code: 'MISSING_FIELDS',
-                error: 'Заповніть: ' + rtMissing.map((key) => REQUIRED_FIELD_LABELS[key]).join(', '),
+                error: 'Заповніть: ' + rtMissing.map((key) => REQUIRED_FIELD_LABELS[key]).join(', '), // srv.err.calc.fill_in
                 fields: rtMissing
             };
         }
     }
 
-    const emptyReturnsInPlan = returnMode === 'разовий' ? 0 : Math.max(0, tripsCount - carsCount);
-    const numReturnLegs = returnMode === 'разовий' ? carsCount : tripsCount;
+    const emptyReturnsInPlan = returnMode === 'разовий' ? 0 : Math.max(0, tripsCount - carsCount); // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
+    const numReturnLegs = returnMode === 'разовий' ? carsCount : tripsCount; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     const legsByVolume = normWeight > 0 ? Math.ceil(rtTotalVolumeAvailable / normWeight - 1e-9) : 0;
     const rtLegsUsed = isRoundTrip ? Math.min(numReturnLegs, legsByVolume) : 0;
     const rtVolumeTotal = Math.min(rtTotalVolumeAvailable, rtLegsUsed * normWeight);
@@ -230,7 +233,7 @@ function computeTrip(body, fact) {
 
     // --- ДОХІД ---
     // Факт: компенсація лише за оплачений простій (плановий простій не переноситься), ставка — у валюті контракту.
-    const idleCompensationTotal = (fact ? fact.paidIdleDays * (fact.idleRate * fxRate) : idleDays * idleRate) * (returnMode === 'разовий' ? carsCount : tripsCount);
+    const idleCompensationTotal = (fact ? fact.paidIdleDays * (fact.idleRate * fxRate) : idleDays * idleRate) * (returnMode === 'разовий' ? carsCount : tripsCount); // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     const grossIncome = (actualVolume * rate) + rtIncome + idleCompensationTotal;
 
     // --- ПДВ і "Чистий дохід" ---
@@ -239,14 +242,14 @@ function computeTrip(body, fact) {
     // це податок, що йде транзитом державі, і його просто виключають з бази, а не віднімають
     // окремим рядком (інакше він списався б двічі: і тут, і в taxesTotal нижче).
     let netIncome = grossIncome;
-    if (calcType === 'безготівковий') {
+    if (calcType === 'безготівковий') { // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         netIncome = grossIncome / 1.2;
     }
 
     // --- ПОДАТКИ ФОП (рахуються один раз, після EBITDA) ---
     // Для безготівкового тут 0: ПДВ уже виключений вище через netIncome, а не через цю статтю.
     let taxesTotal = 0;
-    if (calcType === 'фоп') {
+    if (calcType === 'фоп') { // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         taxesTotal = grossIncome * 0.06; // 5% ЄП + 1% ВЗ
     }
     // 'готівка' і 'безготівковий' — податок тут не рахуємо (для 'готівка' його й немає)
@@ -257,8 +260,8 @@ function computeTrip(body, fact) {
     const fuelPodachaCost = (totalPodachaKm * fuelEmptyRate / 100) * (fuelPrice / vatDivisor);
 
     let refFuelCost = 0;
-    if (trailerType === 'рефрижератор' && refFuelRate > 0) {
-        refFuelCost = refFuelRate * refHours * (fuelPrice / vatDivisor) * (returnMode === 'разовий' ? carsCount : tripsCount);
+    if (trailerType === 'рефрижератор' && refFuelRate > 0) { // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
+        refFuelCost = refFuelRate * refHours * (fuelPrice / vatDivisor) * (returnMode === 'разовий' ? carsCount : tripsCount); // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         if (rtLegsUsed > 0 && dist > 0) {
             refFuelCost += refFuelRate * refHours * (rtBackhaulDist / dist) * (fuelPrice / vatDivisor) * rtLegsUsed;
         }
@@ -297,7 +300,7 @@ function computeTrip(body, fact) {
     const tireTotal = totalAllKm * tirePerKm;
 
     let tankWashTotal = 0;
-    if (trailerType === 'цистерна' && washCost > 0) {
+    if (trailerType === 'цистерна' && washCost > 0) { // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         // Промивка — витрата всього парку за рік, розподіляємо на цей рейс пропорційно дням
         const annualTankWash = (washCost * washFreq) / vatDivisor;
         tankWashTotal = (annualTankWash / totalFleet / workDaysYear) * totalTripDays;
@@ -313,7 +316,7 @@ function computeTrip(body, fact) {
     // Дороги, кордон, паром прив'язані до маршруту A→B — на C→D не копіюємо. Зелена карта —
     // періодний поліс авто: на зворотну ходку того самого авто НЕ множиться (greenCardCost лише в extrasPerTrip).
     // Брокер (документи на партію вантажу) — на кожну завантажену зворотну ходку.
-    const extrasTotal = extrasPerTrip * (returnMode === 'разовий' ? carsCount : tripsCount) + brokerCost * rtLegsUsed;
+    const extrasTotal = extrasPerTrip * (returnMode === 'разовий' ? carsCount : tripsCount) + brokerCost * rtLegsUsed; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
 
     const directCostsBase = fuelTotal + adblueTotal + driverTotal + maintenanceTotal + extrasTotal;
     // Факт: незаплановані витрати (грн) — як супутні витрати вище: без дільника ПДВ і без курсу.
@@ -344,8 +347,8 @@ function computeTrip(body, fact) {
     // Дохід залежить від розцінки R: gross(R) = R*об'єм + фіксований дохід (зворотний вантаж, простій).
     // База для маржі: gross/1.2 (безготівковий) або gross. Податок ФОП = 6% від gross.
     // Якщо ЗП водія у % від фрахту — вона теж залежить від R (ЗП + ЄСВ = 1.22*pct*gross).
-    const vatFactor = calcType === 'безготівковий' ? 1.2 : 1.0;
-    const taxRate = calcType === 'фоп' ? 0.06 : 0;
+    const vatFactor = calcType === 'безготівковий' ? 1.2 : 1.0; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
+    const taxRate = calcType === 'фоп' ? 0.06 : 0; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     const driverPctK = driverPayMode === 'pct' ? 1.22 * driverPctVal / 100 : 0;
     const nonRateDirect = directCostsTotal - (driverPayMode === 'pct' ? salaryTotal + esvTotal : 0);
     const fixedIncome = rtIncome + idleCompensationTotal;
@@ -364,10 +367,11 @@ function computeTrip(body, fact) {
     const breakevenEbitdaPerTon = roundOrNull(beEbitda);
     const breakevenFullPerTon = roundOrNull(beFull);
     const breakevenGapPerTon = beFull === null ? null : Math.round(rate - beFull);           // >0 запас, <0 дефіцит
-    const breakevenExVatPerTon = (calcType === 'безготівковий' && beFull !== null) ? Math.round(beFull / 1.2) : null;
+    const breakevenExVatPerTon = (calcType === 'безготівковий' && beFull !== null) ? Math.round(beFull / 1.2) : null; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     const rateExVatPerTon = Math.round(rate / 1.2);
 
     const detailedRows = [
+        // i18n-uk-source:start текст результату розрахунку: канон у даних (історія, експорти, пошук підрядків на клієнті), переклад на клієнті в 1d
         { name: '⛽ Пальне (ДП завантажений + порожній + подача' + (refFuelCost > 0 ? ' + реф' : '') + ')', val: Math.round(fuelTotal) },
         { name: useAdblue ? '💧 Рідина AdBlue' : '💧 Рідина AdBlue (вимкнено)', val: Math.round(adblueTotal) },
         { name: '👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові', val: Math.round(driverTotal) },
@@ -405,6 +409,7 @@ function computeTrip(body, fact) {
     const adblueSummaryText = useAdblue
         ? `💧 AdBlue: витрати ${Math.round(adblueTotal)} грн`
         : '💧 AdBlue: не використовується';
+        // i18n-uk-source:end
 
     return {
         public: {
@@ -459,7 +464,7 @@ function computeTrip(body, fact) {
     };
 }
 
-const VEHICLE_TRAILERS = ['зерновоз', 'рефрижератор', 'тент', 'цистерна'];
+const VEHICLE_TRAILERS = ['зерновоз', 'рефрижератор', 'тент', 'цистерна']; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
 
 function formatCalcTons(value) {
     const n = Math.round(Number(value) * 1000) / 1000;
@@ -507,7 +512,7 @@ function returnCargoShares(base, assignments) {
         const slice = vehicleSlicePayload(base, assignment);
         const norm = parseFloat(slice.normWeight);
         const legs = !(norm > 0) ? 0
-            : (String(slice.returnMode) === 'разовий' ? 1 : Math.ceil((parseFloat(slice.volume) || 0) / norm));
+            : (String(slice.returnMode) === 'разовий' ? 1 : Math.ceil((parseFloat(slice.volume) || 0) / norm)); // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         const capacity = Math.round(legs * norm * 1000);
         const share = Math.max(0, Math.min(left, capacity));
         left -= share;
@@ -522,7 +527,7 @@ function vehicleSlicePayload(base, assignment, rtShare) {
     });
     slice.carsCount = 1;
     const tons = Number(assignment.tonnage);
-    if (String(slice.returnMode) === 'разовий') slice.normWeight = tons;
+    if (String(slice.returnMode) === 'разовий') slice.normWeight = tons; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     else slice.volume = tons;
     const fuelLoad = positiveCalcNumber(assignment.fuelLoad);
     const fuelEmpty = positiveCalcNumber(assignment.fuelEmpty);
@@ -537,7 +542,7 @@ function vehicleSlicePayload(base, assignment, rtShare) {
         if (rate !== null) slice.adblueConsumption = rate;
     }
     if (VEHICLE_TRAILERS.indexOf(assignment.trailerType) >= 0) slice.trailerType = assignment.trailerType;
-    if (String(slice.returnMode) !== 'разовий') {
+    if (String(slice.returnMode) !== 'разовий') { // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         const capacity = positiveCalcNumber(assignment.payloadTons);
         if (capacity !== null) slice.normWeight = capacity;
     }
@@ -686,6 +691,7 @@ export function sumVehicleTrips(base, assignments, fact) {
         combined.marginalIncome = Math.round(rawMargin);
         combined.ebitda = Math.round(rawEbitda);
         const amort = Math.round(rawAmort);
+        // i18n-uk-source:start текст результату розрахунку для кількох авто: канон у даних, переклад на клієнті в 1d
         const summedAmort = vehicleRowValue(combined, 'Амортизація');
         combined.detailedRows.forEach(function (row) {
             if (String(row.name).indexOf('Амортизація') !== -1) row.val = amort;
@@ -757,6 +763,7 @@ export function sumVehicleTrips(base, assignments, fact) {
         return {
             id: part.assignment.id || null,
             label: part.assignment.label || 'Авто',
+        // i18n-uk-source:end
             tonnage: Number(part.assignment.tonnage),
             fuel: fuel,
             adblue: adblueCost,
@@ -778,7 +785,7 @@ function vehicleAssignmentsFromBody(body) {
                 error: {
                     status: 400,
                     code: 'BAD_TONNAGE',
-                    error: 'Вкажи тоннаж кожного обраного авто.'
+                    error: 'Вкажи тоннаж кожного обраного авто.' // srv.err.calc.bad_tonnage
                 }
             };
         }
@@ -796,7 +803,7 @@ export function tripFactBasis(body) {
         return {
             status: 400,
             code: 'MISSING_FIELDS',
-            error: 'Заповніть: ' + missing.map(k => REQUIRED_FIELD_LABELS[k]).join(', '),
+            error: 'Заповніть: ' + missing.map(k => REQUIRED_FIELD_LABELS[k]).join(', '), // srv.err.calc.fill_in
             fields: missing
         };
     }
@@ -821,7 +828,7 @@ export function tripFactBasis(body) {
     const withLoop = raws.some(function (raw) { return raw.rtExtraDays > 0; });
     return {
         vehicles: split ? split.list.length : 0,
-        returnMode: b.returnMode || 'циклічний',
+        returnMode: b.returnMode || 'циклічний', // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
         isRoundTrip: b.isRoundTrip === true,
         contractCurrency: currency.contractCurrency,
         fxRate: currency.fxRate,
@@ -864,28 +871,32 @@ const TRIP_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // не з запиту, тож це не обхід демо-ліміту розрахунку рейсу (його лічильник не чіпаємо). Нічого не пише:
 // рядок trip_actuals зберігає клієнт під RLS і тригером trip_actuals_guard.
 async function tripFactRequest(req, res) {
+    const L = { lang: requestLang(req) };
+    localizeResponse(res, () => L.lang);
     const fail = (status, code, error, extra) => res.status(status).json(Object.assign({ code, error }, extra || {}));
     try {
         const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith('Bearer ')) return fail(401, 'AUTH_REQUIRED', 'Необхідна авторизація.');
+        if (!authHeader || !authHeader.startsWith('Bearer ')) return fail(401, 'AUTH_REQUIRED', 'Необхідна авторизація.'); // srv.err.auth.required
         const token = authHeader.split(' ')[1];
         const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-        if (authError || !user) return fail(401, 'BAD_TOKEN', 'Недійсний токен.');
+        if (authError || !user) return fail(401, 'BAD_TOKEN', 'Недійсний токен.'); // srv.err.auth.bad_token
+        L.lang = requestLang(req, user);
         if (userIsBlocked(user)) return res.status(403).json(USER_BLOCKED_ERROR);
 
         const body = req.body || {};
         const calculationId = String(body.calculationId || '');
-        if (!TRIP_ID.test(calculationId)) return fail(400, 'BAD_TRIP', 'Рейс не знайдено.');
+        if (!TRIP_ID.test(calculationId)) return fail(400, 'BAD_TRIP', 'Рейс не знайдено.'); // srv.err.calc.trip_not_found
 
         const { data: profile } = await supabase
             .from('profiles')
-            .select('org_id, org_role, member_status, is_approved, organizations(status)')
+            .select('org_id, org_role, member_status, is_approved, organizations(status, plan)')
             .eq('id', user.id)
             .single();
-        if (!profile || !profile.org_id) return fail(403, 'NO_PROFILE', 'Профіль користувача не знайдено.');
-        if (profile.member_status === 'disabled') return fail(403, 'MEMBER_DISABLED', 'Доступ до компанії відключено.');
+        L.lang = requestLang(req, user, { plan: profile && profile.organizations && profile.organizations.plan });
+        if (!profile || !profile.org_id) return fail(403, 'NO_PROFILE', 'Профіль користувача не знайдено.'); // srv.err.auth.no_profile
+        if (profile.member_status === 'disabled') return fail(403, 'MEMBER_DISABLED', 'Доступ до компанії відключено.'); // srv.err.auth.member_disabled
         if (!profile.organizations || profile.organizations.status === 'blocked') {
-            return fail(403, 'ORG_BLOCKED', 'Доступ компанії заблоковано адміністратором.');
+            return fail(403, 'ORG_BLOCKED', 'Доступ компанії заблоковано адміністратором.'); // srv.err.auth.org_blocked_admin
         }
 
         if (await isOrgReadOnly(supabase, profile.org_id, profile)) return fail(403, 'TRIAL_EXPIRED', await trialExpiredText(supabase, profile.org_id));
@@ -897,12 +908,12 @@ async function tripFactRequest(req, res) {
             .maybeSingle();
         if (calcError) throw calcError;
         // Ті самі правила, що й у trip_actuals_guard: своя компанія, автор або власник, прийнятий / виконаний рейс.
-        if (!calc || calc.org_id !== profile.org_id) return fail(404, 'BAD_TRIP', 'Рейс не знайдено.');
+        if (!calc || calc.org_id !== profile.org_id) return fail(404, 'BAD_TRIP', 'Рейс не знайдено.'); // srv.err.calc.trip_not_found
         if (profile.org_role !== 'owner' && calc.user_id !== user.id) {
-            return fail(403, 'FACT_FORBIDDEN', 'Цей факт може змінити автор або власник.');
+            return fail(403, 'FACT_FORBIDDEN', 'Цей факт може змінити автор або власник.'); // srv.err.calc.fact_forbidden
         }
         if (calc.status !== 'accepted' && calc.status !== 'done') {
-            return fail(409, 'FACT_STATUS', 'Факт можна внести лише для прийнятого або виконаного рейсу.');
+            return fail(409, 'FACT_STATUS', 'Факт можна внести лише для прийнятого або виконаного рейсу.'); // srv.err.calc.fact_status
         }
 
         const results = calc.results || {};
@@ -913,14 +924,14 @@ async function tripFactRequest(req, res) {
         const built = buildTripFact(calc.inputs || {}, body.fact, stored);
         if (built.status) {
             const message = built.code === 'NO_INPUTS'
-                ? 'У рейсі немає збережених даних розрахунку рейсу. Новий факт порахувати не можна.'
+                ? 'У рейсі немає збережених даних розрахунку рейсу. Новий факт порахувати не можна.' // srv.err.calc.fact_no_inputs
                 : built.error;
             return fail(built.status, built.code, message, built.fields ? { fields: built.fields } : null);
         }
         return res.status(200).json(built);
     } catch (err) {
         console.error('Trip fact error:', err);
-        return res.status(500).json({ error: 'Не вдалося порахувати факт.' });
+        return res.status(500).json({ error: 'Не вдалося порахувати факт.' }); // srv.err.calc.fact_failed
     }
 }
 
@@ -959,21 +970,23 @@ export function recalculateRequest(body, vehicles) {
     if (Array.isArray(vehicles) && vehicles.length) input.vehicles = vehicles;
     const missing = missingRequiredFields(input);
     if (missing.length) {
-        return { status: 400, code: 'MISSING_FIELDS', error: 'Заповніть: ' + missing.map(k => REQUIRED_FIELD_LABELS[k]).join(', '), fields: missing };
+        return { status: 400, code: 'MISSING_FIELDS', error: 'Заповніть: ' + missing.map(k => REQUIRED_FIELD_LABELS[k]).join(', '), fields: missing }; // srv.err.calc.fill_in
     }
     const split = vehicleAssignmentsFromBody(input);
     if (split && split.error) return split.error;
     const computed = split ? sumVehicleTrips(input, split.list) : calculateTrip(input);
-    if (!computed || computed.status) return computed || { status: 400, code: 'CALC_FAILED', error: 'Не вдалося порахувати.' };
+    if (!computed || computed.status) return computed || { status: 400, code: 'CALC_FAILED', error: 'Не вдалося порахувати.' }; // srv.err.calc.failed
     return { result: computed };
 }
 
+// i18n-uk-source:start українські мітки полів: джерело srv.field.* (lib/i18n/uk-bodies.js), використовуються в «Заповніть: …»
 export const REQUIRED_FIELD_LABELS = {
     dist: 'Відстань', volume: 'Обсяг', normWeight: 'Норма завантаження', carsCount: 'Кількість авто',
     daysPerTrip: 'Днів на рейс', rate: 'Ставка', fuelLoad: 'Витрата з вантажем', fuelEmpty: 'Витрата порожнім',
     fuelPrice: 'Ціна палива', totalFleet: 'Авто в парку', toPeriod: 'Пробіг між ТО', tireMileage: 'Ресурс шин',
     rtTotalVolume: 'Обсяг зворотного вантажу', rtRate: 'Розцінка зворотного вантажу', rtBackhaulDist: 'Плече C→D',
     rtTransferDist: 'Плече B→C', rtReturnDist: 'Плече D→A'
+// i18n-uk-source:end
 };
 const BASE_REQUIRED = ['dist', 'volume', 'normWeight', 'carsCount', 'daysPerTrip', 'rate', 'fuelLoad', 'fuelEmpty',
     'fuelPrice', 'totalFleet', 'toPeriod', 'tireMileage'];
@@ -993,13 +1006,15 @@ function missingRoundTripFields(body) {
 
 export function missingRequiredFields(body) {
     const b = body || {};
-    const isOneOff = b.returnMode === 'разовий';
+    const isOneOff = b.returnMode === 'разовий'; // i18n-keep: канон: доменні значення в даних (calcType, returnMode, trailerType, season)
     const keys = BASE_REQUIRED.filter((k) => !(isOneOff && k === 'volume'));
     const missing = keys.filter((k) => !(parseFloat(b[k]) > 0));
     return b.isRoundTrip === true ? missing.concat(missingRoundTripFields(b)) : missing;
 }
 
 export default async function handler(req, res) {
+    const L = { lang: requestLang(req) };
+    localizeResponse(res, () => L.lang);
     if (!(await enforceRateLimit(req, res, 'calculate'))) return;
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method Not Allowed' });
@@ -1011,29 +1026,31 @@ export default async function handler(req, res) {
         // --- Перевірка авторизації та схвалення акаунта ---
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({ error: 'Необхідна авторизація.' });
+            return res.status(401).json({ error: 'Необхідна авторизація.' }); // srv.err.auth.required
         }
         const token = authHeader.split(' ')[1];
         const { data: { user }, error: authError } = await supabase.auth.getUser(token);
         if (authError || !user) {
-            return res.status(401).json({ error: 'Недійсний токен.' });
+            return res.status(401).json({ error: 'Недійсний токен.' }); // srv.err.auth.bad_token
         }
+        L.lang = requestLang(req, user);
         if (userIsBlocked(user)) {
             return res.status(403).json(USER_BLOCKED_ERROR);
         }
         const { data: profile } = await supabase
             .from('profiles')
-            .select('is_approved, org_id, member_status, organizations(status)')
+            .select('is_approved, org_id, member_status, organizations(status, plan)')
             .eq('id', user.id)
             .single();
+        L.lang = requestLang(req, user, { plan: profile && profile.organizations && profile.organizations.plan });
         if (!profile || !profile.org_id) {
-            return res.status(403).json({ code: 'NO_PROFILE', error: 'Профіль користувача не знайдено.' });
+            return res.status(403).json({ code: 'NO_PROFILE', error: 'Профіль користувача не знайдено.' }); // srv.err.auth.no_profile
         }
         if (profile.member_status === 'disabled') {
-            return res.status(403).json({ code: 'MEMBER_DISABLED', error: 'Доступ до компанії відключено.' });
+            return res.status(403).json({ code: 'MEMBER_DISABLED', error: 'Доступ до компанії відключено.' }); // srv.err.auth.member_disabled
         }
         if (!profile.organizations || profile.organizations.status === 'blocked') {
-            return res.status(403).json({ code: 'ORG_BLOCKED', error: 'Доступ компанії заблоковано адміністратором.' });
+            return res.status(403).json({ code: 'ORG_BLOCKED', error: 'Доступ компанії заблоковано адміністратором.' }); // srv.err.auth.org_blocked_admin
         }
 
         // --- Обов'язкові поля: без них результат був би вигаданим, тому відхиляємо ДО зарахування в ліміт демо ---
@@ -1042,7 +1059,7 @@ export default async function handler(req, res) {
         if (missingFields.length) {
             return res.status(400).json({
                 code: 'MISSING_FIELDS',
-                error: 'Заповніть: ' + missingFields.map(k => REQUIRED_FIELD_LABELS[k]).join(', '),
+                error: 'Заповніть: ' + missingFields.map(k => REQUIRED_FIELD_LABELS[k]).join(', '), // srv.err.calc.fill_in
                 fields: missingFields
             });
         }
@@ -1054,11 +1071,11 @@ export default async function handler(req, res) {
             if (!(fxEarly >= 10 && fxEarly <= 200)) {
                 return res.status(400).json({
                     code: 'BAD_FX',
-                    error: 'Немає курсу НБУ для валюти контракту. Оновіть сторінку.'
+                    error: 'Немає курсу НБУ для валюти контракту. Оновіть сторінку.' // srv.err.calc.bad_fx
                 });
             }
         } else if (contractCurrencyEarly !== 'UAH') {
-            return res.status(400).json({ code: 'BAD_CCY', error: 'Валюта контракту: гривня, долар або євро.' });
+            return res.status(400).json({ code: 'BAD_CCY', error: 'Валюта контракту: гривня, долар або євро.' }); // srv.err.calc.bad_currency
         }
 
         const vehicleSplit = vehicleAssignmentsFromBody(reqBody);
@@ -1086,7 +1103,7 @@ export default async function handler(req, res) {
             });
             if (bumpError) {
                 console.error('bump_calc_usage error:', bumpError);
-                return res.status(500).json({ error: 'Не вдалося перевірити ліміт демо-режиму.' });
+                return res.status(500).json({ error: 'Не вдалося перевірити ліміт демо-режиму.' }); // srv.err.calc.demo_check_failed
             }
             // Найсвіжіший рядок лічильника — це сьогоднішній (щойно оновлений у bump_calc_usage)
             const { data: usage } = await supabase
@@ -1101,7 +1118,7 @@ export default async function handler(req, res) {
             if (!allowed) {
                 return res.status(429).json({
                     code: 'DEMO_LIMIT',
-                    error: `Ліміт демо-режиму вичерпано: ${DEMO_DAILY_LIMIT} розрахунків на добу. Спробуйте завтра або отримайте повний доступ.`,
+                    error: `Ліміт демо-режиму вичерпано: ${DEMO_DAILY_LIMIT} розрахунків на добу. Спробуйте завтра або отримайте повний доступ.`, // srv.err.calc.demo_limit
                     used: DEMO_DAILY_LIMIT,
                     limit: DEMO_DAILY_LIMIT
                 });

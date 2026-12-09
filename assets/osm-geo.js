@@ -26,7 +26,11 @@
     return parts.length === 2 && isFinite(lat) && isFinite(lon) ? { lat: lat, lon: lon } : null;
   }
   function getJson(url, signal) {
-    return fetch(url, signal ? { signal: signal } : undefined).then(function (r) {
+    // X-TC-Lang: сервер повертає помилки мовою інтерфейсу (uk | en); без TcI18n — українською
+    var lang = window.TcI18n && window.TcI18n.getLang && window.TcI18n.getLang() === 'en' ? 'en' : 'uk';
+    var init = { headers: { 'X-TC-Lang': lang } };
+    if (signal) init.signal = signal;
+    return fetch(url, init).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) {
         if (!r.ok) {
           var err = new Error((body && body.error) || ('HTTP ' + r.status));

@@ -131,7 +131,7 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     const preview = [lineOf("{ id: 'preview-fleet-1', label: 'AA0001KA', make_model"), lineOf("{ id: 'preview-fleet-2', label: 'AA0002KA', make_model")];
     const inside = (n) => [fleetCode, fleetFns, css, preview].some(([a, b]) => n >= a && n <= b);
     // i18n-зміни (PR 1b-1 / 1b-2): блоки картки авто й автопарку після stripAllI18n мають бути рівно такими, як у origin/main, тож змінилися лише обгортки TcI18n.t / appLabel / appDaysWord, а не текст чи логіка.
-    if (/TcI18n\.(t|tHtml|plural)\(|appLabel\(|appDaysWord\(|data-i18n/.test(diff)) {
+    if (/TcI18n\.(t|tHtml|plural)\(|appLabel\(|appDaysWord\(|data-i18n|X-TC-Lang/.test(diff)) {
         const mainHtml = execFileSync('git', ['show', 'origin/main:index.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).replace(/\r\n/g, '\n');
         const blocks = (src) => {
             const all = src.split('\n');

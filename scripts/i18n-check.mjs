@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { checkServer } from './i18n-server-check.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const HTML_FILES = ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html'];
@@ -191,11 +192,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
         console.log(JSON.stringify(template(code), null, 2));
     } else {
         const { errors, keys, dicts } = check();
+        const server = await checkServer(ROOT);
+        errors.push(...server.errors);
         if (errors.length) {
             console.error(errors.join('\n'));
             console.error('\ni18n:check — помилок: ' + errors.length);
             process.exit(1);
         }
-        console.log('i18n:check OK — ключів: ' + keys.size + ', мов: ' + Object.keys(dicts).join(', '));
+        console.log('i18n:check OK — ключів: ' + (keys.size + server.count) + ' (серверних ' + server.count + '), мов: ' + Object.keys(dicts).join(', '));
     }
 }
