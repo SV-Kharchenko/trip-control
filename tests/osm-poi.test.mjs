@@ -229,7 +229,8 @@ test('the page asks api/poi and does not send POI names through Places', () => {
     assert.match(search, /fetch\('\/api\/poi'/);
     assert.match(search, /segments: batch/);
     assert.match(search, /Відрізок /);
-    assert.match(search, /plural\(missed, \['відрізок', 'відрізки', 'відрізків'\]\)/);
+    // 1b-3: plural(missed, [...]) → TcI18n.plural (після stripAllI18n — вираз із тими самими українськими формами)
+    assert.match(search, /\(missed, \{ one: '\{n\} відрізок', few: '\{n\} відрізки', many: '\{n\} відрізків'/);
     assert.match(search, /не завантажено/);
     assert.match(search, /var\(--warning\)/);
     assert.match(search, /Знайдено /);

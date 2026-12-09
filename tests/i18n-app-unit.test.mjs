@@ -29,7 +29,7 @@ function appContext(lang) {
     for (const ns of ['common', 'site', 'app']) T.register('en', ns, enDict(ns));
     T.setLang(lang);
     ctx.TcI18n = T;
-    vm.runInContext(['roleLabel', 'appLocale', 'appNF', 'appNum', 'appDate', 'appDateTime', 'appMoney'].map(fnSource).join('\n') + "\nvar APP_UK = 'uk-UA';", ctx);
+    vm.runInContext(['roleLabel', 'appLocale', 'appNF', 'appNum', 'appDate', 'appDateTime', 'appMoney'].map(fnSource).join('\n') + "\nvar APP_UK = 'uk-UA'; var appFormatUk = 0;", ctx);
     return ctx;
 }
 

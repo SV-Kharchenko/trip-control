@@ -1968,7 +1968,9 @@
         .tc-delete-actions .btn.tc-del-quiet { background: transparent; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
         .tc-delete-actions .btn.tc-del-quiet:hover { color: var(--text); border-color: var(--accent); filter: none; }
         /* Огляд заявки на погодженні: карта з перемикачами варіантів (ті самі .tc-map-alt, що й у калькуляторі) */
-        .tc-review-card { width: min(100%, 760px); }
+        .tc-review-card { width: min(100%, 760px); grid-template-columns: minmax(0, 1fr); }
+        .tc-review-card > * { min-width: 0; }
+        .tc-review-card .tc-modal-head h2 { overflow-wrap: anywhere; }
         .tc-review-map { position: relative; margin-bottom: 12px; }
         .tc-review-map #tc-review-map { height: 340px; border-radius: 10px; border: 1px solid var(--border-soft); overflow: hidden; }
         .tc-review-sum { display: grid; gap: 6px; margin-bottom: 14px; }
@@ -1978,8 +1980,8 @@
         .tc-review-card .tc-modal-actions .btn { flex: 0 0 auto; width: auto; min-width: 0; }
         .tc-history-variants { color: var(--muted); }
         @media (max-width: 900px) {
-            .tc-review-map .tc-map-alts { position: static; width: 100%; max-height: none; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; margin: 0 0 8px; }
-            .tc-review-map .tc-map-alts .tc-map-alt { flex: 0 0 auto; }
+            .tc-review-map .tc-map-alts { position: static; width: 100%; max-height: none; flex-direction: row; flex-wrap: wrap; overflow: visible; margin: 0 0 8px; }
+            .tc-review-map .tc-map-alts .tc-map-alt { flex: 0 1 auto; max-width: 100%; white-space: normal; }
         }
         .tc-help-rows { display: grid; gap: 10px; margin-bottom: 16px; }
         .tc-help-row {
@@ -7298,7 +7300,7 @@
         } catch (e) { /* гвард не повинен ламати показ */ }
         return uk;
     }
-    // «доба / доби / діб» за числом (uk: one / few / many / other, як ukDaysLabel; en: day / days).
+    // «доба / доби / діб» за числом (uk: one / few / many / other, як старий ukDaysLabel — еталон у tests/helpers/i18n-strip.mjs; en: day / days).
     function appDaysWord(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return TcI18n.plural('app.units.days', 5, { one: 'доба', few: 'доби', many: 'діб', other: 'доби' });
@@ -7392,7 +7394,14 @@
         showToast(TcI18n.t('app.msg.demo_trip_filled_in', 'Підставлено демо-рейс'));
     }
 
-    const CALC_STEP_TITLES = ['', 'Маршрут', 'Вантаж і тариф', 'Пальне', 'Додатково'];
+    // Назви кроків беруться в момент показу (мова може змінитись після ініціалізації)
+    const CALC_STEP_TITLES = [
+        function () { return ''; },
+        function () { return TcI18n.t('app.calcstep.route', 'Маршрут'); },
+        function () { return TcI18n.t('app.calcstep.cargo_and_rate', 'Вантаж і тариф'); },
+        function () { return TcI18n.t('app.calcstep.fuel', 'Пальне'); },
+        function () { return TcI18n.t('app.calcstep.extras', 'Додатково'); }
+    ];
     let calcStep = 1;
     function showCalcStep(n, focusTab) {
         const next = Math.max(1, Math.min(4, parseInt(n, 10) || 1));
@@ -7411,7 +7420,7 @@
         const kicker = document.getElementById('tc-step-kicker');
         const title = document.getElementById('tc-step-title');
         if (kicker) kicker.textContent = TcI18n.t('app.calc.step', 'Крок') + ' ' + calcStep + ' ' + TcI18n.t('app.calc.of_4', 'з 4');
-        if (title) title.textContent = CALC_STEP_TITLES[calcStep];
+        if (title) title.textContent = CALC_STEP_TITLES[calcStep]();
         const back = document.getElementById('tc-step-back');
         const fwd = document.getElementById('tc-step-next');
         if (back) back.hidden = calcStep === 1;
@@ -7463,7 +7472,7 @@
             const adblue = document.getElementById('adblue-enable');
             if (price) parts.push(price + ' ' + TcI18n.t('units.uah_l', 'грн/л'));
             if (seasonText) parts.push(seasonText);
-            if (adblue) parts.push(adblue.value === 'on' ? 'AdBlue' : 'без AdBlue');
+            if (adblue) parts.push(adblue.value === 'on' ? 'AdBlue' : TcI18n.t('app.calc.no_adblue', 'без AdBlue'));
             return parts.length ? parts.join(' · ') : TcI18n.t('app.calc.season_and_fuel_price', 'Сезон і ціна пального');
         }
         const idle = stepFieldNum('idle-days');
@@ -7643,8 +7652,8 @@
         costsBody.className = 'tc-sec-body';
         if (costsLine) costsBody.appendChild(costsLine);
         const recentRow = opById('tc-acc-recent');
-        acc.insertBefore(opAccRow('costs', '$', 'Витрати', costsBody, false), recentRow);
-        acc.appendChild(opAccRow('vehicle', 'ТЗ', 'ТЗ', vehicleBody, false));
+        acc.insertBefore(opAccRow('costs', '$', TcI18n.t('app.fact.row_costs', 'Витрати'), costsBody, false), recentRow);
+        acc.appendChild(opAccRow('vehicle', TcI18n.t('app.calcstep.vehicle_badge', 'ТЗ'), TcI18n.t('app.calcstep.vehicle', 'ТЗ'), vehicleBody, false));
 
         // Шапка панелі: назва секції + підзаголовок; «Очистити» переїжджає вниз меню.
         const clearBtn = opById('tc-clear');
@@ -7774,9 +7783,9 @@
         noTruck.className = 'tc-f-notruck';
         noTruck.textContent = TcI18n.t('app.calc.the_fleet_is_empty_add', 'Автопарк порожній — додайте авто в кабінеті');
         truck.appendChild(noTruck);
-        const rate = opCell('tc-f-rate', 'Тариф', [rateRow, opById('rate-mode-box')]);
+        const rate = opCell('tc-f-rate', TcI18n.t('app.params.rate_short', 'Тариф'), [rateRow, opById('rate-mode-box')]);
         const rateLab = rate.querySelector('#rate-field-label');
-        if (rateLab) rateLab.dataset.base = 'Тариф';
+        if (rateLab) rateLab.dataset.base = 'Тариф'; // i18n-keep: канон: dataset.base — незмінне українське значення, не залежить від мови
         const vehicleMore = document.createElement('div');
         vehicleMore.className = 'tc-vehicle-more';
         ['vehicle-split', 'vehicle-split-note', 'vehicle-tons', 'vehicle-breakdown'].forEach(function (id) {
@@ -8110,7 +8119,7 @@
             }
             if (adblue) {
                 const rate = stepFieldNum('adblue-consumption');
-                fuelParts.push(adblue.value !== 'on' ? 'без AdBlue' : (rate ? 'AdBlue ' + opNum(rate, 2) + ' ' + TcI18n.t('units.l100km', 'л/100км') : 'AdBlue'));
+                fuelParts.push(adblue.value !== 'on' ? TcI18n.t('app.calc.no_adblue', 'без AdBlue') : (rate ? 'AdBlue ' + opNum(rate, 2) + ' ' + TcI18n.t('units.l100km', 'л/100км') : 'AdBlue'));
             }
         }
         opSetText('tc-acc-sum-fuel', fuelParts.length ? fuelParts.join(' · ') : TcI18n.t('app.calc.season_price_consumption', 'Сезон, ціна, витрата'));
@@ -8146,7 +8155,7 @@
         if (roundOn && roundOn.value === 'on') extraNames.push(TcI18n.t('app.calc.round_trip', 'кругорейс'));
         if (extrasOn && extrasOn.value === 'on') extraNames.push(TcI18n.t('app.calc.related_costs', 'супутні витрати'));
         const trailer = opById('trailer-type');
-        if (trailer && (trailer.value === 'рефрижератор' || trailer.value === 'цистерна')) extraNames.push(appLabel('trailer.' + trailer.value, trailer.value));
+        if (trailer && (trailer.value === 'рефрижератор' || trailer.value === 'цистерна')) extraNames.push(appLabel('trailer.' + trailer.value, trailer.value).toLocaleLowerCase(appLocale())); // i18n-keep: канон: типи причепа в БД; у підсумку підпис з малої літери
         opSetText('tc-acc-sum-extras', extraNames.length ? extraNames.join(', ') : TcI18n.t('app.calc.type_trailer_idle_time', 'Форма, причіп, простій'));
 
         // Пігулки на мапі
@@ -8301,7 +8310,7 @@
         const strip = document.createElement('div');
         strip.id = 'tc-step-strip';
         strip.innerHTML = ''
-            + '<div class="tc-step-tabs" role="tablist" aria-label="Кроки розрахунку">'
+            + '<div class="tc-step-tabs" role="tablist" aria-label="' + TcI18n.t('site.try.kroky_rozrakhunku', 'Кроки розрахунку') + '">'
             + '<button type="button" class="tc-step-tab" role="tab" id="tc-step-tab-1" aria-controls="tc-step-panel-1" data-step="1"><span class="tc-step-tab-head"><i>1</i><b>' + TcI18n.t('app.calc.route', 'Маршрут') + '</b></span><span class="tc-step-sum" id="tc-step-sum-1"></span></button>'
             + '<button type="button" class="tc-step-tab" role="tab" id="tc-step-tab-2" aria-controls="tc-step-panel-2" data-step="2"><span class="tc-step-tab-head"><i>2</i><b>' + TcI18n.t('app.calc.cargo_and_rate', 'Вантаж і тариф') + '</b></span><span class="tc-step-sum" id="tc-step-sum-2"></span></button>'
             + '<button type="button" class="tc-step-tab" role="tab" id="tc-step-tab-3" aria-controls="tc-step-panel-3" data-step="3"><span class="tc-step-tab-head"><i>3</i><b>' + TcI18n.t('app.calc.fuel', 'Пальне') + '</b></span><span class="tc-step-sum" id="tc-step-sum-3"></span></button>'
@@ -8408,7 +8417,7 @@
         if (panel) panel.hidden = !on;
         if (btn) {
             btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-            btn.textContent = on ? 'Останні маршрути ▴' : 'Останні маршрути ▾';
+            btn.textContent = TcI18n.t('app.calc.recent_routes', 'Останні маршрути') + (on ? ' ▴' : ' ▾');
         }
         try { localStorage.setItem(RECENT_OPEN_KEY, on ? '1' : '0'); } catch (e) {}
     }
@@ -10930,6 +10939,7 @@
             }
         } catch (e) { /* реєстр оновиться при наступному відкритті */ }
         try { renderSavedTable(); } catch (e) { /* історія й огляд оновляться при наступній дії */ }
+        try { rerenderFactEditorLang(); } catch (e) { /* редактор факту оновиться при наступній дії */ }
         try { if (approvalReview) { reviewRender(); reviewRefreshHead(); } } catch (e) { /* вікно погодження оновиться при наступному виборі варіанта */ }
     }
     function appRerender() {
@@ -11365,7 +11375,8 @@
             const sum = document.createElement('div');
             sum.id = 'studio-sum';
             sum.className = 'tc-studio-sum';
-            sum.innerHTML = '<div><span>Дохід</span><b id="studio-sum-income">—</b></div><div><span>Витрати</span><b id="studio-sum-cost">—</b></div>';
+            sum.innerHTML = '<div><span data-i18n="app.approval.revenue">Дохід</span><b id="studio-sum-income">—</b></div><div><span data-i18n="app.fact.row_costs">Витрати</span><b id="studio-sum-cost">—</b></div>';
+            if (window.TcI18n && TcI18n.apply) TcI18n.apply(sum);
             const kpi = nodes.dock.querySelector('.tc-kpi');
             if (kpi) nodes.dock.insertBefore(sum, kpi);
             else nodes.dock.appendChild(sum);
@@ -11383,12 +11394,18 @@
 
     // ---- Формат чисел і дат застосунку: locale з мови інтерфейсу (uk → uk-UA, en → en-GB), часовий пояс Europe/Kyiv ----
     var APP_UK = 'uk-UA'; // фіксована українська локаль: лише експорти (формат експорту не залежить від мови інтерфейсу)
-    function appLocale() { return window.TcI18n && TcI18n.locale ? TcI18n.locale() : APP_UK; }
+    // Лише на час складання тексту пропозиції: формат чисел і «грн» — українські незалежно від мови інтерфейсу.
+    let appFormatUk = 0;
+    function appInUk(fn) {
+        appFormatUk += 1;
+        try { return fn(); } finally { appFormatUk -= 1; }
+    }
+    function appLocale() { return appFormatUk > 0 ? APP_UK : (window.TcI18n && TcI18n.locale ? TcI18n.locale() : APP_UK); }
     function appNF(options) { return new Intl.NumberFormat(appLocale(), options); }
     function appNum(value, options) { return appNF(options).format(value); }
     function appDate(value, options) { return new Date(value).toLocaleDateString(appLocale(), Object.assign({ timeZone: 'Europe/Kyiv' }, options || {})); }
     function appDateTime(value, options) { return new Date(value).toLocaleString(appLocale(), Object.assign({ timeZone: 'Europe/Kyiv' }, options || {})); }
-    function appMoney(amount) { return appNum(amount, { maximumFractionDigits: 0 }) + ' ' + TcI18n.t('units.uah', 'грн'); }
+    function appMoney(amount) { return appNum(amount, { maximumFractionDigits: 0 }) + ' ' + (appFormatUk > 0 ? 'грн' : TcI18n.t('units.uah', 'грн')); } // i18n-keep: «грн» у тексті пропозиції
 
     function formatMoney(amount) {
         return appMoney(amount);
@@ -14473,7 +14490,7 @@
 
     async function exportExcel() {
         if (isDemo) return;
-        if (!lastExport) { showToast('Спочатку дочекайтесь розрахунку.'); return; }
+        if (!lastExport) { showToast(TcI18n.t('app.export.wait_for_result', 'Спочатку дочекайтесь розрахунку.')); return; }
         try { await loadExcelJS(); } catch (e) { showToast(TcI18n.t('app.export.excel_module_failed', 'Не вдалося завантажити модуль Excel. Спробуйте ще раз.'), 3600); return; }
         if (typeof ExcelJS === 'undefined') { showToast(TcI18n.t('app.export.excel_module_failed', 'Не вдалося завантажити модуль Excel. Спробуйте ще раз.'), 3600); return; }
         const { payload: p, result: r, routeName } = lastExport;
@@ -14704,7 +14721,7 @@
         const short = document.createElement('button');
         short.type = 'button';
         short.className = 'tc-cost-warn-short';
-        short.textContent = '⚠ Не заповнено: ' + list.length + ' ' + plural(list.length, ['стаття', 'статті', 'статей']);
+        short.textContent = TcI18n.plural('app.costs.unfilled_count', list.length, { one: '⚠ Не заповнено: {n} стаття', few: '⚠ Не заповнено: {n} статті', many: '⚠ Не заповнено: {n} статей', other: '⚠ Не заповнено: {n} статей' });
         short.addEventListener('click', function () { toggleResultDock(true); });
         box.appendChild(short);
         const full = document.createElement('div');
@@ -14853,7 +14870,7 @@
             }) : []);
         // «Вартість за ходку» без об'єму: ціну за тонну порахувати не можна (навіть у разовому рейсі), не ділимо на нуль.
         if (rateModeValue() === 'trip' && !(parseFloat(document.getElementById('volume').value) > 0) && !missing.some((m) => m[0] === 'volume')) {
-            missing.push(['volume', 'Обсяг']);
+            missing.push(['volume', TcI18n.t('app.calc.req.volume', 'Обсяг')]);
         }
         const mh = document.getElementById('missing-hint');
         if (missing.length) {
@@ -16040,18 +16057,6 @@
             trailer: row.trailerType || inputs.trailerType || '',
             client: String(row.clientName || inputs.clientName || '').trim()
         };
-    }
-    function ukDaysLabel(value) {
-        const n = Number(value);
-        if (!Number.isFinite(n)) return 'діб';
-        if (!Number.isInteger(n)) return 'доби';
-        const abs = Math.abs(n);
-        const mod100 = abs % 100;
-        const mod10 = abs % 10;
-        if (mod100 >= 11 && mod100 <= 14) return 'діб';
-        if (mod10 === 1) return 'доба';
-        if (mod10 >= 2 && mod10 <= 4) return 'доби';
-        return 'діб';
     }
     function formatHistoryDays(value) {
         if (value === null || value === undefined || value === '') return '—';
@@ -17599,6 +17604,10 @@
     // Поле показує округлене до сотих, а незмінене поле надсилає точне число, яке в нього підставили
     // (план або збережений факт). Сервер упізнає план і рахує рівно планові доби / км: без змін факт = план.
     let factFilled = {};
+    // Помилка редактора: код + сирий текст сервера (текст сервера — 1c); клієнтські тексти перемальовуються при зміні мови
+    let factErrorKey = '';
+    let factErrorRaw = '';
+    let factSaveReplace = false; // кнопка «Замінити старий факт» (новий факт замість ручного)
     function rememberFactField(key, el, exact) {
         if (!el) return;
         const n = Number(exact);
@@ -17634,8 +17643,57 @@
         const note = document.getElementById('fact-extra-note');
         setFactText('fact-note-count', (note ? note.value.length : 0) + ' / 500');
     }
+    function factErrorText() {
+        if (factErrorKey === 'server') return factErrorRaw;
+        if (factErrorKey === 'calc') return TcI18n.t('app.fact.calc_failed', 'Не вдалося порахувати факт.');
+        if (factErrorKey === 'link') return TcI18n.t('app.fact.no_connection', 'Немає звʼязку із сервером розрахунку. Спробуйте ще раз.');
+        if (factErrorKey === 'amount') return TcI18n.t('app.fact.amount_required', 'Вкажіть дохід і витрати числом від нуля.');
+        return '';
+    }
     function setFactError(text) {
+        factErrorKey = '';
+        factErrorRaw = '';
         setFactText('fact-editor-error', text || '');
+    }
+    function setFactErrorKey(key, raw) {
+        factErrorKey = key;
+        factErrorRaw = raw || '';
+        setFactText('fact-editor-error', factErrorText());
+    }
+    function paintFactSaveLabel() {
+        const save = document.getElementById('fact-save');
+        if (save) save.textContent = factSaveReplace ? TcI18n.t('app.fact.replace_old', 'Замінити старий факт') : TcI18n.t('app.msg.save_actuals', 'Зберегти факт');
+    }
+    // Заголовок редактора: з поточних даних заявки (перемальовується при зміні мови)
+    function paintFactHead(row, fields, actual) {
+        setFactText('fact-editor-title', TcI18n.t('app.fact.title_route', 'Факт: {route}', { route: historyRouteLabel(fields) }));
+        setFactText('fact-editor-saved', actual ? (actual.version === 'v2' ? TcI18n.t('app.msg.actuals_saved', 'факт збережено') : TcI18n.t('app.msg.actuals_entered_manually', 'факт внесено вручну')) : '');
+        setFactText('fact-editor-plan', TcI18n.t('app.fact.plan_line', 'План: дохід {revenue}, прибуток {profit}.', {
+            revenue: fields.revenue == null ? '—' : displayMinus(formatMoney(fields.revenue)),
+            profit: fields.profit === null ? '—' : displayMinus(formatMoney(fields.profit))
+        }));
+    }
+    function paintFactLegacy(actual) {
+        if (!actual) return;
+        setFactText('fact-legacy-text', TcI18n.t('app.fact.legacy_note', 'Цей факт внесено вручну: дохід {revenue}, витрати {costs}, прибуток {profit}. Новий факт рахується з фактичних діб, пробігу й простою. Старий лишається, доки ви не збережете новий.', {
+            revenue: displayMinus(formatMoney(actual.revenue)),
+            costs: displayMinus(formatMoney(actual.costs + actual.plannedOverhead)),
+            profit: displayMinus(formatMoney(actual.profit))
+        }));
+    }
+    // Зміна мови при відкритому редакторі: підписи й підказки з поточних даних; значення полів, помилка й режим не змінюються, запитів на сервер немає.
+    function rerenderFactEditorLang() {
+        if (!factEditorId) return;
+        const row = currentFactRow();
+        if (!row) return;
+        const actual = tripActuals[factEditorId];
+        paintFactHead(row, historyFields(row), actual);
+        if (factEditorMode === 'legacy') paintFactLegacy(actual);
+        if (factEditorMode === 'v2' && factPreviewData) { renderFactHints(factPreviewData); renderFactPreview(factPreviewData); }
+        if (factEditorMode === 'manual') refreshFactMath();
+        refreshFactNoteCount();
+        paintFactSaveLabel();
+        if (factErrorKey) setFactText('fact-editor-error', factErrorText());
     }
     function factSignedMoney(n) {
         return displayMinus((n > 0 ? '+' : '') + formatMoney(n));
@@ -17648,12 +17706,12 @@
         if (!row) return;
         const fields = historyFields(row);
         if (fields.status !== 'accepted' && fields.status !== 'done') {
-            showToast('Факт можна внести лише для прийнятого або виконаного рейсу.');
+            showToast(TcI18n.t('app.msg.actuals_can_only_be_entered', 'Факт можна внести лише для прийнятого або виконаного рейсу.'));
             return;
         }
         if (!canEditSaved(row)) return;
         if (currentOrgRole !== 'owner' && !factWindowOpen(fields.date || row.createdAt, Date.now(), false)) {
-            showToast('Минуло 30 діб. Факт змінює директор.', 3600);
+            showToast(TcI18n.t('app.msg.30_days_have_passed_actuals', 'Минуло 30 діб. Факт змінює директор.'), 3600);
             return;
         }
         factEditorId = id;
@@ -17661,10 +17719,8 @@
         factPreviewKey = '';
         clearTimeout(factPreviewTimer);
         const actual = tripActuals[id];
-        setFactText('fact-editor-title', 'Факт: ' + historyRouteLabel(fields));
-        setFactText('fact-editor-saved', actual ? (actual.version === 'v2' ? 'факт збережено' : 'факт внесено вручну') : '');
-        setFactText('fact-editor-plan', 'План: дохід ' + (fields.revenue == null ? '—' : displayMinus(formatMoney(fields.revenue))) +
-            ', прибуток ' + (fields.profit === null ? '—' : displayMinus(formatMoney(fields.profit))) + '.');
+        factSaveReplace = false;
+        paintFactHead(row, fields, actual);
         setFactError('');
         const canCompute = tripHasCalcInputs(row) && String(row.id).indexOf('preview-') !== 0;
         renderFactMode(!canCompute ? 'manual' : (actual && actual.version !== 'v2' ? 'legacy' : 'v2'), row, actual);
@@ -17684,14 +17740,9 @@
         if (save) {
             save.hidden = mode === 'legacy';
             save.disabled = mode === 'v2';
-            save.textContent = 'Зберегти факт';
+            paintFactSaveLabel();
         }
-        if (mode === 'legacy') {
-            setFactText('fact-legacy-text', 'Цей факт внесено вручну: дохід ' + displayMinus(formatMoney(actual.revenue)) +
-                ', витрати ' + displayMinus(formatMoney(actual.costs + actual.plannedOverhead)) +
-                ', прибуток ' + displayMinus(formatMoney(actual.profit)) +
-                '. Новий факт рахується з фактичних діб, пробігу й простою. Старий лишається, доки ви не збережете новий.');
-        }
+        if (mode === 'legacy') paintFactLegacy(actual);
         if (mode === 'manual') {
             const revenue = document.getElementById('fact-revenue');
             const costs = document.getElementById('fact-costs');
@@ -17711,7 +17762,8 @@
         const row = currentFactRow();
         if (!row) return;
         renderFactMode('v2', row, null);
-        setFactText('fact-save', 'Замінити старий факт');
+        factSaveReplace = true;
+        paintFactSaveLabel();
     }
     function closeFactEditor() {
         factEditorId = null;
@@ -17752,7 +17804,7 @@
                     renderFactMode('manual', row, tripActuals[row.id]);
                     return null;
                 }
-                setFactError(json.error || 'Не вдалося порахувати факт.');
+                if (json.error) setFactErrorKey('server', json.error); else setFactErrorKey('calc');
                 return null;
             }
             factPreviewData = json;
@@ -17776,7 +17828,7 @@
             if (seq === factPreviewSeq) {
                 factPreviewData = null;
                 if (save) save.disabled = true;
-                setFactError('Немає звʼязку із сервером розрахунку. Спробуйте ще раз.');
+                setFactErrorKey('link');
             }
             return null;
         }
@@ -17784,20 +17836,19 @@
     function renderFactHints(data) {
         const b = data.basis;
         const planDays = b.daysPerTrip + b.idleDays;
-        let daysHint = 'план: ' + formatHistoryNum(planDays, 2) + ' ' + ukDaysLabel(planDays) +
-            (b.idleDays > 0 ? ' (з них можливий простій ' + formatHistoryNum(b.idleDays, 2) + ')' : '');
-        if (b.tripDays !== planDays) daysHint += ', з кругорейсом ' + formatHistoryNum(b.tripDays, 2);
-        setFactText('fact-days-hint', daysHint + ' · ходок: ' + formatHistoryNum(b.tripsCount, 0));
-        setFactText('fact-loaded-hint', 'план: ' + formatHistoryNum(b.loadedKm, 0) + ' км на все замовлення');
-        setFactText('fact-empty-hint', 'план: ' + formatHistoryNum(b.emptyKm, 0) + ' км');
+        let daysHint = TcI18n.t('app.fact.hint_plan_days', 'план: {days} {unit}', { days: formatHistoryNum(planDays, 2), unit: appDaysWord(planDays) }) +
+            (b.idleDays > 0 ? ' ' + TcI18n.t('app.fact.hint_incl_idle', '(з них можливий простій {idle})', { idle: formatHistoryNum(b.idleDays, 2) }) : '');
+        if (b.tripDays !== planDays) daysHint += ', ' + TcI18n.t('app.fact.hint_round_trip', 'з кругорейсом {days}', { days: formatHistoryNum(b.tripDays, 2) });
+        setFactText('fact-days-hint', daysHint + ' · ' + TcI18n.t('app.fact.hint_trips', 'ходок: {n}', { n: formatHistoryNum(b.tripsCount, 0) }));
+        setFactText('fact-loaded-hint', TcI18n.t('app.fact.hint_loaded_km', 'план: {km} км на все замовлення', { km: formatHistoryNum(b.loadedKm, 0) }));
+        setFactText('fact-empty-hint', TcI18n.t('app.fact.hint_plan_km', 'план: {km} км', { km: formatHistoryNum(b.emptyKm, 0) }));
         setFactText('fact-podacha', b.podachaKm > 0
-            ? 'Подача, план: ' + formatHistoryNum(b.podachaKm, 0) + ' км. Лишається плановою.'
-            : 'Подачі в плані немає.');
-        const unit = (b.contractCurrency === 'UAH' ? 'грн' : b.contractCurrency) + '/доба';
+            ? TcI18n.t('app.fact.feed_plan', 'Подача, план: {km} км. Лишається плановою.', { km: formatHistoryNum(b.podachaKm, 0) })
+            : TcI18n.t('app.fact.no_feed', 'Подачі в плані немає.'));
+        const unit = TcI18n.t('app.fact.rate_unit', '{currency}/доба', { currency: b.contractCurrency === 'UAH' ? TcI18n.t('units.uah', 'грн') : b.contractCurrency });
         setFactText('fact-idle-unit', unit);
-        setFactText('fact-idle-hint', 'план: ' + formatHistoryNum(b.idleRate, 2) + ' ' + unit);
-        setFactText('fact-paid-idle-hint', 'план: ' + formatHistoryNum(b.idleDays, 2) + ' ' + ukDaysLabel(b.idleDays) +
-            ' · 0 — компенсації немає');
+        setFactText('fact-idle-hint', TcI18n.t('app.fact.hint_plan_rate', 'план: {rate} {unit}', { rate: formatHistoryNum(b.idleRate, 2), unit: unit }));
+        setFactText('fact-paid-idle-hint', TcI18n.t('app.fact.hint_plan_idle_days', 'план: {days} {unit} · 0 — компенсації немає', { days: formatHistoryNum(b.idleDays, 2), unit: appDaysWord(b.idleDays) }));
     }
     function renderFactPreview(data) {
         const box = document.getElementById('fact-preview');
@@ -17805,13 +17856,13 @@
         const table = document.createElement('table');
         table.className = 'tc-fact-table';
         const head = table.createTHead().insertRow();
-        ['', 'План', 'Факт', 'Відхилення'].forEach(function (text) {
+        ['', TcI18n.t('app.fact.col_plan', 'План'), TcI18n.t('app.fact.col_actual', 'Факт'), TcI18n.t('app.fact.col_deviation', 'Відхилення')].forEach(function (text) {
             const th = document.createElement('th');
             th.textContent = text;
             head.appendChild(th);
         });
         const body = table.createTBody();
-        [['Дохід', 'revenue', 1], ['Витрати', 'costs', -1], ['Прибуток', 'profit', 1]].forEach(function (item) {
+        [[TcI18n.t('app.approval.revenue', 'Дохід'), 'revenue', 1], [TcI18n.t('app.fact.row_costs', 'Витрати'), 'costs', -1], [TcI18n.t('app.history.col_profit', 'Прибуток'), 'profit', 1]].forEach(function (item) {
             const tr = body.insertRow();
             const dev = data.deviation[item[1]];
             const cells = [item[0], displayMinus(formatMoney(data.plan[item[1]])), displayMinus(formatMoney(data.actual[item[1]])),
@@ -17827,8 +17878,8 @@
         const d = data.deviation.days;
         const k = data.deviation.km;
         [
-            'Різниця діб: ' + factSignedNum(d.abs, 2) + ' (план ' + formatHistoryNum(d.plan, 2) + ', факт ' + formatHistoryNum(d.fact, 2) + ')',
-            'Різниця км: ' + factSignedNum(k.abs, 0) + ' (план ' + formatHistoryNum(k.plan, 0) + ', факт ' + formatHistoryNum(k.fact, 0) + ')'
+            TcI18n.t('app.fact.days_diff', 'Різниця діб: {diff} (план {plan}, факт {fact})', { diff: factSignedNum(d.abs, 2), plan: formatHistoryNum(d.plan, 2), fact: formatHistoryNum(d.fact, 2) }),
+            TcI18n.t('app.fact.km_diff', 'Різниця км: {diff} (план {plan}, факт {fact})', { diff: factSignedNum(k.abs, 0), plan: formatHistoryNum(k.plan, 0), fact: formatHistoryNum(k.fact, 0) })
         ].forEach(function (text) {
             const chip = document.createElement('span');
             chip.textContent = text;
@@ -17838,8 +17889,7 @@
         if (data.planNow && data.planNow.profit !== data.plan.profit) {
             const note = document.createElement('p');
             note.className = 'tc-fact-fixed';
-            note.textContent = 'За поточними формулами план цього рейсу — ' + displayMinus(formatMoney(data.planNow.profit)) +
-                ' прибутку. Порівнюємо зі збереженим планом, тож ця різниця не від факту.';
+            note.textContent = TcI18n.t('app.fact.plan_now_note', 'За поточними формулами план цього рейсу — {profit} прибутку. Порівнюємо зі збереженим планом, тож ця різниця не від факту.', { profit: displayMinus(formatMoney(data.planNow.profit)) });
             nodes.push(note);
         }
         box.replaceChildren.apply(box, nodes);
@@ -17855,8 +17905,8 @@
         const overhead = plannedOverheadOf(row);
         const profit = actualTripProfit(revenue ? revenue.value : '', costs ? costs.value : '', overhead);
         math.textContent = profit === null
-            ? 'Факт = дохід − витрати − планові амортизація й накладні.'
-            : 'Факт: ' + formatMoney(profit) + ' = дохід − витрати − ' + formatMoney(overhead) + '.';
+            ? TcI18n.t('app.fact.math_empty', 'Факт = дохід − витрати − планові амортизація й накладні.')
+            : TcI18n.t('app.fact.math', 'Факт: {profit} = дохід − витрати − {overhead}.', { profit: formatMoney(profit), overhead: formatMoney(overhead) });
     }
     async function saveTripActual() {
         const row = savedCalculations.find(function (item) { return item.id === factEditorId; });
@@ -17880,13 +17930,13 @@
         const overhead = plannedOverheadOf(row);
         const profit = actualTripProfit(revenue, costs, overhead);
         if (profit === null) {
-            if (error) error.textContent = 'Вкажіть дохід і витрати числом від нуля.';
+            setFactErrorKey('amount');
             return;
         }
         if (String(row.id).indexOf('preview-') === 0) {
             tripActuals[row.id] = { revenue: revenue, costs: costs, plannedOverhead: overhead, profit: profit, version: null };
             renderSavedTable();
-            showToast('Факт збережено');
+            showToast(TcI18n.t('app.msg.actuals_saved_2', 'Факт збережено'));
             return;
         }
         await writeTripActual(row, {
@@ -17909,7 +17959,8 @@
             renderSavedTable();
             if (factEditorId === row.id) {
                 setFactText('fact-editor-saved', tripActuals[row.id].version === 'v2' ? TcI18n.t('app.msg.actuals_saved', 'факт збережено') : TcI18n.t('app.msg.actuals_entered_manually', 'факт внесено вручну'));
-                setFactText('fact-save', TcI18n.t('app.msg.save_actuals', 'Зберегти факт'));
+                factSaveReplace = false;
+                paintFactSaveLabel();
                 if (factEditorMode === 'manual') refreshFactMath();
             }
             showToast(TcI18n.t('app.msg.actuals_saved_2', 'Факт збережено'));
@@ -17927,7 +17978,7 @@
         const input = document.getElementById('fact-alert-pct');
         const n = input ? Number(input.value) : NaN;
         if (!Number.isFinite(n) || n < 0 || n > 100) {
-            showToast('Поріг відхилення: число від 0 до 100.');
+            showToast(TcI18n.t('app.fact.threshold_range', 'Поріг відхилення: число від 0 до 100.'));
             if (input) input.value = String(factAlertPct());
             return;
         }
@@ -17935,15 +17986,15 @@
         companySettings = Object.assign({}, companySettings, { fact_alert_pct: n });
         renderSavedTable();
         if (!currentOrgId) {
-            showToast('Збережено');
+            showToast(TcI18n.t('app.fact.saved', 'Збережено'));
             return;
         }
         try {
             const merged = await mergeCompanySettings({ fact_alert_pct: n }, []);
             if (merged) companySettings = merged;
-            showToast('Збережено');
+            showToast(TcI18n.t('app.fact.saved', 'Збережено'));
         } catch (e) {
-            showToast('Поріг не збережено.', 3600);
+            showToast(TcI18n.t('app.fact.threshold_not_saved', 'Поріг не збережено.'), 3600);
         }
     }
     function renderSavedRecent() {
@@ -18289,9 +18340,13 @@
         }
     }
 
+    // i18n-uk-source:start текст комерційної пропозиції — вихідний текст для контрагента (Viber / Telegram): мова одержувача, не мова інтерфейсу (docs/i18n.md, 1b-3 п.1.2)
     function offerShareText() {
         const d = lastCalcData;
         if (!d || !d.routeName) return '';
+        return appInUk(function () { return offerShareBody(d); });
+    }
+    function offerShareBody(d) {
         const rateUnit = d.contractCurrency && d.contractCurrency !== 'UAH' ? d.contractCurrency + '/т' : 'грн/т';
         return `🚛 *КОМЕРЦІЙНА ПРОПОЗИЦІЯ / РОЗРАХУНОК РЕЙСУ*
 
@@ -18303,20 +18358,21 @@
 📈 Чистий прибуток: ${formatMoney(d.netProfit)}${fxSuffix(d.netProfit)}
 📊 Рентабельність: ${d.profitabilityPct.toFixed(1)}%`;
     }
+    // i18n-uk-source:end
 
     function shareOffer() {
         const text = offerShareText();
         if (!text) return;
         if (navigator.share) {
-            navigator.share({ title: 'Розрахунок рейсу', text: text }).catch(function () { /* користувач закрив вікно «Поділитися» */ });
+            navigator.share({ title: 'Розрахунок рейсу', text: text }).catch(function () { /* користувач закрив вікно «Поділитися» */ }); // i18n-keep: заголовок надсилання пропозиції — частина вихідного тексту для контрагента
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function () {
-                showToast('Текст скопійовано. Вставте його у Viber.', 3200);
+                showToast(TcI18n.t('app.offer.copied_paste_viber', 'Текст скопійовано. Вставте його у Viber.'), 3200);
             }).catch(function () {
-                showToast('Не вдалося скопіювати текст.', 3200);
+                showToast(TcI18n.t('app.offer.copy_failed', 'Не вдалося скопіювати текст.'), 3200);
             });
         } else {
-            showToast('Не вдалося скопіювати текст.', 3200);
+            showToast(TcI18n.t('app.offer.copy_failed', 'Не вдалося скопіювати текст.'), 3200);
         }
     }
 
@@ -18335,13 +18391,13 @@
         let copied = false;
         try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
         area.remove();
-        showToast(copied ? 'Текст скопійовано' : 'Не вдалося скопіювати текст.');
+        showToast(copied ? TcI18n.t('app.offer.copied', 'Текст скопійовано') : TcI18n.t('app.offer.copy_failed', 'Не вдалося скопіювати текст.'));
     }
 
     function copyOfferText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function () {
-                showToast('Текст скопійовано');
+                showToast(TcI18n.t('app.offer.copied', 'Текст скопійовано'));
             }).catch(function () {
                 copyTextFallback(text);
             });
@@ -18356,7 +18412,7 @@
         const url = location.origin;
         const coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
         if (coarse && navigator.share) {
-            navigator.share({ title: 'Розрахунок рейсу', text: text }).catch(function () { /* користувач закрив вікно «Поділитися» */ });
+            navigator.share({ title: 'Розрахунок рейсу', text: text }).catch(function () { /* користувач закрив вікно «Поділитися» */ }); // i18n-keep: заголовок надсилання пропозиції — частина вихідного тексту для контрагента
             return;
         }
         const popup = window.open(telegramShareUrl(text, url), '_blank');
@@ -19070,7 +19126,7 @@
         box.classList.add('visible');
         box.innerHTML = routes.map(function (r, i) {
             const active = i === selectedIdx ? ' active' : '';
-            const via = (r.summary && String(r.summary).trim()) ? ' title="через ' + escHtml(r.summary) + '"' : '';
+            const via = (r.summary && String(r.summary).trim()) ? ' title="' + escHtml(TcI18n.t('app.map.via', 'через {summary}', { summary: r.summary })) + '"' : '';
             return '<button type="button" class="tc-map-alt' + active + '" aria-pressed="' + (i === selectedIdx) + '"' + via + ' onclick="selectRouteAlternative(' + i + ')">' +
                 escHtml(routeVariantLabel(r, i)) + '</button>';
         }).join('');
@@ -19388,34 +19444,24 @@
         poiFailedSegments = failed;
         const found = poiSeenIds.size;
         const missed = failed.length;
-        const objectWord = plural(found, ['об’єкт', 'об’єкти', 'об’єктів']);
-        const segmentWord = plural(missed, ['відрізок', 'відрізки', 'відрізків']);
+        const objectText = TcI18n.plural('app.map.objects_count', found, { one: '{n} об’єкт', few: '{n} об’єкти', many: '{n} об’єктів', other: '{n} об’єктів' });
+        const segmentText = TcI18n.plural('app.map.segments_count', missed, { one: '{n} відрізок', few: '{n} відрізки', many: '{n} відрізків', other: '{n} відрізків' });
         if (missed && found) {
-            statusEl.textContent = TcI18n.t('app.map.found', '⚠️ Знайдено') + ' ' + found + ' ' + objectWord + ', ' + missed + ' ' + segmentWord + ' ' + TcI18n.t('app.map.not_loaded', 'не завантажено');
+            statusEl.textContent = TcI18n.t('app.map.found', '⚠️ Знайдено') + ' ' + objectText + ', ' + segmentText + ' ' + TcI18n.t('app.map.not_loaded', 'не завантажено');
             statusEl.style.color = 'var(--warning)';
             if (retryBtn) retryBtn.style.display = 'block';
         } else if (missed) {
             const reason = networkError ? TcI18n.t('app.map.network_error', 'Помилка мережі.') + ' ' : (lastCode ? poiFailureText(lastCode) + '. ' : '');
-            statusEl.textContent = reason + missed + ' ' + segmentWord + ' ' + TcI18n.t('app.map.not_loaded', 'не завантажено');
+            statusEl.textContent = reason + segmentText + ' ' + TcI18n.t('app.map.not_loaded', 'не завантажено');
             statusEl.style.color = 'var(--danger)';
             if (retryBtn) retryBtn.style.display = 'block';
         } else {
-            statusEl.textContent = TcI18n.t('app.map.found_2', '✅ Знайдено') + ' ' + found + ' ' + objectWord + ' ' + TcI18n.t('app.map.along_the_route_openstreetmap', 'уздовж маршруту (OpenStreetMap)');
+            statusEl.textContent = TcI18n.t('app.map.found_2', '✅ Знайдено') + ' ' + objectText + ' ' + TcI18n.t('app.map.along_the_route_openstreetmap', 'уздовж маршруту (OpenStreetMap)');
             statusEl.style.color = 'var(--success)';
             if (retryBtn) retryBtn.style.display = 'none';
         }
     }
 
-    function plural(n, forms) {
-        const value = Math.abs(Math.trunc(Number(n)));
-        if (!Number.isFinite(value)) return forms[2];
-        const mod100 = value % 100;
-        const mod10 = value % 10;
-        if (mod100 >= 11 && mod100 <= 14) return forms[2];
-        if (mod10 === 1) return forms[0];
-        if (mod10 >= 2 && mod10 <= 4) return forms[1];
-        return forms[2];
-    }
 
     function corridorSample(path) {
         return sampleRoutePoints(path, 5000);

@@ -140,5 +140,24 @@ export function stripLabels(src) {
     return res + out.slice(last);
 }
 export function stripAllI18n(text) {
-    return stripLabels(stripHelpers(stripCode(stripI18n(stripMarkers(text)))));
+    const out = stripLabels(stripHelpers(stripCode(stripI18n(stripMarkers(text)))));
+    // appDaysWord( → ukDaysLabel(: еталон старого ukDaysLabel додаємо в початковий код, якщо сторінка його вже не містить
+    if (/\bukDaysLabel\(/.test(out) && !/function ukDaysLabel\(/.test(out)) return out.replace('    function appDaysWord(', '    ' + UK_DAYS_LABEL_SRC.trim() + '\n    function appDaysWord(');
+    return out;
 }
+
+// Еталон старого ukDaysLabel (прибраний з index.html у PR 1b-3: усюди appDaysWord). Тести порівнюють appDaysWord з ним; stripLabels перетворює appDaysWord( → ukDaysLabel(.
+export const UK_DAYS_LABEL_SRC = `function ukDaysLabel(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 'діб';
+        if (!Number.isInteger(n)) return 'доби';
+        const abs = Math.abs(n);
+        const mod100 = abs % 100;
+        const mod10 = abs % 10;
+        if (mod100 >= 11 && mod100 <= 14) return 'діб';
+        if (mod10 === 1) return 'доба';
+        if (mod10 >= 2 && mod10 <= 4) return 'доби';
+        return 'діб';
+    }
+`;
+export const ukDaysLabel = new Function('return (' + UK_DAYS_LABEL_SRC.replace(/^function ukDaysLabel/, 'function') + ')')();

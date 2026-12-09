@@ -40,7 +40,7 @@ function appContext(lang, extra = '') {
     vm.runInContext(['appLocale', 'appNF', 'appNum', 'displayMinus', 'numPlain', 'ovNum', 'ovSigned', 'ovShort', 'ovPct', 'overviewPrevLabel', 'overviewPeriodName', 'overviewDelta',
         'registryFactNote', 'registryCancelText', 'historyEmptyMessage', 'statusLabelUk', 'statusLabel', 'appDaysWord', 'formatHistoryDays', 'formatHistoryNum', 'registryCellValue', 'registryRouteLabel', 'historyRouteLabel',
         'savedAuthorLabel', 'displayRouteName', 'canonRouteName', 'approvalErrorText', 'tripStatusErrorText', 'dbErrorText'].map((n) => { try { return fnSource(n); } catch (e) { return ''; } }).join('\n')
-        + "\nvar APP_UK = 'uk-UA'; var teamState = { members: [] }; var currentUserId = 'u1'; var REGISTRY_STATUS_LABELS = { accepted: 'Активна', done: 'Виконана', cancelled: 'Скасована' }; var REGISTRY_PAY_LABELS = {};\n"
+        + "\nvar APP_UK = 'uk-UA'; var appFormatUk = 0; var teamState = { members: [] }; var currentUserId = 'u1'; var REGISTRY_STATUS_LABELS = { accepted: 'Активна', done: 'Виконана', cancelled: 'Скасована' }; var REGISTRY_PAY_LABELS = {};\n"
         + html.slice(html.indexOf('    const APP_LABEL = {'), html.indexOf('    function appDaysWord(')).replace('const APP_LABEL', 'var APP_LABEL').replace('const appLabelWarned', 'var appLabelWarned') + '\n'
         + constSource('TRIP_STATUSES').replace('const TRIP_STATUSES = [', 'var TRIP_STATUSES = [') + extra, ctx);
     ctx.__warns = warns;

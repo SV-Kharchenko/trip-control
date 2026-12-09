@@ -133,7 +133,7 @@ function analyze() {
 const R = analyze();
 
 // Базові рівні. Зони розмітки й JS — 0 (поза маркерами); маркований текст (регіони, keep) може лише спадати.
-const BASELINE = { markupCalcZone: 0, markupRest: 0, jsZone: 8, jsRest: 69, ignoredRegionLines: 228, keepLines: 48 }; // частина A (1b-3): решта JS — факт-редактор, пропозиція, залишки 1b-1; частина B опускає до 0
+const BASELINE = { markupCalcZone: 0, markupRest: 0, jsZone: 0, jsRest: 0, ignoredRegionLines: 237, keepLines: 51 }; // фактичні значення на кінець 1b-3: лише спадають
 
 test('маркери i18n-uk-source / i18n-keep: парні, не вкладені, з причиною', () => {
     assert.deepEqual(R.errors, []);

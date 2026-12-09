@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { check } from '../scripts/i18n-check.mjs';
-import { stripAllI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n, UK_DAYS_LABEL_SRC } from './helpers/i18n-strip.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const html = read('index.html');
@@ -87,7 +87,7 @@ test('кожен ключ таблиць-налаштувань має підп�
 
 test('слово «доба» і «залишилось N днів»: українські форми збігаються зі старими ukDaysLabel / billingDaysText, en — day / days', () => {
     const uk = appContext('uk'), en = appContext('en');
-    const src = fnSource('appDaysWord') + '\n' + fnSource('billingDaysText') + '\n' + fnSource('ukDaysLabel');
+    const src = fnSource('appDaysWord') + '\n' + fnSource('billingDaysText') + '\n' + UK_DAYS_LABEL_SRC;
     vm.runInContext(src, uk);
     vm.runInContext(src, en);
     const oldBilling = (n) => {
