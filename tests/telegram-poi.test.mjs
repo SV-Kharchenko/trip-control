@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
 
 const { alignPoiIndexes, poiJobsFromSegments } = await import('../api/poi.js');
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8')); // 1b-3: український вихідний текст без обгорток TcI18n
 
 function extractFunction(name, params) {
     const start = html.indexOf('function ' + name + '(');
@@ -27,7 +28,12 @@ function extractFunction(name, params) {
     throw new Error('unclosed ' + name);
 }
 
-const plural = extractFunction('plural', ['n', 'forms']);
+// 1b-3: локальний plural(n, forms) замінено на TcI18n.plural (форми uk ті самі). Тест бере вирази objectText / segmentText з runPoiSegments після stripAllI18n.
+const stripped = html;
+const rhs = (name) => { const m = new RegExp('const ' + name + ' = (.*?);\\n').exec(stripped); assert.ok(m, name); return m[1]; };
+const objectText = new Function('found', 'return ' + rhs('objectText'));
+const segmentText = new Function('missed', 'return ' + rhs('segmentText'));
+const plural = (n, forms) => (forms === segments ? segmentText(n) : objectText(n)).replace(/^\d+ /, '');
 const telegramShareUrl = extractFunction('telegramShareUrl', ['text', 'url']);
 const segments = ['відрізок', 'відрізки', 'відрізків'];
 const objects = ['об’єкт', 'об’єкти', 'об’єктів'];

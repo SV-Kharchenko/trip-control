@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
@@ -346,7 +347,7 @@ test('pgTAP-тест реєстру: 44 перевірки, матриця ро�
 
 // ---- Інтерфейс (мінімум: режим прийняття в «Команді», право на сайті, кнопка «Скасувати» з причиною) ----
 test('index.html: право «Приймати заявки в роботу» видиме на сайті поряд з Автопарком; режим прийняття лише в team; кнопка «Скасувати» з причиною', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     assert.ok(html.includes("['accept', 'Приймати заявки в роботу']"));
     assert.ok(html.includes("return isKP() || item[0] === 'fleet' || item[0] === 'accept';"), 'фільтр !isKP() з PR #103 оновлено');
     assert.ok(html.includes("['cancelled', 'Скасована']"));
@@ -423,13 +424,13 @@ test('cancelled у тижневому звіті: у переліку зі ст�
 });
 
 test('cancelled у клієнтських підсумках, експорті й КП: огляд без скасованих; CSV і фільтр статусів показують; КП-звіти — білий список', () => {
-    const html = read('index.html');
+    const html = stripAllI18n(read('index.html'));
     const overview = html.slice(html.indexOf('function overviewStats(rows) {'), html.indexOf('function ovNum('));
     assert.ok(overview.includes("row.status !== 'cancelled'"));
     assert.ok(html.includes('<option value="cancelled">Скасована</option>'), 'фільтр історії');
     assert.ok(html.includes('.tc-status.is-cancelled'));
     // historyCsv виводить статус рядка (statusLabel) — скасовані видно як «Скасована»; сум у CSV немає.
-    assert.ok(html.includes('status: statusLabel(fields.status)'));
+    assert.ok(html.includes('status: statusLabelUk(fields.status)'));
     // Звіти й статистика Контроль+ та trip_actuals — білий список accepted | done.
     assert.match(read('apps/kontrol-plus/src/lib/stats.js'), /COUNTED_STATUSES = \['accepted', 'done'\]/);
     assert.match(read('supabase/migrations/20261012220000_trip_actuals.sql'), /status NOT IN \('accepted', 'done'\)/);

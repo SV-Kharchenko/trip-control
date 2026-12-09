@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { stripAllI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n, UK_DAYS_LABEL_SRC } from './helpers/i18n-strip.mjs';
 
 const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
 
@@ -16,7 +16,7 @@ function sliceBetween(source, start, end) {
 
 const overviewCode = sliceBetween(html, "const OVERVIEW_PERIOD_KEY = 'tc_overview_period';", 'const TRIP_STATUSES = [');
 const fleetCode = sliceBetween(html, 'const FLEET_DOCS = [', 'function fleetWriteError(');
-const daysCode = sliceBetween(html, 'function ukDaysLabel(value)', 'function formatHistoryDays(');
+const daysCode = UK_DAYS_LABEL_SRC; // еталон ukDaysLabel (stripAllI18n перетворює appDaysWord( → ukDaysLabel()
 const minusCode = sliceBetween(html, 'function displayMinus(text)', 'function numPlain(n)');
 
 function makeDom() {

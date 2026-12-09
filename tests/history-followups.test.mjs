@@ -1,20 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { stripAllI18n, ukDaysLabel } from './helpers/i18n-strip.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = stripAllI18n(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const migration = readFileSync(
     new URL('../supabase/migrations/20261012210000_seat_reactivation_and_history_followups.sql', import.meta.url),
     'utf8'
 );
 
-function ukDaysLabelFromPage() {
-    const match = html.match(/function ukDaysLabel\(value\) \{\n([\s\S]*?)\n    \}/);
-    assert.ok(match, 'ukDaysLabel is missing from index.html');
-    return new Function('value', match[1]);
-}
-
-const ukDaysLabel = ukDaysLabelFromPage();
+// Еталон ukDaysLabel живе в helper (з index.html прибрано в 1b-3: усюди appDaysWord)
 
 test('trip length uses Ukrainian day plurals', () => {
     assert.equal(ukDaysLabel(1), 'доба');

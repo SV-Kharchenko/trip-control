@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { check } from '../scripts/i18n-check.mjs';
-import { stripAllI18n } from './helpers/i18n-strip.mjs';
+import { stripAllI18n, UK_DAYS_LABEL_SRC } from './helpers/i18n-strip.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const html = read('index.html');
@@ -87,7 +87,7 @@ test('кожен ключ таблиць-налаштувань має підп�
 
 test('слово «доба» і «залишилось N днів»: українські форми збігаються зі старими ukDaysLabel / billingDaysText, en — day / days', () => {
     const uk = appContext('uk'), en = appContext('en');
-    const src = fnSource('appDaysWord') + '\n' + fnSource('billingDaysText') + '\n' + fnSource('ukDaysLabel');
+    const src = fnSource('appDaysWord') + '\n' + fnSource('billingDaysText') + '\n' + UK_DAYS_LABEL_SRC;
     vm.runInContext(src, uk);
     vm.runInContext(src, en);
     const oldBilling = (n) => {
@@ -177,13 +177,13 @@ test('рантайм зі збірки Контроль+ (data-app="kp"): TcI18n
 });
 
 test('i18n-версія піднята: I18N_VERSION і ?v= для i18n.js у всіх 10 підключеннях, старого значення ніде немає', () => {
-    assert.match(runtime, /var I18N_VERSION = '2026-12-13'/);
+    assert.match(runtime, /var I18N_VERSION = '2026-12-14'/);
     const files = execFileSync('git', ['ls-files', '*.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('apps/'));
     let n = 0;
     for (const f of files) {
         const text = read(f);
-        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[012]/.test(text), false, f + ': старе значення');
-        if (text.includes('i18n/i18n.js?v=2026-12-13')) n++;
+        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[0-3]/.test(text), false, f + ': старе значення');
+        if (text.includes('i18n/i18n.js?v=2026-12-14')) n++;
     }
     assert.equal(n, 10);
 });

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const css = read('apps/kontrol-plus/src/kp-registry.css');
 
 function fnSource(name, isAsync) {

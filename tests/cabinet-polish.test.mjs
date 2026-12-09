@@ -61,7 +61,7 @@ test('deficit badge, cascade per-ton note and history sums show the typographic 
     assert.match(html, /tc-cascade-note">на 1 т: ' \+ displayMinus\(numPlain\(row\.perTon\)\)/);
     const table = sliceBetween(html, 'const profitHtml = function (row, fields) {', 'function shiftHistoryPage(');
     assert.match(table, /'—' : displayMinus\(formatMoney\(fields\.profit\)\)\)/);
-    assert.match(table, /факт ' \+ displayMinus\(formatMoney\(actual\.profit\)\)/);
+    assert.ok(table.includes('факт ${displayMinus(formatMoney(actual.profit))}')); // 1b-3: «факт {value}» — речення з параметром
     assert.match(table, /Прибуток ' \+ \(fields\.profit == null \? '—' : displayMinus\(formatMoney\(fields\.profit\)\)\)/);
     const fact = sliceBetween(html, 'function factCell(row, fields)', 'function syncFactAlertControl()');
     assert.match(fact, /displayMinus\(formatMoney\(actual\.profit\)\)/);

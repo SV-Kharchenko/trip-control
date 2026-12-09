@@ -6,7 +6,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-13';
+    var I18N_VERSION = '2026-12-14';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -129,7 +129,7 @@
 
     // ---------- Безпечний html (whitelist: b, i, br, a[href]) ----------
     function escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
     function escapeText(s) {
         // Наявні сутності (&nbsp; &amp; &#171;) лишаються; одинокий & екранується.

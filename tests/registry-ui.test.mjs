@@ -358,7 +358,7 @@ test('«Прибуток факт»: сума = факт, інакше план 
     assert.equal(cell({ status: 'accepted', profit: 300, fact_profit: null }), '<span class="tc-registry-fact-plan" title="за планом">300 грн</span>');
     assert.equal(cell({ status: 'accepted', profit: null, fact_profit: null }), '—');
     assert.ok(html.includes("if (c.key === 'fact') return '<td class=\"is-num\">' + registryFactHtml(row, money) + '</td>';"));
-    assert.ok(html.includes("' · Факт ' + registryFactHtml(row, money)"), 'мобільні картки');
+    assert.ok(html.includes('· Факт ${registryFactHtml(row, money)}'), 'мобільні картки'); // 1b-3: рядок картки — речення з параметрами (en інший порядок слів)
     assert.ok(html.includes('.tc-registry-fact-plan { color: var(--text-muted); font-style: italic; }'));
     // CSV: колонка факту без плану, «Факт внесено» так / ні.
     const csv = vm.runInContext('registryCsv(' + JSON.stringify([{ id: 'a', registry_no: '1', status: 'accepted', user_id: 'u', profit: 300, fact_profit: null }, { id: 'b', registry_no: '2', status: 'done', user_id: 'u', profit: 300, fact_profit: 80 }]) + ')', world({ currentWorkMode: 'solo' }));

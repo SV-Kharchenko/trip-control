@@ -93,9 +93,12 @@ function dynamicUses(root) {
 function scanCode(src, file, uses) {
     const str = "'((?:[^'\\\\\\n]|\\\\.)*)'";
     const own = file.endsWith('i18n/i18n.js') ? '|(?<![.\\w])t' : file.endsWith('calc-menu.js') ? '|\\btr' : ''; // у рантаймі функція зветься t(), у calc-menu.js — tr()
-    const tRe = new RegExp('(?:TcI18n\\.tHtml|TcI18n\\.t|\\bT|\\bdemoHintT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
+    const tRe = new RegExp('(?:TcI18n\\.t|\\bT|\\bdemoHintT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
     let m;
     while ((m = tRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
+    // tHtml: словниковий текст довірений і проходить whitelist (b, i, br, a[href]) у рантаймі, тому тут дозволені ці теги (kind 'h')
+    const hRe = new RegExp('TcI18n\\.tHtml\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
+    while ((m = hRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'h', file });
     const strNC = "'(?:[^'\\\\\\n]|\\\\.)*'";
     const pRe = new RegExp('TcI18n\\.plural\\(\\s*' + str + '\\s*,[^,]+,\\s*(\\{[^}]*\\}|' + strNC + ')', 'g');
     while ((m = pRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: m[2], kind: 'plural', file });
