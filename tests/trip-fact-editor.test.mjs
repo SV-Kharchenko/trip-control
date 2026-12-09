@@ -56,7 +56,7 @@ function harness(rows, actuals, opts = {}) {
         canEditSaved: () => true, factWindowOpen: () => true, historyRouteLabel: (f) => f.from + ' → ' + f.to,
         displayMinus: (t) => String(t).replace(/-(?=\d)/g, '−'),
         formatMoney: (n) => Math.round(n) + ' грн', formatHistoryNum: (n, d) => String(Math.round(n * 10 ** (d || 0)) / 10 ** (d || 0)),
-        ukDaysLabel: () => 'діб', showToast: (t) => calls.toast.push(t), renderSavedTable: () => {},
+        ukDaysLabel: () => 'діб', tcLang: () => 'uk', showToast: (t) => calls.toast.push(t), renderSavedTable: () => {},
         plannedOverheadOf: (row) => (actuals[row.id] ? actuals[row.id].plannedOverhead : 0),
         actualTripProfit: (r, c, o) => (Number(r) >= 0 && Number(c) >= 0 && r !== '' && c !== '' ? Number(r) - Number(c) - Number(o) : null),
         dbErrorText: (e) => String(e && e.message),
