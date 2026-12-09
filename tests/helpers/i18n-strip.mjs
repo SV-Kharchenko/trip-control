@@ -1,8 +1,13 @@
 // Розмітка й код публічного сайту та застосунку несуть data-i18n* і виклики TcI18n.t('ключ', 'український текст', …).
 // Старі тести перевіряють українське джерело як воно було: вони читають файл через stripI18n() (лише атрибути розмітки)
 // або stripAllI18n() (атрибути + повернення TcI18n.t(...) до українського літерала). Переклади перевіряють tests/i18n-*.test.mjs.
+// <span data-i18n="k" data-i18n-w>текст</span> — обгортка тексту перед вкладеним елементом (label з полем): старим тестам повертаємо голий текст.
 export function stripI18n(html) {
-    return String(html).replace(/ data-i18n(?:-html|-attr)?="[^"]*"/g, '');
+    return String(html).replace(/<span data-i18n="[^"]*" data-i18n-w>([^<]*)<\/span>/g, '$1').replace(/ data-i18n(?:-html|-attr)?="[^"]*"/g, '');
+}
+// Маркери храповика (рядки // i18n-uk-source:start|end, <!-- … -->, кінцеві // i18n-keep: …) існують лише для tests/i18n-coverage.test.mjs; старі тести бачать код без них.
+export function stripMarkers(src) {
+    return String(src).replace(/^[ \t]*(?:\/\/|<!--) i18n-(?:uk-source:(?:start|end)|keep:)[^\n]*\n/gm, '').replace(/ \/\/ i18n-keep: [^\n]*/g, '');
 }
 
 // Розбір аргументів виклику: повертає { args: [рядки], end } для тексту, що починається одразу після «(».
@@ -135,5 +140,5 @@ export function stripLabels(src) {
     return res + out.slice(last);
 }
 export function stripAllI18n(text) {
-    return stripLabels(stripHelpers(stripCode(stripI18n(text))));
+    return stripLabels(stripHelpers(stripCode(stripI18n(stripMarkers(text)))));
 }

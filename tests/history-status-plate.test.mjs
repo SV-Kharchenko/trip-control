@@ -3,10 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { stripAllI18n } from './helpers/i18n-strip.mjs';
 import { fileURLToPath } from 'node:url';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const html = read('index.html');
+const html = stripAllI18n(read('index.html'));
 const migration = read('supabase/migrations/20261017120000_calculations_status_grant.sql');
 
 // Source of a top-level `function name(...) { ... }` in the page script.
@@ -141,7 +142,8 @@ test('setTripStatus: no «міграція історії» text, 0 rows = no ri
     assert.doesNotMatch(html, /міграція історії/);
     assert.match(fn, /\.update\(\{ status: status \}\)\.eq\('id', id\)\.select\('id'\)/);
     assert.match(fn, /if \(!data \|\| !data\.length\) throw \{ code: '42501', httpStatus: 403 \};/);
-    assert.match(fn, /showToast\('✓ Статус: ' \+ statusLabel\(status\), 2200, 'ok'\);/);
+    // PR 1b-3: склеювання «✓ Статус: » + підпис стало реченням з параметром (порядок слів в англійській інший); український результат той самий
+    assert.ok(fn.includes("showToast(`✓ Статус: ${statusLabel(status)}`, 2200, 'ok');"));
     assert.match(fn, /row\.status = previous;\n\s+renderSavedTable\(\);\n\s+showToast\(tripStatusErrorText\(e\), 4200, 'error'\);/);
     assert.match(source('canEditSaved'), /return currentOrgRole === 'owner' \|\| row\.userId === currentUserId;/);
 });

@@ -21,7 +21,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-13"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-14"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -5242,7 +5242,7 @@
       </div>
       <div class="lp-card lp-price lp-hl">
         <span class="lp-badge" data-i18n="site.price.povnyi_dostup">Повний доступ</span>
-        <h3 id="lp-plan-name">Місяць</h3>
+        <h3 id="lp-plan-name" data-i18n="app.overview.month">Місяць</h3>
         <div class="lp-for" data-i18n="site.price.dyrektor_i_do_3">Директор і до 3 логістів, ціна за компанію</div>
         <div class="lp-amt"><span id="lp-plan-amt">250</span> <small id="lp-plan-unit">грн / міс</small></div>
         <div class="lp-save" id="lp-plan-save"></div>
@@ -6236,28 +6236,29 @@
         <input type="number" id="total-fleet" oninput="calculate()">
     </div>
 
-    <section class="card" id="registry-section" aria-label="Реєстр заявок" style="margin-top: 20px;">
+    <section class="card" id="registry-section" aria-label="Реєстр заявок" style="margin-top: 20px;" data-i18n-attr="aria-label:app.registry.title">
         <div class="tc-registry-head">
-            <h2>Реєстр заявок</h2>
+            <h2 data-i18n="app.registry.title">Реєстр заявок</h2>
             <span class="tc-history-meta" id="registry-count"></span>
         </div>
-        <button type="button" class="btn tc-registry-filter-toggle" id="registry-filter-toggle" aria-expanded="false" aria-controls="registry-filters" onclick="toggleRegistryFilters()">Фільтри</button>
+        <button type="button" class="btn tc-registry-filter-toggle" id="registry-filter-toggle" aria-expanded="false" aria-controls="registry-filters" onclick="toggleRegistryFilters()" data-i18n="app.registry.filters">Фільтри</button>
         <div class="tc-history-tools" id="registry-filters">
-            <input type="search" id="registry-q" class="tc-history-search" placeholder="Пошук: № реєстру або маршрут" oninput="registryFilterChanged(true)">
-            <input type="date" id="registry-from" aria-label="Період від" onchange="registryFilterChanged()">
-            <input type="date" id="registry-to" aria-label="Період до" onchange="registryFilterChanged()">
-            <select id="registry-status" aria-label="Статус" onchange="registryFilterChanged()">
-                <option value="">Усі статуси</option>
-                <option value="accepted">Активні</option>
-                <option value="done">Виконані</option>
-                <option value="cancelled">Скасовані</option>
+            <input type="search" id="registry-q" class="tc-history-search" placeholder="Пошук: № реєстру або маршрут" oninput="registryFilterChanged(true)" data-i18n-attr="placeholder:app.registry.search_placeholder">
+            <input type="date" id="registry-from" aria-label="Період від" onchange="registryFilterChanged()" data-i18n-attr="aria-label:app.registry.period_from">
+            <input type="date" id="registry-to" aria-label="Період до" onchange="registryFilterChanged()" data-i18n-attr="aria-label:app.registry.period_to">
+            <select id="registry-status" aria-label="Статус" onchange="registryFilterChanged()" data-i18n-attr="aria-label:app.history.status">
+                <option value="" data-i18n="app.history.all_statuses">Усі статуси</option>
+                <option value="accepted" data-i18n="app.registry.status_active_filter">Активні</option>
+                <option value="done" data-i18n="app.registry.status_done_filter">Виконані</option>
+                <option value="cancelled" data-i18n="app.registry.status_cancelled_filter">Скасовані</option>
             </select>
-            <select id="registry-vehicle" aria-label="Авто" onchange="registryFilterChanged()">
-                <option value="">Усі авто</option>
+            <select id="registry-vehicle" aria-label="Авто" onchange="registryFilterChanged()" data-i18n-attr="aria-label:app.history.vehicle">
+                <option value="" data-i18n="app.history.all_vehicles">Усі авто</option>
             </select>
-            <select id="registry-client" aria-label="Клієнт" onchange="registryFilterChanged()">
-                <option value="">Усі клієнти</option>
+            <select id="registry-client" aria-label="Клієнт" onchange="registryFilterChanged()" data-i18n-attr="aria-label:app.registry.client">
+                <option value="" data-i18n="app.registry.all_clients">Усі клієнти</option>
             </select>
+            <!-- i18n-uk-source:start KP-only: фільтри договору й оплати (hidden), переклад у фазі 2 -->
             <select id="registry-contract" aria-label="Договір" onchange="registryFilterChanged()" hidden>
                 <option value="">Усі договори</option>
                 <option value="yes">Є договір</option>
@@ -6269,12 +6270,13 @@
                 <option value="unpaid">Не оплачені</option>
                 <option value="partial">Частково</option>
             </select>
-            <label class="team-feature" for="registry-user">Логіст
+            <!-- i18n-uk-source:end -->
+            <label class="team-feature" for="registry-user"><span data-i18n="roles.logist" data-i18n-w>Логіст</span>
                 <select id="registry-user" onchange="registryFilterChanged()">
-                    <option value="">Усі учасники</option>
+                    <option value="" data-i18n="app.history.all_members">Усі учасники</option>
                 </select>
             </label>
-            <button type="button" class="btn tc-registry-reset" onclick="registryResetFilters()">Скинути</button>
+            <button type="button" class="btn tc-registry-reset" onclick="registryResetFilters()" data-i18n="app.registry.reset">Скинути</button>
         </div>
         <p class="tc-history-reason" id="registry-warning" role="status" hidden></p>
         <div class="tc-registry-totals" id="registry-totals"></div>
@@ -6286,53 +6288,53 @@
         </div>
         <div class="tc-history-cards" id="registry-cards"></div>
         <div class="tc-history-pager" id="registry-pager" hidden>
-            <button type="button" class="btn" onclick="shiftRegistryPage(-1)">Назад</button>
+            <button type="button" class="btn" onclick="shiftRegistryPage(-1)" data-i18n="app.history.prev">Назад</button>
             <span id="registry-page-label"></span>
-            <button type="button" class="btn" onclick="shiftRegistryPage(1)">Далі</button>
+            <button type="button" class="btn" onclick="shiftRegistryPage(1)" data-i18n="app.history.next">Далі</button>
         </div>
         <div class="tc-history-export">
-            <button type="button" class="btn full-only" onclick="registryExportCsv()">Експорт CSV</button>
-            <span class="demo-only tc-history-meta">Експорт реєстру — після оплати.</span>
+            <button type="button" class="btn full-only" onclick="registryExportCsv()" data-i18n="app.registry.export_csv">Експорт CSV</button>
+            <span class="demo-only tc-history-meta" data-i18n="app.registry.export_after_payment">Експорт реєстру — після оплати.</span>
         </div>
     </section>
 
     <div class="card" id="saved-section" style="margin-top: 20px;">
         <button type="button" class="tc-history-toggle" id="history-toggle" aria-expanded="false" aria-controls="history-panel" onclick="toggleHistory()">
-            <span>Заявки</span>
+            <span data-i18n="app.history.title">Заявки</span>
             <span class="tc-history-count" id="history-count"></span>
             <span class="tc-history-chev" aria-hidden="true">▾</span>
         </button>
         <div id="history-panel" hidden>
         <div id="migrate-box" class="tc-migrate-box" style="display:none;"></div>
         <div class="tc-history-tools">
-            <input type="search" id="history-search" class="tc-history-search" placeholder="Пошук: маршрут, клієнт, місто" oninput="historyPage=0;renderSavedTable()">
-            <input type="date" id="history-from" aria-label="Дата від" onchange="historyPage=0;renderSavedTable()">
-            <input type="date" id="history-to" aria-label="Дата до" onchange="historyPage=0;renderSavedTable()">
-            <select id="history-status" aria-label="Статус" onchange="historyPage=0;renderSavedTable()">
-                <option value="">Усі статуси</option>
-                <option value="draft">Чернетка</option>
-                <option value="pending">На погодженні</option>
-                <option value="accepted">Прийнята</option>
-                <option value="rejected">Відхилена</option>
-                <option value="done">Виконана</option>
-                <option value="cancelled">Скасована</option>
+            <input type="search" id="history-search" class="tc-history-search" placeholder="Пошук: маршрут, клієнт, місто" oninput="historyPage=0;renderSavedTable()" data-i18n-attr="placeholder:app.history.search_placeholder">
+            <input type="date" id="history-from" aria-label="Дата від" onchange="historyPage=0;renderSavedTable()" data-i18n-attr="aria-label:app.history.date_from">
+            <input type="date" id="history-to" aria-label="Дата до" onchange="historyPage=0;renderSavedTable()" data-i18n-attr="aria-label:app.history.date_to">
+            <select id="history-status" aria-label="Статус" onchange="historyPage=0;renderSavedTable()" data-i18n-attr="aria-label:app.history.status">
+                <option value="" data-i18n="app.history.all_statuses">Усі статуси</option>
+                <option value="draft" data-i18n="app.history.trip_draft">Чернетка</option>
+                <option value="pending" data-i18n="app.history.trip_pending">На погодженні</option>
+                <option value="accepted" data-i18n="app.history.trip_accepted">Прийнята</option>
+                <option value="rejected" data-i18n="app.history.trip_rejected">Відхилена</option>
+                <option value="done" data-i18n="app.history.trip_done">Виконана</option>
+                <option value="cancelled" data-i18n="app.history.trip_cancelled">Скасована</option>
             </select>
-            <select id="history-plate" aria-label="Авто" onchange="historyPage=0;renderSavedTable()">
-                <option value="">Усі авто</option>
+            <select id="history-plate" aria-label="Авто" onchange="historyPage=0;renderSavedTable()" data-i18n-attr="aria-label:app.history.vehicle">
+                <option value="" data-i18n="app.history.all_vehicles">Усі авто</option>
             </select>
-            <select id="history-sort" aria-label="Сортування" onchange="historyPage=0;renderSavedTable()">
-                <option value="new">Спочатку нові</option>
-                <option value="old">Спочатку старі</option>
-                <option value="profit">За прибутком</option>
-                <option value="km">За кілометражем</option>
+            <select id="history-sort" aria-label="Сортування" onchange="historyPage=0;renderSavedTable()" data-i18n-attr="aria-label:app.history.sort">
+                <option value="new" data-i18n="app.history.sort_newest">Спочатку нові</option>
+                <option value="old" data-i18n="app.history.sort_oldest">Спочатку старі</option>
+                <option value="profit" data-i18n="app.history.sort_profit">За прибутком</option>
+                <option value="km" data-i18n="app.history.sort_distance">За кілометражем</option>
             </select>
-            <label id="fact-alert-label" for="fact-alert-pct">Поріг, %
+            <label id="fact-alert-label" for="fact-alert-pct"><span data-i18n="app.history.threshold_pct" data-i18n-w>Поріг, %</span>
                 <input type="number" id="fact-alert-pct" min="0" max="100" step="1" value="10">
-                <span class="tc-history-actions"><button type="button" id="fact-alert-save" onclick="saveFactAlertPct()">Зберегти</button></span>
+                <span class="tc-history-actions"><button type="button" id="fact-alert-save" onclick="saveFactAlertPct()" data-i18n="app.history.save">Зберегти</button></span>
             </label>
-            <label class="team-feature" for="saved-author-filter">Автор
+            <label class="team-feature" for="saved-author-filter"><span data-i18n="app.history.author" data-i18n-w>Автор</span>
                 <select id="saved-author-filter" onchange="historyPage=0;renderSavedTable()">
-                    <option value="">Усі учасники</option>
+                    <option value="" data-i18n="app.history.all_members">Усі учасники</option>
                 </select>
             </label>
         </div>
@@ -6351,53 +6353,53 @@
         </div>
         <div id="fact-editor" hidden>
             <div class="tc-fact-head">
-                <b id="fact-editor-title">Факт рейсу</b>
+                <b id="fact-editor-title" data-i18n="app.fact.title">Факт рейсу</b>
                 <span class="tc-history-meta" id="fact-editor-saved"></span>
             </div>
             <p class="tc-history-meta" id="fact-editor-plan"></p>
             <div id="fact-legacy" class="tc-fact-note" hidden>
                 <p id="fact-legacy-text"></p>
                 <div class="tc-history-actions" id="fact-legacy-actions">
-                    <button type="button" class="btn" onclick="startNewTripFact()">Внести новий факт</button>
+                    <button type="button" class="btn" onclick="startNewTripFact()" data-i18n="app.fact.enter_new">Внести новий факт</button>
                 </div>
             </div>
             <div id="fact-v2" class="tc-fact-form" hidden>
-                <label for="fact-days">Фактичний час на ходку, діб
+                <label for="fact-days"><span data-i18n="app.fact.days_label" data-i18n-w>Фактичний час на ходку, діб</span>
                     <input type="number" id="fact-days" min="0" step="0.1" inputmode="decimal" oninput="queueFactPreview()">
                     <small id="fact-days-hint"></small>
                 </label>
-                <label for="fact-loaded-km">Фактичний пробіг з вантажем, км
+                <label for="fact-loaded-km"><span data-i18n="app.fact.loaded_km_label" data-i18n-w>Фактичний пробіг з вантажем, км</span>
                     <input type="number" id="fact-loaded-km" min="0" step="1" inputmode="decimal" oninput="queueFactPreview()">
                     <small id="fact-loaded-hint"></small>
                 </label>
-                <label for="fact-empty-km">Фактичний пробіг порожнім, км
+                <label for="fact-empty-km"><span data-i18n="app.fact.empty_km_label" data-i18n-w>Фактичний пробіг порожнім, км</span>
                     <input type="number" id="fact-empty-km" min="0" step="1" inputmode="decimal" oninput="queueFactPreview()">
                     <small id="fact-empty-hint"></small>
                 </label>
                 <p class="tc-fact-fixed" id="fact-podacha"></p>
-                <label for="fact-paid-idle">Оплачений простій, діб на ходку
+                <label for="fact-paid-idle"><span data-i18n="app.fact.paid_idle_label" data-i18n-w>Оплачений простій, діб на ходку</span>
                     <input type="number" id="fact-paid-idle" min="0" step="0.5" inputmode="decimal" oninput="queueFactPreview()">
-                    <small id="fact-paid-idle-hint">порожньо — як у плані; 0 — компенсації немає</small>
+                    <small id="fact-paid-idle-hint" data-i18n="app.fact.paid_idle_hint">порожньо — як у плані; 0 — компенсації немає</small>
                 </label>
-                <label for="fact-idle-rate"><span>Ставка простою, <span id="fact-idle-unit">грн/доба</span></span>
+                <label for="fact-idle-rate"><span><span data-i18n="app.fact.idle_rate_label" data-i18n-w>Ставка простою,</span> <span id="fact-idle-unit">грн/доба</span></span>
                     <input type="number" id="fact-idle-rate" min="0" step="0.01" inputmode="decimal" oninput="queueFactPreview()">
                     <small id="fact-idle-hint"></small>
                 </label>
-                <label for="fact-extra">Супутні незаплановані витрати, грн
+                <label for="fact-extra"><span data-i18n="app.fact.extra_label" data-i18n-w>Супутні незаплановані витрати, грн</span>
                     <input type="number" id="fact-extra" min="0" step="1" inputmode="decimal" oninput="queueFactPreview()">
-                    <small>штрафи, ремонт у дорозі, додаткові збори</small>
+                    <small data-i18n="app.fact.extra_hint">штрафи, ремонт у дорозі, додаткові збори</small>
                 </label>
-                <label for="fact-extra-note" class="is-wide">Опис витрат (необов'язково)
+                <label for="fact-extra-note" class="is-wide"><span data-i18n="app.fact.extra_note_label" data-i18n-w>Опис витрат (необов'язково)</span>
                     <textarea id="fact-extra-note" maxlength="500" rows="2" oninput="refreshFactNoteCount()"></textarea>
                     <small id="fact-note-count">0 / 500</small>
                 </label>
             </div>
             <div id="fact-manual" class="tc-fact-form" hidden>
-                <p class="tc-fact-fixed">У рейсі немає збережених даних розрахунку, тож доби й пробіг не перерахувати. Факт вноситься вручну.</p>
-                <label>Фактичний дохід, грн
+                <p class="tc-fact-fixed" data-i18n="app.fact.manual_note">У рейсі немає збережених даних розрахунку, тож доби й пробіг не перерахувати. Факт вноситься вручну.</p>
+                <label><span data-i18n="app.fact.revenue_label" data-i18n-w>Фактичний дохід, грн</span>
                     <input type="number" id="fact-revenue" min="0" step="1" inputmode="decimal" oninput="refreshFactMath()">
                 </label>
-                <label>Фактичні витрати, грн
+                <label><span data-i18n="app.fact.costs_label" data-i18n-w>Фактичні витрати, грн</span>
                     <input type="number" id="fact-costs" min="0" step="1" inputmode="decimal" oninput="refreshFactMath()">
                 </label>
                 <p class="tc-fact-fixed" id="fact-editor-math"></p>
@@ -6405,8 +6407,8 @@
             <div id="fact-preview" class="tc-fact-preview" aria-live="polite" hidden></div>
             <p class="tc-fact-error" id="fact-editor-error" role="alert"></p>
             <div class="tc-history-actions">
-                <button type="button" class="btn btn-success" id="fact-save" onclick="saveTripActual()">Зберегти факт</button>
-                <button type="button" class="btn" onclick="closeFactEditor()">Закрити</button>
+                <button type="button" class="btn btn-success" id="fact-save" onclick="saveTripActual()" data-i18n="app.fact.save">Зберегти факт</button>
+                <button type="button" class="btn" onclick="closeFactEditor()" data-i18n="app.fact.close">Закрити</button>
             </div>
         </div>
         <div class="comparison-table">
@@ -6414,28 +6416,28 @@
                 <colgroup><col class="c-d"><col class="c-r"><col class="c-l"><col class="c-p"><col class="c-s"><col class="c-a"></colgroup>
                 <thead>
                     <tr>
-                        <th class="c-d">Дата</th>
-                        <th class="c-r">Назва / маршрут</th>
-                        <th class="c-l">Логіст</th>
-                        <th class="c-p">Прибуток</th>
-                        <th class="c-s">Статус</th>
-                        <th class="c-a">Дії</th>
+                        <th class="c-d" data-i18n="app.history.col_date">Дата</th>
+                        <th class="c-r" data-i18n="app.history.col_route">Назва / маршрут</th>
+                        <th class="c-l" data-i18n="roles.logist">Логіст</th>
+                        <th class="c-p" data-i18n="app.history.col_profit">Прибуток</th>
+                        <th class="c-s" data-i18n="app.history.col_status">Статус</th>
+                        <th class="c-a" data-i18n="app.history.col_actions">Дії</th>
                     </tr>
                 </thead>
                 <tbody id="saved-tbody">
-                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Немає збережених заявок.</td></tr>
+                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted);" data-i18n="app.history.no_saved_requests">Немає збережених заявок.</td></tr>
                 </tbody>
             </table>
         </div>
         <div id="history-cards" class="tc-history-cards"></div>
         <div class="tc-history-pager" id="history-pager" hidden>
-            <button type="button" class="btn" onclick="shiftHistoryPage(-1)">Назад</button>
+            <button type="button" class="btn" onclick="shiftHistoryPage(-1)" data-i18n="app.history.prev">Назад</button>
             <span id="history-page-label"></span>
-            <button type="button" class="btn" onclick="shiftHistoryPage(1)">Далі</button>
+            <button type="button" class="btn" onclick="shiftHistoryPage(1)" data-i18n="app.history.next">Далі</button>
         </div>
         <div class="tc-history-export">
-            <button type="button" class="btn full-only" onclick="exportHistory('xlsx')">Експорт Excel</button>
-            <span class="demo-only tc-history-meta">Експорт історії — після оплати.</span>
+            <button type="button" class="btn full-only" onclick="exportHistory('xlsx')" data-i18n="app.history.export_excel">Експорт Excel</button>
+            <span class="demo-only tc-history-meta" data-i18n="app.history.export_after_payment">Експорт історії — після оплати.</span>
         </div>
         </div>
     </div>
@@ -6453,48 +6455,48 @@
         <button class="btn btn-locked demo-only" disabled data-i18n="app.actions.pdf_excel_viber_telegram_availab">🔒 PDF · Excel · Viber · Telegram — доступно після оплати</button>
     </div>
 
-    <section id="studio-overview" aria-label="Огляд">
+    <section id="studio-overview" aria-label="Огляд" data-i18n-attr="aria-label:app.overview.aria">
         <div class="tc-ov-head">
             <div>
-                <p class="tc-ov-kicker" id="overview-kicker">Кабінет директора</p>
-                <h2 class="tc-ov-title">Огляд компанії</h2>
+                <p class="tc-ov-kicker" id="overview-kicker" data-i18n="app.overview.kicker">Кабінет директора</p>
+                <h2 class="tc-ov-title" data-i18n="app.overview.company_overview">Огляд компанії</h2>
             </div>
-            <div class="tc-ov-period" role="group" aria-label="Період">
-                <button type="button" data-period="week" aria-pressed="false" onclick="setOverviewPeriod('week')">Тиждень</button>
-                <button type="button" data-period="month" aria-pressed="true" onclick="setOverviewPeriod('month')">Місяць</button>
-                <button type="button" data-period="quarter" aria-pressed="false" onclick="setOverviewPeriod('quarter')">Квартал</button>
+            <div class="tc-ov-period" role="group" aria-label="Період" data-i18n-attr="aria-label:app.overview.period">
+                <button type="button" data-period="week" aria-pressed="false" onclick="setOverviewPeriod('week')" data-i18n="app.overview.week">Тиждень</button>
+                <button type="button" data-period="month" aria-pressed="true" onclick="setOverviewPeriod('month')" data-i18n="app.overview.month">Місяць</button>
+                <button type="button" data-period="quarter" aria-pressed="false" onclick="setOverviewPeriod('quarter')" data-i18n="app.overview.quarter">Квартал</button>
             </div>
         </div>
         <div class="card tc-ov-card tc-ov-empty" id="overview-empty" hidden>
-            <h3>Ще немає збережених розрахунків</h3>
-            <p class="tc-ov-note">Порахуйте рейс у «Розрахунку рейсу» й натисніть «Зберегти» — тут з’являться рейси, дохід, прибуток по тижнях, логісти й простої.</p>
-            <button type="button" class="btn" onclick="setStudioView('calc')">До розрахунку рейсу</button>
+            <h3 data-i18n="app.overview.empty_title">Ще немає збережених розрахунків</h3>
+            <p class="tc-ov-note" data-i18n="app.overview.empty_note">Порахуйте рейс у «Розрахунку рейсу» й натисніть «Зберегти» — тут з’являться рейси, дохід, прибуток по тижнях, логісти й простої.</p>
+            <button type="button" class="btn" onclick="setStudioView('calc')" data-i18n="app.overview.to_calculator">До розрахунку рейсу</button>
         </div>
         <div id="overview-body">
             <div class="tc-ov-kpis" id="overview-kpis"></div>
             <div class="tc-ov-row tc-ov-row-a">
                 <div class="card tc-ov-card">
-                    <div class="tc-ov-card-head"><h3>Чистий прибуток по тижнях</h3><span class="tc-ov-unit">тис. грн</span></div>
+                    <div class="tc-ov-card-head"><h3 data-i18n="app.overview.weekly_profit">Чистий прибуток по тижнях</h3><span class="tc-ov-unit" data-i18n="app.overview.unit_thousand_uah">тис. грн</span></div>
                     <div id="overview-weeks"></div>
                 </div>
                 <div class="tc-ov-stack">
                     <div class="card tc-ov-card">
-                        <div class="tc-ov-card-head"><h3>Автопарк зараз</h3><span class="tc-ov-unit is-mono" id="overview-fleet-count"></span></div>
+                        <div class="tc-ov-card-head"><h3 data-i18n="app.overview.fleet_now">Автопарк зараз</h3><span class="tc-ov-unit is-mono" id="overview-fleet-count"></span></div>
                         <div id="overview-fleet"></div>
                     </div>
                     <div class="card tc-ov-card">
-                        <div class="tc-ov-card-head"><h3>Можливий простій</h3><span class="tc-ov-unit" id="overview-idle-period"></span></div>
+                        <div class="tc-ov-card-head"><h3 data-i18n="app.overview.possible_idle">Можливий простій</h3><span class="tc-ov-unit" id="overview-idle-period"></span></div>
                         <div id="overview-idle"></div>
                     </div>
                 </div>
             </div>
             <div class="tc-ov-row tc-ov-row-b">
                 <div class="card tc-ov-card" id="overview-authors-card">
-                    <div class="tc-ov-card-head"><h3>Логісти</h3><span class="tc-overview-seats" id="overview-team-seats" hidden></span></div>
+                    <div class="tc-ov-card-head"><h3 data-i18n="app.overview.dispatchers">Логісти</h3><span class="tc-overview-seats" id="overview-team-seats" hidden></span></div>
                     <div class="tc-ov-table-wrap" id="overview-authors"></div>
                 </div>
                 <div class="card tc-ov-card">
-                    <div class="tc-ov-card-head"><h3>Збережені розрахунки<small id="overview-saved-count"></small></h3></div>
+                    <div class="tc-ov-card-head"><h3><span data-i18n="app.overview.saved_calculations" data-i18n-w>Збережені розрахунки</span><small id="overview-saved-count"></small></h3></div>
                     <div class="tc-ov-table-wrap" id="overview-saved"></div>
                 </div>
             </div>
@@ -6580,6 +6582,7 @@
                     </svg>
                     <span class="tc-lockup__wordmark">TRIP-CONTROL</span>
                 </div>
+                <!-- i18n-uk-source:start адмінка: внутрішній інструмент власника платформи, лишається українською (docs/i18n.md, 1b-3 п.1.3) -->
                 <h2 style="margin:0;">Адмін · клієнтська база</h2>
             </div>
             <button type="button" class="cab-close" onclick="closeAdminCrm()" aria-label="Закрити">✕</button>
@@ -6596,6 +6599,7 @@
             </div>
             <div class="adm-panel" id="adm-panel-audit">
                 <div id="adm-audit-box">Завантаження…</div>
+                <!-- i18n-uk-source:end -->
             </div>
         </div>
     </div>
@@ -6668,9 +6672,9 @@
                     <label class="tc-billing-option" data-provider="wayforpay"><input type="radio" name="billing-provider" value="wayforpay"><span><b>WayForPay</b><small data-i18n="app.billing.any_bank_card">Картка будь-якого банку</small></span></label>
                 </div>
             </fieldset>
-            <label class="tc-billing-consent tc-billing-autorenew" id="billing-autorenew-box" hidden><input type="checkbox" id="billing-autorenew"><span id="billing-autorenew-text">Автоматично продовжувати. Скасувати можна будь-коли в кабінеті</span></label>
+            <label class="tc-billing-consent tc-billing-autorenew" id="billing-autorenew-box" hidden><input type="checkbox" id="billing-autorenew"><span id="billing-autorenew-text" data-i18n="app.billing.renew_automatically_short">Автоматично продовжувати. Скасувати можна будь-коли в кабінеті</span></label>
             <p class="tc-billing-note" id="billing-autorenew-active" hidden></p>
-            <p class="tc-billing-note" id="billing-note">Apple Pay / Google Pay — на сторінці оплати. Автосписань немає: кожен період оплачується окремо.</p>
+            <p class="tc-billing-note" id="billing-note" data-i18n="app.billing.apple_pay_google_pay_are_2">Apple Pay / Google Pay — на сторінці оплати. Автосписань немає: кожен період оплачується окремо.</p>
             <label class="tc-billing-consent"><input type="checkbox" id="billing-consent"><span><span data-i18n="app.billing.i_agree_to_the">Погоджуюсь з</span> <a href="/offer" target="_blank" rel="noopener" data-i18n="app.billing.public_offer_instr">Публічною офертою</a> <span data-i18n="app.billing.and_the">та</span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="app.billing.privacy_policy_instr">Політикою конфіденційності</a></span></label>
             <button type="button" class="btn btn-success tc-billing-pay" id="billing-pay-btn" onclick="startBillingPayment()" data-i18n="app.billing.pay">Оплатити</button>
             <p class="tc-billing-msg" id="billing-msg" role="status" aria-live="polite"></p>
@@ -6696,7 +6700,7 @@
     // Адреса бази й публічний ключ — з /api/config (env Vercel). Запасних продових значень немає: краще явна помилка, ніж preview у проді.
     const TC_CONFIG = window.TC_CONFIG;
     if (!TC_CONFIG || !TC_CONFIG.supabaseUrl || !TC_CONFIG.supabaseAnonKey) {
-        document.body.textContent = 'Не вдалося завантажити конфігурацію застосунку. Оновіть сторінку або зверніться до підтримки.';
+        document.body.textContent = 'Не вдалося завантажити конфігурацію застосунку. Оновіть сторінку або зверніться до підтримки.'; // i18n-keep: до завантаження i18n-рантайму: словника ще немає
         throw new Error('TC_CONFIG is missing: /api/config did not return the Supabase settings');
     }
     const SUPABASE_URL = TC_CONFIG.supabaseUrl;
@@ -6738,7 +6742,7 @@
     let teamState = { members: [], invites: [], logists_see_all: false, active_owner_count: 1, seats: { logists: 0, pending: 0, used: 0, limit: 3 } };
     let companyName = '';
     let currentUserEmail = '';
-    let companyTax = 'фоп';
+    let companyTax = 'фоп'; // i18n-keep: канон: значення БД
     let companySettings = {}; // company_settings.settings (операційні норми, без PII)
     let companyProfile = {};  // org_company_profiles (ЄДРПОУ, телефон тощо)
 
@@ -7258,11 +7262,41 @@
         'status.failure': () => TcI18n.t('app.billing.status_failure', 'Не оплачено'),
         'status.expired': () => TcI18n.t('app.billing.status_expired', 'Прострочено'),
         'status.reversed': () => TcI18n.t('app.billing.status_reversed', 'Скасовано'),
-        'status.refunded': () => TcI18n.t('app.billing.status_refunded', 'Повернено')
+        'status.refunded': () => TcI18n.t('app.billing.status_refunded', 'Повернено'),
+        'trip.draft': () => TcI18n.t('app.history.trip_draft', 'Чернетка'),
+        'trip.pending': () => TcI18n.t('app.history.trip_pending', 'На погодженні'),
+        'trip.accepted': () => TcI18n.t('app.history.trip_accepted', 'Прийнята'),
+        'trip.rejected': () => TcI18n.t('app.history.trip_rejected', 'Відхилена'),
+        'trip.done': () => TcI18n.t('app.history.trip_done', 'Виконана'),
+        'trip.cancelled': () => TcI18n.t('app.history.trip_cancelled', 'Скасована'),
+        'regstatus.accepted': () => TcI18n.t('app.registry.status_active', 'Активна'),
+        'regstatus.done': () => TcI18n.t('app.history.trip_done', 'Виконана'),
+        'regstatus.cancelled': () => TcI18n.t('app.history.trip_cancelled', 'Скасована'),
+        'regcol.no': () => TcI18n.t('app.registry.col_no', '№ реєстру'),
+        'regcol.date': () => TcI18n.t('app.registry.col_trip_date', 'Дата рейсу'),
+        'regcol.route': () => TcI18n.t('app.overview.col_route', 'Маршрут'),
+        'regcol.client': () => TcI18n.t('app.registry.client', 'Клієнт'),
+        'regcol.vehicles': () => TcI18n.t('app.history.vehicle', 'Авто'),
+        'regcol.user': () => TcI18n.t('roles.logist', 'Логіст'),
+        'regcol.status': () => TcI18n.t('app.history.status', 'Статус'),
+        'regcol.km': () => TcI18n.t('app.registry.col_km', 'Км'),
+        'regcol.revenue': () => TcI18n.t('app.registry.col_revenue', 'Виручка'),
+        'regcol.profit': () => TcI18n.t('app.registry.col_profit_plan', 'Прибуток план'),
+        'regcol.fact': () => TcI18n.t('app.registry.col_profit_fact', 'Прибуток факт'),
+        'registry.warning': () => TcI18n.t('app.registry.truncated_warning', 'Показано перші 5000 записів, звузь період або фільтри')
     };
+    // Невідомий код: віддаємо український дефолт. Dev-гвард: при активному рантаймі й мові не uk один раз console.warn (без throw), щоб пропущений код не лишився непоміченим.
+    const appLabelWarned = {};
     function appLabel(code, uk) {
         const make = APP_LABEL[code];
-        return make ? make() : uk;
+        if (make) return make();
+        try {
+            if (/[А-Яа-яІіЇїЄєҐґ]/.test(String(uk || '')) && !appLabelWarned[code] && window.TcI18n && typeof TcI18n.isActive === 'function' && TcI18n.isActive() && TcI18n.getLang() !== 'uk') { // i18n-keep: регулярний вираз перевірки кирилиці в дефолті, не текст
+                appLabelWarned[code] = true;
+                console.warn('[i18n] appLabel: немає коду ' + code); // i18n-keep: повідомлення для розробника в консолі
+            }
+        } catch (e) { /* гвард не повинен ламати показ */ }
+        return uk;
     }
     // «доба / доби / діб» за числом (uk: one / few / many / other, як ukDaysLabel; en: day / days).
     function appDaysWord(value) {
@@ -7351,7 +7385,7 @@
         });
         const client = document.getElementById('client-name');
         if (client) client.value = '';
-        document.getElementById('trailer-type').value = 'зерновоз';
+        document.getElementById('trailer-type').value = 'зерновоз'; // i18n-keep: канон: тип причепа в значенні option
         syncTrailerExtras();
         updateRouteBar();
         calculate();
@@ -7653,7 +7687,7 @@
         try {
             if (typeof window.TCCalcMenu.bindHeight === 'function') window.TCCalcMenu.bindHeight(window, document);
         } catch (e) {
-            console.warn('calc-menu: висота колонок не підключена', e);
+            console.warn('calc-menu: висота колонок не підключена', e); // i18n-keep: повідомлення для розробника в консолі
         }
         const op = opById('tc-op');
         // Живі підсумки: будь-яка зміна полів перерахує рядки під пунктами меню.
@@ -8070,7 +8104,7 @@
             if (km) fuelParts.push(opNum(km) + ' ' + TcI18n.t('units.km', 'км'));
             if (loadRaw && emptyRaw) {
                 // Оцінка за нормами: вантажений пробіг A→B і порожній (подача, а в циклічному режимі ще й назад).
-                const cyclic = (opById('return-mode') || {}).value === 'циклічний';
+                const cyclic = (opById('return-mode') || {}).value === 'циклічний'; // i18n-keep: канон: режим рейсу в значенні option
                 const liters = stepFieldNum('dist') * loadRaw / 100 + (stepFieldNum('podacha-dist') + (cyclic ? stepFieldNum('dist') : 0)) * emptyRaw / 100;
                 if (liters) fuelParts.push(opNum(liters) + ' ' + TcI18n.t('units.l', 'л'));
             }
@@ -8568,7 +8602,7 @@
 
     // Підписи ролей (ключі ролей у БД і коді не змінюються): common → roles.<роль>.
     function roleLabel(role) {
-        const labels = { owner: 'Директор', director: 'Менеджер', logist: 'Логіст', repair_manager: 'Відповідальний за ремонти', requester: 'Замовник підрозділу' };
+        const labels = { owner: 'Директор', director: 'Менеджер', logist: 'Логіст', repair_manager: 'Відповідальний за ремонти', requester: 'Замовник підрозділу' }; // i18n-keep: український fallback ролей; на екрані roles.* через roleLabel()
         const key = labels[role] ? role : 'logist';
         return TcI18n.t('roles.' + key, labels[key]);
     }
@@ -8704,10 +8738,12 @@
     // «Видалити акаунт»: лише діалог із листом на support@trip-control.com (mailto) і посиланням на сторінку /account-deletion. Нічого не видаляється з коду.
     // Усі ролі (owner / director / logist / repair_manager / requester), і сайт, і Контроль+, і Android TWA; оплати та isAndroidApp не торкається.
     const DELETE_ACCOUNT_URL = 'https://trip-control.com/account-deletion';
+    // i18n-uk-source:start KP-only: лист у підтримку українською, переклад у фазі 2
     function deleteAccountMailto(email, company) {
         const body = 'Прошу видалити акаунт і дані в «Контроль+».\n\nEmail акаунта: ' + (email || '') + '\nКомпанія: ' + (company || '') + '\n';
         return 'mailto:support@trip-control.com?subject=' + encodeURIComponent('Видалення акаунта Контроль+') + '&body=' + encodeURIComponent(body);
     }
+    // i18n-uk-source:end
     let deleteReturnFocus = null;
     function openDeleteAccountDialog() {
         const modal = document.getElementById('tc-delete-modal');
@@ -9554,7 +9590,7 @@
 
             // Параметри компанії з особистого кабінету → у поля калькулятора
             companyName = (profile.organizations && profile.organizations.name) || '';
-            companyTax = (profile.organizations && profile.organizations.default_tax_mode) || 'фоп';
+            companyTax = (profile.organizations && profile.organizations.default_tax_mode) || 'фоп'; // i18n-keep: канон: значення БД
             try {
                 const { data: cs } = await supabaseClient
                     .from('company_settings').select('settings').eq('org_id', profile.org_id).maybeSingle();
@@ -9591,7 +9627,7 @@
                 trialMapsStatus();
             } else {
                 // Google Maps (платні запити) підвантажуємо лише для повного доступу
-                loadGoogleMaps().then(initMap).catch(e => console.warn('Google Maps не завантажився:', e));
+                loadGoogleMaps().then(initMap).catch(e => console.warn('Google Maps не завантажився:', e)); // i18n-keep: повідомлення для розробника в консолі
             }
             if (inviteNotice) showToast(inviteNotice);
             else if (landingDraftApplied) showToast(TcI18n.t('app.cabinet.imported_the_data_from_the', 'Підставили дані з головної — натисни «Розрахувати»'));
@@ -9811,6 +9847,7 @@
     let billingAutoRenewOn = false;
     // Створений разовий рахунок, коли автопродовження не ввімкнулося: перехід — лише другим натисканням.
     let billingOneOffUrl = null;
+    // i18n-uk-source:start BILLING_*: український підпис-джерело; на екрані appLabel
     const BILLING_PLAN_LABEL = { month: '1 місяць', year: '1 рік' };
     const BILLING_PLAN_EVERY = { month: 'кожен місяць', year: 'кожен рік' };
     const BILLING_PROVIDER_LABEL = { mono: 'plata by mono', wayforpay: 'WayForPay' };
@@ -9818,6 +9855,7 @@
         created: 'Створено', pending: 'Очікує оплати', success: 'Оплачено', failure: 'Не оплачено',
         expired: 'Прострочено', reversed: 'Скасовано', refunded: 'Повернено'
     };
+    // i18n-uk-source:end
     // Контроль+ (збірка або тариф компанії) — за договором: жодної оплати карткою в інтерфейсі.
     function contractBilling() {
         return isKP() || billingOrgPlan === 'control_plus';
@@ -10435,7 +10473,7 @@
     function authRateOk() { authRateSave({ n: 0, until: 0 }); }
     function passwordStrongEnough(pw) {
         if (!pw || pw.length < 8) return TcI18n.t('auth.pw.min8', 'Пароль мінімум 8 символів.');
-        if (!/[A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(pw) || !/\d/.test(pw)) {
+        if (!/[A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(pw) || !/\d/.test(pw)) { // i18n-keep: регулярний вираз для літер пароля, не текст
             return TcI18n.t('auth.pw.letter_digit', 'Пароль має містити літеру та цифру.');
         }
         return null;
@@ -10579,12 +10617,12 @@
         if (!ownership || !tax) return;
         const hideFop = ownership.value === 'tov';
         Array.from(tax.options).forEach(option => {
-            const isFopGroup = option.value === 'фоп' || /фоп/i.test(option.textContent || '');
+            const isFopGroup = option.value === 'фоп' || /фоп/i.test(option.textContent || ''); // i18n-keep: канон: значення option
             option.hidden = hideFop && isFopGroup;
             option.disabled = hideFop && isFopGroup;
         });
         const selected = tax.options[tax.selectedIndex];
-        if (hideFop && selected && (selected.disabled || selected.value === 'фоп')) {
+        if (hideFop && selected && (selected.disabled || selected.value === 'фоп')) { // i18n-keep: канон: значення option
             const fallback = Array.from(tax.options).find(option => !option.disabled);
             if (fallback) tax.value = fallback.value;
         }
@@ -10877,9 +10915,23 @@
         const el = document.getElementById('route-name');
         if (!el || el.dataset.typed === '1') return;
         const canon = canonRouteName(el.value);
-        if (canon === 'Маршрут 1') el.value = displayRouteName('Маршрут 1');
+        if (canon === 'Маршрут 1') el.value = displayRouteName('Маршрут 1'); // i18n-keep: канон: назва за замовчуванням у даних
     }
     // Перемальовування видимих динамічних частин оболонки й «Розрахунку рейсу» після зміни мови (без перерахунку; результат оновиться при наступному розрахунку).
+    // Списки застосунку (історія, реєстр, огляд, вікно погодження) перемальовуються з наявних даних: без запитів до сервера, фільтри, сторінка й вибране зберігаються.
+    function rerenderAppListsLang() {
+        try { refreshHistoryPlateOptions(); } catch (e) { /* фільтр «Авто» оновиться при наступному завантаженні */ }
+        try {
+            if (!isKP() && registryFilters && registryState.loaded) {
+                registryReadControls();      // вибране у фільтрах → registryFilters
+                registryPopulateSelects();   // нові підписи, вибране значення лишається
+                registryApplyControls();
+                registryRender();
+            }
+        } catch (e) { /* реєстр оновиться при наступному відкритті */ }
+        try { renderSavedTable(); } catch (e) { /* історія й огляд оновляться при наступній дії */ }
+        try { if (approvalReview) { reviewRender(); reviewRefreshHead(); } } catch (e) { /* вікно погодження оновиться при наступному виборі варіанта */ }
+    }
     function appRerender() {
         const themeLab = document.getElementById('theme-label');
         if (themeLab && typeof normalizeTheme === 'function') themeLab.textContent = THEME_LABELS[normalizeTheme(document.body.getAttribute('data-theme'))];
@@ -10898,6 +10950,7 @@
         syncRouteNameDefault();
         try { rerenderCabinetLang(); } catch (e) { cabinetLangRebuild = false; /* кабінет оновиться при наступному відкритті */ }
         rerenderBillingLang();
+        rerenderAppListsLang();
         ['syncHeaderChrome', 'syncTrialBanner', 'syncBillingBanner', 'updateOnePage', 'updateStepSummaries', 'updateRouteBar', 'updateContractCurrencyUi', 'syncRateMode',
             'renderTemplateList', 'renderMergedRecent', 'updateVehicleSplitNote', 'renderCostWarnings', 'refreshSetupChecklist'].forEach(function (name) {
             try { if (typeof window[name] === 'function') window[name](); } catch (e) { /* блок оновиться при наступній дії */ }
@@ -11565,13 +11618,13 @@
         const refConsumption = document.getElementById('field-ref-consumption');
         const refHours = document.getElementById('field-ref-hours');
         if (refConsumption && refHours) {
-            if (trailer === 'рефрижератор') { refConsumption.classList.add('active'); refHours.classList.add('active'); }
+            if (trailer === 'рефрижератор') { refConsumption.classList.add('active'); refHours.classList.add('active'); } // i18n-keep: канон: тип причепа
             else { refConsumption.classList.remove('active'); refHours.classList.remove('active'); }
         }
         const washCost = document.getElementById('field-wash-cost');
         const washFreq = document.getElementById('field-wash-freq');
         if (washCost && washFreq) {
-            if (trailer === 'цистерна') { washCost.classList.add('active'); washFreq.classList.add('active'); }
+            if (trailer === 'цистерна') { washCost.classList.add('active'); washFreq.classList.add('active'); } // i18n-keep: канон: тип причепа
             else { washCost.classList.remove('active'); washFreq.classList.remove('active'); }
         }
     }
@@ -11618,12 +11671,12 @@
         }
         return shares;
     }
-    const FLEET_TRAILER_TYPES = ['зерновоз', 'рефрижератор', 'тент', 'цистерна'];
+    const FLEET_TRAILER_TYPES = ['зерновоз', 'рефрижератор', 'тент', 'цистерна']; // i18n-keep: канон: типи причепа в БД
     // У кабінеті немає окремого поля «тип причепа компанії»; якщо колись з’явиться settings.trailerType — береться він,
     // інакше зерновоз (стартовий шаблон і типове значення калькулятора). Те саме робить міграція для старих авто.
     function fleetDefaultTrailer() {
         const fromSettings = companySettings && companySettings.trailerType;
-        return FLEET_TRAILER_TYPES.indexOf(fromSettings) >= 0 ? fromSettings : 'зерновоз';
+        return FLEET_TRAILER_TYPES.indexOf(fromSettings) >= 0 ? fromSettings : 'зерновоз'; // i18n-keep: канон: тип причепа в БД
     }
     function fleetTrailerOf(vehicle) {
         const value = vehicle && vehicle.trailer_type;
@@ -11662,7 +11715,7 @@
         const volume = volumeEl ? parseFloat(volumeEl.value) : 0;
         const norm = normEl ? parseFloat(normEl.value) : 0;
         const count = chosenFleetVehicles().length;
-        if (mode === 'разовий') {
+        if (mode === 'разовий') { // i18n-keep: канон: режим рейсу в БД
             if (volume > 0) return volume;
             if (norm > 0 && count > 0) return Math.round(norm * count * 1000) / 1000;
             return 0;
@@ -12209,7 +12262,7 @@
             const id = String(vehicle.id);
             const resolved = stripCardOverrides(vehicleResolvedNorms(vehicle));
             const snapshot = {
-                label: vehicle.label || 'Авто',
+                label: vehicle.label || 'Авто', // i18n-keep: дані: назва авто за замовчуванням у збереженому рейсі
                 make_model: vehicle.make_model || null,
                 year_made: vehicle.year_made == null ? null : vehicle.year_made,
                 trailer_plate: vehicle.trailer_plate || null,
@@ -12223,7 +12276,7 @@
             };
             return Object.assign({
                 id: vehicle.id,
-                label: vehicle.label || 'Авто',
+                label: vehicle.label || 'Авто', // i18n-keep: дані: назва авто за замовчуванням у збереженому рейсі
                 tonnage: Number(vehicleTonnageDraft[id]) || 0,
                 snapshot: snapshot
             }, resolved);
@@ -12311,6 +12364,7 @@
     // ОСОБИСТИЙ КАБІНЕТ
     // ==========================================
     // Поля, без яких розрахунок неможливий (збігається зі списком на сервері)
+    // i18n-uk-source:start таблиці-налаштування (REQUIRED_*, OPT_ON_OFF, COMPANY_PROFILE_FIELDS): український підпис-джерело; на екрані appLabel / MISSING_LABEL
     const REQUIRED_FIELDS = [
         ['dist', 'Відстань'], ['volume', 'Обсяг'], ['norm-weight', 'Норма завантаження'], ['cars-count', 'Кількість авто'],
         ['days-per-trip', 'Днів на рейс'], ['rate', 'Ставка'], ['fuel-load', 'Витрата з вантажем'], ['fuel-empty', 'Витрата порожнім'],
@@ -12343,6 +12397,7 @@
         { key: 'coReportEmail', col: 'report_email', label: 'Пошта для звітів', text: true, max: 120 }
         // Поле «Мова інтерфейсу» (колонка lang) прибрано з UI: воно нічого не перемикало. Колонку не чіпаємо: форма її не читає й не пише.
     ];
+    // i18n-uk-source:end
     function profileValue(f) {
         if (companyProfile && companyProfile[f.col] != null && companyProfile[f.col] !== '') {
             return companyProfile[f.col];
@@ -12353,6 +12408,7 @@
         }
         return '';
     }
+    // i18n-uk-source:start CAB_SECTIONS: український підпис-джерело; на екрані appLabel
     const CAB_SECTIONS = [
         { title: 'Парк і накладні', tab: 'Парк', ico: '🚛', fields: [
             { key: 'totalFleet', id: 'total-fleet', label: 'Всього авто в парку', unit: 'шт' },
@@ -12382,6 +12438,7 @@
             { key: 'tireCount', id: 'tire-count', label: 'Кількість шин на авто', unit: 'шт' },
             { key: 'tireMileage', id: 'tire-mileage', label: 'Ресурс шини', unit: 'км' } ] },
     ];
+    // i18n-uk-source:end
     // Ці параметри вводяться в калькуляторі для кожного розрахунку; зі старих налаштувань їх прибираємо при збереженні
     const LEGACY_SETTINGS_KEYS = ['normWeight', 'daysPerTrip', 'washCost', 'washFreq'];
     const SETTINGS_MAP = {};
@@ -12408,7 +12465,7 @@
         tireMileage: 150000
     };
     const STARTER_TRIP = {
-        'route-name': 'Демо: типовий рейс зерновоза',
+        'route-name': 'Демо: типовий рейс зерновоза', // i18n-keep: демо-дані стартового рейсу
         'podacha-dist': 0,
         dist: 0,
         volume: 0,
@@ -12496,12 +12553,12 @@
             if (!el) return;
             const empty = el.value === '' || el.value === null || (el.type === 'number' && !(parseFloat(el.value) > 0) && id !== 'route-name');
             if (id === 'route-name') {
-                if (!el.value || canonRouteName(el.value) === 'Маршрут 1') el.value = STARTER_TRIP[id];
+                if (!el.value || canonRouteName(el.value) === 'Маршрут 1') el.value = STARTER_TRIP[id]; // i18n-keep: канон: назва за замовчуванням у даних
             } else if (empty) {
                 el.value = STARTER_TRIP[id];
             }
         });
-        document.getElementById('trailer-type').value = 'зерновоз';
+        document.getElementById('trailer-type').value = 'зерновоз'; // i18n-keep: канон: тип причепа в значенні option
     }
 
     // ===== Чернетка з головної (assets/landing.js, localStorage tc_draft_trip) → форма калькулятора =====
@@ -12561,7 +12618,7 @@
         if (route && typedName) {
             route.value = typedName;
             applied += 1;
-        } else if (route && from && to && (!route.value || canonRouteName(route.value) === 'Маршрут 1' || route.value === STARTER_TRIP['route-name'])) {
+        } else if (route && from && to && (!route.value || canonRouteName(route.value) === 'Маршрут 1' || route.value === STARTER_TRIP['route-name'])) { // i18n-keep: канон: назва за замовчуванням у даних
             route.value = from + ' → ' + to;
         }
         try { localStorage.removeItem(LANDING_DRAFT_KEY); } catch (e) {}
@@ -12758,6 +12815,7 @@
     // ===== Кабінет → «Витратна частина» =====
     // Водій, ТО і шини, накладні (річні суми на весь парк), пальне. Зберігається в company_settings.settings тими самими ключами, що й
     // раніше (міграція не потрібна). Редагує лише власник; логіст бачить вкладку лише для читання (поля заблоковані, кнопки немає).
+    // i18n-uk-source:start COST_GROUPS: український підпис-джерело; на екрані appLabel
     const COST_GROUPS = [
         { title: 'Водій', builtin: true, note: 'Порожньо = вбудоване значення.', fields: [['driverPayMode', 'Оплата водія'], ['driverRateLoad'], ['driverRateEmpty'], ['driverPctVal'], ['perDiem', 'Добові']] },
         { title: 'ТО і шини', builtin: true, note: 'Порожньо = вбудоване значення.', fields: [['toCost'], ['toPeriod'], ['tireCost', 'Ціна однієї шини'], ['tireCount', 'Шин на авто'], ['tireMileage']] },
@@ -12767,6 +12825,7 @@
         { title: 'Пальне', note: 'Середня витрата компанії. Якщо в картці авто є своя витрата — для цього авто діє вона. Ціни дизпалива й AdBlue вводяться в розрахунку рейсу.', fields: [
             ['fuelLoad', 'Середня витрата з вантажем'], ['fuelEmpty', 'Середня витрата порожнім'], ['adblueEnable'], ['adblueConsumption']] }
     ];
+    // i18n-uk-source:end
     const COST_SHOW_IF = {
         driverRateLoad: () => document.getElementById('cab-driverPayMode').value === 'km',
         driverRateEmpty: () => document.getElementById('cab-driverPayMode').value === 'km',
@@ -12986,6 +13045,7 @@
         });
     }
 
+    // i18n-uk-source:start FLEET_DOCS: український підпис-джерело; на екрані appLabel
     const FLEET_DOCS = [
         ['oscpv_on', 'ОСЦПВ'],
         ['kasko_on', 'КАСКО'],
@@ -12994,11 +13054,13 @@
         ['tachograph_on', 'Тахограф'],
         ['service_on', 'ТО']
     ];
+    // i18n-uk-source:end
     const FLEET_DOC_COLUMNS = 'id, label, oscpv_on, kasko_on, green_card_on, inspection_on, tachograph_on, service_on';
     const FLEET_NORM_COLUMNS = 'make_model, year_made, fuel_load, fuel_empty, adblue_on, adblue_consumption, trailer_plate, trailer_type, payload_t';
     const FLEET_COLUMNS = FLEET_DOC_COLUMNS + ', ' + FLEET_NORM_COLUMNS;
     // Поля ТЗ для ТТН (Контроль+): тип, причіп, габарити автопоїзда, тара, максимально дозволена маса. Межі — як CHECK-и в базі.
     const FLEET_TTN_COLUMNS = 'vehicle_type, trailer_make_model, length_m, width_m, height_m, tare_t, max_mass_t';
+    // i18n-uk-source:start FLEET_TTN_*: український підпис-джерело; на екрані appLabel
     const FLEET_TTN_TEXT = [['vehicle_type', 'Тип ТЗ', 100], ['trailer_make_model', 'Марка / модель причепа', 100]];
     const FLEET_TTN_NUMS = [
         ['length_m', 'Довжина автопоїзда, м', 0.01, 30, '0.01'],
@@ -13007,6 +13069,7 @@
         ['tare_t', 'Тара (без вантажу), т', 0.001, 100, '0.001'],
         ['max_mass_t', 'Макс. дозволена маса, т', 0.001, 100, '0.001']
     ];
+    // i18n-uk-source:end
     function kyivTodayYmd(now) {
         const date = now instanceof Date ? now : new Date(now || Date.now());
         const parts = new Intl.DateTimeFormat('en-CA', {
@@ -13648,7 +13711,7 @@
         // «Налаштування» завжди відкриваються на «Профілі», а не на «Команді» / «Статистиці», де кабінет закрили востаннє.
         if (CABINET_STANDALONE.indexOf(document.getElementById('cabinet-screen').dataset.cabTab) >= 0) switchCabTab('company');
         document.getElementById('cab-name').value = companyName || '';
-        document.getElementById('cab-tax').value = companyTax || 'фоп';
+        document.getElementById('cab-tax').value = companyTax || 'фоп'; // i18n-keep: канон: значення БД
         const workMode = document.getElementById('cab-work-mode');
         if (workMode) workMode.value = currentWorkMode;
         COMPANY_PROFILE_FIELDS.forEach(f => {
@@ -13730,18 +13793,21 @@
         select.value = Array.from(select.options).some(option => option.value === previous) ? previous : '';
     }
 
-    function savedAuthorLabel(userId) {
+    // canonical = true (експорти): «Ви» завжди українською.
+    function savedAuthorLabel(userId, canonical) {
         const member = (teamState.members || []).find(item => item.id === userId);
         if (member && member.email) return member.email;
-        if (userId === currentUserId) return TcI18n.t('app.team.you', 'Ви');
+        if (userId === currentUserId) return canonical ? 'Ви' : TcI18n.t('app.team.you', 'Ви'); // i18n-keep: експорт — канонічне «Ви»
         return userId ? String(userId).slice(0, 8) : '—';
     }
 
     // Права логіста. Перемикач лише записує; перевіряє їх база (member_can у тригерах і RPC), тож без права сервер дає 403.
+    // i18n-uk-source:start MEMBER_PERMISSION_LABELS: український підпис-джерело; на екрані appLabel
     const MEMBER_PERMISSION_LABELS = [
         ['acts', 'Створювати акти'], ['sign', 'Підпис і печатка'], ['fleet', 'Редагувати Автопарк'],
         ['clients', 'Додавати клієнтів'], ['contracts', 'Договори'], ['accept', 'Приймати заявки в роботу']
     ];
+    // i18n-uk-source:end
     async function setMemberPermission(userId, key, input) {
         const wanted = input.checked;
         input.disabled = true;
@@ -13850,12 +13916,14 @@
     }
 
     // Статус запрошення в «Команді»: надіслано / прийнято / відхилено / прострочено.
+    // i18n-uk-source:start TEAM_INVITE_STATUS: український підпис-джерело; на екрані appLabel
     const TEAM_INVITE_STATUS = {
         sent: { label: 'надіслано', chip: 'is-wait' },
         accepted: { label: 'прийнято', chip: 'is-on' },
         declined: { label: 'відхилено', chip: 'is-off' },
         expired: { label: 'прострочено', chip: 'is-off' }
     };
+    // i18n-uk-source:end
     function teamInviteStatus(invite) {
         if (invite.accepted_at) return 'accepted';
         if (invite.declined_at) return 'declined';
@@ -14123,6 +14191,7 @@
         document.getElementById('adm-panel-audit').classList.toggle('active', name === 'audit');
     }
 
+    // i18n-uk-source:start адмінка (adminApi, loadAdminCrm, ADMIN_USER_STATUS*, adminSet*, adminCancelAutoRenew): внутрішній інструмент власника платформи, українською (1b-3 п.1.3)
     async function adminApi(method, body) {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) throw new Error('Немає сесії');
@@ -14302,6 +14371,7 @@
         }
     }
 
+    // i18n-uk-source:end
     // scope 'costs' — кнопка «Зберегти» вкладки «Витратна частина»: пишемо лише company_settings (профіль і назву не чіпаємо).
     // Інакше (вкладка «Профіль») settings зберігаються як є, плюс витратна частина, якщо вона відкрита й заповнена з бази.
     // Зміни company_settings.settings: різниця «було → стало» (лише змінені ключі + ключі до видалення). Сервер зливає її з актуальним
@@ -14404,13 +14474,14 @@
     async function exportExcel() {
         if (isDemo) return;
         if (!lastExport) { showToast('Спочатку дочекайтесь розрахунку.'); return; }
-        try { await loadExcelJS(); } catch (e) { showToast('Не вдалося завантажити модуль Excel. Спробуйте ще раз.', 3600); return; }
-        if (typeof ExcelJS === 'undefined') { showToast('Не вдалося завантажити модуль Excel. Спробуйте ще раз.', 3600); return; }
+        try { await loadExcelJS(); } catch (e) { showToast(TcI18n.t('app.export.excel_module_failed', 'Не вдалося завантажити модуль Excel. Спробуйте ще раз.'), 3600); return; }
+        if (typeof ExcelJS === 'undefined') { showToast(TcI18n.t('app.export.excel_module_failed', 'Не вдалося завантажити модуль Excel. Спробуйте ще раз.'), 3600); return; }
         const { payload: p, result: r, routeName } = lastExport;
         const lbl = id => { const el = document.getElementById(id); return el && el.options ? el.options[el.selectedIndex].text : (el ? el.value : ''); };
         const num = v => { const n = parseFloat(v); return isNaN(n) ? (v ?? '') : n; };
         const rnd = v => (v === null || v === undefined) ? '—' : Math.round(v);
         const wb = new ExcelJS.Workbook();
+        // i18n-uk-source:start Excel розрахунку (exportExcel): вміст і назва файлу лишаються українськими (APP_UK), docs/i18n.md 1b-3 п.1.1
         const ws = wb.addWorksheet('Розрахунок');
         ws.columns = [{ width: 44 }, { width: 22 }, { width: 14 }];
         const head = t => { const row = ws.addRow([t]); row.font = { bold: true, size: 12 }; row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; ws.mergeCells(row.number, 1, row.number, 3); };
@@ -14459,6 +14530,7 @@
         ws.eachRow(row => { const c = row.getCell(2); if (typeof c.value === 'number') { c.numFmt = '#,##0.##'; c.alignment = { horizontal: 'right' }; } });
         const buf = await wb.xlsx.writeBuffer();
         const safe = (routeName || 'Розрахунок').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 60);
+        // i18n-uk-source:end
         const d = new Date().toISOString().slice(0, 10);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -14660,7 +14732,7 @@
     }
     function applyCalcResult(result, payload, routeName, requestId, silent) {
         if (requestId != null && !calcResultIsFresh(requestId, calcRequestId)) return;
-        lastCalcVatMode = !!(payload && payload.calcType === 'безготівковий');
+        lastCalcVatMode = !!(payload && payload.calcType === 'безготівковий'); // i18n-keep: канон: значення БД calcType
         const trailerType = payload.trailerType;
         const safeVolume = result.assignedTonnage > 0
             ? result.assignedTonnage
@@ -14727,7 +14799,7 @@
         }
         const tbody = document.getElementById('cost-breakdown');
         // Рядок податків у режимі ПДВ — довідковий: сума ПДВ, без частки, не входить у суму витрат.
-        const isVatRow = r => lastCalcVatMode && /Податки/.test(String(r.name));
+        const isVatRow = r => lastCalcVatMode && /Податки/.test(String(r.name)); // i18n-keep: сервер повертає назву рядка українською
         const vatAmount = vatAmountOf(result);
         let totalCostsSum = (result.detailedRows || []).reduce((sum, r) => sum + (isVatRow(r) ? 0 : r.val), 0);
         tbody.innerHTML = (result.detailedRows || []).map(r => isVatRow(r) ? `
@@ -14771,7 +14843,7 @@
         demoForce = false;
 
         // Обов'язкові поля: без них результат був би вигаданим — запит не відправляємо (і в демо він не рахується в ліміт)
-        const oneOff = document.getElementById('return-mode').value === 'разовий'; // разовий рейс: «Обсяг» не потрібен
+        const oneOff = document.getElementById('return-mode').value === 'разовий'; // разовий рейс: «Обсяг» не потрібен // i18n-keep: канон: режим рейсу в БД
         const roundTripOn = document.getElementById('round-trip-enable').value === 'on';
         const missing = REQUIRED_FIELDS.concat(roundTripOn ? ROUND_TRIP_REQUIRED_FIELDS : [])
             .filter(([id]) => !(oneOff && id === 'volume') && !(parseFloat(document.getElementById(id).value) > 0))
@@ -14827,7 +14899,7 @@
             return;
         }
 
-        const routeName = canonRouteName(document.getElementById('route-name').value) || 'Заявка'; // у даних завжди українське (мова інтерфейсу не впливає)
+        const routeName = canonRouteName(document.getElementById('route-name').value) || 'Заявка'; // у даних завжди українське (мова інтерфейсу не впливає) // i18n-keep: канон: назва за замовчуванням у даних
 
         try {
             // Токен доступу живе ~1 годину: беремо актуальний (getSession сам оновлює його при потребі),
@@ -14868,7 +14940,7 @@
                     clearCalcVisuals();
                     return;
                 }
-                throw new Error('Помилка сервера розрахунків');
+                throw new Error('Помилка сервера розрахунків'); // i18n-keep: внутрішня помилка для розробника; користувач бачить переклад
             }
 
             const result = await response.json();
@@ -14887,7 +14959,7 @@
             applyCalcResult(result, payload, routeName, myRequestId);
 
         } catch (err) {
-            console.error('Помилка обчислення:', err);
+            console.error('Помилка обчислення:', err); // i18n-keep: повідомлення для розробника в консолі
             if (myRequestId === calcRequestId) clearCalcVisuals();
         }
     }
@@ -15054,9 +15126,9 @@
             await loadCalcVehicleLinks();
             await loadRouteTemplates();
         } catch (e) {
-            console.error('Не вдалося завантажити збережені розрахунки:', e);
+            console.error('Не вдалося завантажити збережені розрахунки:', e); // i18n-keep: повідомлення для розробника в консолі
             const columns = historyColumnCount();
-            document.getElementById('saved-tbody').innerHTML = '<tr><td colspan="' + columns + '" style="text-align: center; color: var(--danger);">Не вдалося завантажити збережені розрахунки. Оновіть сторінку.</td></tr>';
+            document.getElementById('saved-tbody').innerHTML = '<tr><td colspan="' + columns + '" style="text-align: center; color: var(--danger);">' + TcI18n.t('app.history.load_failed', 'Не вдалося завантажити збережені розрахунки. Оновіть сторінку.') + '</td></tr>';
             return;
         }
         await loadTripActuals();
@@ -15119,9 +15191,9 @@
         } catch (e) {
             const message = dbErrorText(e);
             if (/calc_vehicles|relation|schema cache|42P01|PGRST205/i.test(message)) {
-                return 'Розрахунок збережено. Прив’язка авто з’явиться після міграції.';
+                return TcI18n.t('app.msg.saved_vehicle_link_pending', 'Розрахунок збережено. Прив’язка авто з’явиться після міграції.');
             }
-            return 'Розрахунок збережено, авто до нього не прив’язались.';
+            return TcI18n.t('app.msg.saved_vehicle_link_failed', 'Розрахунок збережено, авто до нього не прив’язались.');
         }
     }
     async function loadCalcVehicleLinks() {
@@ -15136,7 +15208,7 @@
                 const snap = row.snapshot && typeof row.snapshot === 'object' ? row.snapshot : {};
                 byCalc[row.calc_id].push(Object.assign({}, snap.resolved || {}, {
                     id: row.vehicle_id,
-                    label: snap.label || 'Авто',
+                    label: snap.label || 'Авто', // i18n-keep: дані: назва авто за замовчуванням у збереженому рейсі
                     tonnage: Number(row.tonnage),
                     snapshot: snap
                 }));
@@ -15170,18 +15242,20 @@
     // Те саме для «Маршрут 1» ↔ «Route 1»; ручна назва «Route 1» нормалізується до «Маршрут 1» (прийнято, див. docs/i18n.md).
     function canonRouteName(name) {
         const v = String(name == null ? '' : name);
-        if (v === 'Заявка' || v === 'Request') return 'Заявка';
-        if (v === 'Маршрут 1' || v === 'Route 1') return 'Маршрут 1';
+        if (v === 'Заявка' || v === 'Request') return 'Заявка'; // i18n-keep: канон: назва за замовчуванням у даних
+        if (v === 'Маршрут 1' || v === 'Route 1') return 'Маршрут 1'; // i18n-keep: канон: назва за замовчуванням у даних
+        if (v === 'Рейс' || v === 'Trip') return 'Рейс'; // i18n-keep: канон: назва за замовчуванням у даних
         return v;
     }
     function displayRouteName(name) {
         if (name === 'Заявка' || name === 'Request') return TcI18n.t('app.calc.request_default', 'Заявка');
         if (name === 'Маршрут 1' || name === 'Route 1') return TcI18n.t('app.map.route_1', 'Маршрут 1');
+        if (name === 'Рейс' || name === 'Trip') return TcI18n.t('app.history.trip_default', 'Рейс');
         return name;
     }
     function formCalcSignature() {
         const route = document.getElementById('route-name');
-        return calcSignature(tripPlaces(), canonRouteName(route && route.value) || 'Заявка');
+        return calcSignature(tripPlaces(), canonRouteName(route && route.value) || 'Заявка'); // i18n-keep: канон: назва за замовчуванням у даних
     }
     function setCurrentCalc(id, sig, name) {
         currentCalcId = id || null;
@@ -15279,13 +15353,13 @@
         if (!row) return;
         const status = historyFields(row).status;
         if (status === 'accepted' || status === 'done') {
-            showToast('Прийняту заявку видалити не можна.', 3600, 'error');
+            showToast(TcI18n.t('app.approval.accepted_locked', 'Прийняту заявку видалити не можна.'), 3600, 'error');
             return;
         }
         const answer = await tcModal({
-            title: 'Видалити заявку?',
-            text: historyRouteLabel(historyFields(row)) + ' буде видалено без можливості відновлення.',
-            confirmText: 'Видалити',
+            title: TcI18n.t('app.approval.delete_title', 'Видалити заявку?'),
+            text: TcI18n.t('app.approval.delete_text', '{name} буде видалено без можливості відновлення.', { name: historyRouteLabel(historyFields(row)) }),
+            confirmText: TcI18n.t('app.approval.delete', 'Видалити'),
             danger: true
         });
         if (!answer.ok) return;
@@ -15293,7 +15367,7 @@
             if (!uiPreview) await teamApi('POST', { action: 'calc_delete', id: id });
             savedCalculations = savedCalculations.filter(c => c.id !== id);
             renderSavedTable();
-            showToast('Заявку видалено');
+            showToast(TcI18n.t('app.approval.deleted', 'Заявку видалено'));
         } catch (e) {
             showToast(approvalErrorText(e), 4200, 'error');
         }
@@ -15302,15 +15376,15 @@
     // ===== Погодження заявок: сервер (api/team.js + тригер у базі) вирішує, хто що може =====
     function approvalErrorText(e) {
         const code = String((e && e.code) || '');
-        if (code === 'OWNER_ONLY') return 'Погоджувати чи відхиляти заявки може лише директор.';
-        if (code === 'ACCEPTED_LOCKED') return 'Прийняту заявку видалити не можна.';
-        if (code === 'CANCEL_REASON_REQUIRED') return 'Вкажіть причину скасування.';
-        if (code === 'CANCEL_FORBIDDEN') return 'Скасувати заявку може лише директор або логіст із правом приймати заявки.';
-        if (code === 'DONE_LOCKED') return 'Виконану заявку скасувати не можна.';
-        if (code === 'CANCELLED_FINAL') return 'Скасована заявка більше не змінюється.';
-        if (code === 'NOT_EDITABLE') return 'Заявка вже на погодженні або прийнята — її не можна змінити. Створіть новий розрахунок.';
-        if (code === 'BAD_VARIANT') return 'Такого варіанта маршруту в заявці немає. Оновіть сторінку.';
-        return String((e && e.message) || 'Не вдалося виконати дію із заявкою.');
+        if (code === 'OWNER_ONLY') return TcI18n.t('app.approval.owner_only', 'Погоджувати чи відхиляти заявки може лише директор.');
+        if (code === 'ACCEPTED_LOCKED') return TcI18n.t('app.approval.accepted_locked', 'Прийняту заявку видалити не можна.');
+        if (code === 'CANCEL_REASON_REQUIRED') return TcI18n.t('app.approval.cancel_reason_required', 'Вкажіть причину скасування.');
+        if (code === 'CANCEL_FORBIDDEN') return TcI18n.t('app.approval.cancel_forbidden', 'Скасувати заявку може лише директор або логіст із правом приймати заявки.');
+        if (code === 'DONE_LOCKED') return TcI18n.t('app.approval.done_locked', 'Виконану заявку скасувати не можна.');
+        if (code === 'CANCELLED_FINAL') return TcI18n.t('app.approval.cancelled_final', 'Скасована заявка більше не змінюється.');
+        if (code === 'NOT_EDITABLE') return TcI18n.t('app.approval.not_editable', 'Заявка вже на погодженні або прийнята — її не можна змінити. Створіть новий розрахунок.');
+        if (code === 'BAD_VARIANT') return TcI18n.t('app.approval.bad_variant', 'Такого варіанта маршруту в заявці немає. Оновіть сторінку.');
+        return String((e && e.message) || TcI18n.t('app.approval.action_failed', 'Не вдалося виконати дію із заявкою.'));
     }
     function tcModal(options) {
         return new Promise(function (resolve) {
@@ -15387,16 +15461,16 @@
     // Діалог скасування (спільний для «Заявок» і «Реєстру»): повертає причину або null.
     async function promptCancelReason(label) {
         const answer = await tcModal({
-            title: 'Скасувати заявку?',
+            title: TcI18n.t('app.approval.cancel_title', 'Скасувати заявку?'),
             text: label,
             input: true,
-            inputLabel: 'Причина скасування (обов’язково)',
-            confirmText: 'Скасувати заявку',
+            inputLabel: TcI18n.t('app.approval.cancel_reason_label', 'Причина скасування (обов’язково)'),
+            confirmText: TcI18n.t('app.approval.cancel_confirm', 'Скасувати заявку'),
             danger: true
         });
         if (!answer.ok) return null;
         if (!answer.value) {
-            showToast('Вкажіть причину скасування.', 3200, 'error');
+            showToast(TcI18n.t('app.approval.cancel_reason_required', 'Вкажіть причину скасування.'), 3200, 'error');
             return null;
         }
         return answer.value;
@@ -15406,10 +15480,10 @@
         if (!row) return false;
         const reason = await promptCancelReason(historyRouteLabel(historyFields(row)));
         if (!reason) return false;
-        return runApproval(id, 'calc_cancel', { reason: reason }, 'cancelled', 'Заявку скасовано', { cancelReason: reason });
+        return runApproval(id, 'calc_cancel', { reason: reason }, 'cancelled', TcI18n.t('app.approval.cancelled_toast', 'Заявку скасовано'), { cancelReason: reason });
     }
     async function submitForApproval(id) {
-        return runApproval(id, 'calc_submit', null, 'pending', 'Заявку відправлено на погодження');
+        return runApproval(id, 'calc_submit', null, 'pending', TcI18n.t('app.approval.submitted_toast', 'Заявку відправлено на погодження'));
     }
     // variantIndex — вибір директора: сервер зберігає погоджений варіант і перераховує прибуток заявки на нього.
     // Без нього заявка, що на погодженні й має кілька варіантів, відкривається в огляді з картою.
@@ -15421,7 +15495,7 @@
         }
         const body = { decision: 'accepted' };
         if (Number.isInteger(variantIndex)) body.variantIndex = variantIndex;
-        const done = await runApproval(id, 'calc_decide', body, 'accepted', 'Заявку прийнято');
+        const done = await runApproval(id, 'calc_decide', body, 'accepted', TcI18n.t('app.approval.accepted_toast', 'Заявку прийнято'));
         // Сервер міг перерахувати км і прибуток під погоджений варіант — перечитуємо заявки.
         if (done && Number.isInteger(variantIndex) && !uiPreview) await loadSavedCalculations();
         return done;
@@ -15430,15 +15504,15 @@
         const row = savedCalculations.find(function (item) { return item.id === id; });
         if (!row) return false;
         const answer = await tcModal({
-            title: 'Відхилити заявку?',
+            title: TcI18n.t('app.approval.reject_title', 'Відхилити заявку?'),
             text: historyRouteLabel(historyFields(row)),
             input: true,
-            inputLabel: 'Причина (необов’язково)',
-            confirmText: 'Відхилити',
+            inputLabel: TcI18n.t('app.approval.reject_reason_label', 'Причина (необов’язково)'),
+            confirmText: TcI18n.t('app.approval.reject', 'Відхилити'),
             danger: true
         });
         if (!answer.ok) return false;
-        return runApproval(id, 'calc_decide', { decision: 'rejected', reason: answer.value }, 'rejected', 'Заявку відхилено', { rejectReason: answer.value });
+        return runApproval(id, 'calc_decide', { decision: 'rejected', reason: answer.value }, 'rejected', TcI18n.t('app.approval.rejected_toast', 'Заявку відхилено'), { rejectReason: answer.value });
     }
     // Кнопка на сторінці результату: зберегти розрахунок і відразу подати на погодження.
     async function sendCurrentForApproval() {
@@ -15464,9 +15538,9 @@
         const legacy = readLegacy();
         if (!legacy.length) { box.style.display = 'none'; return; }
         box.style.display = 'block';
-        box.innerHTML = `Знайдено <b>${legacy.length}</b> розрахунків, збережених у цьому браузері раніше. ` +
-            `<button class="link-btn" id="migrate-btn" onclick="migrateLegacy()">☁️ Перенести в хмару</button>` +
-            (isDemo ? ` <span style="color: var(--text-muted);">(у демо в хмарі вміститься до ${DEMO_MAX_SAVED})</span>` : '');
+        box.innerHTML = TcI18n.tHtml('app.migrate.found', 'Знайдено <b>{n}</b> розрахунків, збережених у цьому браузері раніше.', { n: legacy.length }) + ' ' +
+            `<button class="link-btn" id="migrate-btn" onclick="migrateLegacy()">${TcI18n.t('app.migrate.to_cloud', '☁️ Перенести в хмару')}</button>` +
+            (isDemo ? ` <span style="color: var(--text-muted);">${TcI18n.tHtml('app.migrate.demo_limit', '(у демо в хмарі вміститься до {max})', { max: DEMO_MAX_SAVED })}</span>` : '');
     }
 
     async function migrateLegacy() {
@@ -15485,7 +15559,7 @@
                 moved++;
             } catch (e) {
                 const message = dbErrorText(e);
-                stopped = message.indexOf('DEMO_SAVE_LIMIT') !== -1 ? 'Досягнуто ліміт демо-режиму.' : ('Помилка: ' + message);
+                stopped = message.indexOf('DEMO_SAVE_LIMIT') !== -1 ? TcI18n.t('app.migrate.demo_limit_reached', 'Досягнуто ліміт демо-режиму.') : TcI18n.t('app.migrate.error', 'Помилка: {message}', { message: message });
                 break;
             }
         }
@@ -15494,7 +15568,7 @@
         }
         renderSavedTable();
         refreshMigrateBox();
-        showToast('Перенесено в хмару: ' + moved + ' з ' + legacy.length + '.' + (stopped ? ' ' + stopped + ' Решта лишилась у браузері.' : ''), 4800);
+        showToast(TcI18n.t('app.migrate.done', 'Перенесено в хмару: {moved} з {total}.', { moved: moved, total: legacy.length }) + (stopped ? ' ' + stopped + ' ' + TcI18n.t('app.migrate.rest_kept', 'Решта лишилась у браузері.') : ''), 4800);
     }
 
     function savedTripKm(c) {
@@ -15506,8 +15580,17 @@
     }
 
     const OVERVIEW_PERIOD_KEY = 'tc_overview_period';
-    const OVERVIEW_PERIODS = { week: 'тижня', month: 'місяця', quarter: 'кварталу' };
-    const OVERVIEW_PERIOD_NAMES = { week: 'за тиждень', month: 'за місяць', quarter: 'за квартал' };
+    const OVERVIEW_PERIODS = { week: true, month: true, quarter: true }; // допустимі періоди; підписи — окремі речення (граматика en інша)
+    function overviewPrevLabel(period) {
+        if (period === 'week') return TcI18n.t('app.overview.vs_prev_week', 'до мин. тижня');
+        if (period === 'quarter') return TcI18n.t('app.overview.vs_prev_quarter', 'до мин. кварталу');
+        return TcI18n.t('app.overview.vs_prev_month', 'до мин. місяця');
+    }
+    function overviewPeriodName(period) {
+        if (period === 'week') return TcI18n.t('app.overview.for_week', 'за тиждень');
+        if (period === 'quarter') return TcI18n.t('app.overview.for_quarter', 'за квартал');
+        return TcI18n.t('app.overview.for_month', 'за місяць');
+    }
     function overviewPeriod() {
         try {
             const saved = localStorage.getItem(OVERVIEW_PERIOD_KEY);
@@ -15576,8 +15659,8 @@
     function ovShort(n) {
         const v = Number(n) || 0;
         const a = Math.abs(v);
-        if (a >= 1e6) return displayMinus(ovNum(v / 1e6, 2) + ' млн');
-        if (a >= 1e4) return displayMinus(ovNum(Math.round(v / 1e3), 0) + ' тис');
+        if (a >= 1e6) return displayMinus(TcI18n.t('app.overview.millions', '{n} млн', { n: ovNum(v / 1e6, 2) }));
+        if (a >= 1e4) return displayMinus(TcI18n.t('app.overview.thousands', '{n} тис', { n: ovNum(Math.round(v / 1e3), 0) }));
         return displayMinus(numPlain(v));
     }
     function ovPct(n) {
@@ -15589,10 +15672,10 @@
         let text;
         if (kind === 'count') {
             d = cur - prev;
-            text = ovSigned(String(Math.abs(d)), d) + ' до мин. ' + OVERVIEW_PERIODS[period];
+            text = ovSigned(String(Math.abs(d)), d) + ' ' + overviewPrevLabel(period);
         } else if (kind === 'pct') {
             d = Math.round((cur - prev) * 10) / 10;
-            text = ovSigned(ovNum(Math.abs(d), 1), d) + ' п.п.';
+            text = ovSigned(TcI18n.t('app.overview.pp', '{n} п.п.', { n: ovNum(Math.abs(d), 1) }), d);
         } else {
             if (prev === 0) return { text: '—', tone: '' };
             d = Math.round((cur - prev) / Math.abs(prev) * 100);
@@ -15624,14 +15707,14 @@
             const k = w.profit / 1000;
             return displayMinus(ovNum(k, w.profit !== 0 && Math.abs(k) < 10 ? 1 : 0));
         };
-        const summary = weeks.map(function (w) { return 'тиж. ' + w.week + ': ' + label(w) + ' тис. грн'; }).join('; ');
-        return '<div class="tc-ov-bars" role="img" aria-label="' + escHtml('Чистий прибуток по тижнях — ' + summary) + '">' +
+        const summary = weeks.map(function (w) { return TcI18n.t('app.overview.week_summary', 'тиж. {week}: {value} тис. грн', { week: w.week, value: label(w) }); }).join('; ');
+        return '<div class="tc-ov-bars" role="img" aria-label="' + escHtml(TcI18n.t('app.overview.weekly_profit_aria', 'Чистий прибуток по тижнях — {summary}', { summary: summary })) + '">' +
             weeks.map(function (w) {
                 const h = w.profit === 0 ? 0 : Math.max(3, Math.round(Math.abs(w.profit) / max * 140));
                 const tone = w.profit < 0 ? 'neg' : (w.current ? 'now' : 'pos');
-                return '<div class="tc-ov-bar is-' + tone + '" title="' + escHtml('Тиждень ' + w.week + ': ' + w.trips + ' рейс(ів), ' + formatMoney(w.profit)) + '">' +
+                return '<div class="tc-ov-bar is-' + tone + '" title="' + escHtml(TcI18n.t('app.overview.week_title', 'Тиждень {week}: {trips}, {money}', { week: w.week, trips: TcI18n.plural('app.overview.trips_count', w.trips, { one: '{n} рейс(ів)', few: '{n} рейс(ів)', many: '{n} рейс(ів)', other: '{n} рейс(ів)' }), money: formatMoney(w.profit) })) + '">' +
                     '<div class="tc-ov-bar-plot"><span class="tc-ov-bar-val">' + label(w) + '</span><i style="height:' + h + 'px"></i></div>' +
-                    '<span class="tc-ov-bar-wk">тиж. ' + w.week + '</span></div>';
+                    '<span class="tc-ov-bar-wk">' + escHtml(TcI18n.t('app.overview.week_short', 'тиж. {week}', { week: w.week })) + '</span></div>';
             }).join('') + '</div>';
     }
     // Та сама логіка документів, що на вкладці «Автопарк» (fleetDocState / fleetWarnValue / fleetToday).
@@ -15650,7 +15733,7 @@
                 else if (worst !== 'overdue') worst = 'soon';
                 const days = fleetDaysLeft(vehicle[doc[0]], today);
                 if (!nearest || days < nearest.days) {
-                    nearest = { days: days, doc: doc[1], state: state, note: fleetDocNote(vehicle[doc[0]], today, warn) };
+                    nearest = { days: days, doc: appLabel(doc[0], doc[1]), state: state, note: fleetDocNote(vehicle[doc[0]], today, warn) };
                 }
             });
             counts[worst] += 1;
@@ -15664,10 +15747,10 @@
         const countEl = document.getElementById('overview-fleet-count');
         if (!box) return;
         const fleet = overviewFleet();
-        if (countEl) countEl.textContent = fleet.count ? fleet.count + ' авто' : '';
+        if (countEl) countEl.textContent = fleet.count ? TcI18n.plural('app.overview.vehicles_count', fleet.count, { one: '{n} авто', few: '{n} авто', many: '{n} авто', other: '{n} авто' }) : '';
         if (!fleet.count) {
-            box.innerHTML = '<p class="tc-ov-note">Авто ще не додано. Додайте номери на вкладці «Автопарк», щоб бачити, у яких авто спливають документи.</p>' +
-                '<button type="button" class="btn" onclick="menuGo(\'fleet\')">Відкрити «Автопарк»</button>';
+            box.innerHTML = '<p class="tc-ov-note">' + TcI18n.t('app.overview.no_vehicles', 'Авто ще не додано. Додайте номери на вкладці «Автопарк», щоб бачити, у яких авто спливають документи.') + '</p>' +
+                '<button type="button" class="btn" onclick="menuGo(\'fleet\')">' + TcI18n.t('app.overview.open_fleet', 'Відкрити «Автопарк»') + '</button>';
             return;
         }
         const seg = function (key) { return fleet.counts[key] ? '<i class="' + key + '" style="flex:' + fleet.counts[key] + '"></i>' : ''; };
@@ -15678,17 +15761,17 @@
                 return '<div class="tc-ov-list-row"><span>' + teamEsc(item.vehicle.label) + (make ? ' · ' + teamEsc(make) : '') + '</span>' +
                     '<b class="' + item.state + '">' + teamEsc(item.doc + ' · ' + item.note) + '</b></div>';
             }).join('')
-            : '<p class="tc-ov-note">Усі документи в нормі.</p>';
-        box.innerHTML = '<div class="tc-ov-fleet-bar" role="img" aria-label="' + escHtml('Документи: в нормі ' + fleet.counts.ok + ', скоро ' + fleet.counts.soon + ', прострочено ' + fleet.counts.overdue) + '">' +
+            : '<p class="tc-ov-note">' + TcI18n.t('app.overview.docs_ok', 'Усі документи в нормі.') + '</p>';
+        box.innerHTML = '<div class="tc-ov-fleet-bar" role="img" aria-label="' + escHtml(TcI18n.t('app.overview.docs_aria', 'Документи: в нормі {ok}, скоро {soon}, прострочено {overdue}', { ok: fleet.counts.ok, soon: fleet.counts.soon, overdue: fleet.counts.overdue })) + '">' +
             seg('ok') + seg('soon') + seg('overdue') + '</div>' +
-            '<div class="tc-ov-fleet-stats">' + stat('ok', 'документи в нормі') + stat('soon', 'скоро спливають') + stat('overdue', 'прострочено') + '</div>' +
-            '<p class="tc-ov-sub">Найближчі документи</p>' + issues;
+            '<div class="tc-ov-fleet-stats">' + stat('ok', TcI18n.t('app.overview.docs_ok_stat', 'документи в нормі')) + stat('soon', TcI18n.t('app.overview.docs_soon_stat', 'скоро спливають')) + stat('overdue', TcI18n.t('app.overview.docs_overdue_stat', 'прострочено')) + '</div>' +
+            '<p class="tc-ov-sub">' + TcI18n.t('app.overview.nearest_docs', 'Найближчі документи') + '</p>' + issues;
     }
     function renderOverviewIdle(rows, period) {
         const box = document.getElementById('overview-idle');
         const periodEl = document.getElementById('overview-idle-period');
         if (!box) return;
-        if (periodEl) periodEl.textContent = OVERVIEW_PERIOD_NAMES[period];
+        if (periodEl) periodEl.textContent = overviewPeriodName(period);
         const idle = rows.map(function (row) {
             const days = Number(row.inputs && row.inputs.idleDays);
             return { row: row, days: days };
@@ -15697,11 +15780,11 @@
         const losses = rows.filter(function (row) { return Number(row.netProfit) < 0; }).length;
         const list = idle.length
             ? idle.slice(0, 5).map(function (item) {
-                return '<div class="tc-ov-list-row"><span>' + escHtml(displayRouteName(item.row.routeName || item.row.name || 'Рейс')) + '</span>' +
-                    '<b class="soon">' + escHtml(ovNum(item.days, Number.isInteger(item.days) ? 0 : 1) + ' ' + ukDaysLabel(item.days)) + '</b></div>';
+                return '<div class="tc-ov-list-row"><span>' + escHtml(displayRouteName(item.row.routeName || item.row.name || 'Рейс')) + '</span>' + // i18n-keep: канонічний fallback «Рейс» у даних, показ через displayRouteName
+                    '<b class="soon">' + escHtml(ovNum(item.days, Number.isInteger(item.days) ? 0 : 1) + ' ' + appDaysWord(item.days)) + '</b></div>';
             }).join('')
-            : '<p class="tc-ov-note">Рейсів із закладеним простоєм немає.</p>';
-        box.innerHTML = list + '<div class="tc-ov-list-row"><span>Збиткові рейси</span><b class="' + (losses ? 'is-down' : '') + '">' + losses + '</b></div>';
+            : '<p class="tc-ov-note">' + TcI18n.t('app.overview.no_idle', 'Рейсів із закладеним простоєм немає.') + '</p>';
+        box.innerHTML = list + '<div class="tc-ov-list-row"><span>' + TcI18n.t('app.overview.loss_trips', 'Збиткові рейси') + '</span><b class="' + (losses ? 'is-down' : '') + '">' + losses + '</b></div>';
     }
     // Таблиця «Логісти» — колишня таблиця за авторами: owner бачить усіх, інакше — лише себе; без команди — «Ви».
     function renderOverviewAuthors(rows) {
@@ -15712,10 +15795,10 @@
         seatsEl.hidden = !isTeam;
         let members;
         if (!isTeam) {
-            members = [{ id: currentUserId, email: 'Ви', member_status: 'active', all: true }];
+            members = [{ id: currentUserId, email: TcI18n.t('app.overview.you', 'Ви'), member_status: 'active', all: true }];
         } else {
             const seats = teamState.seats || { used: 0, limit: 3 };
-            seatsEl.textContent = seats.used + ' з ' + seats.limit + ' логістів';
+            seatsEl.textContent = TcI18n.t('app.team.seats_used', '{used} з {limit} логістів', { used: seats.used, limit: seats.limit });
             members = currentOrgRole === 'owner'
                 ? (teamState.members || []).slice()
                 : (teamState.members || []).filter(function (member) { return member.id === currentUserId; });
@@ -15728,20 +15811,20 @@
                     }
                 });
             }
-            if (!members.length && currentUserId) members.push({ id: currentUserId, email: 'Ви', member_status: 'active' });
+            if (!members.length && currentUserId) members.push({ id: currentUserId, email: TcI18n.t('app.overview.you', 'Ви'), member_status: 'active' });
         }
         const body = members.map(function (member) {
             const memberRows = member.all ? rows : rows.filter(function (row) { return row.userId === member.id; });
             const stats = overviewStats(memberRows);
-            const state = member.member_status === 'disabled' ? '<small>відключений</small>' : '';
+            const state = member.member_status === 'disabled' ? '<small>' + TcI18n.t('app.overview.disabled', 'відключений') + '</small>' : '';
             const tone = stats.margin === null ? '' : (stats.margin < 0 ? ' is-down' : ' is-up');
             return '<tr><td>' + teamEsc(member.email || member.id) + state + '</td>' +
                 '<td class="num">' + stats.trips + '</td>' +
                 '<td class="num">' + escHtml(ovShort(stats.income)) + '</td>' +
                 '<td class="num' + tone + '">' + (stats.margin === null ? '—' : escHtml(ovPct(stats.margin))) + '</td></tr>';
         }).join('');
-        target.innerHTML = '<table class="tc-ov-table tc-ov-logists"><thead><tr><th>Логіст</th><th class="num">Рейсів</th>' +
-            '<th class="num">Дохід</th><th class="num">Рент.</th></tr></thead><tbody>' + body + '</tbody></table>';
+        target.innerHTML = '<table class="tc-ov-table tc-ov-logists"><thead><tr><th>' + TcI18n.t('roles.logist', 'Логіст') + '</th><th class="num">' + TcI18n.t('app.overview.col_trips', 'Рейсів') + '</th>' +
+            '<th class="num">' + TcI18n.t('app.overview.col_revenue', 'Дохід') + '</th><th class="num">' + TcI18n.t('app.overview.col_margin', 'Рент.') + '</th></tr></thead><tbody>' + body + '</tbody></table>';
     }
     function openOverviewSaved(id) {
         setStudioView('calc');
@@ -15752,7 +15835,7 @@
         const target = document.getElementById('overview-saved');
         const countEl = document.getElementById('overview-saved-count');
         if (!target) return;
-        if (countEl) countEl.textContent = rows.length + ' шт';
+        if (countEl) countEl.textContent = rows.length + ' ' + TcI18n.t('units.pcs', 'шт');
         const latest = rows.slice().sort(function (a, b) {
             const da = overviewRowDate(a);
             const db = overviewRowDate(b);
@@ -15764,15 +15847,15 @@
             const profit = Number(row.netProfit);
             const id = escHtml(row.id);
             return '<tr onclick="openOverviewSaved(\'' + id + '\')">' +
-                '<td><button type="button" class="tc-ov-open" onclick="event.stopPropagation(); openOverviewSaved(\'' + id + '\')">' + escHtml(displayRouteName(row.routeName || row.name || 'Рейс')) + '</button></td>' +
+                '<td><button type="button" class="tc-ov-open" onclick="event.stopPropagation(); openOverviewSaved(\'' + id + '\')">' + escHtml(displayRouteName(row.routeName || row.name || 'Рейс')) + '</button></td>' + // i18n-keep: канонічний fallback «Рейс» у даних, показ через displayRouteName
                 '<td class="muted">' + teamEsc(savedAuthorLabel(row.userId)) + '</td>' +
-                '<td class="num">' + (Number.isFinite(volume) && volume > 0 ? escHtml(ovNum(volume, Number.isInteger(volume) ? 0 : 1)) + ' т' : '—') + '</td>' +
+                '<td class="num">' + (Number.isFinite(volume) && volume > 0 ? escHtml(ovNum(volume, Number.isInteger(volume) ? 0 : 1) + ' ' + TcI18n.t('units.t', 'т')) : '—') + '</td>' +
                 '<td class="num">' + (Number.isFinite(Number(row.grossIncome)) ? escHtml(displayMinus(numPlain(row.grossIncome))) : '—') + '</td>' +
                 '<td class="num' + (profit < 0 ? ' is-down' : '') + '">' + (Number.isFinite(profit) ? escHtml(displayMinus(numPlain(profit))) : '—') + '</td>' +
                 '<td class="num">' + (Number.isFinite(pct) ? '<span class="tc-ov-badge' + (pct < 0 ? ' is-down' : '') + '">' + escHtml(ovPct(pct)) + '</span>' : '—') + '</td></tr>';
         }).join('');
-        target.innerHTML = '<table class="tc-ov-table tc-ov-saved"><thead><tr><th>Маршрут</th><th>Автор</th><th class="num">Обсяг</th>' +
-            '<th class="num">Дохід</th><th class="num">Прибуток</th><th class="num">Рент.</th></tr></thead><tbody>' + body + '</tbody></table>';
+        target.innerHTML = '<table class="tc-ov-table tc-ov-saved"><thead><tr><th>' + TcI18n.t('app.overview.col_route', 'Маршрут') + '</th><th>' + TcI18n.t('app.history.author', 'Автор') + '</th><th class="num">' + TcI18n.t('app.overview.col_volume', 'Обсяг') + '</th>' +
+            '<th class="num">' + TcI18n.t('app.overview.col_revenue', 'Дохід') + '</th><th class="num">' + TcI18n.t('app.history.col_profit', 'Прибуток') + '</th><th class="num">' + TcI18n.t('app.overview.col_margin', 'Рент.') + '</th></tr></thead><tbody>' + body + '</tbody></table>';
     }
     function renderOverviewKpis(cur, prev, period) {
         const kpis = document.getElementById('overview-kpis');
@@ -15784,18 +15867,18 @@
         };
         const p = prev.trips ? prev : null;
         kpis.innerHTML =
-            card('Рейсів', String(cur.trips), '', overviewDelta(cur.trips, p && p.trips, 'count', period)) +
-            card('Дохід', ovShort(cur.income), '', overviewDelta(cur.income, p && p.income, 'money', period)) +
+            card(TcI18n.t('app.overview.col_trips', 'Рейсів'), String(cur.trips), '', overviewDelta(cur.trips, p && p.trips, 'count', period)) +
+            card(TcI18n.t('app.overview.col_revenue', 'Дохід'), ovShort(cur.income), '', overviewDelta(cur.income, p && p.income, 'money', period)) +
             card('EBITDA', ovShort(cur.ebitda), cur.ebitda < 0 ? 'is-down' : '', overviewDelta(cur.ebitda, p && p.ebitda, 'money', period)) +
-            card('Чистий прибуток', ovShort(cur.profit), cur.profit > 0 ? 'is-up' : (cur.profit < 0 ? 'is-down' : ''), overviewDelta(cur.profit, p && p.profit, 'money', period)) +
-            card('Сер. рентабельність', cur.margin === null ? '—' : ovPct(cur.margin), cur.margin !== null && cur.margin < 0 ? 'is-down' : '', overviewDelta(cur.margin, p && p.margin, 'pct', period));
+            card(TcI18n.t('app.overview.net_profit', 'Чистий прибуток'), ovShort(cur.profit), cur.profit > 0 ? 'is-up' : (cur.profit < 0 ? 'is-down' : ''), overviewDelta(cur.profit, p && p.profit, 'money', period)) +
+            card(TcI18n.t('app.overview.avg_margin', 'Сер. рентабельність'), cur.margin === null ? '—' : ovPct(cur.margin), cur.margin !== null && cur.margin < 0 ? 'is-down' : '', overviewDelta(cur.margin, p && p.margin, 'pct', period));
     }
     function renderStudioOverview() {
         const empty = document.getElementById('overview-empty');
         const body = document.getElementById('overview-body');
         if (!empty || !body) return;
         const kicker = document.getElementById('overview-kicker');
-        if (kicker) kicker.textContent = companyName ? companyName + ' · кабінет директора' : 'Кабінет директора';
+        if (kicker) kicker.textContent = companyName ? TcI18n.t('app.overview.kicker_company', '{company} · кабінет директора', { company: companyName }) : TcI18n.t('app.overview.kicker', 'Кабінет директора');
         const period = overviewPeriod();
         document.querySelectorAll('#studio-overview .tc-ov-period button').forEach(function (btn) {
             btn.setAttribute('aria-pressed', btn.getAttribute('data-period') === period ? 'true' : 'false');
@@ -15818,6 +15901,7 @@
         renderOverviewSaved(rows);
     }
 
+    // i18n-uk-source:start канонічні українські підписи статусів: джерело для appLabel (коди trip.*) і для експортів історії
     const TRIP_STATUSES = [
         ['draft', 'Чернетка'],
         ['pending', 'На погодженні'],
@@ -15826,6 +15910,7 @@
         ['done', 'Виконана'],
         ['cancelled', 'Скасована']
     ];
+    // i18n-uk-source:end
     const TRIP_FIELD_MAP = [
         ['calcType', 'calc-type'], ['returnMode', 'return-mode'], ['roadQuality', 'road-quality'],
         ['trailerType', 'trailer-type'], ['dist', 'dist'], ['podachaDist', 'podacha-dist'],
@@ -15902,7 +15987,7 @@
         const mode = inputs.returnMode || '';
         const cars = historyNum(inputs.carsCount);
         const norm = historyNum(inputs.normWeight);
-        if (mode === 'разовий' && cars !== null && norm !== null) return cars * norm;
+        if (mode === 'разовий' && cars !== null && norm !== null) return cars * norm; // i18n-keep: канон: режим рейсу в БД
         return historyNum(inputs.volume != null ? inputs.volume : row.volume);
     }
     function historyPlacesFromName(name) {
@@ -15916,9 +16001,9 @@
     }
     function historyEmptyMessage(savedCount, shownCount, authorFiltered) {
         if (shownCount > 0) return '';
-        if (!(Number(savedCount) > 0)) return 'Немає збережених розрахунків.';
-        if (authorFiltered) return 'У цього учасника ще немає збережених розрахунків.';
-        return 'Нічого не знайдено за фільтром.';
+        if (!(Number(savedCount) > 0)) return TcI18n.t('app.history.none_saved', 'Немає збережених розрахунків.');
+        if (authorFiltered) return TcI18n.t('app.history.none_by_author', 'У цього учасника ще немає збережених розрахунків.');
+        return TcI18n.t('app.history.nothing_found', 'Нічого не знайдено за фільтром.');
     }
     function historyFields(row) {
         const inputs = row && row.inputs ? row.inputs : {};
@@ -15942,7 +16027,7 @@
             date: row.tripDate || row.createdAt,
             from: from,
             to: to,
-            name: row.routeName || row.name || 'Рейс',
+            name: row.routeName || row.name || 'Рейс', // i18n-keep: канонічний fallback «Рейс» у даних; показ через displayRouteName
             km: km,
             cars: cars,
             tons: tons,
@@ -15970,7 +16055,7 @@
     }
     function formatHistoryDays(value) {
         if (value === null || value === undefined || value === '') return '—';
-        return formatHistoryNum(value, 2) + ' ' + ukDaysLabel(value);
+        return formatHistoryNum(value, 2) + ' ' + appDaysWord(value);
     }
     function formatHistoryNum(value, digits) {
         if (value === null || value === undefined || value === '') return '—';
@@ -15987,16 +16072,22 @@
         if (isNaN(d.getTime())) return '—';
         return appDate(d);
     }
-    function statusLabel(code) {
+    // Канонічний (український) підпис: експорти історії й джерело дефолту appLabel.
+    function statusLabelUk(code) {
         const found = TRIP_STATUSES.find(function (item) { return item[0] === code; });
-        return found ? found[1] : 'Чернетка';
+        return found ? found[1] : 'Чернетка'; // i18n-keep: канонічний статус за замовчуванням
+    }
+    // Підпис на екрані: мова інтерфейсу.
+    function statusLabel(code) {
+        return appLabel('trip.' + code, statusLabelUk(code));
     }
     function canEditSaved(row) {
         return currentOrgRole === 'owner' || row.userId === currentUserId;
     }
-    function historyRouteLabel(fields) {
+    // canonical = true (експорти): назва як у даних, без перекладу.
+    function historyRouteLabel(fields, canonical) {
         if (fields.from && fields.to) return fields.from + ' → ' + fields.to;
-        return displayRouteName(fields.name);
+        return canonical ? fields.name : displayRouteName(fields.name);
     }
     // Фільтр «Авто»: номери з автопарку + номери зі збережених рейсів, яких уже нема в парку.
     const HISTORY_NO_VEHICLE = '__none__';
@@ -16081,11 +16172,11 @@
         };
         const options = [];
         Object.keys(fleetById).forEach(function (id) {
-            options.push({ value: id, label: String(fleetById[id].label || '').trim() || 'Авто' });
+            options.push({ value: id, label: String(fleetById[id].label || '').trim() || TcI18n.t('app.history.vehicle_fallback', 'Авто') });
         });
         Object.keys(groups).forEach(function (root) {
             const group = groups[root];
-            if (group.value) options.push({ value: group.value, label: group.label || 'Авто' });
+            if (group.value) options.push({ value: group.value, label: group.label || TcI18n.t('app.history.vehicle_fallback', 'Авто') });
         });
         options.sort(function (a, b) {
             return a.label.localeCompare(b.label, 'uk', { numeric: true, sensitivity: 'base' }) || a.value.localeCompare(b.value);
@@ -16127,7 +16218,7 @@
         if (!select) return false;
         const current = select.value;
         const index = historyPlateIndex(savedCalculations, fleetVehicles);
-        const options = [{ value: '', label: 'Усі авто' }].concat(index.options, [{ value: HISTORY_NO_VEHICLE, label: 'Без авто' }]);
+        const options = [{ value: '', label: TcI18n.t('app.history.all_vehicles', 'Усі авто') }].concat(index.options, [{ value: HISTORY_NO_VEHICLE, label: TcI18n.t('app.history.no_vehicle', 'Без авто') }]);
         select.textContent = '';
         options.forEach(function (option) {
             const el = document.createElement('option');
@@ -16189,6 +16280,7 @@
         if (/[;"\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
         return text;
     }
+    // i18n-uk-source:start експорти історії (CSV / Excel): завжди українські (APP_UK), мова файлу не залежить від мови інтерфейсу
     function historyExportHeaders() {
         return ['Дата', 'Автор', 'Маршрут', 'Звідки', 'Куди', 'Клієнт', 'Причіп', 'Км', 'Авто', 'Тонаж', 'Діб', 'Ставка', 'Валюта', 'Дохід, грн', 'Прибуток, грн', 'Факт, грн', 'грн/км маршруту', 'Статус'];
     }
@@ -16216,6 +16308,7 @@
         const period = (start || end) ? '_' + (start || 'початок') + '_' + (end || 'кінець') : '';
         return 'TripControl_історія' + period + '.' + (ext === 'csv' ? 'csv' : 'xlsx');
     }
+    // i18n-uk-source:end
     function historyExportRecords() {
         return filteredHistory().map(function (row) {
             const fields = historyFields(row);
@@ -16228,8 +16321,8 @@
             const perKm = num(fields.perKm);
             return {
                 date: fields.date ? String(fields.date).slice(0, 10) : '',
-                author: savedAuthorLabel(row.userId),
-                route: historyRouteLabel(fields),
+                author: savedAuthorLabel(row.userId, true),
+                route: historyRouteLabel(fields, true),
                 from: fields.from || '',
                 to: fields.to || '',
                 client: fields.client || '',
@@ -16244,7 +16337,7 @@
                 profit: num(fields.profit),
                 fact: actual && Number.isFinite(Number(actual.profit)) ? Number(actual.profit) : null,
                 perKm: perKm === null ? null : Math.round(perKm),
-                status: statusLabel(fields.status)
+                status: statusLabelUk(fields.status)
             };
         });
     }
@@ -16352,23 +16445,43 @@
             alts.classList.toggle('visible', many);
             alts.innerHTML = many ? state.variants.map(function (v) {
                 return '<button type="button" class="tc-map-alt' + (v.index === selected.index ? ' active' : '') + '" aria-pressed="' + (v.index === selected.index) + '" data-variant="' + v.index + '">' +
-                    escHtml('Варіант ' + (v.index + 1) + ' · ' + variantKmMinText(v.km, v.minutes || 0)) + '</button>';
+                    escHtml(TcI18n.t('app.approval.variant_label', 'Варіант {n} · {info}', { n: v.index + 1, info: variantKmMinText(v.km, v.minutes || 0) })) + '</button>';
             }).join('') : '';
         }
         const money = function (value) { return value == null || value === '' ? '—' : displayMinus(formatMoney(value)); };
         const delta = selected.netProfit != null && logist.netProfit != null ? selected.netProfit - logist.netProfit : null;
-        const deltaText = delta === null || selected.index === logist.index ? '' : ' (' + (delta > 0 ? '+' : '') + formatMoney(delta) + ' до варіанта логіста)';
+        const deltaText = delta === null || selected.index === logist.index ? '' : ' ' + TcI18n.t('app.approval.delta_vs_dispatcher', '({delta} до варіанта логіста)', { delta: (delta > 0 ? '+' : '') + formatMoney(delta) });
         const rows = [
-            ['Прибуток', money(selected.netProfit) + deltaText],
-            ['Дохід', money(selected.grossIncome)],
-            ['Пальне й AdBlue', money(selected.fuelAndAdblueTotal)],
-            ['Відстань', formatHistoryNum(selected.km, 0) + ' км' + (selected.podachaKm > 0 ? ' + подача ' + formatHistoryNum(selected.podachaKm, 0) + ' км' : '')]
+            [TcI18n.t('app.history.col_profit', 'Прибуток'), money(selected.netProfit) + deltaText],
+            [TcI18n.t('app.approval.revenue', 'Дохід'), money(selected.grossIncome)],
+            [TcI18n.t('app.approval.fuel_adblue', 'Пальне й AdBlue'), money(selected.fuelAndAdblueTotal)],
+            [TcI18n.t('app.approval.distance', 'Відстань'), selected.podachaKm > 0
+                ? TcI18n.t('app.approval.km_with_feed', '{km} км + подача {feed} км', { km: formatHistoryNum(selected.km, 0), feed: formatHistoryNum(selected.podachaKm, 0) })
+                : TcI18n.t('app.approval.km_value', '{km} км', { km: formatHistoryNum(selected.km, 0) })]
         ];
         const sum = document.getElementById('tc-review-sum');
         if (sum) sum.innerHTML = rows.map(function (r) { return '<div><span>' + escHtml(r[0]) + '</span><b>' + escHtml(r[1]) + '</b></div>'; }).join('');
         const ok = document.getElementById('tc-review-ok');
-        if (ok) ok.textContent = state.variants.length > 1 ? 'Погодити варіант ' + (selected.index + 1) : 'Погодити';
+        if (ok) ok.textContent = state.variants.length > 1 ? TcI18n.t('app.approval.approve_variant', 'Погодити варіант {n}', { n: selected.index + 1 }) : TcI18n.t('app.approval.approve', 'Погодити');
         reviewDrawMap(state);
+    }
+    // Заголовок і підзаголовок вікна погодження з поточних даних заявки (мова може змінитись при відкритому вікні).
+    function reviewRefreshHead() {
+        const state = approvalReview;
+        if (!state) return;
+        const row = savedCalculations.find(function (item) { return item.id === state.id; });
+        const titleEl = document.getElementById('tc-review-title');
+        if (titleEl && row) titleEl.textContent = historyRouteLabel(historyFields(row));
+        const leadEl = document.getElementById('tc-review-lead');
+        if (leadEl && row) leadEl.textContent = variantNoteText(row) || TcI18n.t('app.approval.pending_lead', '{author} · заявка на погодженні', { author: savedAuthorLabel(row.userId) });
+        const closeBtn = document.querySelector('#tc-review .tc-modal-close');
+        if (closeBtn) closeBtn.setAttribute('aria-label', TcI18n.t('site.upd.zakryty', 'Закрити'));
+        const altsEl = document.getElementById('tc-review-alts');
+        if (altsEl) altsEl.setAttribute('aria-label', TcI18n.t('app.approval.route_options', 'Варіанти маршруту'));
+        const rejectBtn = document.querySelector('#tc-review [data-act="reject"]');
+        if (rejectBtn) rejectBtn.textContent = TcI18n.t('app.approval.reject', 'Відхилити');
+        const openBtn = document.querySelector('#tc-review [data-act="open"]');
+        if (openBtn) openBtn.textContent = TcI18n.t('app.overview.to_calculator', 'До розрахунку рейсу');
     }
     function closeApprovalReview() {
         const overlay = document.getElementById('tc-review');
@@ -16394,14 +16507,14 @@
         overlay.setAttribute('aria-labelledby', 'tc-review-title');
         overlay.innerHTML = '<div class="tc-modal-card tc-review-card">' +
             '<div class="tc-modal-head"><h2 id="tc-review-title">' + escHtml(historyRouteLabel(historyFields(row))) + '</h2>' +
-            '<button type="button" class="tc-modal-close" data-act="close" aria-label="Закрити">✕</button></div>' +
-            '<p class="tc-modal-lead">' + escHtml(variantNoteText(row) || (savedAuthorLabel(row.userId) + ' · заявка на погодженні')) + '</p>' +
-            '<div class="tc-review-map"><div class="tc-map-alts" id="tc-review-alts" aria-label="Варіанти маршруту"></div><div id="tc-review-map" hidden></div></div>' +
+            '<button type="button" class="tc-modal-close" data-act="close" aria-label="' + TcI18n.t('site.upd.zakryty', 'Закрити') + '">✕</button></div>' +
+            '<p class="tc-modal-lead" id="tc-review-lead"></p>' +
+            '<div class="tc-review-map"><div class="tc-map-alts" id="tc-review-alts" aria-label="' + TcI18n.t('app.approval.route_options', 'Варіанти маршруту') + '"></div><div id="tc-review-map" hidden></div></div>' +
             '<div class="tc-review-sum" id="tc-review-sum"></div>' +
             '<div class="tc-modal-actions">' +
-            '<button type="button" class="btn" data-act="open">До розрахунку рейсу</button>' +
-            '<button type="button" class="btn btn-danger" data-act="reject">Відхилити</button>' +
-            '<button type="button" class="btn btn-success" id="tc-review-ok" data-act="ok">Погодити</button>' +
+            '<button type="button" class="btn" data-act="open">' + TcI18n.t('app.overview.to_calculator', 'До розрахунку рейсу') + '</button>' +
+            '<button type="button" class="btn btn-danger" data-act="reject">' + TcI18n.t('app.approval.reject', 'Відхилити') + '</button>' +
+            '<button type="button" class="btn btn-success" id="tc-review-ok" data-act="ok">' + TcI18n.t('app.approval.approve', 'Погодити') + '</button>' +
             '</div></div>';
         overlay.addEventListener('click', async function (event) {
             if (event.target === overlay) { closeApprovalReview(); return; }
@@ -16421,6 +16534,7 @@
         document.addEventListener('keydown', closeApprovalReviewKey, true);
         document.body.appendChild(overlay);
         reviewRender();
+        reviewRefreshHead();
         const ok = overlay.querySelector('#tc-review-ok');
         if (ok) ok.focus();
     }
@@ -16429,8 +16543,10 @@
     const REGISTRY_PAGE_SIZE = 50;
     const REGISTRY_FETCH_ALL_LIMIT = 5000;
     const REGISTRY_LEGACY_STORAGE_KEY = 'tc_registry_filters';
+    // i18n-uk-source:start канонічні українські підписи реєстру: джерело дефолтів appLabel і значень CSV-експорту
     const REGISTRY_WARNING = 'Показано перші 5000 записів, звузь період або фільтри';
     const REGISTRY_STATUS_LABELS = { accepted: 'Активна', done: 'Виконана', cancelled: 'Скасована' };
+    // i18n-uk-source:end
     const REGISTRY_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     let registryState = { rows: [], total: 0, page: 0, totals: null, loaded: false, loading: false, error: '', focusId: '', truncated: false };
     let registryFilters = null;
@@ -16487,8 +16603,10 @@
         return Boolean(f.q || (f.client && !isKP()) || (isKP() && (f.contract || f.pay)));
     }
     // ===== Документи заявок (лише Контроль+): договір, рахунки, акти, оплата — RPC registry_documents / registry_doc_set_paid =====
+    // i18n-uk-source:start KP-only: підписи оплати й статусів документів, переклад у фазі 2
     const REGISTRY_PAY_LABELS = { paid: 'оплачено', unpaid: 'не оплачено', partial: 'частково' };
     const REGISTRY_DOC_STATUS = { issued: 'виданий', cancelled: 'анульований' };
+    // i18n-uk-source:end
     let registryDocs = {};
     function registryDocText(info, kind) {
         return ((info && info.docs) || []).filter(function (d) { return d.kind === kind; })
@@ -16529,6 +16647,7 @@
         return currentOrgRole === 'logist';
     }
     // Кнопки документів рядка: «Створити …» (наявна форма заявки) або «Відкрити …», якщо документ уже є; оплата — для тих, хто може.
+    // i18n-uk-source:start KP-only: дії з документами реєстру, переклад у фазі 2
     function registryDocActions(row) {
         if (!isKP() || (row.status !== 'accepted' && row.status !== 'done')) return [];
         const info = registryDocs[row.id] || { docs: [] };
@@ -16547,8 +16666,12 @@
         }
         return parts;
     }
-    function registryRouteLabel(row) {
-        return row.route_from && row.route_to ? row.route_from + ' → ' + row.route_to : (row.name || 'Рейс');
+    // i18n-uk-source:end
+    // display = true (екран): назва за замовчуванням перекладається; без нього (CSV, дані) — канон.
+    function registryRouteLabel(row, display) {
+        if (row.route_from && row.route_to) return row.route_from + ' → ' + row.route_to;
+        const name = row.name || 'Рейс'; // i18n-keep: канонічний fallback «Рейс» у даних
+        return display ? displayRouteName(name) : name;
     }
     function registryRowMatches(row, f) {
         if (f.client && !isKP() && String(row.client_name || '') !== f.client) return false;
@@ -16582,7 +16705,7 @@
         };
     }
     function registryFactNote(t) {
-        return t.count > 0 && t.fact_count < t.count ? 'факт у ' + t.fact_count + ' з ' + t.count + ', решта за планом' : 'за внесеним фактом';
+        return t.count > 0 && t.fact_count < t.count ? TcI18n.t('app.registry.fact_partial', 'факт у {fact} з {count}, решта за планом', { fact: t.fact_count, count: t.count }) : TcI18n.t('app.registry.fact_entered', 'за внесеним фактом');
     }
     function registryTotalsFromRpc(row) {
         const total = Number(row && row.total_count) || 0;
@@ -16598,6 +16721,10 @@
         };
     }
     // Кнопки рядка (дзеркало lib/approvals.js; сервер перевіряє так само): «Виконана» — автор або директор, «Скасувати» — canCancelStatus.
+    // «Скасовано: причина» (причина — чужі дані: екранувати весь результат)
+    function registryCancelText(row) {
+        return TcI18n.t('app.registry.cancelled_reason', 'Скасовано: {reason}', { reason: row.cancel_reason || TcI18n.t('app.registry.no_reason', 'без причини') });
+    }
     function registryRowCan(row) {
         const accepted = row.status === 'accepted';
         return {
@@ -16610,6 +16737,7 @@
         const labels = saved ? historyTripVehicles(saved).map(function (item) { return String(item.label || '').trim(); }).filter(Boolean) : [];
         return labels.join(', ');
     }
+    // i18n-uk-source:start колонки реєстру й CSV: назви (title) — український канон CSV; на екрані підпис бере appLabel (коди regcol.<key>); значення CSV завжди канонічні
     // Колонки таблиці й CSV (без дій); колонка «Логіст» лише в режимі team.
     function registryColumns() {
         const columns = [
@@ -16622,15 +16750,16 @@
             { key: 'profit', title: 'Прибуток план', num: true }, { key: 'fact', title: 'Прибуток факт', num: true }
         ]).concat(isKP() ? [{ key: 'contract', title: 'Договір' }, { key: 'invoice', title: 'Рахунок' }, { key: 'act', title: 'Акт' }, { key: 'pay', title: 'Оплата' }] : []);
     }
-    function registryCellValue(row, key) {
+    // display = true (екран): підписи за мовою інтерфейсу; без нього (CSV, Контроль+) — український канон.
+    function registryCellValue(row, key, display) {
         const num = function (value) { return value === null || value === undefined || value === '' || !Number.isFinite(Number(value)) ? null : Number(value); };
         if (key === 'no') return row.registry_no || '';
         if (key === 'date') return row.trip_date ? String(row.trip_date).slice(0, 10) : '';
-        if (key === 'route') return registryRouteLabel(row);
+        if (key === 'route') return registryRouteLabel(row, display);
         if (key === 'client') return row.client_name || '';
         if (key === 'vehicles') return registryVehicleLabel(row);
-        if (key === 'user') return savedAuthorLabel(row.user_id);
-        if (key === 'status') return REGISTRY_STATUS_LABELS[row.status] || row.status;
+        if (key === 'user') return savedAuthorLabel(row.user_id, !display);
+        if (key === 'status') return display ? appLabel('regstatus.' + row.status, REGISTRY_STATUS_LABELS[row.status] || row.status) : (REGISTRY_STATUS_LABELS[row.status] || row.status);
         if (key === 'km') return num(row.distance_km);
         if (key === 'revenue') return num(row.revenue);
         if (key === 'profit') return num(row.profit);
@@ -16646,7 +16775,7 @@
         const fact = registryCellValue(row, 'fact');
         if (fact !== null) return escHtml(money(fact));
         const plan = registryCellValue(row, 'profit');
-        return plan === null ? '—' : '<span class="tc-registry-fact-plan" title="за планом">' + escHtml(money(plan)) + '</span>';
+        return plan === null ? '—' : '<span class="tc-registry-fact-plan" title="' + escHtml(TcI18n.t('app.registry.by_plan', 'за планом')) + '">' + escHtml(money(plan)) + '</span>';
     }
     // mode (лише Контроль+): 'screen' — тільки видимі колонки, 'all' — усі; без аргумента береться вибір зі стану «Колонки». На сайті завжди всі.
     function registryCsv(rows, mode) {
@@ -16667,6 +16796,9 @@
         return '﻿' + lines.join('\r\n');
     }
 
+    // i18n-uk-source:end
+
+    // i18n-uk-source:start KP-only: CRM-вигляд реєстру Контроль+ (registryKp*, KP_REGISTRY_QUICK, колонки), переклад у фазі 2
     // ===== Реєстр у CRM-стилі (лише Контроль+ / isKP(); стилі — у застосунку Контроль+, apps/kontrol-plus) =====
     // Колонки: меню «Колонки», стан у localStorage tc_kp_registry_cols:<org>:<user>; CSV — «як на екрані» або «усі». Дані й логіка
     // фільтрів ті самі (registry_list / registry_totals); тут лише вигляд. Сайт цього коду не виконує (усе за isKP()).
@@ -16858,6 +16990,7 @@
         });
     }
 
+    // i18n-uk-source:end
     // Фільтри окремі для кожної пари компанія + користувач: tc_registry_filters:<org_id>:<user_id>.
     function registryStorageKey() {
         return REGISTRY_LEGACY_STORAGE_KEY + ':' + (currentOrgId || '-') + ':' + (currentUserId || '-');
@@ -16878,14 +17011,14 @@
         registryClients = [];
         try {
             const { data, error } = await supabaseClient.from('clients').select('id, name').order('name');
-            if (!error && Array.isArray(data)) registryClients = data.filter(function (c) { return c && c.id; }).map(function (c) { return [String(c.id), c.name || 'Клієнт']; });
+            if (!error && Array.isArray(data)) registryClients = data.filter(function (c) { return c && c.id; }).map(function (c) { return [String(c.id), c.name || TcI18n.t('app.registry.client_fallback', 'Клієнт')]; });
         } catch (e) { /* без списку фільтр клієнта порожній */ }
     }
     function registrySelectOptions() {
         const names = {};
         savedCalculations.forEach(function (row) { if (row.clientName) names[row.clientName] = true; });
         return {
-            vehicle: (fleetVehicles || []).filter(function (v) { return v && v.id; }).map(function (v) { return [String(v.id), v.label || 'Авто']; }),
+            vehicle: (fleetVehicles || []).filter(function (v) { return v && v.id; }).map(function (v) { return [String(v.id), v.label || TcI18n.t('app.history.vehicle_fallback', 'Авто')]; }),
             client: isKP() ? (registryClients || []) : Object.keys(names).sort().map(function (n) { return [n, n]; }),
             user: currentWorkMode === 'team' ? (teamState.members || []).map(function (m) { return [m.id, m.email || String(m.id).slice(0, 8)]; }) : []
         };
@@ -16925,9 +17058,9 @@
         };
         const f = registryFilters;
         const options = registrySelectOptions();
-        fill('registry-vehicle', 'Усі авто', options.vehicle, f.vehicle);
-        fill('registry-client', 'Усі клієнти', options.client, f.client);
-        fill('registry-user', 'Усі учасники', options.user, f.user);
+        fill('registry-vehicle', TcI18n.t('app.history.all_vehicles', 'Усі авто'), options.vehicle, f.vehicle);
+        fill('registry-client', TcI18n.t('app.registry.all_clients', 'Усі клієнти'), options.client, f.client);
+        fill('registry-user', TcI18n.t('app.history.all_members', 'Усі учасники'), options.user, f.user);
     }
 
     // Рядки у форматі registry_list з локальних збережених заявок (режим перегляду без бази, ?preview=1).
@@ -17020,8 +17153,8 @@
             if (isKP()) await registryLoadDocs(registryState.rows.map(function (row) { return row.id; }));
             registryState.loaded = true;
         } catch (e) {
-            console.error('Реєстр заявок:', e);
-            registryState.error = 'Не вдалося завантажити реєстр. Спробуйте ще раз.';
+            console.error('Реєстр заявок:', e); // i18n-keep: повідомлення для розробника в консолі
+            registryState.error = TcI18n.t('app.registry.load_failed', 'Не вдалося завантажити реєстр. Спробуйте ще раз.');
         }
         registryState.loading = false;
         registryRender();
@@ -17079,16 +17212,16 @@
         if (!thead || !tbody) return;
         const columns = registryVisibleColumns(registryColumns());
         const team = currentWorkMode === 'team';
-        thead.innerHTML = '<tr>' + columns.map(function (c) { return '<th' + (c.num ? ' class="is-num"' : '') + (isKP() ? ' data-col="' + c.key + '"' : '') + '>' + escHtml(c.title) + '</th>'; }).join('') + '<th>Дії</th></tr>';
+        thead.innerHTML = '<tr>' + columns.map(function (c) { return '<th' + (c.num ? ' class="is-num"' : '') + (isKP() ? ' data-col="' + c.key + '"' : '') + '>' + escHtml(appLabel('regcol.' + c.key, c.title)) + '</th>'; }).join('') + '<th>' + TcI18n.t('app.history.col_actions', 'Дії') + '</th></tr>';
         const countEl = document.getElementById('registry-count');
         const totalsEl = document.getElementById('registry-totals');
         const warnEl = document.getElementById('registry-warning');
         if (warnEl) {
             warnEl.hidden = !registryState.truncated;
-            warnEl.textContent = registryState.truncated ? REGISTRY_WARNING : '';
+            warnEl.textContent = registryState.truncated ? appLabel('registry.warning', REGISTRY_WARNING) : '';
         }
         const t = registryState.totals;
-        if (countEl) countEl.textContent = registryState.loaded ? String(registryState.total) + ' шт' : '';
+        if (countEl) countEl.textContent = registryState.loaded ? String(registryState.total) + ' ' + TcI18n.t('units.pcs', 'шт') : '';
         const money = function (n) { return displayMinus(formatMoney(n)); };
         if (isKP()) {
             registryKpSyncQuick();
@@ -17096,11 +17229,11 @@
         }
         if (totalsEl) {
             totalsEl.innerHTML = t ? [
-                ['Заявок', String(t.count), t.cancelled ? 'скасованих: ' + t.cancelled + ' (не в сумах)' : 'без скасованих'],
-                ['Виручка', money(t.revenue), 'без скасованих'],
-                ['Прибуток план', money(t.profit_plan), 'без скасованих'],
-                ['Прибуток факт', money(t.profit_fact), registryFactNote(t)],
-                ['Км', formatHistoryNum(t.distance, 0) + ' км', 'без скасованих']
+                [TcI18n.t('app.registry.total_requests', 'Заявок'), String(t.count), t.cancelled ? TcI18n.t('app.registry.cancelled_not_in_sums', 'скасованих: {n} (не в сумах)', { n: t.cancelled }) : TcI18n.t('app.registry.excl_cancelled', 'без скасованих')],
+                [TcI18n.t('app.registry.col_revenue', 'Виручка'), money(t.revenue), TcI18n.t('app.registry.excl_cancelled', 'без скасованих')],
+                [TcI18n.t('app.registry.col_profit_plan', 'Прибуток план'), money(t.profit_plan), TcI18n.t('app.registry.excl_cancelled', 'без скасованих')],
+                [TcI18n.t('app.registry.col_profit_fact', 'Прибуток факт'), money(t.profit_fact), registryFactNote(t)],
+                [TcI18n.t('app.registry.col_km', 'Км'), formatHistoryNum(t.distance, 0) + ' ' + TcI18n.t('units.km', 'км'), TcI18n.t('app.registry.excl_cancelled', 'без скасованих')]
             ].map(function (item) { return '<div><small>' + escHtml(item[0]) + '</small><b>' + escHtml(item[1]) + '</b><small>' + escHtml(item[2]) + '</small></div>'; }).join('') : '';
         }
         const pages = Math.max(1, Math.ceil(registryState.total / REGISTRY_PAGE_SIZE));
@@ -17109,7 +17242,7 @@
         if (pager) pager.hidden = registryState.total <= REGISTRY_PAGE_SIZE;
         if (pageLabel) pageLabel.textContent = (registryState.page + 1) + ' / ' + pages;
         if (registryState.error || !registryState.rows.length) {
-            const message = registryState.error || (registryState.loading ? 'Завантаження…' : 'За цими фільтрами заявок немає.');
+            const message = registryState.error || (registryState.loading ? TcI18n.t('app.registry.loading', 'Завантаження…') : TcI18n.t('app.registry.empty', 'За цими фільтрами заявок немає.'));
             tbody.innerHTML = '<tr><td colspan="' + (columns.length + 1) + '" style="text-align: center; color: var(--text-muted);">' + escHtml(message) + '</td></tr>';
             if (cards) cards.innerHTML = '<p class="tc-history-meta">' + escHtml(message) + '</p>';
             return;
@@ -17117,10 +17250,10 @@
         const money0 = function (n) { return n === null ? '—' : money(n); };
         const cell = function (row, c) {
             if (isKP()) return registryKpCell(row, c, money, money0);
-            const value = registryCellValue(row, c.key);
+            const value = registryCellValue(row, c.key, true);
             if (c.key === 'route') {
                 return '<td class="tc-history-route"><b>' + escHtml(value) + '</b>' +
-                    (row.status === 'cancelled' ? '<small class="tc-history-reason">Скасовано: ' + escHtml(row.cancel_reason || 'без причини') + '</small>' : '') + '</td>';
+                    (row.status === 'cancelled' ? '<small class="tc-history-reason">' + escHtml(registryCancelText(row)) + '</small>' : '') + '</td>';
             }
             if (c.key === 'status') return '<td><span class="tc-status is-' + escHtml(row.status) + '">' + escHtml(value) + '</span></td>';
             if (c.key === 'date') return '<td>' + escHtml(formatHistoryDate(value)) + '</td>';
@@ -17134,8 +17267,8 @@
             const can = registryRowCan(row);
             const id = escHtml(row.id);
             const parts = [];
-            if (can.complete) parts.push('<button type="button" onclick="event.stopPropagation(); registryComplete(\'' + id + '\')">Виконана</button>');
-            if (can.cancel) parts.push('<button type="button" class="is-danger" onclick="event.stopPropagation(); registryCancel(\'' + id + '\')">Скасувати</button>');
+            if (can.complete) parts.push('<button type="button" onclick="event.stopPropagation(); registryComplete(\'' + id + '\')">' + TcI18n.t('app.history.trip_done', 'Виконана') + '</button>');
+            if (can.cancel) parts.push('<button type="button" class="is-danger" onclick="event.stopPropagation(); registryCancel(\'' + id + '\')">' + TcI18n.t('app.shell.cancel', 'Скасувати') + '</button>');
             registryDocActions(row).forEach(function (a) {
                 if (a.kind === 'create') parts.push('<button type="button" class="is-doc" onclick="event.stopPropagation(); openCalcDoc(\'' + a.docKind + '\', \'' + id + '\')">' + escHtml(a.label) + '</button>');
                 else if (a.kind === 'open') parts.push('<button type="button" class="is-doc" onclick="event.stopPropagation(); openRegistryDoc(\'' + escHtml(a.doc) + '\')">' + escHtml(a.label) + '</button>');
@@ -17144,23 +17277,25 @@
             return parts.length ? '<div class="tc-history-actions">' + parts.join('') + '</div>' : '';
         };
         tbody.innerHTML = registryState.rows.map(function (row) {
-            const reason = row.status === 'cancelled' ? ' title="' + escHtml('Скасовано: ' + (row.cancel_reason || 'без причини')) + '"' : '';
+            const reason = row.status === 'cancelled' ? ' title="' + escHtml(registryCancelText(row)) + '"' : '';
             return '<tr class="tc-registry-row' + (row.status === 'cancelled' ? ' is-cancelled' : '') + (row.id === registryState.focusId ? ' is-focus' : '') + '" data-id="' + escHtml(row.id) + '"' + reason +
                 ' onclick="openRegistryRow(\'' + escHtml(row.id) + '\')">' + columns.map(function (c) { return cell(row, c); }).join('') + '<td>' + actions(row) + '</td></tr>';
         }).join('');
         if (cards) {
             cards.innerHTML = registryState.rows.map(function (row) {
                 return '<article class="tc-history-card' + (row.status === 'cancelled' ? ' is-cancelled' : '') + (row.id === registryState.focusId ? ' is-focus' : '') + '" onclick="openRegistryRow(\'' + escHtml(row.id) + '\')">' +
-                    '<b>' + escHtml((row.registry_no || '—') + ' · ' + registryRouteLabel(row)) + '</b>' +
+                    '<b>' + escHtml((row.registry_no || '—') + ' · ' + registryRouteLabel(row, true)) + '</b>' +
                     '<div class="tc-history-meta">' + escHtml(formatHistoryDate(registryCellValue(row, 'date'))) + (team ? ' · ' + escHtml(savedAuthorLabel(row.user_id)) : '') +
-                    ' · <span class="tc-status is-' + escHtml(row.status) + '">' + escHtml(registryCellValue(row, 'status')) + '</span></div>' +
+                    ' · <span class="tc-status is-' + escHtml(row.status) + '">' + escHtml(registryCellValue(row, 'status', true)) + '</span></div>' +
                     '<div class="tc-history-meta">' + escHtml([registryCellValue(row, 'client'), registryCellValue(row, 'vehicles'),
-                        registryCellValue(row, 'km') === null ? '' : formatHistoryNum(registryCellValue(row, 'km'), 0) + ' км'].filter(Boolean).join(' · ') || '—') + '</div>' +
+                        registryCellValue(row, 'km') === null ? '' : formatHistoryNum(registryCellValue(row, 'km'), 0) + ' ' + TcI18n.t('units.km', 'км')].filter(Boolean).join(' · ') || '—') + '</div>' +
+                    // i18n-uk-source:start KP-only: колонки договір / рахунок / акт / оплата, переклад у фазі 2
                     (isKP() ? '<div class="tc-history-meta">' + escHtml(['Договір', 'Рахунок', 'Акт', 'Оплата'].map(function (title, i) {
                         return title + ': ' + (registryCellValue(row, ['contract', 'invoice', 'act', 'pay'][i]) || '—');
                     }).join(' · ')) + '</div>' : '') +
-                    (row.status === 'cancelled' ? '<div class="tc-history-meta tc-history-reason">Скасовано: ' + escHtml(row.cancel_reason || 'без причини') + '</div>' : '') +
-                    '<div class="tc-history-meta">Виручка ' + escHtml(money0(registryCellValue(row, 'revenue'))) + ' · Прибуток ' + escHtml(money0(registryCellValue(row, 'profit'))) + ' · Факт ' + registryFactHtml(row, money) + '</div>' +
+                    // i18n-uk-source:end
+                    (row.status === 'cancelled' ? '<div class="tc-history-meta tc-history-reason">' + escHtml(registryCancelText(row)) + '</div>' : '') +
+                    '<div class="tc-history-meta">' + TcI18n.t('app.registry.card_totals', 'Виручка {revenue} · Прибуток {profit} · Факт {fact}', { revenue: escHtml(money0(registryCellValue(row, 'revenue'))), profit: escHtml(money0(registryCellValue(row, 'profit'))), fact: registryFactHtml(row, money) }) + '</div>' +
                     actions(row) + '</article>';
             }).join('');
         }
@@ -17175,10 +17310,10 @@
             const { error } = await supabaseClient.rpc('registry_doc_set_paid', { p_doc: docId, p_paid: paid });
             if (error) throw error;
             registryDocs = {};
-            showToast(paid ? 'Позначено оплаченим (рахунок і пов’язані акти)' : 'Оплату знято (рахунок і пов’язані акти)', 2600, 'ok');
+            showToast(paid ? TcI18n.t('app.registry.marked_paid', 'Позначено оплаченим (рахунок і пов’язані акти)') : TcI18n.t('app.registry.payment_removed', 'Оплату знято (рахунок і пов’язані акти)'), 2600, 'ok');
             await registryLoad();
         } catch (e) {
-            showToast(String((e && e.message) || '').indexOf('FORBIDDEN') >= 0 ? 'Немає прав змінювати оплату документів.' : 'Не вдалося змінити оплату. Спробуйте ще раз.', 4200, 'error');
+            showToast(String((e && e.message) || '').indexOf('FORBIDDEN') >= 0 ? TcI18n.t('app.registry.pay_forbidden', 'Немає прав змінювати оплату документів.') : TcI18n.t('app.registry.pay_failed', 'Не вдалося змінити оплату. Спробуйте ще раз.'), 4200, 'error');
         }
     }
     // Контроль+ (PR 3): клік по рядку реєстру відкриває заявку ВІКНОМ над розділом (hash #/requests/<id>; вікна малює застосунок Контроль+).
@@ -17191,6 +17326,7 @@
         } catch (e) { return null; }
     }
     // Дані для вікна «Заявка …»: ті самі поля, що в рядку реєстру, документи, оплата й доступні дії (registryRowCan / registryDocActions).
+    // i18n-uk-source:start KP-only: дані вікна заявки Контроль+, переклад у фазі 2
     async function kpRequestInfo(id) {
         if (!isKP()) return null;
         let row = kpRequestRow(id);
@@ -17219,6 +17355,7 @@
             can: { complete: !!can.complete, cancel: !!can.cancel }, actions: registryDocActions(row)
         };
     }
+    // i18n-uk-source:end
     function openRegistryRow(id) {
         if (isKP() && REGISTRY_UUID.test(String(id)) && typeof window.kpWindowsOn === 'function' && window.kpWindowsOn()) {
             location.hash = '#/requests/' + id;
@@ -17228,7 +17365,7 @@
         if (row) { openSaved(id); return; }
         loadSavedCalculations().then(function () {
             if (savedCalculations.some(function (item) { return item.id === id; })) openSaved(id);
-            else showToast('Заявку не знайдено в історії.', 3200, 'error');
+            else showToast(TcI18n.t('app.registry.not_found', 'Заявку не знайдено в історії.'), 3200, 'error');
         });
     }
     // Сповіщення approval_decided: реєстр на цій заявці (період і статус знімаємо, шукаємо за № реєстру).
@@ -17256,34 +17393,36 @@
         }
     }
     async function registryComplete(id) {
-        return registryAct(id, 'calc_complete', null, 'done', 'Заявку виконано');
+        return registryAct(id, 'calc_complete', null, 'done', TcI18n.t('app.registry.completed_toast', 'Заявку виконано'));
     }
     async function registryCancel(id) {
         const row = registryState.rows.find(function (item) { return item.id === id; });
-        const reason = await promptCancelReason(row ? registryRouteLabel(row) : '');
+        const reason = await promptCancelReason(row ? registryRouteLabel(row, true) : '');
         if (!reason) return false;
-        return registryAct(id, 'calc_cancel', { reason: reason }, 'cancelled', 'Заявку скасовано');
+        return registryAct(id, 'calc_cancel', { reason: reason }, 'cancelled', TcI18n.t('app.approval.cancelled_toast', 'Заявку скасовано'));
     }
     async function registryExportCsv() {
         if (isDemo) return;
         if (registryFilters && registryFilters.from && registryFilters.to && registryFilters.from > registryFilters.to) {
-            showToast('Дата «від» пізніша за дату «до».');
+            showToast(TcI18n.t('app.export.date_range_invalid', 'Дата «від» пізніша за дату «до».'));
             return;
         }
         try {
             const rows = await registryFetchAll(registryFilters || registryDefaultFilters());
-            if (!rows.length) { showToast('За цим фільтром немає заявок.'); return; }
+            if (!rows.length) { showToast(TcI18n.t('app.export.registry_empty', 'За цим фільтром немає заявок.')); return; }
             if (isKP()) await registryLoadDocs(rows.map(function (row) { return row.id; }));
             if (registryState.truncated) {
-                const answer = await tcModal({ title: 'Експорт неповний', text: REGISTRY_WARNING, confirmText: 'Завантажити все одно' });
+                const answer = await tcModal({ title: TcI18n.t('app.export.incomplete', 'Експорт неповний'), text: appLabel('registry.warning', REGISTRY_WARNING), confirmText: TcI18n.t('app.export.download_anyway', 'Завантажити все одно') });
                 if (!answer.ok) return;
             }
             const f = registryFilters || {};
+            // i18n-uk-source:start ім'я файлу експорту реєстру українське (канон, не залежить від мови інтерфейсу)
             const period = (f.from || f.to) ? '_' + (f.from || 'початок') + '_' + (f.to || 'кінець') : '';
             downloadHistoryFile('TripControl_реєстр' + period + '.csv', registryCsv(rows), 'text/csv;charset=utf-8');
-            showToast('CSV: ' + rows.length + ' рядків');
+            // i18n-uk-source:end
+            showToast(TcI18n.plural('app.export.csv_rows', rows.length, { one: 'CSV: {n} рядків', few: 'CSV: {n} рядків', many: 'CSV: {n} рядків', other: 'CSV: {n} рядків' }));
         } catch (e) {
-            showToast('Не вдалося сформувати експорт. Спробуйте ще раз.', 3600, 'error');
+            showToast(TcI18n.t('app.export.failed', 'Не вдалося сформувати експорт. Спробуйте ще раз.'), 3600, 'error');
         }
     }
 
@@ -17294,31 +17433,31 @@
         const from = fromEl ? fromEl.value : '';
         const to = toEl ? toEl.value : '';
         if (from && to && from > to) {
-            showToast('Дата «від» пізніша за дату «до».');
+            showToast(TcI18n.t('app.export.date_range_invalid', 'Дата «від» пізніша за дату «до».'));
             return;
         }
         const records = historyExportRecords();
         if (!records.length) {
-            showToast('За цей період немає збережених розрахунків.');
+            showToast(TcI18n.t('app.export.history_empty', 'За цей період немає збережених розрахунків.'));
             return;
         }
         const filename = historyExportName(from, to, kind === 'csv' ? 'csv' : 'xlsx');
         if (kind === 'csv') {
             downloadHistoryFile(filename, historyCsv(records), 'text/csv;charset=utf-8');
-            showToast('CSV: ' + records.length + ' рядків');
+            showToast(TcI18n.plural('app.export.csv_rows', records.length, { one: 'CSV: {n} рядків', few: 'CSV: {n} рядків', many: 'CSV: {n} рядків', other: 'CSV: {n} рядків' }));
             return;
         }
         try { await loadExcelJS(); } catch (e) {
-            showToast('Не вдалося завантажити модуль Excel. Спробуйте ще раз.', 3600);
+            showToast(TcI18n.t('app.export.excel_module_failed', 'Не вдалося завантажити модуль Excel. Спробуйте ще раз.'), 3600);
             return;
         }
         if (typeof ExcelJS === 'undefined') {
-            showToast('Не вдалося завантажити модуль Excel. Спробуйте ще раз.', 3600);
+            showToast(TcI18n.t('app.export.excel_module_failed', 'Не вдалося завантажити модуль Excel. Спробуйте ще раз.'), 3600);
             return;
         }
         const headers = historyExportHeaders();
         const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet('Історія');
+        const ws = wb.addWorksheet('Історія'); // i18n-keep: аркуш експорту історії — український канон
         ws.addRow(headers);
         ws.getRow(1).font = { bold: true };
         records.forEach(function (row) { ws.addRow(historyExportValues(row)); });
@@ -17328,13 +17467,14 @@
         ws.autoFilter = { from: 'A1', to: ws.getRow(1).getCell(headers.length).address };
         const buf = await wb.xlsx.writeBuffer();
         downloadHistoryFile(filename, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        showToast('Excel: ' + records.length + ' рядків');
+        showToast(TcI18n.plural('app.export.excel_rows', records.length, { one: 'Excel: {n} рядків', few: 'Excel: {n} рядків', many: 'Excel: {n} рядків', other: 'Excel: {n} рядків' }));
     }
     // Роль для погодження: власник у виді «Директор» — директор; логіст (і власник у виді «Логіст») — логіст.
     function approvalRole() {
         if (currentOrgRole === 'logist') return 'logist';
         return currentOrgRole === 'owner' && uiView === 'logist' ? 'logist' : 'director';
     }
+    // i18n-uk-source:start KP-only: ТТН, подорожній лист, документи заявки (calcDocButtons, showCalcDocs); переклад у фазі 2
     // calcDocButtons: ТТН і подорожній лист (акти й рахунки створюються лише з Реєстру заявок) — лише з ПРИЙНЯТОЇ заявки (accepted | done); сервер перевіряє те саме (CALC_NOT_ACCEPTED).
     // Створюють власник і логіст; кнопки відкривають форму Контроль+ вже заповненою даними заявки.
     function calcDocButtons(row) {
@@ -17376,11 +17516,12 @@
             confirmText: 'Закрити'
         });
     }
+    // i18n-uk-source:end
     function historyActions(row) {
         const id = escHtml(row.id);
         if (!canEditSaved(row)) {
-            const cancelOnly = canCancelRequest(row) ? '<button type="button" class="is-danger" onclick="cancelRequest(\'' + id + '\')">Скасувати</button>' : '';
-            return '<span class="tc-history-meta">лише перегляд</span>' + calcDocButtons(row) + cancelOnly;
+            const cancelOnly = canCancelRequest(row) ? '<button type="button" class="is-danger" onclick="cancelRequest(\'' + id + '\')">' + TcI18n.t('app.shell.cancel', 'Скасувати') + '</button>' : '';
+            return '<span class="tc-history-meta">' + TcI18n.t('app.history.view_only', 'лише перегляд') + '</span>' + calcDocButtons(row) + cancelOnly;
         }
         const status = historyFields(row).status;
         const mine = row.userId === currentUserId;
@@ -17390,20 +17531,20 @@
         };
         const reviewing = director && currentOrgRole === 'owner' && status === 'pending';
         // Заявка на погодженні відкривається в огляді з картою й варіантами маршруту; у калькулятор — кнопкою звідти.
-        const parts = [button('Відкрити', reviewing ? 'openApprovalReview' : 'openSaved')];
+        const parts = [button(TcI18n.t('app.history.open', 'Відкрити'), reviewing ? 'openApprovalReview' : 'openSaved')];
         if (reviewing) {
-            parts.push(button('Погодити', 'approveRequest', 'is-ok'));
-            parts.push(button('Відхилити', 'rejectRequest', 'is-danger'));
+            parts.push(button(TcI18n.t('app.approval.approve', 'Погодити'), 'approveRequest', 'is-ok'));
+            parts.push(button(TcI18n.t('app.approval.reject', 'Відхилити'), 'rejectRequest', 'is-danger'));
         }
         if (mine && (status === 'draft' || status === 'rejected')) {
-            if (currentOrgRole === 'owner' && currentWorkMode === 'solo') parts.push(button('Прийняти', 'approveRequest', 'is-ok'));
-            else parts.push(button('Відправити', 'submitForApproval'));
+            if (currentOrgRole === 'owner' && currentWorkMode === 'solo') parts.push(button(TcI18n.t('app.history.accept', 'Прийняти'), 'approveRequest', 'is-ok'));
+            else parts.push(button(TcI18n.t('app.history.submit', 'Відправити'), 'submitForApproval'));
         }
         const fact = factButton(row);
         if (fact) parts.push(fact);
-        if (status === 'accepted') parts.push('<button type="button" onclick="setTripStatus(\'' + id + '\', \'done\')">Виконано</button>');
-        if (canCancelRequest(row)) parts.push(button('Скасувати', 'cancelRequest', 'is-danger'));
-        if (status !== 'accepted' && status !== 'done' && status !== 'cancelled') parts.push(button('Видалити', 'removeSaved', 'is-danger'));
+        if (status === 'accepted') parts.push('<button type="button" onclick="setTripStatus(\'' + id + '\', \'done\')">' + TcI18n.t('app.history.mark_done', 'Виконано') + '</button>');
+        if (canCancelRequest(row)) parts.push(button(TcI18n.t('app.shell.cancel', 'Скасувати'), 'cancelRequest', 'is-danger'));
+        if (status !== 'accepted' && status !== 'done' && status !== 'cancelled') parts.push(button(TcI18n.t('app.approval.delete', 'Видалити'), 'removeSaved', 'is-danger'));
         parts.push(calcDocButtons(row));
         return '<div class="tc-history-actions">' + parts.join('') + '</div>';
     }
@@ -17412,7 +17553,7 @@
         if (fields.status !== 'accepted' && fields.status !== 'done') return '';
         if (!canEditSaved(row)) return '';
         if (currentOrgRole !== 'owner' && !factWindowOpen(fields.date || row.createdAt, Date.now(), false)) return '';
-        const label = tripActuals[row.id] ? 'Змінити факт' : 'Факт';
+        const label = tripActuals[row.id] ? TcI18n.t('app.history.edit_actuals', 'Змінити факт') : TcI18n.t('app.history.actuals', 'Факт');
         return '<button type="button" onclick="openFactEditor(\'' + escHtml(row.id) + '\')">' + label + '</button>';
     }
     function factCell(row, fields) {
@@ -17888,16 +18029,16 @@
             const neg = fields.profit !== null && fields.profit !== undefined && Number(fields.profit) < 0 ? ' is-neg' : '';
             const actual = tripActuals[row.id];
             const fact = actual && Number.isFinite(actual.profit)
-                ? '<small class="' + (factIsAlert(actual.profit, fields.profit, factAlertPct()) ? 'tc-fact-alert' : '') + '">факт ' + displayMinus(formatMoney(actual.profit)) + '</small>'
+                ? '<small class="' + (factIsAlert(actual.profit, fields.profit, factAlertPct()) ? 'tc-fact-alert' : '') + '">' + TcI18n.t('app.history.actual_short', 'факт {value}', { value: displayMinus(formatMoney(actual.profit)) }) + '</small>'
                 : '';
             return '<span class="tc-history-num' + neg + '">' + (fields.profit === null || fields.profit === undefined ? '—' : displayMinus(formatMoney(fields.profit))) + '</span>' + fact;
         };
         const metaLine = function (fields) {
-            const unit = fields.currency && fields.currency !== 'UAH' ? fields.currency : 'грн';
+            const unit = fields.currency && fields.currency !== 'UAH' ? fields.currency : TcI18n.t('units.uah', 'грн');
             const parts = [];
-            if (fields.km) parts.push(formatHistoryNum(fields.km, 0) + ' км');
-            if (fields.cars) parts.push(formatHistoryNum(fields.cars, 0) + ' авто');
-            if (fields.tons) parts.push(formatHistoryNum(fields.tons, 1) + ' т');
+            if (fields.km) parts.push(formatHistoryNum(fields.km, 0) + ' ' + TcI18n.t('units.km', 'км'));
+            if (fields.cars) parts.push(TcI18n.plural('app.history.cars_count', fields.cars, { one: '{n} авто', few: '{n} авто', many: '{n} авто', other: '{n} авто' }));
+            if (fields.tons) parts.push(formatHistoryNum(fields.tons, 1) + ' ' + TcI18n.t('units.t', 'т'));
             if (fields.rate !== null && fields.rate !== undefined && fields.rate !== '') parts.push(fields.rate + ' ' + unit);
             if (fields.client) parts.push(fields.client);
             return parts.join(' · ');
@@ -17927,7 +18068,7 @@
                 ' · <span class="tc-status is-' + escHtml(fields.status) + '">' + escHtml(statusLabel(fields.status)) + '</span></div>' +
                 '<div class="tc-history-meta">' + escHtml(metaLine(fields)) + '</div>' +
                 (variantNoteText(row) ? '<div class="tc-history-meta tc-history-variants">' + escHtml(variantNoteText(row)) + '</div>' : '') +
-                '<div class="tc-history-meta">Прибуток ' + (fields.profit == null ? '—' : displayMinus(formatMoney(fields.profit))) +
+                '<div class="tc-history-meta">' + TcI18n.t('app.history.col_profit', 'Прибуток') + ' ' + (fields.profit == null ? '—' : displayMinus(formatMoney(fields.profit))) +
                 (fields.status === 'rejected' && fields.rejectReason ? ' · ' + escHtml(fields.rejectReason) : '') + '</div>' +
                 historyActions(row) + '</article>';
         }).join('');
@@ -17999,8 +18140,8 @@
         if (kmBox) kmBox.style.display = mode === 'km' ? 'block' : 'none';
         if (pctBox) pctBox.style.display = mode === 'pct' ? 'block' : 'none';
         const trailer = data.trailerType || '';
-        const refOn = trailer === 'рефрижератор';
-        const washOn = trailer === 'цистерна';
+        const refOn = trailer === 'рефрижератор'; // i18n-keep: канон: тип причепа
+        const washOn = trailer === 'цистерна'; // i18n-keep: канон: тип причепа
         ['field-ref-consumption', 'field-ref-hours'].forEach(function (id) {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('active', refOn);
@@ -18047,7 +18188,7 @@
         row.status = status;
         renderSavedTable();
         if (uiPreview) {
-            showToast('✓ Статус: ' + statusLabel(status), 2200, 'ok');
+            showToast(TcI18n.t('app.history.status_set', '✓ Статус: {status}', { status: statusLabel(status) }), 2200, 'ok');
             return;
         }
         try {
@@ -18055,7 +18196,7 @@
             if (error) throw Object.assign({}, error, { httpStatus: httpStatus });
             // RLS filters rows silently: nothing updated means no right to this trip.
             if (!data || !data.length) throw { code: '42501', httpStatus: 403 };
-            showToast('✓ Статус: ' + statusLabel(status), 2200, 'ok');
+            showToast(TcI18n.t('app.history.status_set', '✓ Статус: {status}', { status: statusLabel(status) }), 2200, 'ok');
         } catch (e) {
             row.status = previous;
             renderSavedTable();
@@ -18065,7 +18206,7 @@
     function tripStatusErrorText(e) {
         const code = String((e && e.code) || '');
         const httpStatus = Number(e && e.httpStatus);
-        if (code === '42501' || httpStatus === 403) return 'Немає прав змінювати статус цього рейсу';
+        if (code === '42501' || httpStatus === 403) return TcI18n.t('app.history.status_forbidden', 'Немає прав змінювати статус цього рейсу');
         return dbErrorText(e);
     }
     async function loadRouteTemplates() {
@@ -19343,6 +19484,7 @@
         return false;
     }
 
+    // i18n-uk-source:start dev-only фікстури ?preview=1 на localhost: демо-дані (міста, клієнти, суми), не інтерфейс (docs/i18n.md 1b-3 п.1.5)
     function showUiPreview() {
         uiPreview = true;
         isDemo = true;
@@ -19433,6 +19575,7 @@
         currentUserId = 'preview-owner';
         currentUserEmail = 'owner@trip-control.test';
         companyName = 'Агросвіт';
+    // i18n-uk-source:end
         currentOrgRole = 'owner';
         teamState.members = [
             { id: 'preview-owner', email: 'owner@trip-control.test', member_status: 'active' },

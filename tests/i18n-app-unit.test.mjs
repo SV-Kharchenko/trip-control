@@ -129,8 +129,17 @@ test('«Заявка»: у calculate() і formCalcSignature фіксований
     assert.match(fnSource('formCalcSignature'), /canonRouteName\(route && route\.value\) \|\| 'Заявка'/);
     assert.match(fnSource('historyRouteLabel'), /displayRouteName\(fields\.name\)/);
     assert.match(fnSource('applyTripInputs'), /route\.value = displayRouteName\(routeName\)/);
-    // Точна кількість: визначення + syncRouteNameDefault + два місця огляду + historyRouteLabel + applyTripInputs (1b-2: додано «Маршрут 1»).
-    assert.equal((html.match(/displayRouteName\(/g) || []).length, 6);
+    assert.match(fnSource('registryRouteLabel'), /return display \? displayRouteName\(name\) : name;/);
+    // Експорти беруть канон: historyRouteLabel(fields, true) і registryCellValue без display; назва реєстру на екрані — лише з display = true.
+    assert.match(fnSource('historyExportRecords'), /route: historyRouteLabel\(fields, true\)/);
+    assert.match(fnSource('registryRender'), /registryCellValue\(row, c\.key, true\)/);
+    // Точна кількість (випадкове додавання / видалення має ловитись): визначення + 6 місць показу (1b-3 додано registryRouteLabel).
+    const callSites = ['syncRouteNameDefault', 'renderOverviewIdle', 'renderOverviewSaved', 'historyRouteLabel', 'registryRouteLabel', 'applyTripInputs'];
+    for (const name of callSites) {
+        const body = fnSource(name);
+        assert.ok(/displayRouteName\(/.test(body), 'displayRouteName( у ' + name);
+    }
+    assert.equal((html.match(/displayRouteName\(/g) || []).length, 1 + callSites.length);
     assert.equal(/line\('Маршрут \/ заявка', displayRouteName/.test(html), false);
     assert.match(html, /!lastExport\.preview\) \{/);
     assert.match(html, /routeName: 'preview', preview: true/);
