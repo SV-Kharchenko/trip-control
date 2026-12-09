@@ -182,7 +182,7 @@ test('8: with VAT the tax row shows VAT for reference and the totals stay the sa
     const apply = sliceBetween(html, 'function applyCalcResult(', 'async function calculate()');
     assert.match(apply, /lastCalcVatMode = !!\(payload && payload\.calcType === 'безготівковий'\);/);
     assert.match(apply, /ПДВ, довідково — вже виключено з чистого доходу/);
-    assert.match(apply, /sum \+ \(isVatRow\(r\) \? 0 : r\.val\)/);
+    assert.match(apply, /sum \+ \(isVatRow\(r, i\) \? 0 : r\.val\)/); // 1d: індекс рядка потрібен для view.rows[i].key
     assert.match(apply, /<td>—<\/td>/);
     assert.match(apply, /renderChart\(result\.fuelAndAdblueTotal, result\.driverTotal, result\.toTotal, result\.overheadTotal, result\.taxesTotal, result\.extrasTotal\)/);
     assert.equal(read('api/calculate.js').includes('vatAmount'), false);

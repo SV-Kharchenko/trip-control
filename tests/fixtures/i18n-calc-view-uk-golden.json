@@ -1,0 +1,2904 @@
+{
+ "golden_0": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -44523,
+   "marginPerTon": -353,
+   "ebitda": -44523,
+   "ebitdaPerTon": -353,
+   "netProfit": -50269,
+   "profitabilityPct": -52.49444862155386,
+   "breakevenMarginPerTon": 1113,
+   "breakevenEbitdaPerTon": 1113,
+   "breakevenFullPerTon": 1184,
+   "breakevenGapPerTon": -424,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 100374,
+   "driverTotal": 30676,
+   "toTotal": 9234,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "golden_1": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 688000,
+   "netIncome": 688000,
+   "marginalIncome": -131545,
+   "marginPerTon": -306,
+   "ebitda": -132861,
+   "ebitdaPerTon": -309,
+   "netProfit": -177297,
+   "profitabilityPct": -25.76986448709783,
+   "breakevenMarginPerTon": 1906,
+   "breakevenEbitdaPerTon": 1909,
+   "breakevenFullPerTon": 2039,
+   "breakevenGapPerTon": -439,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 1333,
+   "fuelAndAdblueTotal": 609495,
+   "driverTotal": 151808,
+   "toTotal": 58242,
+   "extrasTotal": 0,
+   "overheadTotal": 4471,
+   "taxesTotal": 41280,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 594054
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 15441
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 151808
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 58242
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 1315
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 3156
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 41280
+    }
+   ],
+   "warnings": [
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 20 ходок (430 т)",
+   "rtInfoText": "Доступно зворотних ходок: 18 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "Витрати на подачу: 1459 грн (80 км)",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 30100 км | Витрати: 594054 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 15441 грн"
+  }
+ },
+ "golden_2": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 24000,
+   "netIncome": 24000,
+   "marginalIncome": 9299,
+   "marginPerTon": 465,
+   "ebitda": 9299,
+   "ebitdaPerTon": 465,
+   "netProfit": 7859,
+   "profitabilityPct": 32.74502083333333,
+   "breakevenMarginPerTon": 735,
+   "breakevenEbitdaPerTon": 735,
+   "breakevenFullPerTon": 782,
+   "breakevenGapPerTon": 418,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 1000,
+   "fuelAndAdblueTotal": 10543,
+   "driverTotal": 3227,
+   "toTotal": 931,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 1440,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 10291
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 251
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 3227
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 931
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 1440
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм разового рейсу: 20.0 т (1 авто по 20 т)",
+   "rtInfoText": "",
+   "podachaText": "Витрати на подачу: 274 грн (15 км)",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 490 км | Витрати: 10291 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 251 грн"
+  }
+ },
+ "golden_3": {
+  "result": {
+   "contractCurrency": "EUR",
+   "fxRate": 45,
+   "grossIncome": 102060,
+   "netIncome": 85050,
+   "marginalIncome": -58565,
+   "marginPerTon": -465,
+   "ebitda": -58565,
+   "ebitdaPerTon": -465,
+   "netProfit": -58565,
+   "profitabilityPct": -68.8596754850088,
+   "breakevenMarginPerTon": 1368,
+   "breakevenEbitdaPerTon": 1368,
+   "breakevenFullPerTon": 1368,
+   "breakevenGapPerTon": -558,
+   "breakevenExVatPerTon": 1140,
+   "rateExVatPerTon": 675,
+   "fuelAndAdblueTotal": 83645,
+   "driverTotal": 30676,
+   "toTotal": 7695,
+   "extrasTotal": 21600,
+   "overheadTotal": 0,
+   "taxesTotal": 0,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 81567
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2078
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 7695
+    },
+    {
+     "name": "🌍 Супутні витрати (дороги, кордон, брокер, страховка, паром)",
+     "val": 21600
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 0
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 81567 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2078 грн"
+  }
+ },
+ "one_off": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 33440,
+   "netIncome": 33440,
+   "marginalIncome": -653,
+   "marginPerTon": -15,
+   "ebitda": -653,
+   "ebitdaPerTon": -15,
+   "netProfit": -2660,
+   "profitabilityPct": -7.953253588516761,
+   "breakevenMarginPerTon": 775,
+   "breakevenEbitdaPerTon": 775,
+   "breakevenFullPerTon": 824,
+   "breakevenGapPerTon": -64,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 23331,
+   "driverTotal": 8710,
+   "toTotal": 2052,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2006,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 22777
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 554
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 8710
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 2052
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2006
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм разового рейсу: 44.0 т (2 авто по 22 т)",
+   "rtInfoText": "",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 1080 км | Витрати: 22777 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 554 грн"
+  }
+ },
+ "one_off_fraction": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 49020,
+   "netIncome": 49020,
+   "marginalIncome": -2120,
+   "marginPerTon": -33,
+   "ebitda": -2120,
+   "ebitdaPerTon": -33,
+   "netProfit": -5061,
+   "profitabilityPct": -10.324259485924097,
+   "breakevenMarginPerTon": 793,
+   "breakevenEbitdaPerTon": 793,
+   "breakevenFullPerTon": 843,
+   "breakevenGapPerTon": -83,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 34997,
+   "driverTotal": 13065,
+   "toTotal": 3078,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2941,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 34166
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 831
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 13065
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 3078
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2941
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм разового рейсу: 64.5 т (3 авто по 21.5 т)",
+   "rtInfoText": "",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 1620 км | Витрати: 34166 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 831 грн"
+  }
+ },
+ "round_trip": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 123760,
+   "netIncome": 123760,
+   "marginalIncome": -16738,
+   "marginPerTon": -133,
+   "ebitda": -16738,
+   "ebitdaPerTon": -133,
+   "netProfit": -24164,
+   "profitabilityPct": -19.524663865546202,
+   "breakevenMarginPerTon": 893,
+   "breakevenEbitdaPerTon": 893,
+   "breakevenFullPerTon": 964,
+   "breakevenGapPerTon": -204,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 99653,
+   "driverTotal": 31915,
+   "toTotal": 8930,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 7426,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97242
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2411
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 31915
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 8930
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 7426
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т) | 🔄 Кругорейс: 2 з 6 зворотних ходок (40 т)",
+   "rtInfoText": "Зворотних ходок: 2 з 6 доступних, 40 т",
+   "rtWarning": "",
+   "rtVolumeUsed": 40,
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4700 км | Витрати: 97242 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2411 грн"
+  }
+ },
+ "round_trip_warning": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 183960,
+   "netIncome": 183960,
+   "marginalIncome": 2636,
+   "marginPerTon": 21,
+   "ebitda": 2636,
+   "ebitdaPerTon": 21,
+   "netProfit": -8402,
+   "profitabilityPct": -4.567284514346922,
+   "breakevenMarginPerTon": 739,
+   "breakevenEbitdaPerTon": 739,
+   "breakevenFullPerTon": 831,
+   "breakevenGapPerTon": -71,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 128592,
+   "driverTotal": 41332,
+   "toTotal": 11400,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 11038,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 125514
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 3078
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 41332
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 11400
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 11038
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т) | 🔄 Кругорейс: 6 з 6 зворотних ходок (126 т)",
+   "rtInfoText": "Зворотних ходок: 6 з 6 доступних, 126 т | ⚠️ Зворотний вантаж: враховано 126 з 500 т — на решту не вистачає авто",
+   "rtWarning": "Зворотний вантаж: враховано 126 з 500 т — на решту не вистачає авто",
+   "rtVolumeUsed": 126,
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 6000 км | Витрати: 125514 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 3078 грн"
+  }
+ },
+ "refrigerator": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -54783,
+   "marginPerTon": -435,
+   "ebitda": -54783,
+   "ebitdaPerTon": -435,
+   "netProfit": -60529,
+   "profitabilityPct": -63.208734335839566,
+   "breakevenMarginPerTon": 1195,
+   "breakevenEbitdaPerTon": 1195,
+   "breakevenFullPerTon": 1271,
+   "breakevenGapPerTon": -511,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 110634,
+   "driverTotal": 30676,
+   "toTotal": 9234,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача + реф)",
+     "val": 108140
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 108140 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "tanker_wash": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -44760,
+   "marginPerTon": -355,
+   "ebitda": -44760,
+   "ebitdaPerTon": -355,
+   "netProfit": -50505,
+   "profitabilityPct": -52.74164194733408,
+   "breakevenMarginPerTon": 1115,
+   "breakevenEbitdaPerTon": 1115,
+   "breakevenFullPerTon": 1186,
+   "breakevenGapPerTon": -426,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 100374,
+   "driverTotal": 30676,
+   "toTotal": 9471,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти + промивка цистерни",
+     "val": 9471
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "adblue_off": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -42030,
+   "marginPerTon": -334,
+   "ebitda": -42030,
+   "ebitdaPerTon": -334,
+   "netProfit": -47776,
+   "profitabilityPct": -49.89087719298244,
+   "breakevenMarginPerTon": 1094,
+   "breakevenEbitdaPerTon": 1094,
+   "breakevenFullPerTon": 1163,
+   "breakevenGapPerTon": -403,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 97880,
+   "driverTotal": 30676,
+   "toTotal": 9234,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue (вимкнено)",
+     "val": 0
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: не використовується"
+  }
+ },
+ "podacha": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -46283,
+   "marginPerTon": -367,
+   "ebitda": -46283,
+   "ebitdaPerTon": -367,
+   "netProfit": -52028,
+   "profitabilityPct": -54.33177631578946,
+   "breakevenMarginPerTon": 1127,
+   "breakevenEbitdaPerTon": 1127,
+   "breakevenFullPerTon": 1199,
+   "breakevenGapPerTon": -439,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 101780,
+   "driverTotal": 30886,
+   "toTotal": 9377,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 99248
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2532
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30886
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9377
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "Витрати на подачу: 1368 грн (75 км)",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4935 км | Витрати: 99248 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2532 грн"
+  }
+ },
+ "extras": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -58323,
+   "marginPerTon": -463,
+   "ebitda": -58323,
+   "ebitdaPerTon": -463,
+   "netProfit": -64069,
+   "profitabilityPct": -66.90547619047616,
+   "breakevenMarginPerTon": 1223,
+   "breakevenEbitdaPerTon": 1223,
+   "breakevenFullPerTon": 1301,
+   "breakevenGapPerTon": -541,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 100374,
+   "driverTotal": 30676,
+   "toTotal": 9234,
+   "extrasTotal": 13800,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🌍 Супутні витрати (дороги, кордон, брокер, страховка, паром)",
+     "val": 13800
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "fx_usd": {
+  "result": {
+   "contractCurrency": "USD",
+   "fxRate": 41.5,
+   "grossIncome": 94122,
+   "netIncome": 94122,
+   "marginalIncome": -46161,
+   "marginPerTon": -366,
+   "ebitda": -46161,
+   "ebitdaPerTon": -366,
+   "netProfit": -51808,
+   "profitabilityPct": -55.04388347038947,
+   "breakevenMarginPerTon": 1113,
+   "breakevenEbitdaPerTon": 1113,
+   "breakevenFullPerTon": 1184,
+   "breakevenGapPerTon": -437,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 623,
+   "fuelAndAdblueTotal": 100374,
+   "driverTotal": 30676,
+   "toTotal": 9234,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5647,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5647
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "fx_eur": {
+  "result": {
+   "contractCurrency": "EUR",
+   "fxRate": 44.2,
+   "grossIncome": 94676,
+   "netIncome": 94676,
+   "marginalIncome": -45607,
+   "marginPerTon": -362,
+   "ebitda": -45607,
+   "ebitdaPerTon": -362,
+   "netProfit": -51287,
+   "profitabilityPct": -54.17112184240208,
+   "breakevenMarginPerTon": 1113,
+   "breakevenEbitdaPerTon": 1113,
+   "breakevenFullPerTon": 1184,
+   "breakevenGapPerTon": -433,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 626,
+   "fuelAndAdblueTotal": 100374,
+   "driverTotal": 30676,
+   "toTotal": 9234,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5681,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5681
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "vat": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 79800,
+   "marginalIncome": -42215,
+   "marginPerTon": -335,
+   "ebitda": -42215,
+   "ebitdaPerTon": -335,
+   "netProfit": -42215,
+   "profitabilityPct": -52.9011954887218,
+   "breakevenMarginPerTon": 1162,
+   "breakevenEbitdaPerTon": 1162,
+   "breakevenFullPerTon": 1162,
+   "breakevenGapPerTon": -402,
+   "breakevenExVatPerTon": 968,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 83645,
+   "driverTotal": 30676,
+   "toTotal": 7695,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 0,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 81567
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2078
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 30676
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 7695
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 0
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 81567 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2078 грн"
+  }
+ },
+ "empty_costs": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": -34323,
+   "marginPerTon": -272,
+   "ebitda": -34323,
+   "ebitdaPerTon": -272,
+   "netProfit": -40069,
+   "profitabilityPct": -41.84281954887217,
+   "breakevenMarginPerTon": 1032,
+   "breakevenEbitdaPerTon": 1032,
+   "breakevenFullPerTon": 1098,
+   "breakevenGapPerTon": -338,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 100374,
+   "driverTotal": 20476,
+   "toTotal": 9234,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 97880
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2493
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20476
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 9234
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    },
+    {
+     "key": "perDiem",
+     "label": "Добові"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 4860 км | Витрати: 97880 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2493 грн"
+  }
+ },
+ "fact_extra": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 95760,
+   "netIncome": 95760,
+   "marginalIncome": 27539,
+   "marginPerTon": 219,
+   "ebitda": 27539,
+   "ebitdaPerTon": 219,
+   "netProfit": 21794,
+   "profitabilityPct": 22.758813700918967,
+   "breakevenMarginPerTon": 541,
+   "breakevenEbitdaPerTon": 541,
+   "breakevenFullPerTon": 576,
+   "breakevenGapPerTon": 184,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "fuelAndAdblueTotal": 42516,
+   "driverTotal": 20964,
+   "toTotal": 3990,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5746,
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 41439
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1077
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20964
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 3990
+    },
+    {
+     "name": "🧾 Незаплановані витрати (факт)",
+     "val": 750
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5746
+    }
+   ],
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "tripVolumeText": "Об'єм вивозу: 6 ходок (126 т)",
+   "rtInfoText": "Доступно зворотних ходок: 3 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: заг. пробіг 2100 км | Витрати: 41439 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1077 грн"
+  }
+ },
+ "vehicles_2": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 45600,
+   "netIncome": 45600,
+   "marginalIncome": -47922,
+   "ebitda": -47922,
+   "netProfit": -50658,
+   "fuelAndAdblueTotal": 66916,
+   "driverTotal": 20450,
+   "toTotal": 6156,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2736,
+   "assignedTonnage": 60,
+   "marginPerTon": -799,
+   "ebitdaPerTon": -799,
+   "breakevenMarginPerTon": 1559,
+   "breakevenEbitdaPerTon": 1559,
+   "breakevenFullPerTon": 1658,
+   "breakevenGapPerTon": -898,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    },
+    {
+     "key": "refFuelRate",
+     "label": "Витрата пального рефрижератора"
+    },
+    {
+     "key": "refHours",
+     "label": "Години роботи рефрижератора"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 65254
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1662
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20450
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 6156
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2736
+    }
+   ],
+   "profitabilityPct": -111.09210526315789,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 3240 км | Витрати: 65254 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1662 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    }
+   ]
+  }
+ },
+ "vehicles_3_mixed": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 47880,
+   "netIncome": 47880,
+   "marginalIncome": -2983,
+   "ebitda": -2983,
+   "netProfit": -5856,
+   "fuelAndAdblueTotal": 34721,
+   "driverTotal": 13065,
+   "toTotal": 3078,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2873,
+   "assignedTonnage": 63,
+   "marginPerTon": -47,
+   "ebitdaPerTon": -47,
+   "breakevenMarginPerTon": 808,
+   "breakevenEbitdaPerTon": 808,
+   "breakevenFullPerTon": 859,
+   "breakevenGapPerTon": -99,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    },
+    {
+     "key": "washCost",
+     "label": "Вартість промивки цистерни"
+    },
+    {
+     "key": "washFreq",
+     "label": "Промивок на рік"
+    },
+    {
+     "key": "refFuelRate",
+     "label": "Витрата пального рефрижератора"
+    },
+    {
+     "key": "refHours",
+     "label": "Години роботи рефрижератора"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 34167
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 554
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 13065
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 3078
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2873
+    },
+    {
+     "name": "💧 Рідина AdBlue (вимкнено)",
+     "val": 0
+    }
+   ],
+   "profitabilityPct": -12.230576441102757,
+   "tripVolumeText": "По авто: AA0001KA 21 т · AA0002KA 21 т · AA0003KA 21 т | разом 63 т",
+   "rtInfoText": "",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 3 авто, пробіг 1620 км | Витрати: 34167 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 554 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 21,
+     "fuel": 11389,
+     "adblue": 277,
+     "costs": 6339,
+     "profit": -2044
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 21,
+     "fuel": 11389,
+     "adblue": 277,
+     "costs": 6339,
+     "profit": -2044
+    },
+    {
+     "id": "v-AA0003",
+     "label": "AA0003KA",
+     "tonnage": 21,
+     "fuel": 11389,
+     "adblue": 0,
+     "costs": 6338,
+     "profit": -1768
+    }
+   ]
+  }
+ },
+ "vehicles_not_assigned": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 45600,
+   "netIncome": 45600,
+   "marginalIncome": -47922,
+   "ebitda": -47922,
+   "netProfit": -50658,
+   "fuelAndAdblueTotal": 66916,
+   "driverTotal": 20450,
+   "toTotal": 6156,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2736,
+   "assignedTonnage": 60,
+   "marginPerTon": -799,
+   "ebitdaPerTon": -799,
+   "breakevenMarginPerTon": 1559,
+   "breakevenEbitdaPerTon": 1559,
+   "breakevenFullPerTon": 1658,
+   "breakevenGapPerTon": -898,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 65254
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1662
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20450
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 6156
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2736
+    }
+   ],
+   "profitabilityPct": -111.09210526315789,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т | розкладено 60 з 100 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 3240 км | Витрати: 65254 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1662 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    }
+   ]
+  }
+ },
+ "vehicles_round_trip": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 94600,
+   "netIncome": 94600,
+   "marginalIncome": -26283,
+   "ebitda": -26283,
+   "netProfit": -31959,
+   "fuelAndAdblueTotal": 85728,
+   "driverTotal": 27554,
+   "toTotal": 7600,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 5676,
+   "assignedTonnage": 60,
+   "marginPerTon": -438,
+   "ebitdaPerTon": -438,
+   "breakevenMarginPerTon": 1198,
+   "breakevenEbitdaPerTon": 1198,
+   "breakevenFullPerTon": 1327,
+   "breakevenGapPerTon": -566,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 83676
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2052
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 27554
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 7600
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 5676
+    }
+   ],
+   "profitabilityPct": -33.78329809725159,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т | 🔄 Кругорейс: 70 т",
+   "rtWarning": "",
+   "rtVolumeUsed": 70,
+   "rtInfoText": "AA0001KA: Зворотних ходок: 2 з 2 доступних, 42 т | AA0002KA: Зворотних ходок: 2 з 2 доступних, 28 т",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 4000 км | Витрати: 83676 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2052 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 41838,
+     "adblue": 1026,
+     "costs": 20709,
+     "profit": -11373
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 41838,
+     "adblue": 1026,
+     "costs": 20121,
+     "profit": -20586
+    }
+   ]
+  }
+ },
+ "vehicles_round_trip_warning": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 104400,
+   "netIncome": 104400,
+   "marginalIncome": -16483,
+   "ebitda": -16483,
+   "netProfit": -22747,
+   "fuelAndAdblueTotal": 85728,
+   "driverTotal": 27554,
+   "toTotal": 7600,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 6264,
+   "assignedTonnage": 60,
+   "marginPerTon": -275,
+   "ebitdaPerTon": -275,
+   "breakevenMarginPerTon": 1035,
+   "breakevenEbitdaPerTon": 1035,
+   "breakevenFullPerTon": 1163,
+   "breakevenGapPerTon": -403,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 83676
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2052
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 27554
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 7600
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 6264
+    }
+   ],
+   "profitabilityPct": -21.788314176245212,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т | 🔄 Кругорейс: 84 т",
+   "rtWarning": "Зворотний вантаж: враховано 84 з 500 т — на решту не вистачає авто",
+   "rtVolumeUsed": 84,
+   "rtInfoText": "AA0001KA: Зворотних ходок: 2 з 2 доступних, 42 т | AA0002KA: Зворотних ходок: 2 з 2 доступних, 42 т | ⚠️ Зворотний вантаж: враховано 84 з 500 т — на решту не вистачає авто",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 4000 км | Витрати: 83676 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2052 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 41838,
+     "adblue": 1026,
+     "costs": 20709,
+     "profit": -11373
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 41838,
+     "adblue": 1026,
+     "costs": 20709,
+     "profit": -11374
+    }
+   ]
+  }
+ },
+ "vehicles_one_off": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 31920,
+   "netIncome": 31920,
+   "marginalIncome": -2173,
+   "ebitda": -2173,
+   "netProfit": -4088,
+   "fuelAndAdblueTotal": 23332,
+   "driverTotal": 8710,
+   "toTotal": 2052,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 1915,
+   "assignedTonnage": 42,
+   "marginPerTon": -52,
+   "ebitdaPerTon": -52,
+   "breakevenMarginPerTon": 812,
+   "breakevenEbitdaPerTon": 812,
+   "breakevenFullPerTon": 864,
+   "breakevenGapPerTon": -104,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 22778
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 554
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 8710
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 2052
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 1915
+    }
+   ],
+   "profitabilityPct": -12.80701754385965,
+   "tripVolumeText": "По авто: AA0001KA 22 т · AA0002KA 20 т | разом 42 т",
+   "rtInfoText": "",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 1080 км | Витрати: 22778 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 554 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 22,
+     "fuel": 11389,
+     "adblue": 277,
+     "costs": 6384,
+     "profit": -1330
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 20,
+     "fuel": 11389,
+     "adblue": 277,
+     "costs": 6293,
+     "profit": -2758
+    }
+   ]
+  }
+ },
+ "vehicles_podacha": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 45600,
+   "netIncome": 45600,
+   "marginalIncome": -49095,
+   "ebitda": -49095,
+   "netProfit": -51831,
+   "fuelAndAdblueTotal": 67854,
+   "driverTotal": 20590,
+   "toTotal": 6252,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2736,
+   "assignedTonnage": 60,
+   "marginPerTon": -818,
+   "ebitdaPerTon": -818,
+   "breakevenMarginPerTon": 1578,
+   "breakevenEbitdaPerTon": 1578,
+   "breakevenFullPerTon": 1679,
+   "breakevenGapPerTon": -919,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 66166
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1688
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20590
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 6252
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2736
+    }
+   ],
+   "profitabilityPct": -113.66447368421053,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "Витрати на подачу: 456 грн (25 км) · Витрати на подачу: 456 грн (25 км)",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 3290 км | Витрати: 66166 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1688 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 33083,
+     "adblue": 844,
+     "costs": 14789,
+     "profit": -25916
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 33083,
+     "adblue": 844,
+     "costs": 14789,
+     "profit": -25915
+    }
+   ]
+  }
+ },
+ "vehicles_empty_label": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 45600,
+   "netIncome": 45600,
+   "marginalIncome": -47922,
+   "ebitda": -47922,
+   "netProfit": -50658,
+   "fuelAndAdblueTotal": 66916,
+   "driverTotal": 20450,
+   "toTotal": 6156,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2736,
+   "assignedTonnage": 60,
+   "marginPerTon": -799,
+   "ebitdaPerTon": -799,
+   "breakevenMarginPerTon": 1559,
+   "breakevenEbitdaPerTon": 1559,
+   "breakevenFullPerTon": 1658,
+   "breakevenGapPerTon": -898,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 65254
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1662
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20450
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 6156
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2736
+    }
+   ],
+   "profitabilityPct": -111.09210526315789,
+   "tripVolumeText": "По авто: Авто 30 т · Авто 30 т | разом 60 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 3240 км | Витрати: 65254 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1662 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-x",
+     "label": "Авто",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    },
+    {
+     "id": "v-x",
+     "label": "Авто",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    }
+   ]
+  }
+ },
+ "vehicles_html_label": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 45600,
+   "netIncome": 45600,
+   "marginalIncome": -47922,
+   "ebitda": -47922,
+   "netProfit": -50658,
+   "fuelAndAdblueTotal": 66916,
+   "driverTotal": 20450,
+   "toTotal": 6156,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2736,
+   "assignedTonnage": 60,
+   "marginPerTon": -799,
+   "ebitdaPerTon": -799,
+   "breakevenMarginPerTon": 1559,
+   "breakevenEbitdaPerTon": 1559,
+   "breakevenFullPerTon": 1658,
+   "breakevenGapPerTon": -898,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 65254
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1662
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20450
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 6156
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2736
+    }
+   ],
+   "profitabilityPct": -111.09210526315789,
+   "tripVolumeText": "По авто: <b>AA1</b> 30 т · x<img src=x onerror=alert(1)> 30 т | разом 60 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 3240 км | Витрати: 65254 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1662 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-<b>AA1",
+     "label": "<b>AA1</b>",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    },
+    {
+     "id": "v-x<img ",
+     "label": "x<img src=x onerror=alert(1)>",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14671,
+     "profit": -25329
+    }
+   ]
+  }
+ },
+ "vehicles_usd": {
+  "result": {
+   "contractCurrency": "USD",
+   "fxRate": 41.5,
+   "grossIncome": 44820,
+   "netIncome": 44820,
+   "marginalIncome": -48702,
+   "ebitda": -48702,
+   "netProfit": -51391,
+   "fuelAndAdblueTotal": 66916,
+   "driverTotal": 20450,
+   "toTotal": 6156,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2689,
+   "assignedTonnage": 60,
+   "marginPerTon": -812,
+   "ebitdaPerTon": -812,
+   "breakevenMarginPerTon": 1559,
+   "breakevenEbitdaPerTon": 1559,
+   "breakevenFullPerTon": 1658,
+   "breakevenGapPerTon": -911,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 623,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 65254
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 1662
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 20450
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 6156
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2689
+    }
+   ],
+   "profitabilityPct": -114.66086568496208,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 3240 км | Витрати: 65254 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 1662 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14648,
+     "profit": -25696
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 32627,
+     "adblue": 831,
+     "costs": 14647,
+     "profit": -25695
+    }
+   ]
+  }
+ },
+ "vehicles_fact": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 45600,
+   "netIncome": 45600,
+   "marginalIncome": -73241,
+   "ebitda": -73241,
+   "netProfit": -75977,
+   "fuelAndAdblueTotal": 85032,
+   "driverTotal": 24928,
+   "toTotal": 7980,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 2736,
+   "assignedTonnage": 60,
+   "marginPerTon": -1221,
+   "ebitdaPerTon": -1221,
+   "breakevenMarginPerTon": 1981,
+   "breakevenEbitdaPerTon": 1981,
+   "breakevenFullPerTon": 2107,
+   "breakevenGapPerTon": -1347,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 82878
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 2154
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 24928
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 7980
+    },
+    {
+     "name": "🧾 Незаплановані витрати (факт)",
+     "val": 900
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 2736
+    }
+   ],
+   "profitabilityPct": -166.61622807017545,
+   "tripVolumeText": "По авто: AA0001KA 30 т · AA0002KA 30 т | разом 60 т",
+   "rtInfoText": "Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу) | Доступно зворотних ходок: 1 | Використано: 0 (обмежено обсягом вантажу)",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 2 авто, пробіг 4200 км | Витрати: 82878 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 2154 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 30,
+     "fuel": 41439,
+     "adblue": 1077,
+     "costs": 18272,
+     "profit": -37989
+    },
+    {
+     "id": "v-AA0002",
+     "label": "AA0002KA",
+     "tonnage": 30,
+     "fuel": 41439,
+     "adblue": 1077,
+     "costs": 18272,
+     "profit": -37988
+    }
+   ]
+  }
+ },
+ "vehicles_one": {
+  "result": {
+   "contractCurrency": "UAH",
+   "fxRate": 1,
+   "grossIncome": 15960,
+   "netIncome": 15960,
+   "marginalIncome": -1087,
+   "ebitda": -1087,
+   "netProfit": -2044,
+   "fuelAndAdblueTotal": 11666,
+   "driverTotal": 4355,
+   "toTotal": 1026,
+   "extrasTotal": 0,
+   "overheadTotal": 0,
+   "taxesTotal": 958,
+   "assignedTonnage": 21,
+   "marginPerTon": -52,
+   "ebitdaPerTon": -52,
+   "breakevenMarginPerTon": 812,
+   "breakevenEbitdaPerTon": 812,
+   "breakevenFullPerTon": 864,
+   "breakevenGapPerTon": -104,
+   "breakevenExVatPerTon": null,
+   "rateExVatPerTon": 633,
+   "warnings": [
+    {
+     "key": "amort",
+     "label": "Амортизація"
+    },
+    {
+     "key": "admin",
+     "label": "Адміністративні витрати"
+    },
+    {
+     "key": "otherOperating",
+     "label": "Інші операційні витрати"
+    },
+    {
+     "key": "otherExpenses",
+     "label": "Інші витрати"
+    },
+    {
+     "key": "repair",
+     "label": "Ремонти та інші оп. витрати"
+    },
+    {
+     "key": "fin",
+     "label": "Фінансові витрати (кредити)"
+    }
+   ],
+   "detailedRows": [
+    {
+     "name": "⛽ Пальне (ДП завантажений + порожній + подача)",
+     "val": 11389
+    },
+    {
+     "name": "💧 Рідина AdBlue",
+     "val": 277
+    },
+    {
+     "name": "👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові",
+     "val": 4355
+    },
+    {
+     "name": "🔧 ТО, Шини та Ремонти",
+     "val": 1026
+    },
+    {
+     "name": "🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)",
+     "val": 0
+    },
+    {
+     "name": "📉 Амортизація та фінансові витрати (після EBITDA)",
+     "val": 0
+    },
+    {
+     "name": "🏛️ Податки (ФОП / ПДВ)",
+     "val": 958
+    }
+   ],
+   "profitabilityPct": -12.80701754385965,
+   "tripVolumeText": "По авто: AA0001KA 21 т | разом 21 т",
+   "rtInfoText": "",
+   "podachaText": "",
+   "fuelSummaryText": "⛽ Пальне: 1 авто, пробіг 540 км | Витрати: 11389 грн",
+   "adblueSummaryText": "💧 AdBlue: витрати 277 грн",
+   "vehicleBreakdown": [
+    {
+     "id": "v-AA0001",
+     "label": "AA0001KA",
+     "tonnage": 21,
+     "fuel": 11389,
+     "adblue": 277,
+     "costs": 6339,
+     "profit": -2044
+    }
+   ]
+  }
+ }
+}

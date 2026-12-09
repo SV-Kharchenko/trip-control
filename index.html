@@ -21,7 +21,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-14"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-16"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -7285,7 +7285,24 @@
         'regcol.revenue': () => TcI18n.t('app.registry.col_revenue', 'Виручка'),
         'regcol.profit': () => TcI18n.t('app.registry.col_profit_plan', 'Прибуток план'),
         'regcol.fact': () => TcI18n.t('app.registry.col_profit_fact', 'Прибуток факт'),
-        'registry.warning': () => TcI18n.t('app.registry.truncated_warning', 'Показано перші 5000 записів, звузь період або фільтри')
+        'registry.warning': () => TcI18n.t('app.registry.truncated_warning', 'Показано перші 5000 записів, звузь період або фільтри'),
+        'warn.amort': () => TcI18n.t('app.costs.warning_label.amort', 'Амортизація'),
+        'warn.admin': () => TcI18n.t('app.costs.warning_label.admin', 'Адміністративні витрати'),
+        'warn.otherOperating': () => TcI18n.t('app.costs.warning_label.otherOperating', 'Інші операційні витрати'),
+        'warn.otherExpenses': () => TcI18n.t('app.costs.warning_label.otherExpenses', 'Інші витрати'),
+        'warn.repair': () => TcI18n.t('app.costs.warning_label.repair', 'Ремонти та інші оп. витрати'),
+        'warn.fin': () => TcI18n.t('app.costs.warning_label.fin', 'Фінансові витрати (кредити)'),
+        'warn.driverRateLoad': () => TcI18n.t('app.costs.warning_label.driverRateLoad', 'Ставка водія з вантажем'),
+        'warn.driverRateEmpty': () => TcI18n.t('app.costs.warning_label.driverRateEmpty', 'Ставка водія порожнім'),
+        'warn.driverPctVal': () => TcI18n.t('app.costs.warning_label.driverPctVal', 'Відсоток водія від фрахту'),
+        'warn.perDiem': () => TcI18n.t('app.costs.warning_label.perDiem', 'Добові'),
+        'warn.toCost': () => TcI18n.t('app.costs.warning_label.toCost', 'Вартість ТО'),
+        'warn.tireCost': () => TcI18n.t('app.costs.warning_label.tireCost', 'Ціна однієї шини'),
+        'warn.tireCount': () => TcI18n.t('app.costs.warning_label.tireCount', 'Кількість шин'),
+        'warn.washCost': () => TcI18n.t('app.costs.warning_label.washCost', 'Вартість промивки цистерни'),
+        'warn.washFreq': () => TcI18n.t('app.costs.warning_label.washFreq', 'Промивок на рік'),
+        'warn.refFuelRate': () => TcI18n.t('app.costs.warning_label.refFuelRate', 'Витрата пального рефрижератора'),
+        'warn.refHours': () => TcI18n.t('app.costs.warning_label.refHours', 'Години роботи рефрижератора')
     };
     // Невідомий код: віддаємо український дефолт. Dev-гвард: при активному рантаймі й мові не uk один раз console.warn (без throw), щоб пропущений код не лишився непоміченим.
     const appLabelWarned = {};
@@ -14735,7 +14752,7 @@
         full.className = 'tc-cost-warn-full';
         box.appendChild(full);
         const text = document.createElement('div');
-        text.textContent = TcI18n.t('app.result.not_filled_in', '⚠ Не заповнено:') + ' ' + list.map(function (item) { return item.label; }).join(', ') +
+        text.textContent = TcI18n.t('app.result.not_filled_in', '⚠ Не заповнено:') + ' ' + list.map(function (item) { return appLabel('warn.' + item.key, item.label); }).join(', ') +
             TcI18n.t('app.result.these_items_count_as_0', '. Ці статті рахуються як 0 — витрати можуть бути занижені, а прибуток завищений.');
         full.appendChild(text);
         const target = calcWarningField(list);
@@ -14753,6 +14770,94 @@
             full.appendChild(button);
         });
         box.hidden = false;
+    }
+    // ===== PR 1d: текст результату розрахунку малюється на клієнті з result.view (коди, числа, параметри) =====
+    // Сервер лишає старі текстові поля (канон у даних); без view (стара відповідь із кешу, демо-превʼю) показуємо їх як раніше.
+    // Числа в рядках — як на сервері (без групування розрядів), розділювачі « | » і « · » та емодзі — частина шаблону, не перекладаються.
+    function calcTons(value) {
+        const n = Math.round(Number(value) * 1000) / 1000;
+        return Number.isFinite(n) ? String(n) : '0';
+    }
+    function resultRowName(item, fallback) {
+        const flags = (item && item.flags) || {};
+        switch (item && item.key) {
+            case 'fuel': return flags.ref ? TcI18n.t('app.result.row.fuel_ref', '⛽ Пальне (ДП завантажений + порожній + подача + реф)') : TcI18n.t('app.result.row.fuel', '⛽ Пальне (ДП завантажений + порожній + подача)');
+            case 'adblue': return flags.disabled ? TcI18n.t('app.result.row.adblue_off', '💧 Рідина AdBlue (вимкнено)') : TcI18n.t('app.result.row.adblue', '💧 Рідина AdBlue');
+            case 'crew': return TcI18n.t('app.result.row.crew', '👨‍✈️ Зарплата екіпажу + ЄСВ (22%) + Добові');
+            case 'maintenance': return flags.wash ? TcI18n.t('app.result.row.maintenance_wash', '🔧 ТО, Шини та Ремонти + промивка цистерни') : TcI18n.t('app.result.row.maintenance', '🔧 ТО, Шини та Ремонти');
+            case 'extras': return TcI18n.t('app.result.row.extras', '🌍 Супутні витрати (дороги, кордон, брокер, страховка, паром)');
+            case 'fact_extra': return TcI18n.t('app.result.row.fact_extra', '🧾 Незаплановані витрати (факт)');
+            case 'overhead': return TcI18n.t('app.result.row.overhead', '🏢 Накладні до EBITDA (адмін + інші операційні + інші витрати)');
+            case 'amort': return TcI18n.t('app.result.row.amort', '📉 Амортизація та фінансові витрати (після EBITDA)');
+            case 'taxes': return TcI18n.t('app.result.row.taxes', '🏛️ Податки (ФОП / ПДВ)');
+            default: return fallback;
+        }
+    }
+    function resultVehicleLabel(label) {
+        return label || TcI18n.t('app.vehicle.default_label', 'Авто');
+    }
+    function resultRtInfoText(info) {
+        if (!info) return '';
+        if (info.kind === 'round_trip') {
+            return TcI18n.t('app.result.view.rt_info', 'Зворотних ходок: {used} з {total} доступних, {tons} т', { used: info.used, total: info.total, tons: calcTons(info.tons) }) + (info.warning ? ' | ⚠️ ' + resultRtWarningText(info.warning) : '');
+        }
+        if (info.kind === 'available_unused') {
+            return TcI18n.t('app.result.view.rt_available', 'Доступно зворотних ходок: {n}', { n: info.n }) + ' | ' + TcI18n.t('app.result.view.rt_unused', 'Використано: 0 (обмежено обсягом вантажу)');
+        }
+        if (info.kind === 'vehicles_round_trip') {
+            return info.parts.map(function (part) { return TcI18n.t('app.result.view.label_text', '{label}: {text}', { label: resultVehicleLabel(part.label), text: resultRtInfoText(part.rtInfo) }); }).join(' | ') + (info.warning ? ' | ⚠️ ' + resultRtWarningText(info.warning) : '');
+        }
+        if (info.kind === 'vehicles_plain') return info.parts.map(resultRtInfoText).join(' | ');
+        return '';
+    }
+    function resultRtWarningText(w) {
+        return TcI18n.t('app.result.view.rt_warning', 'Зворотний вантаж: враховано {used} з {all} т — на решту не вистачає авто', { used: calcTons(w.used), all: calcTons(w.all) });
+    }
+    function resultVolumeText(v) {
+        if (v.kind === 'one_off') {
+            return TcI18n.plural('app.result.view.volume_one_off', v.carsCount, { one: 'Об\'єм разового рейсу: {v} т ({n} авто по {norm} т)', few: 'Об\'єм разового рейсу: {v} т ({n} авто по {norm} т)', many: 'Об\'єм разового рейсу: {v} т ({n} авто по {norm} т)', other: 'Об\'єм разового рейсу: {v} т ({n} авто по {norm} т)' }, { v: Number(v.volume).toFixed(1), norm: v.normWeight })
+                + (v.roundTrip ? ' | ' + resultRoundTripText(v.roundTrip) : '');
+        }
+        if (v.kind === 'export') {
+            return TcI18n.plural('app.result.view.volume_export', v.tripsCount, { one: 'Об\'єм вивозу: {n} ходок ({v} т)', few: 'Об\'єм вивозу: {n} ходок ({v} т)', many: 'Об\'єм вивозу: {n} ходок ({v} т)', other: 'Об\'єм вивозу: {n} ходок ({v} т)' }, { v: v.volume })
+                + (v.roundTrip ? ' | ' + resultRoundTripText(v.roundTrip) : '');
+        }
+        const list = v.vehicles.map(function (item) { return TcI18n.t('app.result.view.vehicle_tons', '{label} {tons} т', { label: resultVehicleLabel(item.label), tons: calcTons(item.tons) }); }).join(' · ');
+        let text = TcI18n.t('app.result.view.by_vehicle', 'По авто: {list}', { list: list }) + ' | ' + TcI18n.t('app.result.view.total_tons', 'разом {tons} т', { tons: calcTons(v.assigned) });
+        if (v.contract) text += ' | ' + TcI18n.t('app.result.view.allocated', 'розкладено {assigned} з {contract} т', { assigned: calcTons(v.contract.assigned), contract: calcTons(v.contract.contract) });
+        if (v.roundTripTons !== undefined) text += ' | ' + TcI18n.t('app.result.view.round_trip_tons', '🔄 Кругорейс: {tons} т', { tons: calcTons(v.roundTripTons) });
+        return text;
+    }
+    function resultRoundTripText(rt) {
+        return TcI18n.t('app.result.view.round_trip', '🔄 Кругорейс: {used} з {total} зворотних ходок ({tons} т)', { used: rt.used, total: rt.total, tons: calcTons(rt.tons) });
+    }
+    function resultPodachaText(p) {
+        if (!p) return '';
+        if (p.kind === 'vehicles') return p.parts.map(resultPodachaText).join(' · ');
+        return TcI18n.t('app.result.view.podacha', 'Витрати на подачу: {cost} грн ({km} км)', { cost: p.cost, km: p.km });
+    }
+    function resultFuelText(f) {
+        if (f.kind === 'vehicles') {
+            return TcI18n.plural('app.result.view.fuel_vehicles', f.count, { one: '⛽ Пальне: {n} авто, пробіг {km} км | Витрати: {cost} грн', few: '⛽ Пальне: {n} авто, пробіг {km} км | Витрати: {cost} грн', many: '⛽ Пальне: {n} авто, пробіг {km} км | Витрати: {cost} грн', other: '⛽ Пальне: {n} авто, пробіг {km} км | Витрати: {cost} грн' }, { km: f.km, cost: f.cost });
+        }
+        return TcI18n.t('app.result.view.fuel_single', '⛽ Пальне: заг. пробіг {km} км | Витрати: {cost} грн', { km: f.km, cost: f.cost });
+    }
+    // null — відповідь без view: викликач бере старі текстові поля
+    function resultViewTexts(result) {
+        const v = result && result.view;
+        if (!v || !v.volume || !v.fuel) return null;
+        return {
+            volume: resultVolumeText(v.volume),
+            rtInfo: resultRtInfoText(v.rtInfo),
+            rtWarning: !!(v.rtInfo && v.rtInfo.warning),
+            podacha: resultPodachaText(v.podacha),
+            fuel: resultFuelText(v.fuel)
+        };
+    }
+    // Підпис рядка розбивки: за ключем view (без view — серверний текст)
+    function resultRowLabelAt(result, index, fallback) {
+        const rows = result && result.view && result.view.rows;
+        return rows && rows[index] ? resultRowName(rows[index], fallback) : fallback;
     }
     function applyCalcResult(result, payload, routeName, requestId, silent) {
         if (requestId != null && !calcResultIsFresh(requestId, calcRequestId)) return;
@@ -14774,12 +14879,14 @@
         paintProfitHero(result);
         updateKpiSparklines(result);
         updateRouteBar();
-        document.getElementById('trip-volume-info').innerText = result.tripVolumeText || '';
+        // Текст підсумків: з result.view мовою інтерфейсу (PR 1d); без view — серверні українські поля, як раніше
+        const viewTexts = resultViewTexts(result);
+        document.getElementById('trip-volume-info').innerText = viewTexts ? viewTexts.volume : (result.tripVolumeText || '');
         const rtInfo = document.getElementById('rt-info');
-        rtInfo.innerText = result.rtInfoText || '';
-        rtInfo.classList.toggle('is-warning', !!result.rtWarning);
-        document.getElementById('podacha-info').innerText = result.podachaText || '';
-        document.getElementById('fuel-summary-box').innerText = result.fuelSummaryText || TcI18n.t('app.result.fuel_calculation', '⛽ Паливний розрахунок: ...');
+        rtInfo.innerText = viewTexts ? viewTexts.rtInfo : (result.rtInfoText || '');
+        rtInfo.classList.toggle('is-warning', viewTexts ? viewTexts.rtWarning : !!result.rtWarning);
+        document.getElementById('podacha-info').innerText = viewTexts ? viewTexts.podacha : (result.podachaText || '');
+        document.getElementById('fuel-summary-box').innerText = (viewTexts && viewTexts.fuel) || result.fuelSummaryText || TcI18n.t('app.result.fuel_calculation', '⛽ Паливний розрахунок: ...');
         const badge = document.getElementById('res-badge');
         badge.innerText = displayMinus(result.profitabilityPct.toFixed(1) + '%');
         badge.className = 'badge ' + (result.profitabilityPct >= 15 ? 'badge-success' : result.profitabilityPct >= 5 ? 'badge-warning' : 'badge-danger');
@@ -14823,19 +14930,20 @@
         }
         const tbody = document.getElementById('cost-breakdown');
         // Рядок податків у режимі ПДВ — довідковий: сума ПДВ, без частки, не входить у суму витрат.
-        const isVatRow = r => lastCalcVatMode && /Податки/.test(String(r.name)); // i18n-keep: сервер повертає назву рядка українською
+        const viewRows = result.view && result.view.rows;
+        const isVatRow = (r, i) => lastCalcVatMode && (viewRows && viewRows[i] ? viewRows[i].key === 'taxes' : /Податки/.test(String(r.name))); // i18n-keep: fallback для відповіді без view: сервер повертає назву рядка українською
         const vatAmount = vatAmountOf(result);
-        let totalCostsSum = (result.detailedRows || []).reduce((sum, r) => sum + (isVatRow(r) ? 0 : r.val), 0);
-        tbody.innerHTML = (result.detailedRows || []).map(r => isVatRow(r) ? `
+        let totalCostsSum = (result.detailedRows || []).reduce((sum, r, i) => sum + (isVatRow(r, i) ? 0 : r.val), 0);
+        tbody.innerHTML = (result.detailedRows || []).map((r, i) => isVatRow(r, i) ? `
             <tr class="tc-vat-row">
-                <td>${r.name}<span class="tc-cost-note">` + TcI18n.t('app.result.vat_for_reference_already_exclud', 'ПДВ, довідково — вже виключено з чистого доходу') + `</span></td>
+                <td>${escHtml(resultRowLabelAt(result, i, r.name))}<span class="tc-cost-note">` + TcI18n.t('app.result.vat_for_reference_already_exclud', 'ПДВ, довідково — вже виключено з чистого доходу') + `</span></td>
                 <td>${formatMoney(vatAmount)}${fxSuffix(vatAmount)}</td>
                 <td>` + TcI18n.t('app.result.p1_uah_p2', '{p1} грн{p2}', { p1: Math.round(vatAmount / safeVolume), p2: fxSuffix(vatAmount / safeVolume) }) + `</td>
                 <td>—</td>
             </tr>
         ` : `
             <tr>
-                <td>${r.name}</td>
+                <td>${escHtml(resultRowLabelAt(result, i, r.name))}</td>
                 <td>${formatMoney(r.val)}${fxSuffix(r.val)}</td>
                 <td>` + TcI18n.t('app.result.p1_uah_p2', '{p1} грн{p2}', { p1: Math.round(r.val / safeVolume), p2: fxSuffix(r.val / safeVolume) }) + `</td>
                 <td>${totalCostsSum > 0 ? (r.val / totalCostsSum * 100).toFixed(1) + '%' : '0%'}</td>

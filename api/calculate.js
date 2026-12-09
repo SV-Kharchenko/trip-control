@@ -383,7 +383,8 @@ function computeTrip(body, fact) {
         { name: '🏛️ Податки (ФОП / ПДВ)', val: Math.round(taxesTotal) }
     ];
 
-    let tripVolumeText = returnMode === 'разовий'
+    const isOneOffMode = returnMode === 'разовий';
+    let tripVolumeText = isOneOffMode
         ? `Об'єм разового рейсу: ${actualVolume.toFixed(1)} т (${carsCount} авто по ${normWeight} т)`
         : `Об'єм вивозу: ${tripsCount} ходок (${actualVolume} т)`;
 
@@ -410,6 +411,34 @@ function computeTrip(body, fact) {
         ? `💧 AdBlue: витрати ${Math.round(adblueTotal)} грн`
         : '💧 AdBlue: не використовується';
         // i18n-uk-source:end
+
+    // Структуровані дані результату (адитивно): клієнт малює текст екрана мовою інтерфейсу (PR 1d). Лише коди, числа й параметри.
+    // Старі текстові поля вище лишаються без змін (канон у даних, golden, історія).
+    const rowKeys = [
+        ['fuel', refFuelCost > 0 ? { ref: true } : {}],
+        ['adblue', useAdblue ? {} : { disabled: true }],
+        ['crew', {}],
+        ['maintenance', tankWashTotal > 0 ? { wash: true } : {}],
+        ...(useExtras ? [['extras', {}]] : []),
+        ...(fact && fact.extraCosts > 0 ? [['fact_extra', {}]] : []),
+        ['overhead', {}],
+        ['amort', {}],
+        ['taxes', {}]
+    ];
+    const view = {
+        rows: detailedRows.map((row, i) => ({ key: rowKeys[i][0], flags: rowKeys[i][1], val: row.val })),
+        volume: isOneOffMode
+            ? { kind: 'one_off', volume: actualVolume, carsCount, normWeight }
+            : { kind: 'export', volume: actualVolume, tripsCount },
+        rtInfo: isRoundTrip
+            ? { kind: 'round_trip', used: rtLegsUsed, total: numReturnLegs, tons: rtVolumeTotal, ...(rtWarning ? { warning: { used: rtVolumeTotal, all: rtTotalVolumeAvailable } } : {}) }
+            : (emptyReturnsInPlan > 0 ? { kind: 'available_unused', n: emptyReturnsInPlan } : null),
+        podacha: totalPodachaKm > 0 ? { kind: 'single', cost: Math.round(fuelPodachaCost), km: totalPodachaKm } : null,
+        fuel: { kind: 'single', km: totalAllKm, cost: Math.round(fuelTotal) },
+        adblue: { used: !!useAdblue, cost: Math.round(adblueTotal) },
+        warnings: emptyCostWarnings(body).map((item) => item.key)
+    };
+    if (isRoundTrip) view.volume.roundTrip = { used: rtLegsUsed, total: numReturnLegs, tons: rtVolumeTotal };
 
     return {
         public: {
@@ -443,9 +472,11 @@ function computeTrip(body, fact) {
             ...(isRoundTrip ? { rtWarning, rtVolumeUsed: Math.round(rtVolumeTotal * 1000) / 1000 } : {}),
             podachaText,
             fuelSummaryText,
-            adblueSummaryText
+            adblueSummaryText,
+            view
         },
         raw: {
+            fuelKm: totalAllKm,
             rtVolumeTotal,
             rtVolumeAvailable: rtTotalVolumeAvailable,
             marginalIncome,
@@ -714,12 +745,14 @@ export function sumVehicleTrips(base, assignments, fact) {
     }
     combined.profitabilityPct = combined.netIncome > 0 ? (combined.netProfit / combined.netIncome) * 100 : 0;
 
+    let viewRoundTrip = null;
     const labels = parts.map(function (part) {
         return (part.assignment.label || 'Авто') + ' ' + formatCalcTons(part.assignment.tonnage) + ' т';
     });
     combined.tripVolumeText = 'По авто: ' + labels.join(' · ') + ' | разом ' + formatCalcTons(assigned) + ' т';
     const contractVolume = parseFloat(base && base.volume);
-    if (String(base && base.returnMode) !== 'разовий' && contractVolume > 0 && Math.abs(contractVolume - assigned) > 0.0005) {
+    const viewContractShown = String(base && base.returnMode) !== 'разовий' && contractVolume > 0 && Math.abs(contractVolume - assigned) > 0.0005;
+    if (viewContractShown) {
         combined.tripVolumeText += ' | розкладено ' + formatCalcTons(assigned) + ' з ' + formatCalcTons(contractVolume) + ' т';
     }
     if (base && base.isRoundTrip === true) {
@@ -730,6 +763,7 @@ export function sumVehicleTrips(base, assignments, fact) {
             ? 'Зворотний вантаж: враховано ' + formatCalcTons(rtUsed) + ' з ' + formatCalcTons(rtAll) + ' т — на решту не вистачає авто'
             : '';
         combined.rtVolumeUsed = Math.round(rtUsed * 1000) / 1000;
+        viewRoundTrip = { used: rtUsed, all: rtAll };
         combined.rtInfoText = parts
             .filter(function (part, index) { return rtShares[index] > 0; })
             .map(function (part) { return (part.assignment.label || 'Авто') + ': ' + part.result.rtInfoText; })
@@ -771,6 +805,39 @@ export function sumVehicleTrips(base, assignments, fact) {
             profit: part.result.netProfit + profitAdjust
         };
     });
+    // Структуровані дані результату для кількох авто (адитивно, PR 1d): ті самі правила складання, що й у текстах вище.
+    const rowMeta = {};
+    parts.forEach(function (part) {
+        const rows = (part.result.detailedRows || []);
+        const viewRows = (part.result.view && part.result.view.rows) || [];
+        rows.forEach(function (row, i) {
+            if (!Object.prototype.hasOwnProperty.call(rowMeta, row.name) && viewRows[i]) rowMeta[row.name] = viewRows[i];
+        });
+    });
+    const viewKm = parts.reduce(function (sum, part) { return sum + Number(part.raw && part.raw.fuelKm || 0); }, 0);
+    const rtParts = parts.filter(function (part, index) { return rtShares[index] > 0; });
+    combined.view = {
+        rows: combined.detailedRows.map(function (row) {
+            const meta = rowMeta[row.name] || { key: null, flags: {} };
+            return { key: meta.key, flags: meta.flags, val: row.val };
+        }),
+        volume: {
+            kind: 'vehicles',
+            vehicles: parts.map(function (part) { return { label: part.assignment.label || '', tons: part.assignment.tonnage }; }),
+            assigned: assigned,
+            ...(viewContractShown ? { contract: { assigned: assigned, contract: contractVolume } } : {}),
+            ...(viewRoundTrip ? { roundTripTons: viewRoundTrip.used } : {})
+        },
+        rtInfo: viewRoundTrip
+            ? { kind: 'vehicles_round_trip', parts: rtParts.map(function (part) { return { label: part.assignment.label || '', rtInfo: part.result.view.rtInfo }; }), ...(viewRoundTrip.all - viewRoundTrip.used > 0.0005 ? { warning: { used: viewRoundTrip.used, all: viewRoundTrip.all } } : {}) }
+            : (parts.some(function (part) { return part.result.view.rtInfo; }) ? { kind: 'vehicles_plain', parts: parts.map(function (part) { return part.result.view.rtInfo; }).filter(Boolean) } : null),
+        podacha: parts.some(function (part) { return part.result.view.podacha; })
+            ? { kind: 'vehicles', parts: parts.map(function (part) { return part.result.view.podacha; }).filter(Boolean) }
+            : null,
+        fuel: { kind: 'vehicles', count: parts.length, km: viewKm, cost: diesel },
+        adblue: { used: adblue > 0, cost: adblue },
+        warnings: combined.warnings.map(function (item) { return item.key; })
+    };
     return combined;
 }
 
