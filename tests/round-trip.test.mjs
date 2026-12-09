@@ -166,7 +166,8 @@ test('UI: one-off trip by default; round-trip fields empty with placeholders and
     assert.match(html, /\.concat\(roundTripOn \? ROUND_TRIP_ZERO_OK_FIELDS\.filter\(\(\[id\]\) => \{\n\s+const value = String\(document\.getElementById\(id\)\.value\)\.trim\(\);\n\s+return value === '' \|\| !\(parseFloat\(value\) >= 0\);/);
     // #rt-info: the warning in the warning colour.
     assert.match(html, /#rt-info\.is-warning \{ color: var\(--warning-text\) !important; \}/);
-    assert.match(html, /rtInfo\.classList\.toggle\('is-warning', !!result\.rtWarning\);/);
+    // 1d: прапорець попередження з view (viewTexts.rtWarning), без view — старе поле rtWarning
+    assert.match(html, /rtInfo\.classList\.toggle\('is-warning', viewTexts \? viewTexts\.rtWarning : !!result\.rtWarning\);/);
     // Extras hint and Excel export.
     assert.match(html, /Брокер рахується і на кожну завантажену зворотну ходку; дороги, кордон, зелена карта, паром — лише для A→B\./);
     assert.match(html, /line\('Зворотний обсяг', num\(p\.rtTotalVolume\), 'т'\); line\('Зворотний обсяг враховано', num\(r\.rtVolumeUsed\), 'т'\); if \(r\.rtWarning\) line\('Зворотний вантаж', r\.rtWarning\);/);
