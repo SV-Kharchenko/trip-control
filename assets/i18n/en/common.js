@@ -21,5 +21,6 @@ TcI18n.register('en', 'common', {
     "units.uah_day": "UAH/day",
     "units.day": "day",
     "legal.note": "Legal documents are available in Ukrainian only.",
+    "lang.switch_label": "Interface language: {lang}",
     "units.l": "l"
 });
