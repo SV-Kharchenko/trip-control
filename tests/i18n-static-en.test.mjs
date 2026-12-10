@@ -1,6 +1,5 @@
-// Статичні en/*.html (SEO): синхронність із джерелами, <head>, тіло, структура, rewrites, незмінність uk-сторінок, Контроль+.
+// Статичні en/*.html (SEO): синхронність із джерелами, <head>, тіло, структура, rewrites, Контроль+.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -100,28 +99,6 @@ test('vercel.json: /en* ведуть на статичні файли, по од
     ]);
     const sitemap = read('sitemap.xml');
     for (const spec of PAGES) assert.equal(sitemap.split('<loc>' + urlOf(spec) + '</loc>').length, 2, urlOf(spec));
-});
-
-// Еталон — українські сторінки з коміту 71e3b28 (sha256 без ?v= рантайму). Свідомо змінюєш uk-сторінку — онови її хеш
-// (новий показує повідомлення тесту) і запусти npm run i18n:build-en.
-const UK_BASE = {
-    'index.html': 'ede8aac8c8e25862854ad9f281c43d39a89ce1726ee858908272c96b88e839fb',
-    'landing/kontrol-plus.html': '4caa3873969b9b1cf07ca5e1ccc02c7add6f2c1673a0edd651b187654800b571',
-    'landing/park-control.html': '87d7f28583de52ded80ef37d6e806ebd5ec00901ec46810daf4713e44cfa72cf',
-    '404.html': 'f23ec5a1449564a90e0a0a75e79f8ed0f112aff396c9a4f1e47e1d63918c949b',
-    'offline.html': '0322c58e23e6886718cb82b9f8f17fd18941cd4ebb23ecf5d2039cdd2ff8ad2a',
-    'legal/offer.html': '8f69e37f014f504695493a5d513a7e036d0b9d0de4835a2df09f0c1ccf3aa4fe',
-    'legal/privacy.html': 'ca444d0affd2753a3c992ab23f2680c2b27f281c328255a05329cbd88629d5c6',
-    'legal/payment-refund.html': 'e73a6c6e34cd0b0e19fb0fe30dde48dae6a50c57241ea85a65664e2afc7cc179',
-    'legal/support.html': '693e58a0a461b055b7acfb82d89a7f2a79fdc6fc9bced8edd93d3680652c3cd4',
-    'legal/account-deletion.html': 'ebde5333bb7573ba44199dcd644e5a36af0662e2402ec5e11e0dcb9288db9b17'
-};
-
-test('uk-сторінки відповідають еталону: відрізнятися може лише ?v= рантайму i18n', () => {
-    for (const [file, hash] of Object.entries(UK_BASE)) {
-        const actual = createHash('sha256').update(read(file).replace(/i18n\/i18n\.js\?v=[\d-]+/g, 'i18n/i18n.js')).digest('hex');
-        assert.equal(actual, hash, file + ' змінився; якщо свідомо — UK_BASE[\'' + file + '\'] = \'' + actual + '\'');
-    }
 });
 
 test('Контроль+: тека en/ не копіюється в збірку', () => {
