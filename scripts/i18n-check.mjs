@@ -19,7 +19,7 @@ export const APP_KEY_FORMAT = /^app\.[a-z0-9_]+(\.[A-Za-z0-9_]+)+$/;
 export const RESERVED = [/^roles\./, /^units\./];
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 const RU = /[ыэъёЫЭЪЁ]/;
-const PAGE_META = { title: 'title', description: 'meta[name="description"]', ogTitle: 'og:title|twitter:title', ogDescription: 'og:description|twitter:description' };
+const PAGE_META = { title: 'title', description: 'meta[name="description"]', ogTitle: 'og:title|twitter:title', ogDescription: 'og:description|twitter:description', ogImageAlt: 'og:image:alt' };
 
 const unescapeJs = (s) => s.replace(/\\(['\\])/g, '$1');
 const decodeEntities = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, '\u00a0');
@@ -53,7 +53,8 @@ export function collectUsage(root = ROOT) {
         if (marker) {
             const has = {
                 title: /<title>/.test(src), description: /<meta name="description"/.test(src),
-                ogTitle: /<meta (?:property="og:title"|name="twitter:title")/.test(src), ogDescription: /<meta (?:property="og:description"|name="twitter:description")/.test(src)
+                ogTitle: /<meta (?:property="og:title"|name="twitter:title")/.test(src), ogDescription: /<meta (?:property="og:description"|name="twitter:description")/.test(src),
+                ogImageAlt: /<meta property="og:image:alt"/.test(src)
             };
             pages.push({ page: marker[1], file, has });
         }

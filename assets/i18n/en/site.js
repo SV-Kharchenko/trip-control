@@ -510,6 +510,7 @@ TcI18n.register('en', 'site', {
     "lp.route.wait": "Calculating distance…",
     "lp.route.dist": "Road distance: {km} km",
     "lp.route.podacha": "Positioning: {km} km",
+    "meta.index.ogImageAlt": "TRIP-CONTROL — freight trip profit calculator",
     "meta.index.title": "TRIP-CONTROL · freight trip profit calculator",
     "meta.index.description": "Know if a trip pays before you accept it. Fuel, AdBlue, driver, servicing, tyres and taxes. 14 days of full access after sign-up, no card needed.",
     "meta.index.ogTitle": "TRIP-CONTROL · freight trip profit calculator",

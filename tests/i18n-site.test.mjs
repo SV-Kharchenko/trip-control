@@ -82,10 +82,10 @@ test('sitemap.xml: /en/ адреси й xhtml-альтернативи; robots.t
 test('vercel.json: rewrites /en/* без редіректів і без нових функцій', () => {
     const cfg = JSON.parse(read('vercel.json'));
     const rw = Object.fromEntries(cfg.rewrites.map((r) => [r.source, r.destination]));
-    assert.equal(rw['/en'], '/index.html');
-    assert.equal(rw['/en/'], '/index.html');
-    assert.equal(rw['/en/kontrol-plus'], '/landing/kontrol-plus.html');
-    assert.equal(rw['/en/park-control'], '/landing/park-control.html');
+    assert.equal(rw['/en'], '/en/index.html');
+    assert.equal(rw['/en/'], '/en/index.html');
+    assert.equal(rw['/en/kontrol-plus'], '/en/kontrol-plus.html');
+    assert.equal(rw['/en/park-control'], '/en/park-control.html');
     assert.equal(rw['/kontrol-plus'], '/landing/kontrol-plus.html', 'українські rewrites на місці');
     assert.equal(cfg.redirects.some((r) => /^\/en/.test(r.source)), false, 'без редіректів за мовою');
     assert.deepEqual(Object.keys(cfg.functions).sort(), ['api/agro/sso.js', 'api/poi.js'], 'функцій не додано');
