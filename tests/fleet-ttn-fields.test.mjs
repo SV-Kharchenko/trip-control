@@ -115,6 +115,8 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     if (changedLines.every((l) => /tripcontrol\.com@gmail\.com|support@trip-control\.com/.test(l))) return;
     // Конфіг бази з env (/api/config) замість зашитих значень — ініціалізація Supabase, а не картка авто (tests/public-config.test.mjs).
     if (changedLines.every((l) => /TC_CONFIG|SUPABASE_URL|SUPABASE_ANON_KEY|api\/config|qkfqjorzsxcajcneohoy|sb_publishable_|auth-token|const cfg = window|Адреса бази|Ключ сесії supabase-js|ref береться|Не вдалося завантажити конфігурацію|^[+-]\s*\}\s*$/.test(l))) return;
+    // Перемикач мови в шапці застосунку (tests/i18n-lang-header-browser.test.mjs) і версія i18n.js — не картка авто.
+    if (changedLines.every((l) => /tc-head-lang|Перемикач мови в шапці|\.tc-lang-btn|i18n\/i18n\.js\?v=/.test(l))) return;
     // Пункти меню «Контроль+» і «Park-Control» у шапці лендингу й версія landing.css (tests/product-pages.test.mjs) — не картка авто.
     if (changedLines.every((l) => /lp-nav-product|href="\/(kontrol-plus|park-control)"|landing\.css\?v=/.test(l))) return;
     // Пробний період Контроль+ (supabase/migrations/*_kp_full_trial.sql): тривалість тріалу 14 днів у текстах лендингу й текст банера — не картка авто.
