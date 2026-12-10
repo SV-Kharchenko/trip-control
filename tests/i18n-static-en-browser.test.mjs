@@ -121,15 +121,23 @@ test('перемикач: UA→EN веде на /en/…, EN→UA на uk-URL п�
     });
 });
 
-test('екран входу на /en/: перехід на «/» відкриває той самий екран входу українською', async (t) => {
+test('екран входу на /en/: перехід на «/» відкриває той самий екран входу; email відновлюється, пароль не зберігається', async (t) => {
     await withSite(t, async (open, origin) => {
         const p = await open('/en/');
         await p.evaluate(() => openAuthFromLanding('signup'));
+        await p.fill('#auth-email', 'driver@example.com');
+        await p.fill('#auth-password', 'Secret123');
+        // Що саме потрапляє в сховище перед переходом
+        await p.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'tc_lang_auth') set.call(localStorage, '__probe', v); return set.call(this, k, v); }; });
         await choose(p, '.auth-lang', 'uk');
         await p.waitForURL(origin + '/', { waitUntil: 'load' });
         await p.waitForSelector('#auth-screen', { state: 'visible' });
         assert.equal(await p.getAttribute('#auth-tab-signup', 'aria-selected'), 'true');
         assert.ok(CYR.test(await p.textContent('#auth-login-btn')));
+        await p.waitForFunction(() => document.getElementById('auth-email').value === 'driver@example.com');
+        const kept = await p.evaluate(() => ({ probe: localStorage.getItem('__probe'), left: sessionStorage.getItem('tc_lang_auth'), password: document.getElementById('auth-password').value }));
+        assert.deepEqual([kept.left, kept.password], [null, '']);
+        assert.ok(kept.probe.includes('driver@example.com') && !kept.probe.includes('Secret123'), kept.probe);
     });
 });
 
@@ -163,6 +171,69 @@ test('перемикач застосунку на статичній en-сто�
         const en = await sample();
         assert.deepEqual([en.href, en.same, en.stored, en.update, en.cyr], [before, true, 'en', 'Update', 0]);
         assert.deepEqual(p.errors, []);
+    });
+});
+
+async function enterApp(p) {
+    await p.evaluate(() => {
+        window.__sameDocument = true;
+        document.querySelector('#landing-screen').hidden = true;
+        document.documentElement.removeAttribute('data-screen');
+        document.querySelector('#main-app').style.display = 'block';
+    });
+}
+
+test('uk-оригінали: паралельні виклики — один запит; html проходить санітизацію й лишає виділення в h1', async (t) => {
+    await withSite(t, async (open) => {
+        const p = await open('/en/');
+        let requests = 0;
+        p.on('request', (r) => { if (r.resourceType() === 'fetch' && new URL(r.url()).pathname === '/') requests += 1; });
+        await enterApp(p);
+        await p.evaluate(() => { TcI18n.setLang('uk', { store: true }); TcI18n.setLang('uk', { store: true }); TcI18n.setLang('uk', { store: true }); });
+        await p.waitForFunction(() => document.documentElement.lang === 'uk');
+        assert.equal(requests, 1);
+        assert.ok(CYR.test(await p.textContent('h1 i')), 'виділена частина h1');
+    });
+});
+
+test('uk-оригінали: пізній результат не перебиває новіший вибір EN', async (t) => {
+    await withSite(t, async (open) => {
+        const p = await open('/en/');
+        await enterApp(p);
+        await p.evaluate(() => { TcI18n.setLang('uk', { store: true }); TcI18n.setLang('en', { store: true }); });
+        await p.waitForLoadState('networkidle');
+        assert.equal(await p.evaluate(() => document.documentElement.lang), 'en');
+        assert.equal(await p.textContent('.tc-update-go'), 'Update');
+    });
+});
+
+test('без мережі в застосунку: лишається англійська, без перезавантаження; після відновлення мережі UA спрацьовує', async (t) => {
+    await withSite(t, async (open) => {
+        const p = await open('/en/');
+        await enterApp(p);
+        await p.context().setOffline(true);
+        const failed = p.waitForEvent('requestfailed');
+        await choose(p, '.tc-head-lang', 'uk');
+        await failed;
+        await p.waitForTimeout(300);
+        assert.deepEqual(await p.evaluate(() => [window.__sameDocument, document.documentElement.lang, TcI18n.getLang(), document.querySelector('.tc-update-go').textContent]), [true, 'en', 'en', 'Update']);
+        await p.context().setOffline(false);
+        await choose(p, '.tc-head-lang', 'uk');
+        await p.waitForFunction(() => document.documentElement.lang === 'uk');
+        assert.equal(await p.evaluate(() => window.__sameDocument), true);
+    });
+});
+
+test('гість на /en/: у видимому тексті немає кирилиці (лендинг, калькулятор, вхід)', async (t) => {
+    await withSite(t, async (open) => {
+        const p = await open('/en/');
+        const visible = () => p.evaluate(() => document.body.innerText.split('\n').filter((line) => /[А-Яа-яІіЇїЄєҐґ]/.test(line)));
+        assert.deepEqual(await visible(), []);
+        await p.evaluate(() => document.querySelector('[data-try]').click());
+        await p.waitForSelector('#try-panel:not([hidden])');
+        assert.deepEqual(await visible(), []);
+        await p.evaluate(() => { document.querySelector('[data-try-close]').click(); openAuthFromLanding('login'); });
+        assert.deepEqual(await visible(), []);
     });
 });
 

@@ -1,6 +1,6 @@
 // Статичні en/*.html (SEO): синхронність із джерелами, <head>, тіло, структура, rewrites, незмінність uk-сторінок, Контроль+.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -46,10 +46,9 @@ test('<head> en-сторінок: lang, англійські мета, self-cano
     }
 });
 
-// Українське, що лишається в en-файлах поза data-i18n: значення option (канон даних), одиниці й підписи, які перемальовує JS,
-// адмінка (українською за рішенням), фільтри реєстру лише для Контроль+. Список фіксований: новий нерозмічений текст валить тест.
-const UNKEYED_IDS = new Set(['lp-plan-unit', 't-step-title', 't-step-kicker', 't-fx-note', 't-rate-unit', 't-idle-unit', 't-rt-unit', 't-u-toll', 't-u-border', 't-u-broker', 't-u-green', 't-u-ferry',
-    'auth-invite-kicker', 'auth-login-btn', 'conv-res', 'theme-label', 'billing-banner-text', 'res-breakeven-op', 'res-income-net', 'res-margin-ton', 'res-ebitda-ton', 'fact-idle-unit',
+// Українське, що лишається в en-файлах поза data-i18n, — лише всередині застосунку (гість не бачить): підписи, які перемальовує JS,
+// адмінка (українською за рішенням), фільтри реєстру лише для Контроль+; значення option — канон даних. Новий нерозмічений текст валить тест.
+const UNKEYED_IDS = new Set(['conv-res', 'theme-label', 'billing-banner-text', 'res-breakeven-op', 'res-income-net', 'res-margin-ton', 'res-ebitda-ton', 'fact-idle-unit',
     'admin-screen', 'adm-clients-box', 'adm-audit-box', 'registry-contract', 'registry-pay', 'billing-price-month', 'billing-price-year']);
 
 test('тіло en-сторінок: перекладене без кирилиці; структура DOM та сама, що в uk; ресурси не змінені', () => {
@@ -79,6 +78,21 @@ test('тіло en-сторінок: перекладене без кирилиц
     }
 });
 
+test('публічна частина en/index.html (лендинг, «Спробувати розрахунок», вхід): жодної кирилиці в тексті й видимих атрибутах', () => {
+    const en = dom('en/index.html');
+    for (const id of ['landing-screen', 'try-panel', 'auth-screen']) {
+        const root = en.getElementById(id);
+        assert.ok(root, id);
+        for (const el of [root, ...root.querySelectorAll('*')]) {
+            if (/^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
+            const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+            assert.ok(!CYR.test(own), id + ' <' + el.tagName + ' id=' + el.id + '>: ' + own.trim());
+            // value не перевіряємо: у option це дані (канон), а не видимий текст
+            for (const name of ['placeholder', 'aria-label', 'title', 'alt']) assert.ok(!CYR.test(el.getAttribute(name) || ''), id + ' @' + name + ': ' + el.getAttribute(name));
+        }
+    }
+});
+
 test('vercel.json: /en* ведуть на статичні файли, по одному rewrite; юридичні й невідомі /en/* без rewrite; sitemap без дублів', () => {
     const rewrites = JSON.parse(read('vercel.json')).rewrites;
     assert.deepEqual(rewrites.filter((r) => /^\/en(\/|$)/.test(r.source)).map((r) => [r.source, r.destination]), [
@@ -88,14 +102,26 @@ test('vercel.json: /en* ведуть на статичні файли, по од
     for (const spec of PAGES) assert.equal(sitemap.split('<loc>' + urlOf(spec) + '</loc>').length, 2, urlOf(spec));
 });
 
-test('uk-сторінки відрізняються від main лише ?v= рантайму i18n (до мерджу цієї гілки)', (t) => {
-    const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-    try { git('cat-file', '-e', 'origin/main'); } catch { return t.skip('немає origin/main'); }
-    try { git('cat-file', '-e', 'origin/main:en/index.html'); return t.skip('статичні en-сторінки вже в main'); } catch { /* ще не змерджено */ }
-    const files = ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html',
-        ...['offer', 'privacy', 'payment-refund', 'support', 'account-deletion'].map((n) => 'legal/' + n + '.html')];
-    const strip = (s) => s.replace(/\r\n/g, '\n').replace(/i18n\/i18n\.js\?v=[\d-]+/g, 'i18n/i18n.js');
-    for (const f of files) assert.equal(strip(read(f)), strip(git('show', 'origin/main:' + f)), f);
+// Еталон — українські сторінки з коміту 71e3b28 (sha256 без ?v= рантайму). Свідомо змінюєш uk-сторінку — онови її хеш
+// (новий показує повідомлення тесту) і запусти npm run i18n:build-en.
+const UK_BASE = {
+    'index.html': 'ede8aac8c8e25862854ad9f281c43d39a89ce1726ee858908272c96b88e839fb',
+    'landing/kontrol-plus.html': '4caa3873969b9b1cf07ca5e1ccc02c7add6f2c1673a0edd651b187654800b571',
+    'landing/park-control.html': '87d7f28583de52ded80ef37d6e806ebd5ec00901ec46810daf4713e44cfa72cf',
+    '404.html': 'f23ec5a1449564a90e0a0a75e79f8ed0f112aff396c9a4f1e47e1d63918c949b',
+    'offline.html': '0322c58e23e6886718cb82b9f8f17fd18941cd4ebb23ecf5d2039cdd2ff8ad2a',
+    'legal/offer.html': '8f69e37f014f504695493a5d513a7e036d0b9d0de4835a2df09f0c1ccf3aa4fe',
+    'legal/privacy.html': 'ca444d0affd2753a3c992ab23f2680c2b27f281c328255a05329cbd88629d5c6',
+    'legal/payment-refund.html': 'e73a6c6e34cd0b0e19fb0fe30dde48dae6a50c57241ea85a65664e2afc7cc179',
+    'legal/support.html': '693e58a0a461b055b7acfb82d89a7f2a79fdc6fc9bced8edd93d3680652c3cd4',
+    'legal/account-deletion.html': 'ebde5333bb7573ba44199dcd644e5a36af0662e2402ec5e11e0dcb9288db9b17'
+};
+
+test('uk-сторінки відповідають еталону: відрізнятися може лише ?v= рантайму i18n', () => {
+    for (const [file, hash] of Object.entries(UK_BASE)) {
+        const actual = createHash('sha256').update(read(file).replace(/i18n\/i18n\.js\?v=[\d-]+/g, 'i18n/i18n.js')).digest('hex');
+        assert.equal(actual, hash, file + ' змінився; якщо свідомо — UK_BASE[\'' + file + '\'] = \'' + actual + '\'');
+    }
 });
 
 test('Контроль+: тека en/ не копіюється в збірку', () => {

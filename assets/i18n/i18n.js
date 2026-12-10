@@ -7,7 +7,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-18';
+    var I18N_VERSION = '2026-12-19';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -30,6 +30,8 @@
     var warned = {};
     var state = { lang: DEFAULT_LANG, active: true };
     var ukSource = null;      // лише на статичній en-сторінці: { text, html, attrs, meta } з української сторінки (за ключами)
+    var ukWaiting = null;     // колбеки, що чекають на той самий запит uk-сторінки (null — запиту немає)
+    var langRequest = 0;      // номер останнього setLang: пізній результат старішого запиту ігнорується
     var AUTH_KEY = 'tc_lang_auth'; // sessionStorage: екран входу, який треба відкрити знову після переходу на іншу мовну URL
 
     // ---------- Мови ----------
@@ -305,7 +307,18 @@
         return ukSource && ukSource[kind][key] !== undefined ? ukSource[kind][key] : fallback;
     }
     // Українського тексту в en-файлі немає, а застосунок міняє мову на місці (без перезавантаження): оригінали беремо з uk-сторінки.
+    // Паралельні виклики чекають на один запит; після помилки наступний виклик пробує знову.
     function loadUkSource(done) {
+        if (ukSource) { done(true); return; }
+        if (ukWaiting) { ukWaiting.push(done); return; }
+        ukWaiting = [done];
+        fetchUkSource(function (ok) {
+            var waiting = ukWaiting;
+            ukWaiting = null;
+            waiting.forEach(function (fn) { fn(ok); });
+        });
+    }
+    function fetchUkSource(done) {
         var marker = doc.querySelector('meta[name="tc-i18n-page"]');
         var url = PAGE_URLS[marker && marker.getAttribute('content')];
         if (!url || !root.fetch || !root.DOMParser) { done(false); return; }
@@ -319,14 +332,14 @@
             Array.prototype.forEach.call(nodes, function (el) {
                 var keyT = el.getAttribute('data-i18n'), keyH = el.getAttribute('data-i18n-html');
                 if (keyT) found.text[keyT] = el.textContent;
-                if (keyH) found.html[keyH] = el.innerHTML;
+                // Та сама санітизація, що в tHtml; <em> у whitelist немає, тому спершу <i> (стиль у CSS однаковий).
+                if (keyH) found.html[keyH] = sanitizeHtml(el.innerHTML.replace(/<(\/?)em>/g, '<$1i>'));
                 parseAttrSpec(el.getAttribute('data-i18n-attr')).forEach(function (pair) {
                     if (el.hasAttribute(pair[0])) found.attrs[pair[1]] = el.getAttribute(pair[0]);
                 });
             });
             ukSource = found;
-            done(true);
-        }).catch(function () { done(false); });
+        }).then(function () { done(true); }, function () { done(false); });
     }
 
     // ---------- Завантаження словників ----------
@@ -403,12 +416,27 @@
         var screen = doc && doc.getElementById && doc.getElementById('auth-screen');
         if (!screen || !screen.style || screen.style.display !== 'flex') return;
         var signup = doc.getElementById('auth-tab-signup');
-        try { root.sessionStorage.setItem(AUTH_KEY, signup && signup.getAttribute('aria-selected') === 'true' ? 'signup' : 'login'); } catch (e) { /* приватний режим */ }
+        var email = doc.getElementById('auth-email');
+        // Пароль не зберігаємо ніколи.
+        var saved = { tab: signup && signup.getAttribute('aria-selected') === 'true' ? 'signup' : 'login', email: (email && email.value) || '' };
+        try { root.sessionStorage.setItem(AUTH_KEY, JSON.stringify(saved)); } catch (e) { /* приватний режим */ }
     }
     function restoreAuthScreen() {
-        var tab = null;
-        try { tab = root.sessionStorage.getItem(AUTH_KEY); if (tab) root.sessionStorage.removeItem(AUTH_KEY); } catch (e) { /* приватний режим */ }
-        if (tab && typeof root.openAuthFromLanding === 'function' && doc.documentElement.getAttribute('data-entry') === 'landing') root.openAuthFromLanding(tab);
+        var saved = null;
+        try {
+            var raw = root.sessionStorage.getItem(AUTH_KEY);
+            if (raw) { root.sessionStorage.removeItem(AUTH_KEY); saved = JSON.parse(raw); } // одразу прибираємо: email не затримується
+        } catch (e) { /* приватний режим або зіпсоване значення */ }
+        if (!saved || typeof root.openAuthFromLanding !== 'function' || doc.documentElement.getAttribute('data-entry') !== 'landing') return;
+        root.openAuthFromLanding(saved.tab);
+        var email = doc.getElementById('auth-email');
+        if (email && saved.email) email.value = saved.email;
+    }
+    // Лендинг гостя або сторінка продукту: перезавантаження нічого незбереженого не губить.
+    function onPublicLanding() {
+        if (doc.documentElement.getAttribute('data-entry') === 'app') return false;
+        var landing = doc.getElementById('landing-screen');
+        return landing ? !landing.hidden : true;
     }
     // setLang: explicit — вибір користувача (пишемо tc_lang; на публічній сторінці переходимо на мовну URL).
     function setLang(code, opts) {
@@ -420,18 +448,22 @@
             navigate(code);
             return true;
         }
+        var request = ++langRequest;
+        // Статична en-сторінка → uk: спершу оригінали. Доки їх немає, мова не міняється; без мережі лишається англійська.
+        if (code === DEFAULT_LANG && staticLang() && !ukSource) {
+            if (opts.explicit || opts.store) writeStored(code);
+            loadUkSource(function (ok) {
+                if (request !== langRequest) return;
+                if (ok) { state.lang = code; unhide(); render(); emit(opts); return; }
+                var l = loc();
+                if (l && l.assign && onPublicLanding()) l.assign(localizedPath(l.pathname, code) + (l.search || '') + (l.hash || ''));
+            });
+            return true;
+        }
         state.lang = code;
         // explicit — вибір користувача (пишемо tc_lang); store — застосувати й запам'ятати мову з профілю; noUrl — усередині застосунку URL не чіпаємо.
         if (opts.explicit || opts.store) writeStored(code);
         if (opts.explicit && !opts.noUrl) syncUrl();
-        if (code === DEFAULT_LANG && staticLang() && !ukSource) {
-            loadUkSource(function (ok) {
-                if (state.lang !== code) return;
-                if (!ok) { var l = loc(); if (l && l.assign) l.assign(localizedPath(l.pathname, code) + (l.search || '') + (l.hash || '')); return; } // fail-open: українська сторінка цілком
-                unhide(); render(); emit(opts);
-            });
-            return true;
-        }
         if (code === DEFAULT_LANG) { unhide(); render(); emit(opts); return true; }
         if (doc && doc.documentElement) doc.documentElement.classList.add('i18n-loading');
         var timer = root.setTimeout ? root.setTimeout(unhide, FAIL_OPEN_MS) : null;

@@ -25,6 +25,28 @@ const META_FIELDS = [
     ['meta[property="og:image:alt"]', 'content', 'ogImageAlt']
 ];
 
+// Тексти публічної частини index.html без data-i18n: їх малює JS (assets/landing.js, форма входу), але роботи й користувачі без JS
+// бачать вихідний HTML. data-i18n тут не підходить (рантайм перетирав би стан, яким керує JS), тому id → [ключ, український текст, параметри].
+// Український текст звіряється з джерелом: якщо його змінили, генерація падає, а не підставляє застарілий переклад.
+export const ID_TEXTS = {
+    index: {
+        'lp-plan-unit': ['lp.plan.month_unit', 'грн / міс'],
+        't-step-title': ['lp.step.route', 'Маршрут'],
+        't-step-kicker': ['lp.step.kicker', 'Крок 1 з 5', { n: 1, total: 5 }],
+        't-fx-note': ['lp.fx.uah', 'Розцінка, простій, зворотний вантаж і супутні витрати. Решта витрат компанії лишається в гривні.'],
+        't-rate-unit': ['units.uah_t', 'грн/т'],
+        't-rt-unit': ['units.uah_t', 'грн/т'],
+        't-idle-unit': ['units.uah_day', 'грн/доба'],
+        't-u-toll': ['units.uah', 'грн'],
+        't-u-border': ['units.uah', 'грн'],
+        't-u-broker': ['units.uah', 'грн'],
+        't-u-green': ['units.uah', 'грн'],
+        't-u-ferry': ['units.uah', 'грн'],
+        'auth-invite-kicker': ['invite.kicker', 'Запрошення в команду'],
+        'auth-login-btn': ['auth.login.submit', 'Увійти']
+    }
+};
+
 const read = (root, path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
 const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -95,6 +117,12 @@ export function buildPage(spec, root = ROOT, runtime = loadRuntime(root)) {
             const href = el.getAttribute('href');
             if (href && href.startsWith('/') && api.isPublicPath(href) && api.stripLangPath(href) === href) setAttr(el, 'href', api.localizedPath(href, LANG));
         }
+    }
+
+    for (const [id, [key, uk, params]] of Object.entries(ID_TEXTS[spec.page] || {})) {
+        const el = doc.getElementById(id);
+        if (!el || el.textContent !== uk) throw new Error(spec.src + ': #' + id + ' немає або його текст не «' + uk + '»: онови ID_TEXTS');
+        if (has(key)) setContent(el, escText(api.t(key, uk, params)));
     }
 
     // <head>
