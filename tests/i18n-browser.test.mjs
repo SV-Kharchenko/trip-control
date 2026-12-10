@@ -66,6 +66,7 @@ async function chooseLang(p, code) {
     await btn.click();
     await p.locator('.tc-lang-list:visible .tc-lang-opt[data-lang="' + code + '"]').click();
     await settled(p, code);
+    await p.waitForLoadState('load'); // на публічній сторінці інша мова — це перехід на іншу URL
 }
 
 test('браузер: сторінки без горизонтального скролу в uk та en на 390 / 1024 / 1366 / 1920; перемикач видно й клікабельний', async (t) => {
@@ -88,7 +89,7 @@ test('браузер: сторінки без горизонтального с�
     });
 });
 
-test('браузер: клік на перемикачі міняє мову на місці: lang, URL /en/…, h1; повернення на uk відновлює текст рівно', async (t) => {
+test('браузер: клік на публічному перемикачі веде на мовну URL: lang, /en/…, h1, tc_lang; повернення на uk дає початковий текст', async (t) => {
     await withSite(t, async (open) => {
         for (const page of PAGES) {
             const p = await open(page.uk, 1366, 768);

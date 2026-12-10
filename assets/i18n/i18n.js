@@ -2,6 +2,7 @@
  * Українська лишається у розмітці й JS як вихідний текст (він же fallback); словників uk немає.
  * Мова en (і наступні) перекладається за ключами з assets/i18n/<код>/<простір>.js; повернення на uk відновлює оригінал.
  * Додати мову: тека assets/i18n/<код>/ (common.js, site.js) + один рядок у LANGS. Інших правок коду немає.
+ * Статичні en/*.html (scripts/i18n-build-en.mjs, маркер tc-i18n-static): текст уже перекладений, українські оригінали беруться з uk-сторінки.
  * Правило кешу: будь-яка зміна словника піднімає I18N_VERSION тут і ?v= цього файлу у всіх HTML, що його підключають. */
 (function (root) {
     'use strict';
@@ -28,6 +29,8 @@
     var switchers = [];
     var warned = {};
     var state = { lang: DEFAULT_LANG, active: true };
+    var ukSource = null;      // лише на статичній en-сторінці: { text, html, attrs, meta } з української сторінки (за ключами)
+    var AUTH_KEY = 'tc_lang_auth'; // sessionStorage: екран входу, який треба відкрити знову після переходу на іншу мовну URL
 
     // ---------- Мови ----------
     function findLang(code) {
@@ -208,18 +211,20 @@
         var on = translating();
         if (keyT) {
             if (mem.text === undefined) mem.text = el.textContent;
-            el.textContent = on ? t(keyT, mem.text) : mem.text;
+            var text = ukOriginal('text', keyT, mem.text);
+            el.textContent = on ? t(keyT, text) : text;
         }
         if (keyH) {
             if (mem.html === undefined) mem.html = el.innerHTML;
-            el.innerHTML = on && lookup(keyH) !== undefined ? tHtml(keyH, mem.html) : mem.html;
+            var html = ukOriginal('html', keyH, mem.html);
+            el.innerHTML = on && lookup(keyH) !== undefined ? tHtml(keyH, html) : html;
             if (on && lookup(keyH) === undefined) warnOnce(keyH);
         }
         attrs.forEach(function (pair) {
             var name = pair[0];
             if (!(name in mem.attrs)) mem.attrs[name] = el.getAttribute(name);
-            var orig = mem.attrs[name];
-            if (orig == null) return;
+            if (mem.attrs[name] == null) return;
+            var orig = ukOriginal('attrs', pair[1], mem.attrs[name]);
             el.setAttribute(name, on ? t(pair[1], orig) : orig);
         });
     }
@@ -229,7 +234,12 @@
         var links = scope.querySelectorAll('a[href^="/"]');
         for (var i = 0; i < links.length; i++) {
             var a = links[i], mem = remember(a);
-            if (mem.href === undefined) { var cur = a.getAttribute('href'); if (!INTERNAL_LINKS[cur]) continue; mem.href = cur; }
+            if (mem.href === undefined) {
+                var cur = a.getAttribute('href');
+                if (staticLang()) cur = stripLangPath(cur); // у статичній сторінці посилання вже з /en/
+                if (!INTERNAL_LINKS[cur]) continue;
+                mem.href = cur;
+            }
             a.setAttribute('href', translating() ? localizedPath(mem.href, state.lang) : mem.href);
         }
     }
@@ -246,26 +256,31 @@
     var META_FIELDS = [
         ['title', null, 'title'], ['meta[name="description"]', 'content', 'description'],
         ['meta[property="og:title"]', 'content', 'ogTitle'], ['meta[property="og:description"]', 'content', 'ogDescription'],
-        ['meta[name="twitter:title"]', 'content', 'ogTitle'], ['meta[name="twitter:description"]', 'content', 'ogDescription']
+        ['meta[name="twitter:title"]', 'content', 'ogTitle'], ['meta[name="twitter:description"]', 'content', 'ogDescription'],
+        ['meta[property="og:image:alt"]', 'content', 'ogImageAlt']
     ];
     var metaOrig = null;
+    var META_URL_SPECS = ['link[rel="canonical"]:href', 'meta[property="og:url"]:content', 'meta[property="og:locale"]:content'];
+    function snapshotMeta(from) {
+        var out = {};
+        META_FIELDS.forEach(function (f) {
+            var el = from.querySelector(f[0]);
+            out[f[0]] = el ? (f[1] ? el.getAttribute(f[1]) : el.textContent) : null;
+        });
+        META_URL_SPECS.forEach(function (spec) {
+            var p = spec.split(':'), el = from.querySelector(p[0]);
+            out[spec] = el ? el.getAttribute(p[1]) : null;
+        });
+        return out;
+    }
     function applyMeta() {
         if (!doc || isKP()) return;
         var marker = doc.querySelector('meta[name="tc-i18n-page"]');
         if (!marker) return;
         var page = marker.getAttribute('content');
         var on = translating();
-        if (!metaOrig) {
-            metaOrig = {};
-            META_FIELDS.forEach(function (f) {
-                var el = doc.querySelector(f[0]);
-                metaOrig[f[0]] = el ? (f[1] ? el.getAttribute(f[1]) : el.textContent) : null;
-            });
-            ['link[rel="canonical"]:href', 'meta[property="og:url"]:content', 'meta[property="og:locale"]:content'].forEach(function (spec) {
-                var p = spec.split(':'), el = doc.querySelector(p[0]);
-                metaOrig[spec] = el ? el.getAttribute(p[1]) : null;
-            });
-        }
+        if (!metaOrig) metaOrig = snapshotMeta(doc);
+        if (ukSource) metaOrig = ukSource.meta;
         META_FIELDS.forEach(function (f) {
             var el = doc.querySelector(f[0]);
             if (!el || metaOrig[f[0]] == null) return;
@@ -279,6 +294,39 @@
         if (canonical && metaOrig['link[rel="canonical"]:href']) canonical.setAttribute('href', on ? url : metaOrig['link[rel="canonical"]:href']);
         if (ogUrl && url) ogUrl.setAttribute('content', url);
         if (ogLocale) ogLocale.setAttribute('content', on ? (state.lang === 'en' ? 'en_US' : findLang(state.lang).intl.replace('-', '_')) : (metaOrig['meta[property="og:locale"]:content'] || 'uk_UA'));
+    }
+
+    // ---------- Статична en-сторінка ----------
+    function staticLang() {
+        var m = doc && doc.querySelector('meta[name="tc-i18n-static"]');
+        return m ? m.getAttribute('content') : '';
+    }
+    function ukOriginal(kind, key, fallback) {
+        return ukSource && ukSource[kind][key] !== undefined ? ukSource[kind][key] : fallback;
+    }
+    // Українського тексту в en-файлі немає, а застосунок міняє мову на місці (без перезавантаження): оригінали беремо з uk-сторінки.
+    function loadUkSource(done) {
+        var marker = doc.querySelector('meta[name="tc-i18n-page"]');
+        var url = PAGE_URLS[marker && marker.getAttribute('content')];
+        if (!url || !root.fetch || !root.DOMParser) { done(false); return; }
+        root.fetch(url).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        }).then(function (source) {
+            var uk = new root.DOMParser().parseFromString(source, 'text/html');
+            var found = { text: {}, html: {}, attrs: {}, meta: snapshotMeta(uk) };
+            var nodes = uk.querySelectorAll('[data-i18n],[data-i18n-html],[data-i18n-attr]');
+            Array.prototype.forEach.call(nodes, function (el) {
+                var keyT = el.getAttribute('data-i18n'), keyH = el.getAttribute('data-i18n-html');
+                if (keyT) found.text[keyT] = el.textContent;
+                if (keyH) found.html[keyH] = el.innerHTML;
+                parseAttrSpec(el.getAttribute('data-i18n-attr')).forEach(function (pair) {
+                    if (el.hasAttribute(pair[0])) found.attrs[pair[1]] = el.getAttribute(pair[0]);
+                });
+            });
+            ukSource = found;
+            done(true);
+        }).catch(function () { done(false); });
     }
 
     // ---------- Завантаження словників ----------
@@ -339,15 +387,51 @@
             try { root.history.replaceState(root.history.state, '', next + (l.search || '') + (l.hash || '')); } catch (e) { /* file:// */ }
         }
     }
-    // setLang: explicit — вибір користувача (пишемо tc_lang, оновлюємо URL публічної сторінки).
+    // Публічний перемикач на публічній URL: інша мова — це інша сторінка (повне завантаження). У застосунку (data-entry="app") URL не міняємо.
+    function navigates(code) {
+        var l = loc();
+        if (!l || !l.assign || !isPublicPath(l.pathname)) return false;
+        if (doc && doc.documentElement.getAttribute('data-entry') === 'app') return false;
+        return (pathLang(l.pathname) || DEFAULT_LANG) !== code;
+    }
+    function navigate(code) {
+        var l = loc();
+        rememberAuthScreen();
+        l.assign(localizedPath(l.pathname, code) + (l.search || '') + (l.hash || ''));
+    }
+    function rememberAuthScreen() {
+        var screen = doc && doc.getElementById && doc.getElementById('auth-screen');
+        if (!screen || !screen.style || screen.style.display !== 'flex') return;
+        var signup = doc.getElementById('auth-tab-signup');
+        try { root.sessionStorage.setItem(AUTH_KEY, signup && signup.getAttribute('aria-selected') === 'true' ? 'signup' : 'login'); } catch (e) { /* приватний режим */ }
+    }
+    function restoreAuthScreen() {
+        var tab = null;
+        try { tab = root.sessionStorage.getItem(AUTH_KEY); if (tab) root.sessionStorage.removeItem(AUTH_KEY); } catch (e) { /* приватний режим */ }
+        if (tab && typeof root.openAuthFromLanding === 'function' && doc.documentElement.getAttribute('data-entry') === 'landing') root.openAuthFromLanding(tab);
+    }
+    // setLang: explicit — вибір користувача (пишемо tc_lang; на публічній сторінці переходимо на мовну URL).
     function setLang(code, opts) {
         opts = opts || {};
         code = baseCode(code);
         if (!findLang(code) || !state.active) return false;
+        if (opts.explicit && !opts.noUrl && navigates(code)) {
+            writeStored(code);
+            navigate(code);
+            return true;
+        }
         state.lang = code;
         // explicit — вибір користувача (пишемо tc_lang); store — застосувати й запам'ятати мову з профілю; noUrl — усередині застосунку URL не чіпаємо.
         if (opts.explicit || opts.store) writeStored(code);
         if (opts.explicit && !opts.noUrl) syncUrl();
+        if (code === DEFAULT_LANG && staticLang() && !ukSource) {
+            loadUkSource(function (ok) {
+                if (state.lang !== code) return;
+                if (!ok) { var l = loc(); if (l && l.assign) l.assign(localizedPath(l.pathname, code) + (l.search || '') + (l.hash || '')); return; } // fail-open: українська сторінка цілком
+                unhide(); render(); emit(opts);
+            });
+            return true;
+        }
         if (code === DEFAULT_LANG) { unhide(); render(); emit(opts); return true; }
         if (doc && doc.documentElement) doc.documentElement.classList.add('i18n-loading');
         var timer = root.setTimeout ? root.setTimeout(unhide, FAIL_OPEN_MS) : null;
@@ -557,12 +641,19 @@
     function init() {
         if (!doc) return;
         if (isKP()) { state.active = false; state.lang = DEFAULT_LANG; unhide(); return; } // Контроль+: без перекладу й без перемикача
-        var lang = detect();
+        var fixed = staticLang();
+        var lang = fixed || detect();
         state.lang = lang;
         var marker = doc.querySelector('meta[name="tc-i18n-page"]');
         if (marker) doc.documentElement.setAttribute('data-i18n-page', marker.getAttribute('content'));
         if (lang === DEFAULT_LANG) { unhide(); return; }
         injectCss();
+        if (fixed) {
+            // Текст уже англійський і словники підключені тегами одразу після рантайму: нічого не ховаємо.
+            var start = function () { loadLang(lang, function () { render(); emit({ initial: true }); }); };
+            if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
+            return;
+        }
         doc.documentElement.lang = pageLang();
         doc.documentElement.classList.add('i18n-loading');
         var timer = root.setTimeout ? root.setTimeout(unhide, FAIL_OPEN_MS) : null;
@@ -590,5 +681,6 @@
         init();
         var boot = function () { mountAll(doc); syncFooters(); };
         if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
+        if (root.addEventListener) root.addEventListener('load', function () { root.setTimeout(restoreAuthScreen, 0); });
     }
 })(typeof window !== 'undefined' ? window : this);
