@@ -6,7 +6,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-16';
+    var I18N_VERSION = '2026-12-17';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -504,7 +504,7 @@
         function update() {
             var cur = findLang(state.lang) || findLang(DEFAULT_LANG);
             label.textContent = cur.short;
-            btn.setAttribute('aria-label', cur.native);
+            btn.setAttribute('aria-label', t('lang.switch_label', 'Мова інтерфейсу: {lang}', { lang: cur.native }));
             btn.setAttribute('title', cur.native);
             opts_.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-lang') === cur.code ? 'true' : 'false'); });
         }

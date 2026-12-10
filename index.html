@@ -21,7 +21,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-16"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-17"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -3107,6 +3107,11 @@
         body.view-logist #studio-nav-overview { display: none; }
         .tc-menu-lang { padding: 6px 12px 2px; }
         .tc-menu-lang:empty { display: none; }
+        /* Перемикач мови в шапці: компактна кнопка за розміром вмісту (UA / EN) перед кнопкою теми; у Контроль+ контейнер порожній. */
+        .tc-head-lang { display: flex; align-items: center; flex: 0 0 auto; }
+        .tc-head-lang:empty { display: none; }
+        .tc-head-lang .tc-lang { position: relative; }
+        .tc-head-lang .tc-lang-btn { min-height: 40px !important; height: 40px; padding: 0 12px !important; border-radius: 999px !important; font-family: Manrope, sans-serif; font-size: 12px; }
         .tc-menu-foot {
             display: flex; gap: 6px; justify-content: center; align-items: center;
             padding: 8px 8px 4px; margin-top: 4px;
@@ -3955,6 +3960,7 @@
                 display: flex; align-items: center; gap: 8px;
             }
             body.layout-studio .tc-head-end { margin-left: auto; flex: 0 0 auto; gap: 8px; }
+            .tc-head-lang .tc-lang-btn { min-height: 40px !important; padding: 0 9px !important; gap: 4px; }
             body.layout-studio .tc-burger { display: grid; }
             body.layout-studio .tc-nav-panel {
                 display: none;
@@ -5601,6 +5607,7 @@
             </div>
             </div>
             <div class="tc-head-end">
+                <div class="tc-head-lang" data-lang-switch data-lang-nourl data-lang-align="end"></div>
                 <button class="tc-icon-btn" type="button" title="Тема" aria-label="Змінити тему" onclick="cycleTheme()" data-i18n-attr="aria-label:app.shell.change_theme;title:app.shell.theme">
                     <span class="tc-theme-ico" aria-hidden="true"></span>
                     <span class="visually-hidden" id="theme-label">Світла</span>
