@@ -1601,6 +1601,14 @@
 :where(html[data-app="kp"]) .tc-modal-field textarea { width: 100%; font: inherit; padding: 0.5rem 0.625rem; border-radius: 0.625rem; background: var(--input); }
 :where(html[data-app="kp"]) .tc-modal-actions { gap: 0.5rem; }
 :where(html[data-app="kp"]) .btn.btn-danger { background: var(--negative); }
+:where(html[data-app="kp"]) .tc-resend { gap: 0.5rem; margin-top: 0.75rem; font-size: 0.85rem; }
+:where(html[data-app="kp"]) .tc-resend .btn { flex: none; width: auto; min-width: 0; }
+:where(html[data-app="kp"]) #tc-lead-modal .tc-modal-card { max-height: calc(100dvh - 2rem); }
+:where(html[data-app="kp"]) #tc-lead-form { gap: 0.625rem; }
+:where(html[data-app="kp"]) #tc-lead-form input:is([type="text"], [type="tel"], [type="email"]) { width: 100%; min-height: 2.5rem; font-size: 1rem; padding: 0.5rem 0.625rem; border-radius: 0.625rem; background: var(--input); }
+:where(html[data-app="kp"]) .tc-lead-consent { gap: 0.5rem; font-size: 0.85rem; }
+:where(html[data-app="kp"]) .tc-lead-consent input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
+:where(html[data-app="kp"]) #tc-lead-modal .btn { flex: none; width: auto; min-width: 0; }
 :where(html[data-app="kp"]) #tc-result-actions:not(:has(#tc-send-approval:not([hidden]), #tc-accept-own:not([hidden]))) > .btn-success { grid-column: 1 / -1; }
 @media (min-width: 901px) {
   :where(html[data-app="kp"]) body.layout-studio[data-theme][data-studio-view="calc"] { --tc-fs: 0.8125rem; --tc-fs-s: 0.75rem; --tc-h: 1.875rem; --kpc-kpi-h: var(--tc-strip-h, 3.0625rem); --kpc-gap: 0.5rem; }

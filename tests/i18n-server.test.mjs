@@ -165,7 +165,7 @@ test('API: публічна форма kp-lead і поверхня помило�
 
 test('клієнт: кожен fetch до /api/team, /api/billing, /api/weekly-report, /api/calculate, /api/poi шле X-TC-Lang; у Контроль+ — uk', () => {
     const html = read('index.html');
-    assert.equal((html.match(/'X-TC-Lang': tcLang\(\)/g) || []).length, 7, 'teamApi, invite_info, billingFetch, weekly-report, calculate, calculate?mode=fact, poi');
+    assert.equal((html.match(/'X-TC-Lang': tcLang\(\)/g) || []).length, 8, 'teamApi, invite_info, billingFetch, weekly-report, calculate, calculate?mode=fact, poi, kp-lead');
     for (const url of ["'/api/team', options", "'/api/team', {", "'/api/billing/' + path", "'/api/weekly-report'", "'/api/calculate'", "'/api/calculate?mode=fact'", "'/api/poi'"]) assert.ok(html.includes(url), url);
     assert.equal(/fetch\('\/api\/admin'/.test(html), true);
     assert.equal(/\/api\/admin[\s\S]{0,300}X-TC-Lang/.test(html.slice(html.indexOf("fetch('/api/admin'"), html.indexOf("fetch('/api/admin'") + 400)), false, '/api/admin мову не шле');

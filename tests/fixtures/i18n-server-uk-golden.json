@@ -58,8 +58,8 @@
   },
   {
    "subject": "Trip Control: залишилось 3 дні тріалу",
-   "text": "До кінця безкоштовного тріалу залишилось 3 дні для «Агро».\nПісля закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.\n\nЗамовити договір: https://app.test/kontrol-plus#demo\n\nПублічна оферта: https://app.test/offer\nОплата та повернення: https://app.test/payment-refund",
-   "html": "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0D2A28;max-width:520px\"><p><strong>До кінця безкоштовного тріалу залишилось 3 дні для «Агро».</strong></p><p style=\"color:#5A6B66\">Після закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.</p><p style=\"margin:24px 0\"><a href=\"https://app.test/kontrol-plus#demo\" style=\"display:inline-block;padding:12px 22px;border-radius:8px;background:#0D2A29;color:#F4EFE5;text-decoration:none;font-weight:600\">Замовити договір</a></p><p style=\"color:#5A6B66;font-size:13px\"><a href=\"https://app.test/offer\" style=\"color:#1A6B65\">Публічна оферта</a> · <a href=\"https://app.test/payment-refund\" style=\"color:#1A6B65\">Оплата та повернення</a></p></div>"
+   "text": "До кінця безкоштовного тріалу залишилось 3 дні для «Агро».\nПісля закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.\n\nЗамовити договір: https://app.test/kontrol-plus#demo\n\nПублічна оферта: https://app.test/offer",
+   "html": "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0D2A28;max-width:520px\"><p><strong>До кінця безкоштовного тріалу залишилось 3 дні для «Агро».</strong></p><p style=\"color:#5A6B66\">Після закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.</p><p style=\"margin:24px 0\"><a href=\"https://app.test/kontrol-plus#demo\" style=\"display:inline-block;padding:12px 22px;border-radius:8px;background:#0D2A29;color:#F4EFE5;text-decoration:none;font-weight:600\">Замовити договір</a></p><p style=\"color:#5A6B66;font-size:13px\"><a href=\"https://app.test/offer\" style=\"color:#1A6B65\">Публічна оферта</a></p></div>"
   },
   {
    "subject": "Trip Control: сьогодні останній день тріалу",
@@ -68,8 +68,8 @@
   },
   {
    "subject": "Trip Control: сьогодні останній день тріалу",
-   "text": "Сьогодні останній день безкоштовного тріалу для «Агро».\nПісля закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.\n\nЗамовити договір: https://app.test/kontrol-plus#demo\n\nПублічна оферта: https://app.test/offer\nОплата та повернення: https://app.test/payment-refund",
-   "html": "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0D2A28;max-width:520px\"><p><strong>Сьогодні останній день безкоштовного тріалу для «Агро».</strong></p><p style=\"color:#5A6B66\">Після закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.</p><p style=\"margin:24px 0\"><a href=\"https://app.test/kontrol-plus#demo\" style=\"display:inline-block;padding:12px 22px;border-radius:8px;background:#0D2A29;color:#F4EFE5;text-decoration:none;font-weight:600\">Замовити договір</a></p><p style=\"color:#5A6B66;font-size:13px\"><a href=\"https://app.test/offer\" style=\"color:#1A6B65\">Публічна оферта</a> · <a href=\"https://app.test/payment-refund\" style=\"color:#1A6B65\">Оплата та повернення</a></p></div>"
+   "text": "Сьогодні останній день безкоштовного тріалу для «Агро».\nПісля закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.\n\nЗамовити договір: https://app.test/kontrol-plus#demo\n\nПублічна оферта: https://app.test/offer",
+   "html": "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0D2A28;max-width:520px\"><p><strong>Сьогодні останній день безкоштовного тріалу для «Агро».</strong></p><p style=\"color:#5A6B66\">Після закінчення акаунт перейде в режим «лише читання»: дані й експорт CSV залишаться, нові розрахунки, заявки й документи створювати не можна.</p><p style=\"margin:24px 0\"><a href=\"https://app.test/kontrol-plus#demo\" style=\"display:inline-block;padding:12px 22px;border-radius:8px;background:#0D2A29;color:#F4EFE5;text-decoration:none;font-weight:600\">Замовити договір</a></p><p style=\"color:#5A6B66;font-size:13px\"><a href=\"https://app.test/offer\" style=\"color:#1A6B65\">Публічна оферта</a></p></div>"
   }
  ],
  "weekly": [
@@ -716,6 +716,9 @@
    "рейсів",
    "факт ",
    "факт —"
+  ],
+  "lib/kp-request.js": [
+   "Пробний період завершено — доступ лише для перегляду."
   ]
  }
 }

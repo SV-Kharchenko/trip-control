@@ -195,7 +195,7 @@ function bannerWorld({ android = false, ...extra } = {}) {
         billingOrgPlan: null, billingTrialEndsAt: null, billingOrgReadOnly: null, billingExpiredShown: false, billingManualAccess: false, billingPaidUntil: null, billingEnabled: true, billingAutoRenewOn: false,
         openBillingModal: () => { opened.billing += 1; }, billingDate: () => '01.01.2027', ...extra,
     });
-    vm.runInContext(['billingPaidActive', 'billingKyivDay', 'billingTrial', 'billingReadOnly', 'billingDaysText', 'openTrialContract', 'contractBilling', 'isAndroidApp', 'syncTrialBanner', 'syncBillingBanner'].map(fnSource).join('\n'), ctx);
+    vm.runInContext(['billingPaidActive', 'billingKyivDay', 'billingTrial', 'billingReadOnly', 'billingDaysText', 'openTrialContract', 'contractBilling', 'isAndroidApp', 'playTrialEndedText', 'syncTrialBanner', 'syncBillingBanner'].map(fnSource).join('\n'), ctx);
     return { ctx, els, opened, sync: () => vm.runInContext('syncBillingBanner()', ctx) };
 }
 
@@ -403,7 +403,7 @@ test('trialInfo: 14-денний тріал — у день реєстрації
 });
 
 // Android TWA «Контроль+» (com.tripcontrol.app, html[data-android-app="1"]): жодної оплати, ціни, «Замовити договір» і посилання на лендинг (політика Google Play).
-test('банер: веб-Контроль+ — «Замовити договір» на #demo; Android TWA — без кнопки, посилання й ціни, лише статус і нейтральний рядок', () => {
+test('банер: веб-Контроль+ — «Замовити договір» на #demo; Android TWA — без оплати, посилань і цін; після тріалу — «Залишити заявку»', () => {
     const web = bannerWorld({ isKP: () => true, android: false });
     web.ctx.billingTrialEndsAt = TRIAL_END;
     web.ctx.billingEnabled = false;
@@ -419,7 +419,7 @@ test('банер: веб-Контроль+ — «Замовити договір
         twa.sync();
         const text = twa.els['billing-banner-text'].textContent;
         assert.equal(twa.els['billing-banner'].hidden, false, 'статус тріалу лишається');
-        assert.equal(text, 'Пробний період: залишилось 3 дні. Керування підпискою доступне у веб-версії.');
+        assert.equal(text, 'Пробний період: залишилось 3 дні.');
         assert.equal(twa.els['billing-banner-btn'].hidden, true, 'кнопки оплати / договору немає');
         assert.equal(twa.els['billing-banner-btn'].onclick, null);
         assert.equal(/грн|₴|Оплат|договір|trip-control/i.test(text), false, 'без ціни й посилань');
@@ -428,9 +428,17 @@ test('банер: веб-Контроль+ — «Замовити договір
         // Тріал скінчився: «лише читання» без модалки оплати.
         const done = bannerWorld({ ...org, android: true });
         done.ctx.billingTrialEndsAt = '2026-10-17T21:00:00.000Z';
+        let leadForm = 0;
+        done.ctx.openLeadForm = () => { leadForm += 1; };
         done.sync();
-        assert.match(done.els['billing-banner-text'].textContent, /лише читання/);
-        assert.equal(done.els['billing-banner-btn'].hidden, true);
+        const ended = done.els['billing-banner-text'].textContent;
+        assert.match(ended, /^Пробний період завершено\. Дані збережені й доступні для перегляду\./);
+        assert.equal(/грн|₴|оплат|підписк|тариф|договір|trip-control/i.test(ended), false);
+        assert.equal(done.els['billing-banner-btn'].hidden, false);
+        assert.equal(done.els['billing-banner-btn'].textContent, 'Залишити заявку');
+        done.els['billing-banner-btn'].onclick();
+        assert.equal(leadForm, 1);
+        assert.deepEqual(done.opened.urls, []);
         assert.equal(done.opened.billing, 0, 'модалка оплати не відкривається');
     }
     // openTrialContract у TWA нічого не відкриває, навіть якщо його викликали напряму.

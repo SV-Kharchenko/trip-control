@@ -2,11 +2,13 @@ import { enforceRateLimit } from '../lib/rate-limit.js';
 import { createClient } from '@supabase/supabase-js';
 import { USER_BLOCKED_ERROR, userIsBlocked } from '../lib/account-block.js';
 import { localizeResponse, requestLang } from '../lib/i18n-server.js';
+import { isKpRequest, KP_TRIAL_EXPIRED_TEXT } from '../lib/kp-request.js';
 import { isDemoAccess, isOrgReadOnly, loadOrgContract, loadPaidUntil, withManualAccess } from '../lib/billing/access.js';
 
 const TRIAL_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Оплатіть тариф, щоб створювати розрахунки.'; // srv.err.calc.trial_expired_pay
 const CONTRACT_EXPIRED_TEXT = 'Тріал закінчився: акаунт у режимі «лише читання». Замовте договір, щоб створювати розрахунки.'; // srv.err.calc.trial_expired_contract
-async function trialExpiredText(supabase, orgId) {
+async function trialExpiredText(supabase, orgId, req, user) {
+    if (isKpRequest(req, user)) return KP_TRIAL_EXPIRED_TEXT;
     return (await loadOrgContract(supabase, orgId)) === null ? TRIAL_EXPIRED_TEXT : CONTRACT_EXPIRED_TEXT;
 }
 import { composeTripFact } from '../lib/trip-fact.js';
@@ -966,7 +968,7 @@ async function tripFactRequest(req, res) {
             return fail(403, 'ORG_BLOCKED', 'Доступ компанії заблоковано адміністратором.'); // srv.err.auth.org_blocked_admin
         }
 
-        if (await isOrgReadOnly(supabase, profile.org_id, profile)) return fail(403, 'TRIAL_EXPIRED', await trialExpiredText(supabase, profile.org_id));
+        if (await isOrgReadOnly(supabase, profile.org_id, profile)) return fail(403, 'TRIAL_EXPIRED', await trialExpiredText(supabase, profile.org_id, req, user));
 
         const { data: calc, error: calcError } = await supabase
             .from('calculations')
@@ -1157,7 +1159,7 @@ export default async function handler(req, res) {
         // Клієнтський isDemo / ?preview ігнорується. Без таблиці оплат (міграція не застосована) — як раніше.
         // Тріал скінчився без оплати — лише читання: новий розрахунок не робимо (те саме в БД: 42501 TRIAL_EXPIRED).
         if (await isOrgReadOnly(supabase, profile.org_id, profile)) {
-            return res.status(403).json({ code: 'TRIAL_EXPIRED', error: await trialExpiredText(supabase, profile.org_id) });
+            return res.status(403).json({ code: 'TRIAL_EXPIRED', error: await trialExpiredText(supabase, profile.org_id, req, user) });
         }
         Object.assign(profile, await withManualAccess(supabase, profile.org_id, profile)); // Контроль+: ручний доступ = договір
         const isDemo = isDemoAccess(profile, profile.is_approved ? null : await loadPaidUntil(supabase, profile.org_id));

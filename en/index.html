@@ -4418,6 +4418,18 @@
         .tc-modal-field textarea { width: 100%; box-sizing: border-box; text-align: left; resize: vertical; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--input); color: var(--text); }
         .tc-modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
         .btn.btn-danger { background: var(--negative); border-color: var(--negative); color: #fff; }
+        .tc-resend { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.85rem; color: var(--text-muted); }
+        .tc-resend[hidden] { display: none; }
+        .tc-resend .btn { flex: none; width: auto; min-width: 0; }
+        #tc-lead-modal { z-index: 13600; }
+        #tc-lead-modal[hidden] { display: none; }
+        #tc-lead-modal .tc-modal-card { max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; }
+        #tc-lead-form { display: grid; gap: 10px; }
+        #tc-lead-form input:is([type="text"], [type="tel"], [type="email"]) { width: 100%; box-sizing: border-box; min-height: 40px; font-size: 16px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--input); color: var(--text); }
+        .tc-lead-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; }
+        .tc-lead-consent input { flex: none; width: 20px; height: 20px; margin: 0; }
+        #tc-lead-modal .btn { flex: none; width: auto; min-width: 0; }
+        html[data-android-app="1"] body.trial-readonly #demo-banner { display: none !important; }
 
         /* v3: приховані .dynamic-field (реф / промивка) не мають перебиватися правилом «підпис ↔ поле» */
         #tc-op .form-row.dynamic-field:not(.active) { display: none !important; }
@@ -5545,6 +5557,10 @@
         </form>
 
         <div id="auth-message" style="font-size: 0.9rem; margin-top: 15px; color: var(--warning); line-height: 1.4;"></div>
+        <div id="auth-resend" class="tc-resend" hidden>
+            <button type="button" class="btn" id="auth-resend-btn" onclick="resendConfirmation()" data-i18n="auth.resend.button">Send the email again</button>
+            <span id="auth-resend-status" role="status"></span>
+        </div>
         <button id="logout-btn" class="btn btn-danger btn-block" style="display:none; margin-top: 15px;" onclick="handleLogout()" data-i18n="site.auth.vyity_z_akaunta">Log out</button>
         <div class="tc-footer">
             <footer class="tc-legal-footer">
@@ -6614,6 +6630,26 @@
                 <!-- i18n-uk-source:end -->
             </div>
         </div>
+    </div>
+</div>
+
+<div id="tc-lead-modal" class="tc-modal" hidden onclick="if (event.target === this) closeLeadForm()">
+    <div class="tc-modal-card" role="dialog" aria-modal="true" aria-labelledby="tc-lead-title">
+        <h3 id="tc-lead-title" data-i18n="app.play.leave_request">Leave a request</h3>
+        <form id="tc-lead-form" novalidate onsubmit="return submitLeadForm(event)">
+            <label class="tc-modal-field"><span data-i18n="app.play.lead_name">Name</span><input name="name" type="text" maxlength="120" autocomplete="name" required></label>
+            <label class="tc-modal-field"><span data-i18n="app.play.lead_phone">Phone</span><input name="phone" type="tel" maxlength="40" autocomplete="tel" required></label>
+            <label class="tc-modal-field"><span data-i18n="app.play.lead_company">Company</span><input name="company" type="text" maxlength="160" autocomplete="organization" required></label>
+            <label class="tc-modal-field"><span>Email</span><input name="email" type="email" maxlength="160" autocomplete="email"></label>
+            <label class="tc-modal-field"><span data-i18n="app.play.lead_comment">Comment</span><textarea name="comment" rows="3" maxlength="2000"></textarea></label>
+            <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+            <label class="tc-lead-consent"><input type="checkbox" name="consent"><span><span data-i18n="app.play.lead_consent">I agree with the</span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="app.play.lead_privacy">privacy policy</a></span></label>
+            <p id="tc-lead-status" role="status"></p>
+            <div class="tc-modal-actions">
+                <button type="button" class="btn" onclick="closeLeadForm()" data-i18n="app.play.lead_close">Close</button>
+                <button type="submit" class="btn btn-success" data-i18n="app.play.lead_send">Send request</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -10332,6 +10368,109 @@
         if (isAndroidApp()) return;   // TWA: лендинг із цінами заборонений
         window.open('https://trip-control.com/kontrol-plus#demo', '_blank', 'noopener');
     }
+    function playTrialEndedText() {
+        return TcI18n.t('app.play.trial_ended', 'Пробний період завершено. Дані збережені й доступні для перегляду. Щоб продовжити роботу, залиште заявку на підключення — ми зв\'яжемося з вами.');
+    }
+    // Тексти зі словами про оплату в розмітці: у TWA підмінюються разом із data-i18n (перемикання мови бере вже нейтральний ключ).
+    // Ключ розмітки → [новий ключ, функція тексту].
+    function playNeutralTexts() {
+        const locked = ['app.play.locked', function () { return TcI18n.t('app.play.locked', '🔒 Зараз недоступно'); }];
+        const noExport = ['app.play.export_locked', function () { return TcI18n.t('app.play.export_locked', 'Експорт зараз недоступний.'); }];
+        return {
+            'app.banner.demo_mode_full_access_comes': ['app.play.trial_ended', playTrialEndedText],
+            'app.map.route_map_intermediate_stops_and': ['app.play.map_locked', function () { return TcI18n.t('app.play.map_locked', 'Карта маршруту, проміжні зупинки й пошук об\'єктів зараз недоступні'); }],
+            'app.params.we_suggest_addresses_and_calcula': ['app.play.demo_fields', function () { return TcI18n.t('app.play.demo_fields', 'Адреси підказуємо, а відстань і подачу рахуємо за OpenStreetMap: число можна виправити.'); }],
+            'app.params.available_after_payment': locked,
+            'app.extras.google_maps_and_intermediate_sto': locked,
+            'app.registry.export_after_payment': noExport,
+            'app.history.export_after_payment': noExport,
+            'app.actions.pdf_excel_viber_telegram_availab': noExport,
+            'app.help.write_or_call_us_we': ['app.play.help_lead', function () { return TcI18n.t('app.play.help_lead', 'Напишіть або зателефонуйте — допоможемо з розрахунком і доступом.'); }]
+        };
+    }
+    function applyPlayTexts() {
+        if (!isAndroidApp()) return;
+        const neutral = playNeutralTexts();
+        document.querySelectorAll('[data-i18n], [data-i18n-html]').forEach(function (el) {
+            const next = neutral[el.getAttribute('data-i18n') || el.getAttribute('data-i18n-html')];
+            if (!next) return;
+            el.removeAttribute('data-i18n-html');
+            el.setAttribute('data-i18n', next[0]);
+            el.textContent = next[1]();
+        });
+        const demo = document.getElementById('demo-banner');
+        if (demo && !document.getElementById('demo-lead-btn')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-success';
+            btn.id = 'demo-lead-btn';
+            btn.setAttribute('data-i18n', 'app.play.leave_request');
+            btn.textContent = TcI18n.t('app.play.leave_request', 'Залишити заявку');
+            btn.onclick = function () { openLeadForm(); };
+            demo.insertBefore(btn, demo.children[1] || null);
+        }
+    }
+    // Заявка на підключення: той самий POST /api/kp-lead, що й форма #demo на /kontrol-plus.
+    function openLeadForm() {
+        const modal = document.getElementById('tc-lead-modal');
+        if (!modal) return;
+        const form = document.getElementById('tc-lead-form');
+        const company = document.getElementById('tc-menu-company');
+        if (!form.elements.company.value && company) form.elements.company.value = company.textContent.trim();
+        if (!form.elements.email.value) {
+            supabaseClient.auth.getUser().then(function (res) {
+                const user = res && res.data && res.data.user;
+                if (!user) return;
+                if (!form.elements.email.value) form.elements.email.value = user.email || '';
+                if (!form.elements.company.value) form.elements.company.value = (user.user_metadata && user.user_metadata.company_name) || '';
+            }).catch(function () {});
+        }
+        document.getElementById('tc-lead-status').textContent = '';
+        form.querySelector('[type="submit"]').disabled = false;
+        modal.hidden = false;
+        form.elements.name.focus();
+    }
+    function closeLeadForm() {
+        const modal = document.getElementById('tc-lead-modal');
+        if (modal) modal.hidden = true;
+    }
+    async function submitLeadForm(event) {
+        event.preventDefault();
+        const form = document.getElementById('tc-lead-form');
+        const status = document.getElementById('tc-lead-status');
+        const send = form.querySelector('[type="submit"]');
+        const field = function (name) { return form.elements[name].value.trim(); };
+        if (!field('name') || !field('company') || !field('phone')) {
+            status.textContent = TcI18n.t('app.play.lead_required', 'Вкажіть імʼя, компанію і телефон.');
+            return false;
+        }
+        if (!form.elements.consent.checked) {
+            status.textContent = TcI18n.t('app.play.lead_consent_required', 'Потрібна згода з політикою конфіденційності.');
+            return false;
+        }
+        send.disabled = true;
+        status.textContent = TcI18n.t('app.play.lead_sending', 'Надсилаємо…');
+        try {
+            const response = await fetch('/api/kp-lead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-TC-Lang': tcLang() },
+                body: JSON.stringify({
+                    name: field('name'), company: field('company'), phone: field('phone'), email: field('email'),
+                    comment: field('comment'), website: form.elements.website.value, consent: true
+                })
+            });
+            const json = await response.json().catch(function () { return {}; });
+            if (!response.ok) {
+                const details = json.errors ? Object.values(json.errors).join(' ') : '';
+                throw new Error(details || (response.status === 429 ? TcI18n.t('app.play.lead_too_many', 'Забагато спроб. Зачекайте хвилину і спробуйте ще раз.') : json.error) || '');
+            }
+            status.textContent = TcI18n.t('app.play.lead_sent', 'Заявку надіслано');
+        } catch (e) {
+            status.textContent = (e && e.message) || TcI18n.t('app.play.lead_failed', 'Не вдалося надіслати заявку. Спробуйте ще раз.');
+            send.disabled = false;
+        }
+        return false;
+    }
     function syncTrialBanner(banner) {
         const trial = billingTrial();
         const readOnly = billingReadOnly();
@@ -10356,10 +10495,16 @@
             ? TcI18n.t('app.banner.the_trial_has_ended_the', 'Тріал закінчився. Акаунт у режимі «лише читання»: дані й експорт CSV доступні, нові розрахунки, заявки й документи створювати не можна.')
             : (trial.last ? TcI18n.t('app.banner.trial_today_is_the_last', 'Пробний період: сьогодні останній день.') : TcI18n.t('app.banner.trial', 'Пробний період:') + ' ' + billingDaysText(trial.days) + '.');
         if (isAndroidApp()) {
-            // TWA: без кнопки оплати / договору, без ціни і без посилання — лише статус і нейтральний рядок.
-            btn.hidden = true;
-            btn.onclick = null;
-            text.textContent += ' ' + TcI18n.t('app.banner.subscription_management_is_avail', 'Керування підпискою доступне у веб-версії.');
+            // TWA: жодних слів про оплату, цін і посилань (політика Google Play) — лише стан і заявка на підключення.
+            if (!readOnly) {
+                btn.hidden = true;
+                btn.onclick = null;
+                return;
+            }
+            text.textContent = playTrialEndedText();
+            btn.hidden = false;
+            btn.textContent = TcI18n.t('app.play.leave_request', 'Залишити заявку');
+            btn.onclick = function () { openLeadForm(); };
             return;
         }
         if (contractBilling()) {
@@ -10746,6 +10891,7 @@
         loginBtn.textContent = form.classList.contains('is-invite') ? TcI18n.t('auth.signup.create_join', 'Створити акаунт і приєднатися') : TcI18n.t('auth.signup.create', 'Створити акаунт');
         syncSignupTaxOptions();
         document.getElementById('auth-message').innerText = '';
+        hideResendConfirmation();
     }
     function exitSignupMode() {
         const form = document.getElementById('auth-form');
@@ -10763,6 +10909,7 @@
         loginBtn.onclick = null;
         loginBtn.textContent = TcI18n.t('auth.login.submit', 'Увійти');
         document.getElementById('auth-message').innerText = '';
+        hideResendConfirmation();
     }
     function setConfirmPasswordVisible(show) {
         const row = document.getElementById('auth-password2-row');
@@ -11023,7 +11170,8 @@
             try { if (typeof window[name] === 'function') window[name](); } catch (e) { /* блок оновиться при наступній дії */ }
         });
     }
-    if (window.TcI18n) TcI18n.onChange(function () { appRerender(); try { if (typeof calcMenu !== 'undefined' && calcMenu && calcMenu.refresh) calcMenu.refresh(); } catch (e) { /* меню оновиться при наступній дії */ } });
+    applyPlayTexts();
+    if (window.TcI18n) TcI18n.onChange(function () { paintResend(); appRerender(); try { if (typeof calcMenu !== 'undefined' && calcMenu && calcMenu.refresh) calcMenu.refresh(); } catch (e) { /* меню оновиться при наступній дії */ } });
     if (window.TcI18n) TcI18n.onChange(function (lang, info) {
         if (!info || !info.explicit || !currentUserId) return;
         if (lang !== 'uk' && lang !== 'en') return;
@@ -11058,8 +11206,71 @@
     // Редакція оферти й політики конфіденційності (дата в legal/*.html). Та сама в lib/legal.js і в
     // дозволеному списку public.record_signup_consent(); оновлюйте всі три разом, коли змінюється редакція.
     const LEGAL_VERSION = '2026-12-03';
+    // «Надіслати лист ще раз»: після реєстрації та при вході з непідтвердженим email. Між спробами 60 с.
+    const RESEND_COOLDOWN_S = 60;
+    let resendTarget = null; // { email, redirectTo }
+    let resendReadyAt = 0;
+    let resendTimer = null;
+    function paintResend() {
+        const btn = document.getElementById('auth-resend-btn');
+        if (!btn) return;
+        const left = Math.max(0, Math.ceil((resendReadyAt - Date.now()) / 1000));
+        btn.disabled = left > 0;
+        btn.textContent = left > 0
+            ? TcI18n.t('auth.resend.wait', 'Надіслати лист ще раз ({s} с)', { s: left })
+            : TcI18n.t('auth.resend.button', 'Надіслати лист ще раз');
+        if (!left && resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+    }
+    function startResendCooldown() {
+        resendReadyAt = Date.now() + RESEND_COOLDOWN_S * 1000;
+        if (!resendTimer) resendTimer = setInterval(paintResend, 1000);
+        paintResend();
+    }
+    function showResendConfirmation(email, redirectTo, justSent) {
+        const box = document.getElementById('auth-resend');
+        if (!box) return;
+        const same = resendTarget && resendTarget.email === email;
+        resendTarget = { email: email, redirectTo: redirectTo };
+        box.hidden = false;
+        document.getElementById('auth-resend-status').textContent = '';
+        if (justSent) startResendCooldown();
+        else {
+            if (!same) resendReadyAt = 0;
+            paintResend();
+        }
+    }
+    function hideResendConfirmation() {
+        const box = document.getElementById('auth-resend');
+        if (box) box.hidden = true;
+    }
+    async function resendConfirmation() {
+        if (!resendTarget || Date.now() < resendReadyAt) return;
+        const status = document.getElementById('auth-resend-status');
+        const btn = document.getElementById('auth-resend-btn');
+        btn.disabled = true;
+        status.textContent = TcI18n.t('auth.resend.sending', 'Надсилаємо…');
+        let error = null;
+        try {
+            ({ error } = await supabaseClient.auth.resend({ type: 'signup', email: resendTarget.email, options: { emailRedirectTo: resendTarget.redirectTo } }));
+        } catch (e) { error = e; }
+        if (!error) {
+            status.textContent = TcI18n.t('auth.resend.sent', 'Лист надіслано на {email}. Перевірте також папку «Спам».', { email: resendTarget.email });
+            startResendCooldown();
+            return;
+        }
+        const raw = String(error.message || '') + ' ' + String(error.code || '');
+        if (/rate limit|too many|over_email_send_rate_limit|over_request_rate_limit|only request this|security purposes/i.test(raw) || error.status === 429) {
+            status.textContent = TcI18n.t('auth.resend.rate_limit', 'Листи надсилаються надто часто. Зачекайте кілька хвилин і спробуйте ще раз.');
+            startResendCooldown();
+            return;
+        }
+        status.textContent = translateAuthError(error);
+        paintResend();
+    }
+
     async function handleAuth(type) {
         const authMsg = document.getElementById('auth-message');
+        hideResendConfirmation();
         const email = document.getElementById('auth-email').value.trim();
         const password = document.getElementById('auth-password').value;
 
@@ -11081,6 +11292,9 @@
             } else if (error) {
                 authRateFail();
                 authMsg.innerText = translateAuthError(error);
+                if (/email not confirmed|email_not_confirmed/i.test(String(error.message || '') + ' ' + String(error.code || ''))) {
+                    showResendConfirmation(email, location.origin + '/', false);
+                }
             } else {
                 authRateOk();
                 checkUserAccess();
@@ -11117,7 +11331,9 @@
                     }
                 }
                 : {
+                    emailRedirectTo: location.origin + '/', // інакше Supabase веде на Site URL (інший домен — інша сесія)
                     data: {
+                        ...(isKP() ? { signup_app: 'kp' } : {}),
                         company_name: company,
                         tax_mode: taxMode,
                         ownership: ownership,
@@ -11131,6 +11347,7 @@
             if (!error && data && data.user && !invite) trackSignUp(data.user);
             // Про логіста власнику бота напише алерт «приєднався», окремої «нової реєстрації» не шлемо.
             if (!error && data && data.user && !invite) notifyOwnerAboutSignup(data.user.id);
+            if (!error && data && data.user && !data.session) showResendConfirmation(email, signupOptions.emailRedirectTo, true);
             if (error) authMsg.innerText = translateAuthError(error);
             else if (data && data.user && !data.session) {
                 authMsg.innerText = invite
@@ -15076,6 +15293,7 @@
             const response = await fetch('/api/calculate', {
                 method: 'POST',
                 headers: {
+                    ...(isKP() ? { 'X-TC-App': 'kp' } : {}),
                     'Content-Type': 'application/json',
                     'X-TC-Lang': tcLang(),
                     'Authorization': 'Bearer ' + currentSessionToken
