@@ -102,7 +102,7 @@ test('пейвол: у вебі лінк «Дізнатися більше на 
     assert.match(web.querySelector('h1').textContent, /доступний у тарифі Контроль\+/);
     const twa = renderPaywall({ context: { org_name: 'Агро' }, siteUrl: 'https://trip-control.com', android: true });
     assert.equal(twa.querySelector('a'), null);
-    assert.equal(twa.querySelector('button'), null);
+    assert.equal(twa.querySelector('button').textContent, 'Залишити заявку'); // заявка на підключення, не оплата
     assert.equal(/trip-control|грн|₴|купит|оплат|замовит/i.test(twa.textContent), false);
     assert.match(twa.querySelector('h1').textContent, /недоступний/);
     assert.ok(twa.className.includes('paywall-android'));

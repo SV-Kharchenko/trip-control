@@ -1,4 +1,5 @@
 import { enforceRateLimit } from '../lib/rate-limit.js';
+import { isKpRequest, KP_TRIAL_EXPIRED_TEXT } from '../lib/kp-request.js';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { USER_BLOCKED_ERROR, userIsBlocked } from '../lib/account-block.js';
@@ -1081,6 +1082,7 @@ export function createTeamService(deps) {
         // Тріал скінчився без оплати — лише читання: статуси заявок не змінюємо (у БД те саме: 42501 TRIAL_EXPIRED).
         if (await isOrgReadOnly(supabase, calc.org_id, null)) {
             const payFirst = (await loadOrgContract(supabase, calc.org_id)) === null;
+            if (isKpRequest(actor.req, actor.user)) throw new HttpError(403, 'TRIAL_EXPIRED', KP_TRIAL_EXPIRED_TEXT, { key: 'srv.err.trial.expired_kp' });
             const next = payFirst ? 'Оплатіть тариф' : 'Замовте договір'; // i18n-keep: український дефолт тексту, переклад — ключі trial_expired_pay / trial_expired_contract
             throw new HttpError(403, 'TRIAL_EXPIRED', 'Тріал закінчився: акаунт у режимі «лише читання». ' + next + ', щоб змінювати заявки.', { key: payFirst ? 'srv.err.team.trial_expired_pay' : 'srv.err.team.trial_expired_contract' });
             // i18n-keep: український дефолт складається з тих самих двох фраз, що й англійські ключі
