@@ -1,6 +1,7 @@
 // Масштаб інтерфейсу Контроль+ (src/ui-scale.js) росте від базового font-size на <html>, а стилі сайту (index.html) задають багато розмірів у px.
 // Сайт не змінюється (його копіюють у збірку байт у байт), тому з його <style> генерується шар-перекриття src/kp-site-rem.css:
-// лише декларації з px (>= 2px, не рамки/тіні/контури), переведені в rem (1rem = 16px, на 100% піксель у піксель той самий розмір).
+// декларації з px (>= 2px, не рамки/тіні/контури), переведені в rem (1rem = 16px, на 100% піксель у піксель той самий розмір), плюс усі інші
+// декларації тих самих властивостей — щоб порядок перевизначень у перекритті був таким самим, як на сайті.
 // Селектори — ті самі, що в сайті, але з префіксом :where(html[data-app="kp"]): специфічність не росте, тож каскад між правилами сайту
 // не міняється (правило з var() і далі перебиває менш специфічне, а перекриття виграє лише при рівній специфічності й пізнішому порядку).
 //   node scripts/gen-site-rem.mjs     — переписати src/kp-site-rem.css (запускається в predev / prebuild)
@@ -80,19 +81,41 @@ function splitSelectors(head) {
     return out;
 }
 
-function convertRule({ head, body }, indent) {
+// Сімейство властивості: shorthand і longhand-и перебивають одне одного, тож переносяться разом.
+const SHORTHANDS = [['padding', /^padding/], ['margin', /^margin/], ['font', /^(?:font|line-height)/], ['gap', /^(?:(?:row|column|grid)-)?gap$/],
+    ['grid', /^grid/], ['flex', /^flex(?:-grow|-shrink|-basis)?$/], ['inset', /^(?:inset|top|right|bottom|left)$/], ['background', /^background/]];
+
+function propFamily(decl) {
+    const prop = decl.slice(0, decl.indexOf(':')).trim().toLowerCase();
+    const hit = SHORTHANDS.find(([, re]) => re.test(prop));
+    return hit ? hit[0] : prop;
+}
+
+// Сімейства, у яких хоч десь є px: усі їхні декларації (і без px — «font-size: 0», «min-width: 0») мусять лишитись у перекритті,
+// інакше rem-копія раннього десктопного правила перебиває пізніше мобільне перевизначення самого сайту.
+export function convertedFamilies(blocks, out = new Set()) {
+    for (const { head, body } of blocks) {
+        if (/^@media[^{]*\bprint\b/i.test(head) || SKIP_AT.test(head)) continue;
+        if (head.startsWith('@')) { convertedFamilies(splitBlocks(body), out); continue; }
+        for (const d of splitDecls(body)) if (convertDecl(d) !== d) out.add(propFamily(d));
+    }
+    return out;
+}
+
+function convertRule({ head, body }, indent, families) {
     if (/^@media[^{]*\bprint\b/i.test(head)) return null;
     if (SKIP_AT.test(head)) return null;
     if (head.startsWith('@')) {
         // @media / @supports / @container / @layer: вкладені правила
-        const inner = splitBlocks(body).map((r) => convertRule(r, indent + '  ')).filter(Boolean);
+        const inner = splitBlocks(body).map((r) => convertRule(r, indent + '  ', families)).filter(Boolean);
         return inner.length ? indent + head + ' {\n' + inner.join('\n') + '\n' + indent + '}' : null;
     }
+    // url() не переносимо: відносні адреси в іншому файлі вели б не туди.
     const decls = splitDecls(body)
-        .filter((d) => !/^content\s*:/i.test(d))
-        .map((d) => ({ before: d, after: convertDecl(d) }))
-        .filter((d) => d.before !== d.after)
-        .map((d) => d.after);
+        .filter((d) => !/^content\s*:/i.test(d) && !/url\(/i.test(d) && families.has(propFamily(d)))
+        // Декоративні scale() сайту не копіюємо: масштаб Контроль+ — лише font-size, і шар перекриття не має виглядати інакше.
+        .filter((d) => !/(?:^|[^a-z])scale[XY]?[(]/i.test(d) || convertDecl(d) !== d)
+        .map(convertDecl);
     if (!decls.length) return null;
     const selectors = splitSelectors(head).map(scopeSelector).filter(Boolean);
     if (!selectors.length) return null;
@@ -104,10 +127,13 @@ export function siteStyles(html) {
 }
 
 export function siteRemCss(html) {
-    const rules = splitBlocks(stripComments(siteStyles(html))).map((r) => convertRule(r, '')).filter(Boolean);
+    const blocks = splitBlocks(stripComments(siteStyles(html)));
+    const families = convertedFamilies(blocks);
+    const rules = blocks.map((r) => convertRule(r, '', families)).filter(Boolean);
     return '/* Згенеровано scripts/gen-site-rem.mjs з <style> сайту (index.html) — не редагувати руками (npm run gen:site-rem).\n'
         + '   Розміри сайту з px у rem, щоб їх масштабував базовий font-size на <html> (src/ui-scale.js). :where() — специфічність як у сайту. */\n'
-        + rules.join('\n') + '\n';
+        + '@media screen {\n' // друк — лише стилі сайту: інакше перекриття перебивало б його @media print
+        + rules.join('\n') + '\n}\n';
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

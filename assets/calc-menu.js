@@ -102,6 +102,13 @@
 
     var items = {};
     var order = [];
+    // Підпис вкладки — один текстовий вузол: на телефоні короткий, на ширших повний. CSS-підміна через font-size: 0 дублювала
+    // підписи, щойно інший шар стилів (Контроль+) чи мінімальний шрифт Android повертали сховану назву.
+    var view = doc.defaultView;
+    var phone = view && view.matchMedia ? view.matchMedia('(max-width: 600px)') : null;
+    function labelOf(sec) { return phone && phone.matches ? sec.short : sec.name; }
+    // Підказка рейки малюється з data-text (CSS), щоб не повторювати назву й підсумок у textContent кнопки.
+    function setTip(el, text) { if (el.getAttribute('data-text') !== text) el.setAttribute('data-text', text); }
     SECTIONS.forEach(function (sec0) {
       var sec = sectionMeta(sec0.key);
       if (!opts.rows[sec.key]) return;
@@ -116,11 +123,10 @@
         + '<i class="tc-nav-dot" hidden><span class="visually-hidden">' + tr('app.calcmenu.has_errors', 'Є незаповнені поля') + '</span></i>'
         + '<span class="tc-nav-tip" role="tooltip"><b></b><small></small></span>';
       var nameEl = btn.querySelector('.tc-nav-name');
-      nameEl.textContent = sec.name;
-      nameEl.setAttribute('data-short', sec.short || sec.name);
+      nameEl.textContent = labelOf(sec);
       btn.setAttribute('aria-label', sec.name);
       btn.title = sec.name;
-      btn.querySelector('.tc-nav-tip b').textContent = sec.name;
+      setTip(btn.querySelector('.tc-nav-tip b'), sec.name);
       btn.addEventListener('click', function () { api.select(sec.key); });
       list.appendChild(btn);
       items[sec.key] = btn;
@@ -175,13 +181,13 @@
           var item = items[k];
           var sum = item.querySelector('.tc-nav-sum');
           if (sum.textContent !== text) sum.textContent = text;
-          var tip = item.querySelector('.tc-nav-tip small');
-          if (tip.textContent !== text) tip.textContent = text;
+          setTip(item.querySelector('.tc-nav-tip small'), text);
           sum.title = text;
           var bad0 = !!(opts.hasError && opts.hasError(k));
           var sec0 = sectionMeta(k);
           var nm = item.querySelector('.tc-nav-name');
-          if (nm && nm.textContent !== sec0.name) { nm.textContent = sec0.name; nm.setAttribute('data-short', sec0.short || sec0.name); var tipB = item.querySelector('.tc-nav-tip b'); if (tipB) tipB.textContent = sec0.name; }
+          if (nm.textContent !== labelOf(sec0)) nm.textContent = labelOf(sec0);
+          setTip(item.querySelector('.tc-nav-tip b'), sec0.name);
           item.title = sec0.name + (text ? ' — ' + text : '');
           item.setAttribute('aria-label', sec0.name + (text ? ': ' + text : '') + (bad0 ? '. ' + tr('app.calcmenu.has_errors', 'Є незаповнені поля') : ''));
           var bad = !!(opts.hasError && opts.hasError(k));
@@ -190,6 +196,8 @@
         });
       }
     };
+
+    if (phone && phone.addEventListener) phone.addEventListener('change', function () { api.refresh(); revealActive(items[active]); });
 
     if (opts.host) opts.host.insertBefore(nav, opts.host.firstChild);
     api.select(readKey(opts.storage), true);

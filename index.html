@@ -71,7 +71,7 @@
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-12-15" defer></script>
-    <script src="/assets/calc-menu.js?v=2026-12-10"></script>
+    <script src="/assets/calc-menu.js?v=2026-12-11"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
     <script src="/assets/landing.js?v=2026-12-08" defer></script>
 <style>
@@ -4710,9 +4710,10 @@
                 display: none; flex-direction: column; gap: 2px; padding: 8px 12px; text-align: left; pointer-events: none;
                 background: var(--sidebar); color: var(--sidebar-text); border: 1px solid var(--sidebar-border-strong); border-radius: 8px; box-shadow: var(--blk-shadow);
             }
+            #tc-calc-nav .tc-nav-tip b::before, #tc-calc-nav .tc-nav-tip small::before { content: attr(data-text); }
             #tc-calc-nav .tc-nav-tip b { font-size: 13px; }
             #tc-calc-nav .tc-nav-tip small { font-size: 11.5px; color: var(--sidebar-muted); }
-            #tc-calc-nav .tc-nav-tip small:empty { display: none; }
+            #tc-calc-nav .tc-nav-tip small[data-text=""] { display: none; }
             #tc-calc-nav .tc-nav-item:hover .tc-nav-tip, #tc-calc-nav .tc-nav-item:focus-visible .tc-nav-tip { display: flex; }
             #tc-calc-nav .tc-nav-actions { padding: 8px; }
             body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions .btn { position: relative; font-size: 0; padding: 0; min-height: 40px; }
@@ -4725,7 +4726,6 @@
         }
         /* ≤900px: смуга-вкладки під KPI, панель на всю ширину, мапа 320px під нею, дії — липка нижня панель */
         @media (max-width: 900px) {
-            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #main-app { padding-bottom: 76px; }
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-columns { display: flex; flex-direction: column; gap: 10px; }
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #tc-calc-nav { order: 0; position: static; height: auto; }
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-left {
@@ -4736,26 +4736,37 @@
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) .tc-map-frame #map,
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) .tc-map-frame .lock-ph { height: 320px !important; min-height: 0 !important; }
             #tc-calc-nav .tc-nav-title, #tc-calc-nav .tc-nav-sum { display: none; }
-            #tc-calc-nav .tc-nav-list { flex-direction: row; gap: 6px; padding: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            #tc-calc-nav .tc-nav-list { flex-direction: row; justify-content: space-between; gap: 2px; padding: 6px 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scroll-padding-inline: 6px; }
             #tc-calc-nav .tc-nav-list::-webkit-scrollbar { display: none; }
             #tc-calc-nav .tc-nav-list.is-scroll-r { -webkit-mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent); }
             #tc-calc-nav .tc-nav-list.is-scroll-l { -webkit-mask-image: linear-gradient(90deg, transparent, black 28px); mask-image: linear-gradient(90deg, transparent, black 28px); }
             #tc-calc-nav .tc-nav-list.is-scroll-l.is-scroll-r { -webkit-mask-image: linear-gradient(90deg, transparent, black 28px, black calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, black 28px, black calc(100% - 28px), transparent); }
-            #tc-calc-nav .tc-nav-item { flex: none; width: auto; min-height: 52px; padding: 6px 10px; gap: 3px; flex-direction: column; justify-content: center; border-radius: 10px; white-space: nowrap; }
+            #tc-calc-nav .tc-nav-item { flex: none; width: auto; min-width: 40px; scroll-snap-align: center; min-height: 52px; padding: 6px 2px; gap: 3px; flex-direction: column; justify-content: center; border-radius: 10px; white-space: nowrap; }
             #tc-calc-nav .tc-nav-item[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--sidebar-accent); }
             #tc-calc-nav .tc-nav-ico { width: 20px; height: 20px; }
             #tc-calc-nav .tc-nav-text { flex: none; align-items: center; }
-            /* Короткий підпис вкладки (data-short); повна назва — в aria-label / title кнопки */
-            #tc-calc-nav .tc-nav-name { font-size: 0; line-height: 1; overflow: visible; }
-            #tc-calc-nav .tc-nav-name::before { content: attr(data-short); font-size: 12px; font-weight: 700; line-height: 1.2; }
+            /* Підпис вкладки (на телефоні короткий) ставить calc-menu.js; повна назва — в aria-label / title кнопки */
+            #tc-calc-nav .tc-nav-name { font-size: 12px; line-height: 1.2; overflow: visible; }
             #tc-calc-nav .tc-nav-dot { position: absolute; top: 6px; right: 6px; }
             #tc-calc-nav .tc-nav-actions {
                 position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; flex-direction: row; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
                 background: var(--sidebar); border-top: 1px solid var(--sidebar-border-strong);
             }
-            body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions .btn { min-height: 44px; }
-            body.layout-studio.tc-lm[data-theme] #tc-calc-nav #route-calc-btn { flex: 2 1 0; }
-            body.layout-studio.tc-lm[data-theme] #tc-calc-nav #tc-clear { flex: 1 1 0; }
+            /* Кнопки панелі — за розміром тексту, не на всю ширину */
+            body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions { justify-content: center; }
+            body.layout-studio.tc-lm[data-theme] #tc-calc-nav .tc-nav-actions .btn { flex: 0 1 auto; width: auto; min-width: 0; min-height: 44px; padding-inline: 18px; }
+            /* Нічого не ховається під фіксованою панеллю: відступ = її висота (з safe-area; --tc-actions-h пише opSyncActionsHeight) */
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) { padding-bottom: calc(var(--tc-actions-h, calc(65px + env(safe-area-inset-bottom, 0px))) + 12px) !important; }
+            html:has(#tc-calc-nav) { scroll-padding-bottom: calc(var(--tc-actions-h, 65px) + 8px); }
+            /* Смуга KPI їде разом зі сторінкою: липка закривала поля; «Детально» — за розміром тексту */
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"] #tc-kpi-bar { position: relative; top: auto; padding-block: 10px; }
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"] #tc-kpi-bar::before { inset-block: 0; }
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"] #tc-kpi-bar .tc-kb-detail { grid-column: 1 / -1; justify-self: start; width: auto; min-height: 36px; height: 36px; }
+            /* Карта — всередині «Маршруту», одразу під адресами (переносить opPlace), і вміщується між краєм вікна й панеллю */
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #tc-op .tc-map-frame { order: 0; grid-column: 1 / -1; position: relative; top: auto; width: 100%; margin: 12px 0; --tc-mmap: clamp(220px, calc(100dvh - var(--tc-actions-h, 65px) - 32px), 320px); height: var(--tc-mmap) !important; min-height: 0 !important; overflow: hidden; scroll-margin-block: 8px; }
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #tc-op .tc-map-frame :is(#map, .lock-ph) { height: var(--tc-mmap) !important; min-height: 0 !important; flex: none; }
+            body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right:empty { display: none !important; }
+            #tc-op .tc-recent-list .tc-rr { align-items: baseline; }
         }
     </style>
     <!-- Supabase (закріплена v2). Google Maps і ExcelJS вантажаться лише коли потрібні. -->
@@ -8274,7 +8285,17 @@
         const actions = opById('tc-result-actions');
         if (dock && dock.parentNode !== side) side.appendChild(dock);
         if (actions && actions.parentNode !== side) side.appendChild(actions);
-        if (mapFrame.parentNode !== right) right.insertBefore(mapFrame, right.firstChild);
+        // Телефон і вузький планшет (≤900px, не «Детально»): карта одразу під полями маршруту, а не після всієї форми.
+        const tools = opById('route-fields-slot');
+        const inForm = opNarrow() && document.body.classList.contains('tc-lm') && document.body.getAttribute('data-calc-detail') !== '1' && tools && tools.closest('#tc-op');
+        if (inForm) { if (tools.nextElementSibling !== mapFrame) tools.parentNode.insertBefore(mapFrame, tools.nextElementSibling); }
+        else if (mapFrame.parentNode !== right) right.insertBefore(mapFrame, right.firstChild);
+        if (!opPlace.watching && window.matchMedia) {
+            opPlace.watching = true;
+            const mq = window.matchMedia('(max-width: 900px)');
+            if (mq && mq.addEventListener) mq.addEventListener('change', opPlace);
+        }
+        opSyncActionsHeight();
         let pills = opById('tc-op-pills');
         if (!pills) {
             pills = document.createElement('div');
@@ -8287,6 +8308,20 @@
                 google.maps.event.trigger(map, 'resize');
                 if (typeof mapFitRoute === 'function') mapFitRoute();
             }, 60);
+        }
+    }
+    function opNarrow() { return !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches); }
+    // --tc-actions-h: висота фіксованої нижньої панелі «Розрахувати / Очистити» (разом із safe-area); 0 — панелі немає.
+    function opSyncActionsHeight() {
+        const panel = document.querySelector('#tc-calc-nav .tc-nav-actions');
+        if (!panel) return;
+        const fixed = window.getComputedStyle(panel).position === 'fixed';
+        const h = fixed ? Math.ceil(panel.getBoundingClientRect().height) : 0;
+        if (h) document.documentElement.style.setProperty('--tc-actions-h', h + 'px');
+        else document.documentElement.style.removeProperty('--tc-actions-h');
+        if (!opSyncActionsHeight.watching && window.ResizeObserver) {
+            opSyncActionsHeight.watching = true;
+            new ResizeObserver(opSyncActionsHeight).observe(panel);
         }
     }
     // Верх липких блоків = низ шапки, якщо вона липка (інакше вона пролистується геть і зсув 0); --tc-strip-h — висота KPI-смуги.

@@ -108,7 +108,9 @@ test('мобільні вкладки: короткі підписи, повні
     const short = Object.fromEntries(M.SECTIONS.map((x) => [x.key, x.short]));
     assert.deepEqual(short, { route: 'Маршрут', fuel: 'Пальне', extras: 'Параметри', costs: 'Витрати', recent: 'Останні', vehicle: 'ТЗ' });
     const css = html.slice(html.indexOf('/* ===== Ліве меню «Розрахунку рейсу»'), html.lastIndexOf('</style>'));
-    assert.ok(css.includes('.tc-nav-name::before { content: attr(data-short)'));
+    // Один текстовий вузол без CSS-дубля: короткий чи повний підпис обирає calc-menu.js.
+    assert.equal(css.includes('attr(data-short)'), false);
+    assert.ok(menuSrc.includes("matchMedia('(max-width: 600px)')"));
     assert.ok(block(css, '.tc-nav-list.is-scroll-r {').includes('mask-image: linear-gradient'));
     assert.ok(block(css, '.tc-nav-list.is-scroll-l {').includes('mask-image: linear-gradient'));
     assert.ok(menuSrc.includes("btn.setAttribute('aria-label', sec.name)"));
@@ -225,7 +227,7 @@ test('jsdom: підсумки оновлюються наживо при змі�
         assert.match(sums().fuel, /AdBlue 3,1 л\/100км/);
         assert.equal(sums().vehicle, 'Весь автопарк');
         assert.match(sums().recent, /^(\d+ збережені|Немає)$/);
-        assert.equal(items(d)[0].querySelector('.tc-nav-tip small').textContent, sums().route, 'підказка рейки = підсумок');
+        assert.equal(items(d)[0].querySelector('.tc-nav-tip small').getAttribute('data-text'), sums().route, 'підказка рейки = підсумок');
     });
 });
 
@@ -287,7 +289,7 @@ test('jsdom: ↑/↓/Home/End переносять фокус між пункт�
 });
 
 test('кеш: src з новим ключем версії, bindHeight викликається лише якщо є функція, у try/catch', () => {
-    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-10"></script>'));
+    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-11"></script>'));
     assert.equal(html.includes('calc-menu.js?v=2026-11-12"'), false);
     const at = html.indexOf("typeof window.TCCalcMenu.bindHeight === 'function'");
     assert.ok(at > -1);
