@@ -167,8 +167,8 @@ test('клієнт: кожен fetch до /api/team, /api/billing, /api/weekly-r
     const html = read('index.html');
     assert.equal((html.match(/'X-TC-Lang': tcLang\(\)/g) || []).length, 8, 'teamApi, invite_info, billingFetch, weekly-report, calculate, calculate?mode=fact, poi, kp-lead');
     for (const url of ["'/api/team', options", "'/api/team', {", "'/api/billing/' + path", "'/api/weekly-report'", "'/api/calculate'", "'/api/calculate?mode=fact'", "'/api/poi'"]) assert.ok(html.includes(url), url);
-    assert.equal(/fetch\('\/api\/admin'/.test(html), true);
-    assert.equal(/\/api\/admin[\s\S]{0,300}X-TC-Lang/.test(html.slice(html.indexOf("fetch('/api/admin'"), html.indexOf("fetch('/api/admin'") + 400)), false, '/api/admin мову не шле');
+    assert.equal(/tcApiFetch\('\/api\/admin'/.test(html), true);
+    assert.equal(/\/api\/admin[\s\S]{0,300}X-TC-Lang/.test(html.slice(html.indexOf("tcApiFetch('/api/admin'"), html.indexOf("tcApiFetch('/api/admin'") + 400)), false, '/api/admin мову не шле');
     const start = html.indexOf('    function tcLang() {');
     const fn = html.slice(start, html.indexOf('\n    }\n', start) + 7);
     const run = (kp, lang) => vm.runInNewContext(fn + '\ntcLang();', { document: { documentElement: { getAttribute: (n) => (n === 'data-app' && kp ? 'kp' : null) } }, window: { TcI18n: lang ? { getLang: () => lang } : undefined }, TcI18n: lang ? { getLang: () => lang } : undefined });

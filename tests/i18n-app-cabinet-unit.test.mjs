@@ -177,13 +177,13 @@ test('рантайм зі збірки Контроль+ (data-app="kp"): TcI18n
 });
 
 test('i18n-версія піднята: I18N_VERSION і ?v= для i18n.js у всіх 13 підключеннях (10 + 3 статичні en), старого значення ніде немає', () => {
-    assert.match(runtime, /var I18N_VERSION = '2026-12-19'/);
+    assert.match(runtime, /var I18N_VERSION = '2026-12-20'/);
     const files = execFileSync('git', ['ls-files', '*.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('apps/'));
     let n = 0;
     for (const f of files) {
         const text = read(f);
-        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[0-8]/.test(text), false, f + ': старе значення');
-        if (text.includes('i18n/i18n.js?v=2026-12-19')) n++;
+        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[0-9]/.test(text), false, f + ': старе значення');
+        if (text.includes('i18n/i18n.js?v=2026-12-20')) n++;
     }
     assert.equal(n, 13);
 });
