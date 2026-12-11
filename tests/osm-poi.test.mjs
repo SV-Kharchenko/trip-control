@@ -226,7 +226,7 @@ test('a failed segment does not stop the route, and a tight budget leaves the re
 test('the page asks api/poi and does not send POI names through Places', () => {
     const search = sliceBetween(html, 'async function searchPOIsAlongRoute', 'function corridorSample');
     const marker = sliceBetween(html, 'function addPoiMarker', 'function isUiPreviewHostAllowed');
-    assert.match(search, /fetch\('\/api\/poi'/);
+    assert.match(search, /tcApiFetch\('\/api\/poi'/);
     assert.match(search, /segments: batch/);
     assert.match(search, /Відрізок /);
     // 1b-3: plural(missed, [...]) → TcI18n.plural (після stripAllI18n — вираз із тими самими українськими формами)

@@ -10,7 +10,8 @@ export async function callKpApi(app, path, body, method = 'POST') {
     if (!jwt) return { ok: false, status: 401, error: 'Сесія завершилась — увійдіть ще раз.' };
     let res;
     try {
-        res = await fetch(path, {
+        // Спільний fetch сайту (assets/api-session.js): 401 → оновити сесію й повторити, далі «Сесія закінчилась».
+        res = await (globalThis.tcApiFetch || fetch)(path, {
             method,
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + jwt },
             body: method === 'GET' ? undefined : JSON.stringify(body || {}),

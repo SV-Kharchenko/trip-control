@@ -21,7 +21,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-19"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-20"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -72,6 +72,7 @@
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-12-15" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-11"></script>
+    <script src="/assets/api-session.js?v=2026-12-11"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
     <script src="/assets/landing.js?v=2026-12-08" defer></script>
 <style>
@@ -4780,6 +4781,25 @@
             body.layout-studio.tc-lm[data-theme][data-studio-view="calc"]:not([data-calc-detail="1"]) #studio-right:empty { display: none !important; }
             #tc-op .tc-recent-list .tc-rr { align-items: baseline; }
         }
+        /* Телефон (≤768px): варіанти маршруту — картки під картою (той самий #map-route-alts, переносить opPlaceVariants),
+           і кнопка «Показати результат» у кінці форми. Ширше 768px нічого з цього не діє. */
+        .tc-show-result { display: none; }
+        @media (max-width: 768px) {
+            body.layout-studio #map-route-alts.tc-map-alts { position: static; grid-column: 1 / -1; box-sizing: border-box; width: 100%; min-width: 0; max-height: none; flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 8px; overflow-x: auto; margin: 0 0 12px; padding: 2px; }
+            body.layout-studio #map-route-alts.tc-map-alts .tc-map-alt { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; width: auto; max-width: none; min-height: 44px; padding: 8px 12px; border-radius: 10px; white-space: nowrap; text-align: left; }
+            body.layout-studio #map-route-alts .tc-alt-sep { display: none; }
+            body.layout-studio #map-route-alts .tc-alt-info { font-weight: 500; }
+            body.layout-studio .tc-show-result { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 4px 16px 16px; }
+            body.layout-studio .tc-show-result .btn { width: auto; min-height: 44px; padding-inline: 20px; }
+            body.layout-studio .tc-show-result .btn:disabled { background: var(--border-soft); border-color: var(--border-soft); color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; cursor: not-allowed; }
+            body.layout-studio .tc-show-result small { font-size: 12px; color: var(--muted); }
+            body.layout-studio #tc-kpi-bar { scroll-margin-top: calc(var(--tc-sticky-h, 0px) + 8px); }
+        }
+        #tc-session-expired { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(11, 14, 20, 0.6); }
+        #tc-session-expired[hidden] { display: none; }
+        #tc-session-expired > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 360px; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); }
+        #tc-session-expired p { margin: 0; font-weight: 600; }
+        #tc-session-expired .btn { width: auto; min-height: 44px; padding-inline: 20px; }
     </style>
     <!-- Supabase (закріплена v2). Google Maps і ExcelJS вантажаться лише коли потрібні. -->
     <script src="/api/config"></script>
@@ -4811,7 +4831,11 @@
             hasSession = !!(cfg && cfg.supabaseUrl && localStorage.getItem('sb-' + new URL(cfg.supabaseUrl).hostname.split('.')[0] + '-auth-token'));
             theme = localStorage.getItem('tc_theme') || '';
         } catch (e) {}
-        const entry = tcEntryScreen(hasSession, location.search, location.hash);
+        let entry = tcEntryScreen(hasSession, location.search, location.hash);
+        try {
+            // Після «Сесія закінчилась → Увійти» — одразу екран входу, а не лендинг.
+            if (sessionStorage.getItem('tc_open_login')) { sessionStorage.removeItem('tc_open_login'); entry = 'app'; }
+        } catch (e) {}
         document.documentElement.setAttribute('data-entry', entry);
         // Застосунок живе на «/»: префікс /en/ прибираємо, мова вже визначена рантаймом i18n (assets/i18n/i18n.js).
         if (entry === 'app' && /^\/en(\/|$)/.test(location.pathname)) {
@@ -6750,6 +6774,12 @@
     </div>
 </div>
 <div id="tc-toast" role="status" aria-live="polite"></div>
+<div id="tc-session-expired" role="alertdialog" aria-modal="true" aria-labelledby="tc-session-expired-text" hidden>
+    <div>
+        <p id="tc-session-expired-text" data-i18n="app.session.expired">Сесія закінчилась. Увійдіть знову</p>
+        <button type="button" class="btn btn-success" id="tc-session-login" onclick="loginAfterExpiry()" data-i18n="auth.login.submit">Увійти</button>
+    </div>
+</div>
 
 <script>
     // Ініціалізація Supabase на клієнті
@@ -6763,6 +6793,30 @@
     const SUPABASE_ANON_KEY = TC_CONFIG.supabaseAnonKey;
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let recoveryMode = false;
+    // Спільний fetch для /api/* із токеном (assets/api-session.js): 401 → refreshSession і один повтор, далі «Сесія закінчилась».
+    // Ним користується і Контроль+ (lib/gps-client.js).
+    const tcApiFetch = window.TcApiSession ? window.TcApiSession.create({
+        fetch: function (url, init) { return fetch(url, init); },
+        auth: function () { return supabaseClient.auth; },
+        onToken: function (token) { currentSessionToken = token; },
+        onExpired: showSessionExpired,
+        message: sessionExpiredText
+    }) : function (url, init) { return fetch(url, init); };
+    window.tcApiFetch = tcApiFetch;
+    function sessionExpiredText() { return TcI18n.t('app.session.expired', 'Сесія закінчилась. Увійдіть знову'); }
+    function showSessionExpired() {
+        const box = document.getElementById('tc-session-expired');
+        if (!box) return;
+        box.hidden = false;
+        const btn = document.getElementById('tc-session-login');
+        if (btn) btn.focus();
+    }
+    // «Увійти»: вихід лише на цьому пристрої й перезавантаження на екран входу (прапорець читає скрипт першого екрана).
+    async function loginAfterExpiry() {
+        try { sessionStorage.setItem('tc_open_login', '1'); } catch (e) {}
+        try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+        location.reload();
+    }
     supabaseClient.auth.onAuthStateChange(function (event, session) {
         if (event === 'PASSWORD_RECOVERY') {
             recoveryMode = true;
@@ -8070,6 +8124,24 @@
         wrapper.className = 'tc-op tc-panel';
         const onboard = opById('onboard-banner');
         [head, onboard, acc].forEach(function (node) { if (node) wrapper.appendChild(node); });
+        const show = document.createElement('div');
+        show.className = 'tc-show-result';
+        const showBtn = document.createElement('button');
+        showBtn.type = 'button';
+        showBtn.className = 'btn btn-success';
+        showBtn.id = 'tc-show-result-btn';
+        showBtn.disabled = true;
+        showBtn.setAttribute('aria-describedby', 'tc-show-result-hint');
+        showBtn.setAttribute('data-i18n', 'app.calc.show_result');
+        showBtn.textContent = TcI18n.t('app.calc.show_result', 'Показати результат');
+        showBtn.addEventListener('click', showCalcResult);
+        const showHint = document.createElement('small');
+        showHint.id = 'tc-show-result-hint';
+        show.appendChild(showBtn);
+        show.appendChild(showHint);
+        wrapper.appendChild(show);
+        wrapper.addEventListener('input', syncShowResult);
+        wrapper.addEventListener('change', syncShowResult);
         stepper.querySelectorAll('.tc-step-panel').forEach(function (el) { el.hidden = false; });
         stepper.insertBefore(wrapper, stepper.firstChild);
         stepper.dataset.onepage = '1';
@@ -8152,6 +8224,7 @@
         syncApprovalUi();
         if (!opById('tc-op')) return;
         opSweepCells();
+        syncShowResult();
         const adSel = opById('adblue-enable');
         const adOn = !adSel || adSel.value === 'on';
         const adSwitch = opById('tc-adblue-switch');
@@ -8326,6 +8399,7 @@
         const inForm = opNarrow() && document.body.classList.contains('tc-lm') && document.body.getAttribute('data-calc-detail') !== '1' && tools && tools.closest('#tc-op');
         if (inForm) { if (tools.nextElementSibling !== mapFrame) tools.parentNode.insertBefore(mapFrame, tools.nextElementSibling); }
         else if (mapFrame.parentNode !== right) right.insertBefore(mapFrame, right.firstChild);
+        opPlaceVariants(mapFrame);
         if (!opPlace.watching && window.matchMedia) {
             opPlace.watching = true;
             const mq = window.matchMedia('(max-width: 900px)');
@@ -8344,6 +8418,22 @@
                 google.maps.event.trigger(map, 'resize');
                 if (typeof mapFitRoute === 'function') mapFitRoute();
             }, 60);
+        }
+    }
+    // ≤768px перемикач варіантів стоїть під картою (картки), ширше — повертається на своє місце на карті.
+    function opPlaceVariants(mapFrame) {
+        const alts = opById('map-route-alts');
+        const mq = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+        if (!alts || !mapFrame || !mq) return;
+        if (!opPlaceVariants.home) {
+            opPlaceVariants.home = document.createComment('map-route-alts');
+            alts.parentNode.insertBefore(opPlaceVariants.home, alts);
+            if (mq.addEventListener) mq.addEventListener('change', function () { opPlaceVariants(document.querySelector('.tc-map-frame')); });
+        }
+        if (mq.matches) {
+            if (mapFrame.nextElementSibling !== alts) mapFrame.parentNode.insertBefore(alts, mapFrame.nextSibling);
+        } else if (alts.previousSibling !== opPlaceVariants.home) {
+            opPlaceVariants.home.parentNode.insertBefore(alts, opPlaceVariants.home.nextSibling);
         }
     }
     function opNarrow() { return !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches); }
@@ -8700,7 +8790,7 @@
             }
         };
         if (body) options.body = JSON.stringify(body);
-        const response = await fetch('/api/team', options);
+        const response = await tcApiFetch('/api/team', options);
         const json = await response.json().catch(() => ({}));
         if (!response.ok) {
             const error = new Error(json.error || ('HTTP ' + response.status));
@@ -10037,7 +10127,7 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         const token = session ? session.access_token : currentSessionToken;
         const headers = Object.assign({ Authorization: 'Bearer ' + token, 'X-TC-Lang': tcLang() }, (init && init.headers) || {});
-        const res = await fetch('/api/billing/' + path, Object.assign({}, init || {}, { headers: headers }));
+        const res = await tcApiFetch('/api/billing/' + path, Object.assign({}, init || {}, { headers: headers }));
         let json = {};
         try { json = await res.json(); } catch (e) { json = {}; }
         if (!res.ok) {
@@ -13922,7 +14012,7 @@
         const sessionRes = await supabaseClient.auth.getSession();
         const session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
         if (!session) throw new Error(TcI18n.t('app.report.no_active_session', 'Немає активної сесії.'));
-        const response = await fetch('/api/weekly-report', {
+        const response = await tcApiFetch('/api/weekly-report', {
             method: action === 'preview' ? 'GET' : 'POST',
             headers: {
                 Authorization: 'Bearer ' + session.access_token,
@@ -14503,7 +14593,7 @@
             }
         };
         if (body) opts.body = JSON.stringify(body);
-        const res = await fetch('/api/admin', opts);
+        const res = await tcApiFetch('/api/admin', opts);
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || ('HTTP ' + res.status));
         return json;
@@ -15220,20 +15310,8 @@
         };
     }
 
-    async function calculate() {
-        if (typeof updateStepSummaries === 'function') updateStepSummaries();
-        syncRateMode();
-        if (!currentSessionToken) return; // Подвійний захист від запуску без токена
-        refreshCabWarning();
-        updateRouteBar();
-        // Демо: живого перерахунку немає. Запит на сервер (і зарахування в ліміт) лише з кнопки «Розрахувати».
-        if (isDemo && !demoForce) {
-            if (demoHasResult) demoHintT('app.calc.params_changed_press', 'Параметри змінено. Натисніть «Розрахувати», щоб оновити результат.');
-            return;
-        }
-        demoForce = false;
-
-        // Обов'язкові поля: без них результат був би вигаданим — запит не відправляємо (і в демо він не рахується в ліміт)
+    // Чого бракує для розрахунку: пари [id поля, український підпис]. Одна перевірка для calculate() і «Показати результат».
+    function requiredMissing() {
         const oneOff = document.getElementById('return-mode').value === 'разовий'; // разовий рейс: «Обсяг» не потрібен // i18n-keep: канон: режим рейсу в БД
         const roundTripOn = document.getElementById('round-trip-enable').value === 'on';
         const missing = REQUIRED_FIELDS.concat(roundTripOn ? ROUND_TRIP_REQUIRED_FIELDS : [])
@@ -15246,6 +15324,62 @@
         if (rateModeValue() === 'trip' && !(parseFloat(document.getElementById('volume').value) > 0) && !missing.some((m) => m[0] === 'volume')) {
             missing.push(['volume', TcI18n.t('app.calc.req.volume', 'Обсяг')]);
         }
+        return missing;
+    }
+    function missingLabel(pair) { return MISSING_LABEL[pair[0]] ? MISSING_LABEL[pair[0]]() : pair[1]; }
+    // «Показати результат» (телефон): неактивна, доки не заповнені обов'язкові дані; під нею — чого бракує.
+    function syncShowResult() {
+        const btn = document.getElementById('tc-show-result-btn');
+        const hint = document.getElementById('tc-show-result-hint');
+        if (!btn || !hint) return;
+        const names = requiredMissing().map(function (pair) {
+            // Тариф називаємо так, як підписане поле на екрані.
+            const label = pair[0] === 'rate' ? TcI18n.t('app.calc.show_result_rate', 'тариф') : missingLabel(pair);
+            return label.charAt(0).toLowerCase() + label.slice(1);
+        });
+        if (!names.length && fleetChoiceActive() && chosenFleetVehicles().some(function (v) { return !(Number(v.tonnage) > 0); })) {
+            names.push(TcI18n.t('app.calc.show_result_tonnage', 'тоннаж обраних авто'));
+        }
+        btn.disabled = names.length > 0;
+        const text = names.length ? TcI18n.t('app.calc.show_result_fill', 'Заповніть: {fields}', { fields: names.join(', ') }) : '';
+        if (hint.textContent !== text) hint.textContent = text;
+        hint.hidden = !text;
+    }
+    // Результат уже порахований — лише прокрутити до нього; інакше спершу порахувати (у демо це запит у ліміт, як «Розрахувати»).
+    async function showCalcResult() {
+        const btn = document.getElementById('tc-show-result-btn');
+        if (!btn || btn.disabled) return;
+        if (!lastExport) {
+            opAttempted = true;
+            if (isDemo) demoForce = true;
+            btn.disabled = true;
+            try { await calculate(); } finally { syncShowResult(); }
+            if (!lastExport) return;
+        }
+        const bar = document.getElementById('tc-kpi-bar');
+        if (!bar) return;
+        bar.tabIndex = -1;
+        bar.focus({ preventScroll: true });
+        const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        bar.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    async function calculate() {
+        if (typeof updateStepSummaries === 'function') updateStepSummaries();
+        syncRateMode();
+        syncShowResult();
+        if (!currentSessionToken) return; // Подвійний захист від запуску без токена
+        refreshCabWarning();
+        updateRouteBar();
+        // Демо: живого перерахунку немає. Запит на сервер (і зарахування в ліміт) лише з кнопки «Розрахувати».
+        if (isDemo && !demoForce) {
+            if (demoHasResult) demoHintT('app.calc.params_changed_press', 'Параметри змінено. Натисніть «Розрахувати», щоб оновити результат.');
+            return;
+        }
+        demoForce = false;
+
+        // Обов'язкові поля: без них результат був би вигаданим — запит не відправляємо (і в демо він не рахується в ліміт)
+        const missing = requiredMissing();
         const mh = document.getElementById('missing-hint');
         if (missing.length) {
             const dismissKey = missing.map(m => m[0]).join(',');
@@ -15298,7 +15432,7 @@
             const { data: { session: freshSession } } = await supabaseClient.auth.getSession();
             if (freshSession) currentSessionToken = freshSession.access_token;
 
-            const response = await fetch('/api/calculate', {
+            const response = await tcApiFetch('/api/calculate', {
                 method: 'POST',
                 headers: {
                     ...(isKP() ? { 'X-TC-App': 'kp' } : {}),
@@ -15313,6 +15447,8 @@
                 let errInfo = null;
                 try { errInfo = await response.json(); } catch (e) {}
                 if (myRequestId !== calcRequestId) return;
+                // Сесія закінчилась: повідомлення вже показав tcApiFetch, помилку в консоль не пишемо.
+                if (response.status === 401) { clearCalcVisuals(); return; }
                 if (response.status === 403 && errInfo && errInfo.code === 'USER_BLOCKED') {
                     showAccountBlocked();
                     return;
@@ -18165,7 +18301,7 @@
         try {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (session) currentSessionToken = session.access_token;
-            const response = await fetch('/api/calculate?mode=fact', {
+            const response = await tcApiFetch('/api/calculate?mode=fact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-TC-Lang': tcLang(), 'Authorization': 'Bearer ' + currentSessionToken },
                 body: JSON.stringify({ calculationId: row.id, fact: values })
@@ -18421,7 +18557,7 @@
             [TcI18n.t('app.map.option_2', 'Варіант 2'), TcI18n.t('app.map.812_km_9_h_40', '812 км · 9 год 40 хв')]
         ].map(function (row, i) {
             return '<button type="button" class="tc-map-alt' + (i === 0 ? ' active' : '') + '" aria-pressed="' + (i === 0) + '" onclick="selectRouteAlternative(' + i + ')">' +
-                row[0] + ' · ' + row[1] + '</button>';
+                variantButtonHtml(row[0], row[1]) + '</button>';
         }).join('');
     }
     function renderSavedTable() {
@@ -18948,8 +19084,8 @@
     function variantKmMinText(km, min) {
         return km + ' ' + TcI18n.t('app.map.km', 'км ·') + ' ' + Math.floor(min / 60) + ' ' + TcI18n.t('app.map.h', 'год') + ' ' + (min % 60) + ' ' + TcI18n.t('app.map.min', 'хв');
     }
-    function routeVariantLabel(route, i) {
-        return TcI18n.t('app.map.option', 'Варіант') + ' ' + (i + 1) + ' · ' + routeVariantText(route);
+    function variantButtonHtml(name, info) {
+        return '<span class="tc-alt-name">' + name + '</span><span class="tc-alt-sep"> · </span><span class="tc-alt-info">' + info + '</span>';
     }
     function routeVariantText(route) {
         const t = routeTotals(route.altRoute || route);
@@ -19504,7 +19640,7 @@
             const active = i === selectedIdx ? ' active' : '';
             const via = (r.summary && String(r.summary).trim()) ? ' title="' + escHtml(TcI18n.t('app.map.via', 'через {summary}', { summary: r.summary })) + '"' : '';
             return '<button type="button" class="tc-map-alt' + active + '" aria-pressed="' + (i === selectedIdx) + '"' + via + ' onclick="selectRouteAlternative(' + i + ')">' +
-                escHtml(routeVariantLabel(r, i)) + '</button>';
+                variantButtonHtml(escHtml(TcI18n.t('app.map.option', 'Варіант') + ' ' + (i + 1)), escHtml(routeVariantText(r))) + '</button>';
         }).join('');
     }
 
@@ -19774,7 +19910,7 @@
             try {
                 const { data: { session: freshSession } } = await supabaseClient.auth.getSession();
                 if (freshSession) currentSessionToken = freshSession.access_token;
-                const response = await fetch('/api/poi', {
+                const response = await tcApiFetch('/api/poi', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

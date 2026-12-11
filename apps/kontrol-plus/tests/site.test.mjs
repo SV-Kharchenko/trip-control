@@ -187,7 +187,7 @@ test('site API needs no Origin/Host checks for the proxy; requests carry Authori
     }
     const site = fs.readFileSync(ROOT_INDEX, 'utf8');
     for (const url of ["'/api/calculate'", "'/api/team'", "'/api/billing/'", "'/api/poi'", "'/api/admin'", "'/api/weekly-report'", "'/api/signup-notify'"]) {
-        assert.ok(site.includes('fetch(' + url), url + ' is same-origin');
+        assert.ok(site.includes((url === "'/api/signup-notify'" ? 'fetch(' : 'tcApiFetch(') + url), url + ' is same-origin');
     }
     assert.match(site, /'Authorization': 'Bearer ' \+|Authorization: 'Bearer ' \+|Authorization', 'Bearer ' \+/);
 });

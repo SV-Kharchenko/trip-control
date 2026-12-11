@@ -91,8 +91,9 @@ test('об\'єм порожній або 0: ділення на нуль нем�
     }
     // calculate() не запускає розрахунок без об'єму в режимі «за ходку» (навіть у разовому рейсі, де «Обсяг» інакше не обов'язковий).
     const calc = functionSource(html, 'calculate');
-    assert.match(calc, /rateModeValue\(\) === 'trip' && !\(parseFloat\(document\.getElementById\('volume'\)\.value\) > 0\)[^]*?missing\.push\(\['volume', 'Обсяг'\]\)/);
-    assert.ok(calc.indexOf("missing.push(['volume'") < calc.indexOf('const payload = readTripPayload();'));
+    const required = functionSource(html, 'requiredMissing');
+    assert.match(required, /rateModeValue\(\) === 'trip' && !\(parseFloat\(document\.getElementById\('volume'\)\.value\) > 0\)[^]*?missing\.push\(\['volume', 'Обсяг'\]\)/);
+    assert.ok(calc.indexOf('const missing = requiredMissing();') < calc.indexOf('const payload = readTripPayload();'));
 });
 
 test('режим за тонну (за замовчуванням): rate = поле як є, нічого не ділиться', () => {

@@ -80,6 +80,7 @@ function harness(rows, actuals, opts = {}) {
             })
         }
     };
+    context.tcApiFetch = (url, init) => context.fetch(url, init); // assets/api-session.js без 401 — це звичайний fetch
     context.globalThis = context;
     vm.createContext(context);
     vm.runInContext('var factEditorMode = "", factPreviewTimer = null, factPreviewSeq = 0, factPreviewData = null, factPreviewKey = "";\n' +
