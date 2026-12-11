@@ -176,3 +176,10 @@ test('без міграцій, без нових функцій, без змін
     assert.equal(migrations.some((f) => /ui_?scale/i.test(f)), false);
     assert.equal(/ui-scale|uiScale/.test(read('vercel.json')), false);
 });
+
+test('перекриття не ламає каскад сайту: пізніше перевизначення без px переноситься разом із rem-копією', () => {
+    const css = siteRemCss('<style>.a { font-size: 13px; min-width: 150px; color: red; } @media (max-width: 900px) { .a { font-size: 0; min-width: 0; } }</style>');
+    assert.ok(css.indexOf('font-size: 0.8125rem') < css.indexOf('font-size: 0;'));
+    assert.ok(css.indexOf('min-width: 9.375rem') < css.indexOf('min-width: 0;'));
+    assert.equal(css.includes('color'), false);
+});
