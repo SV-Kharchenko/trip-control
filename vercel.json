@@ -21,10 +21,10 @@
     { "source": "/account-deletion", "destination": "/legal/account-deletion.html" },
     { "source": "/kontrol-plus", "destination": "/landing/kontrol-plus.html" },
     { "source": "/park-control", "destination": "/landing/park-control.html" },
-    { "source": "/en", "destination": "/index.html" },
-    { "source": "/en/", "destination": "/index.html" },
-    { "source": "/en/kontrol-plus", "destination": "/landing/kontrol-plus.html" },
-    { "source": "/en/park-control", "destination": "/landing/park-control.html" }
+    { "source": "/en", "destination": "/en/index.html" },
+    { "source": "/en/", "destination": "/en/index.html" },
+    { "source": "/en/kontrol-plus", "destination": "/en/kontrol-plus.html" },
+    { "source": "/en/park-control", "destination": "/en/park-control.html" }
   ],
   "crons": [
     {
