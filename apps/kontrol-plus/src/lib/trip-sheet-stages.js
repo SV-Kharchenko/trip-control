@@ -1,23 +1,25 @@
 // Подорожній лист, зворотний бік: таблиця етапів (замовник, № ТТН, пункти, час, км з вантажем, т, т·км), підсумки, відмітки
 // після рейсу, перевірка закриття. Чиста логіка без DOM; формули збігаються з базою (kp_trip_sheet_stages.tkm,
 // kp_trip_sheet_close): т·км = км × т, округлення до 0,1; норма пального — за сумою км з вантажем з етапів, а без етапів — за планом із завдання.
-import { NORM_NEEDS_LOADED_KM, calcTripSheet, fmtDateTime, localToIso, isoToLocal, toNum } from './trip-sheet.js';
+import { normNeedsLoadedKm, calcTripSheet, fmtDateTime, localToIso, isoToLocal, toNum } from './trip-sheet.js';
 import { refuelsTotal } from './trip-sheet-refuels.js';
+import { fmtDate, fmtUiDate } from './format.js';
+import { tr, uiDecimal, ukTr } from './i18n.js';
 
 export const MAX_STAGES = 50;
 const hasValue = (v) => v !== null && v !== undefined && String(v).trim() !== '';
 const round1 = (n) => Math.round(n * 10) / 10;
 const DASH = '—';
-const num = (x) => (x === null || x === undefined || x === '' ? DASH : String(Number(x)).replace('.', ','));
+const num = (x, t) => (x === null || x === undefined || x === '' ? DASH : uiDecimal(Number(x), t));
 
 export const STAGE_FIELDS = [
     'customer', 'ttn_no', 'load_point', 'unload_point', 'arrive_load_at', 'depart_load_at', 'arrive_unload_at', 'depart_unload_at', 'loaded_km', 'tonnage',
 ];
 export const STAGE_LABELS = {
-    customer: 'Замовник', ttn_no: '№ ТТН', load_point: 'Пункт завантаження', unload_point: 'Пункт розвантаження',
-    arrive_load_at: 'Прибуття на завантаження', depart_load_at: 'Вибуття із завантаження',
-    arrive_unload_at: 'Прибуття на розвантаження', depart_unload_at: 'Вибуття з розвантаження',
-    loaded_km: 'Км з вантажем', tonnage: 'Тонни', tkm: 'т·км',
+    get customer() { return tr('kpa.ts.customer', 'Замовник'); }, get ttn_no() { return tr('kpa.ts.ttn_no', '№ ТТН'); }, get load_point() { return tr('kpa.ts.load_point', 'Пункт завантаження'); }, get unload_point() { return tr('kpa.ts.unload_point', 'Пункт розвантаження'); },
+    get arrive_load_at() { return tr('kpa.ts.arrive_load', 'Прибуття на завантаження'); }, get depart_load_at() { return tr('kpa.ts.depart_load', 'Вибуття із завантаження'); },
+    get arrive_unload_at() { return tr('kpa.ts.arrive_unload', 'Прибуття на розвантаження'); }, get depart_unload_at() { return tr('kpa.ts.depart_unload', 'Вибуття з розвантаження'); },
+    get loaded_km() { return tr('kpa.ts.loaded_km_col', 'Км з вантажем'); }, get tonnage() { return tr('kpa.ts.tonnes', 'Тонни'); }, get tkm() { return tr('kpa.ts.tkm', 'т·км'); },
 };
 
 // т·км одного етапу: км × т, до 0,1. Немає одного з множників → null (як NULL у базі).
@@ -63,15 +65,15 @@ export function stagesPayload(list) {
 // → { [index]: { field: текст } }; рядок перевіряється так само, як у базі (числа ≥ 0, вибуття не раніше прибуття).
 export function validateStages(list) {
     const errors = {};
-    if ((list || []).length > MAX_STAGES) errors.list = 'Не більше ' + MAX_STAGES + ' етапів';
+    if ((list || []).length > MAX_STAGES) errors.list = tr('kpa.ts.err_max_stages', 'Не більше {max} етапів', { max: MAX_STAGES });
     (list || []).forEach((s, i) => {
         const e = {};
         for (const f of ['loaded_km', 'tonnage']) {
             const n = toNum(s[f]);
-            if (n !== null && (Number.isNaN(n) || n < 0)) e[f] = 'Число не менше 0';
+            if (n !== null && (Number.isNaN(n) || n < 0)) e[f] = tr('kpa.ts.num_min0', 'Число не менше 0');
         }
-        if (hasValue(s.arrive_load_at) && hasValue(s.depart_load_at) && s.depart_load_at < s.arrive_load_at) e.depart_load_at = 'Не раніше прибуття';
-        if (hasValue(s.arrive_unload_at) && hasValue(s.depart_unload_at) && s.depart_unload_at < s.arrive_unload_at) e.depart_unload_at = 'Не раніше прибуття';
+        if (hasValue(s.arrive_load_at) && hasValue(s.depart_load_at) && s.depart_load_at < s.arrive_load_at) e.depart_load_at = tr('kpa.ts.not_before_arrival', 'Не раніше прибуття');
+        if (hasValue(s.arrive_unload_at) && hasValue(s.depart_unload_at) && s.depart_unload_at < s.arrive_unload_at) e.depart_unload_at = tr('kpa.ts.not_before_arrival', 'Не раніше прибуття');
         if (Object.keys(e).length) errors[i] = e;
     });
     return errors;
@@ -111,11 +113,11 @@ export function stageTotals(list) {
 }
 
 // Км з вантажем не може бути більше за пробіг за одометрами: попередження (не блок). Джерело км — етапи або план із завдання.
-export function loadedKmWarning(loadedKm, distance, fromStages) {
+export function loadedKmWarning(loadedKm, distance, fromStages, tr = ukTr) {
     const loaded = toNum(loadedKm);
     if (loaded === null || Number.isNaN(loaded) || distance === null || distance === undefined || !(loaded > distance)) return '';
-    return 'Км з вантажем (' + num(loaded) + ') більше за загальний пробіг за одометрами (' + num(distance) + '). '
-        + (fromStages ? 'Перевірте км в етапах або одометр.' : 'Це план із завдання — внесіть фактичні км в етапах або перевірте одометр.');
+    return tr('kpa.ts.km_over', 'Км з вантажем ({loaded}) більше за загальний пробіг за одометрами ({distance}). ', { loaded: num(loaded, tr), distance: num(distance, tr) })
+        + (fromStages ? tr('kpa.ts.km_over_stages', 'Перевірте км в етапах або одометр.') : tr('kpa.ts.km_over_plan', 'Це план із завдання — внесіть фактичні км в етапах або перевірте одометр.'));
 }
 
 // Підсумки листа. Джерело правди — сервер:
@@ -123,7 +125,7 @@ export function loadedKmWarning(loadedKm, distance, fromStages) {
 //  * збережений лист (doc.totals з kp_trip_sheet_get): км з вантажем, т·км і їздки — з doc.totals;
 //  * лише для «Видано» і лише як прев'ю у формі (передано stages / returnOdometer / returnFuelLeft) — перерахунок тут:
 //    норма за сумою км з вантажем з етапів (як kp_trip_sheet_close), а без етапів — за планом із завдання.
-export function tsTotals(doc, { stages, refuels, returnOdometer, returnFuelLeft } = {}) {
+export function tsTotals(doc, { stages, refuels, returnOdometer, returnFuelLeft, tr = ukTr } = {}) {
     const preview = stages !== undefined || refuels !== undefined || returnOdometer !== undefined || returnFuelLeft !== undefined;
     const server = doc.totals || null;
     const fromStages = stageTotals(stages || (doc.stages || []).map(stageFromDoc));
@@ -140,7 +142,7 @@ export function tsTotals(doc, { stages, refuels, returnOdometer, returnFuelLeft 
         return {
             distance_km: stored('distance_km'), loaded_km: st.loaded_km, tkm: st.tkm, trips: st.trips, refuel_l: refuelL,
             fuel_norm: stored('fuel_norm'), fuel_actual: stored('fuel_actual'), fuel_diff: stored('fuel_diff'),
-            loaded_warning: loadedKmWarning(loadedForCheck, stored('distance_km'), usesStages),
+            loaded_warning: loadedKmWarning(loadedForCheck, stored('distance_km'), usesStages, tr),
         };
     }
     const task = doc.task || {};
@@ -156,24 +158,24 @@ export function tsTotals(doc, { stages, refuels, returnOdometer, returnFuelLeft 
     return {
         distance_km: distance, loaded_km: st.loaded_km, tkm: st.tkm, trips: st.trips, refuel_l: refuelL,
         fuel_norm: calc.fuel_norm, fuel_actual: calc.fuel_actual, fuel_diff: calc.fuel_diff,
-        loaded_warning: loadedKmWarning(loadedForCheck, distance, usesStages),
+        loaded_warning: loadedKmWarning(loadedForCheck, distance, usesStages, tr),
     };
 }
 
-const signed = (n) => `${n > 0 ? '+' : ''}${num(n)}`;
-export function totalsRows(t) {
+const signed = (n, t) => `${n > 0 ? '+' : ''}${num(n, t)}`;
+export function totalsRows(t, tr = ukTr) {
     return [
-        ['Загальний пробіг (за одометрами), км', num(t.distance_km)],
-        ['Пробіг із вантажем, км', num(t.loaded_km)],
-        ['Сума т·км', num(t.tkm)],
-        ['Кількість їздок', t.trips ? String(t.trips) : DASH],
-        ['Пальне за нормою, л', t.fuel_norm === null || t.fuel_norm === undefined
-            ? (t.distance_km !== null && t.distance_km !== undefined ? DASH + ' (' + NORM_NEEDS_LOADED_KM.toLowerCase() + ')' : DASH) : num(t.fuel_norm)],
-        ['Дозаправки, л', num(t.refuel_l === undefined || t.refuel_l === null ? 0 : t.refuel_l)],
-        ['Пальне фактично, л', num(t.fuel_actual)],
-        ['Різниця, л', t.fuel_diff === null || t.fuel_diff === undefined ? DASH
-            : `${signed(t.fuel_diff)} (${t.fuel_diff > 0 ? 'перевитрата' : t.fuel_diff < 0 ? 'економія' : 'за нормою'})`],
-        ...(t.loaded_warning ? [['Увага', t.loaded_warning]] : []),
+        [tr('kpa.ts.tot_distance', 'Загальний пробіг (за одометрами), км'), num(t.distance_km, tr)],
+        [tr('kpa.ts.tot_loaded', 'Пробіг із вантажем, км'), num(t.loaded_km, tr)],
+        [tr('kpa.ts.tot_tkm', 'Сума т·км'), num(t.tkm, tr)],
+        [tr('kpa.ts.tot_trips', 'Кількість їздок'), t.trips ? String(t.trips) : DASH],
+        [tr('kpa.ts.tot_norm', 'Пальне за нормою, л'), t.fuel_norm === null || t.fuel_norm === undefined
+            ? (t.distance_km !== null && t.distance_km !== undefined ? DASH + ' (' + normNeedsLoadedKm(tr).toLowerCase() + ')' : DASH) : num(t.fuel_norm, tr)],
+        [tr('kpa.ts.tot_refuels', 'Дозаправки, л'), num(t.refuel_l === undefined || t.refuel_l === null ? 0 : t.refuel_l, tr)],
+        [tr('kpa.ts.tot_actual', 'Пальне фактично, л'), num(t.fuel_actual, tr)],
+        [tr('kpa.ts.tot_diff', 'Різниця, л'), t.fuel_diff === null || t.fuel_diff === undefined ? DASH
+            : `${signed(t.fuel_diff, tr)} (${t.fuel_diff > 0 ? tr('kpa.ts.overuse', 'перевитрата') : t.fuel_diff < 0 ? tr('kpa.ts.saving', 'економія') : tr('kpa.ts.on_norm', 'за нормою')})`],
+        ...(t.loaded_warning ? [[tr('kpa.ts.attention', 'Увага'), t.loaded_warning]] : []),
     ];
 }
 
@@ -181,13 +183,13 @@ export function totalsRows(t) {
 // → { field: текст }. Порожній об'єкт — можна закривати.
 export function closeProblems(c, doc = {}) {
     const e = {};
-    if (!hasValue(c.return_at)) e.return_at = 'Вкажіть дату й час повернення';
-    else if (doc.depart_at && localToIso(c.return_at) && Date.parse(localToIso(c.return_at)) < Date.parse(doc.depart_at)) e.return_at = 'Повернення не раніше виїзду';
+    if (!hasValue(c.return_at)) e.return_at = tr('kpa.ts.need_return_at', 'Вкажіть дату й час повернення');
+    else if (doc.depart_at && localToIso(c.return_at) && Date.parse(localToIso(c.return_at)) < Date.parse(doc.depart_at)) e.return_at = tr('kpa.ts.return_before', 'Повернення не раніше виїзду');
     const odo = toNum(c.return_odometer);
-    if (!hasValue(c.return_odometer)) e.return_odometer = 'Вкажіть спідометр при поверненні';
-    else if (Number.isNaN(odo) || odo < 0) e.return_odometer = 'Число не менше 0';
-    else if (doc.depart_odometer !== undefined && odo < Number(doc.depart_odometer)) e.return_odometer = 'Не менше, ніж при виїзді';
-    if (!hasValue(c.return_fuel_left)) e.return_fuel_left = 'Вкажіть залишок пального при поверненні';
+    if (!hasValue(c.return_odometer)) e.return_odometer = tr('kpa.ts.need_return_odo', 'Вкажіть спідометр при поверненні');
+    else if (Number.isNaN(odo) || odo < 0) e.return_odometer = tr('kpa.ts.num_min0', 'Число не менше 0');
+    else if (doc.depart_odometer !== undefined && odo < Number(doc.depart_odometer)) e.return_odometer = tr('kpa.ts.not_less_depart', 'Не менше, ніж при виїзді');
+    if (!hasValue(c.return_fuel_left)) e.return_fuel_left = tr('kpa.ts.need_return_fuel', 'Вкажіть залишок пального при поверненні');
     return e;
 }
 
@@ -197,11 +199,11 @@ export const MARK_FIELDS = [
     'medical_post_by', 'medical_post_at', 'medical_post_ok', 'mech_return_by', 'mech_return_at', 'mech_return_accepted', 'dispatcher_name',
 ];
 export const MARK_LABELS = {
-    medical_by: 'Медпрацівник (до рейсу): ПІБ', medical_at: 'Медогляд до рейсу: дата й час', medical_ok: 'Допущений до рейсу',
-    tech_by: 'Механік на виїзді: ПІБ', tech_at: 'Механік на виїзді: дата й час', tech_ok: 'Автомобіль справний, виїзд дозволено',
-    medical_post_by: 'Медпрацівник (після рейсу): ПІБ', medical_post_at: 'Медогляд після рейсу: дата й час', medical_post_ok: 'Відмітка про проходження',
-    mech_return_by: 'Механік при поверненні: ПІБ', mech_return_at: 'Механік при поверненні: дата й час', mech_return_accepted: 'Автомобіль здав / прийняв',
-    dispatcher_name: 'Диспетчер: ПІБ',
+    get medical_by() { return tr('kpa.ts.m_medical_by', 'Медпрацівник (до рейсу): ПІБ'); }, get medical_at() { return tr('kpa.ts.m_medical_at', 'Медогляд до рейсу: дата й час'); }, get medical_ok() { return tr('kpa.ts.m_medical_ok', 'Допущений до рейсу'); },
+    get tech_by() { return tr('kpa.ts.m_tech_by', 'Механік на виїзді: ПІБ'); }, get tech_at() { return tr('kpa.ts.m_tech_at', 'Механік на виїзді: дата й час'); }, get tech_ok() { return tr('kpa.ts.m_tech_ok', 'Автомобіль справний, виїзд дозволено'); },
+    get medical_post_by() { return tr('kpa.ts.m_post_by', 'Медпрацівник (після рейсу): ПІБ'); }, get medical_post_at() { return tr('kpa.ts.m_post_at', 'Медогляд після рейсу: дата й час'); }, get medical_post_ok() { return tr('kpa.ts.m_post_ok', 'Відмітка про проходження'); },
+    get mech_return_by() { return tr('kpa.ts.m_return_by', 'Механік при поверненні: ПІБ'); }, get mech_return_at() { return tr('kpa.ts.m_return_at', 'Механік при поверненні: дата й час'); }, get mech_return_accepted() { return tr('kpa.ts.m_return_ok', 'Автомобіль здав / прийняв'); },
+    get dispatcher_name() { return tr('kpa.ts.m_dispatcher', 'Диспетчер: ПІБ'); },
 };
 
 export function marksFromDoc(doc) {
@@ -238,50 +240,55 @@ export function marksPayload(m, { locked = false } = {}) {
 }
 
 // ---- Тексти: лицьовий бік (відмітки) і зворотний бік ----
-const markLine = (by, at, ok, okText) => {
+const markLine = (by, at, ok, okText, date) => {
     if (!hasValue(by) && !at && !ok) return DASH;
-    return [hasValue(by) ? by : DASH, at ? fmtDateTime(at) : DASH].join(', ') + (ok ? ' — ' + okText : '');
+    return [hasValue(by) ? by : DASH, at ? fmtDateTime(at, date) : DASH].join(', ') + (ok ? ' — ' + okText : '');
 };
 
 // Відмітки лицьового боку (допуск до рейсу, механік на виїзді, диспетчер) — окремий розділ для картки, PDF і Excel.
-export function tsFrontMarks(doc) {
+export function tsFrontMarks(doc, tr = ukTr) {
+    const date = tr === ukTr ? fmtDate : fmtUiDate;
     return {
-        title: 'Допуск до рейсу',
+        title: tr('kpa.ts.clearance', 'Допуск до рейсу'),
         rows: [
-            ['Медогляд перед рейсом', markLine(doc.medical_by, doc.medical_at, doc.medical_ok, 'допущений')],
-            ['Механік на виїзді', markLine(doc.tech_by, doc.tech_at, doc.tech_ok, 'автомобіль справний, виїзд дозволено')],
-            ['Диспетчер', hasValue(doc.dispatcher_name) ? doc.dispatcher_name : DASH],
+            [tr('kpa.ts.medical_pre', 'Медогляд перед рейсом'), markLine(doc.medical_by, doc.medical_at, doc.medical_ok, tr('kpa.ts.cleared', 'допущений'), date)],
+            [tr('kpa.ts.mechanic_out', 'Механік на виїзді'), markLine(doc.tech_by, doc.tech_at, doc.tech_ok, tr('kpa.ts.vehicle_ok', 'автомобіль справний, виїзд дозволено'), date)],
+            [tr('kpa.ts.dispatcher', 'Диспетчер'), hasValue(doc.dispatcher_name) ? doc.dispatcher_name : DASH],
         ],
     };
 }
 
 // Відмітки після рейсу + підсумки (зворотний бік).
-export function tsBackSections(doc, totals) {
+export function tsBackSections(doc, totals, tr = ukTr) {
+    const date = tr === ukTr ? fmtDate : fmtUiDate;
     return [
         {
-            title: 'Після рейсу',
+            title: tr('kpa.ts.after_trip', 'Після рейсу'),
             rows: [
-                ['Медогляд після рейсу', markLine(doc.medical_post_by, doc.medical_post_at, doc.medical_post_ok, 'пройшов')],
-                ['Механік при поверненні', markLine(doc.mech_return_by, doc.mech_return_at, doc.mech_return_accepted, 'автомобіль здав / прийняв')],
+                [tr('kpa.ts.medical_post', 'Медогляд після рейсу'), markLine(doc.medical_post_by, doc.medical_post_at, doc.medical_post_ok, tr('kpa.ts.passed', 'пройшов'), date)],
+                [tr('kpa.ts.mechanic_in', 'Механік при поверненні'), markLine(doc.mech_return_by, doc.mech_return_at, doc.mech_return_accepted, tr('kpa.ts.handed', 'автомобіль здав / прийняв'), date)],
             ],
         },
-        { title: 'Підсумки', rows: totalsRows(totals || tsTotals(doc)) },
+        { title: tr('kpa.ts.totals', 'Підсумки'), rows: totalsRows(totals || tsTotals(doc, { tr }), tr) },
     ];
 }
 
-export const STAGE_COLUMNS = [
-    ['№', 3], ['Замовник', 13], ['№ ТТН', 12], ['Завантаження', 14], ['Розвантаження', 14],
-    ['Прибуття / вибуття (завантаження)', 15], ['Прибуття / вибуття (розвантаження)', 15], ['Км з вантажем', 7], ['Т', 4], ['т·км', 7],
+export const stageColumns = (tr = ukTr) => [
+    ['№', 3], [tr('kpa.ts.customer', 'Замовник'), 13], [tr('kpa.ts.ttn_no', '№ ТТН'), 12], [tr('kpa.ts.load', 'Завантаження'), 14], [tr('kpa.ts.unload', 'Розвантаження'), 14],
+    [tr('kpa.ts.col_load_times', 'Прибуття / вибуття (завантаження)'), 15], [tr('kpa.ts.col_unload_times', 'Прибуття / вибуття (розвантаження)'), 15],
+    [tr('kpa.ts.loaded_km_col', 'Км з вантажем'), 7], [tr('kpa.ts.tonnes_short', 'Т'), 4], [tr('kpa.ts.tkm', 'т·км'), 7],
 ];
+export const STAGE_COLUMNS = stageColumns();
 
-const fmtPair = (arrive, depart) => (arrive || depart ? `${arrive ? fmtDateTime(arrive) : DASH} / ${depart ? fmtDateTime(depart) : DASH}` : DASH);
+const fmtPair = (arrive, depart, date) => (arrive || depart ? `${arrive ? fmtDateTime(arrive, date) : DASH} / ${depart ? fmtDateTime(depart, date) : DASH}` : DASH);
 
 // Рядки таблиці етапів (текст) для картки, PDF і Excel. Тут же т·км з бази (r.tkm) або перерахунок.
-export function tsStageRows(doc) {
+export function tsStageRows(doc, tr = ukTr) {
+    const date = tr === ukTr ? fmtDate : fmtUiDate;
     return (doc.stages || []).map((r, i) => [
         String(i + 1), r.customer || DASH, r.ttn_no || DASH, r.load_point || DASH, r.unload_point || DASH,
-        fmtPair(r.arrive_load_at, r.depart_load_at), fmtPair(r.arrive_unload_at, r.depart_unload_at),
-        num(r.loaded_km), num(r.tonnage), num(r.tkm !== undefined && r.tkm !== null ? r.tkm : stageTkm(r.loaded_km, r.tonnage)),
+        fmtPair(r.arrive_load_at, r.depart_load_at, date), fmtPair(r.arrive_unload_at, r.depart_unload_at, date),
+        num(r.loaded_km, tr), num(r.tonnage, tr), num(r.tkm !== undefined && r.tkm !== null ? r.tkm : stageTkm(r.loaded_km, r.tonnage), tr),
     ]);
 }
 

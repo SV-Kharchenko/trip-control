@@ -143,7 +143,7 @@ export async function mountDocs(name) {
     if (name === 'listInvoices') list('invoices');
     if (name === 'listTripSheets') list('trip_sheets');
     if (name === 'listNewForbidden') docs({ sub: 'new', kind: 'invoice' });
-    if (name === 'cancelReason') { list('invoices'); await wait(); await wait(); click('Анулювати…', 'Cancel…'); click('Анулювати', 'Cancel'); }
+    if (name === 'cancelReason') { list('invoices'); await wait(); await wait(); click('Анулювати…', 'Void…'); click('Анулювати', 'Void'); }
     if (name === 'formNoRequisites' || name === 'formInvoice') docs({ sub: 'new', kind: 'invoice', client: 'c1' });
     if (name === 'formAct') docs({ sub: 'new', kind: 'act' });
     if (name === 'formInvoiceErrors') { docs({ sub: 'new', kind: 'invoice' }); await wait(); await wait(); box.querySelector('form').requestSubmit(); }

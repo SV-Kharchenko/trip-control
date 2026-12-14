@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { linkCalcClient } from '../src/views/docs-link-client.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
 const APP = new URL('../', import.meta.url);
-const read = (rel) => fs.readFileSync(new URL(rel, APP), 'utf8');
+const read = (rel) => unwrapTr(rel, fs.readFileSync(new URL(rel, APP), 'utf8'));
 const fakeApp = (result, calls = []) => ({
     supabase: { from: (table) => ({ insert: async (row) => { calls.push([table, row]); return result; } }) },
 });

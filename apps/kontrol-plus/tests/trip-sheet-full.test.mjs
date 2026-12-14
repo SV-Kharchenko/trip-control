@@ -7,13 +7,14 @@ import { strFromU8, unzipSync } from 'fflate';
 import { buildTripSheetPdf } from '../src/lib/pdf-trip-sheet.js';
 import { buildDocXlsx, tripSheetSheet } from '../src/lib/xlsx-docs.js';
 import { tsSections } from '../src/lib/trip-sheet.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 import {
     MAX_STAGES, STAGE_COLUMNS, addStage, closeProblems, dispatcherName, emptyStage, firstStage, marksFromDoc, marksPayload, moveStage, removeStage,
     stageFromDoc, stageTkm, stageTotals, stagesPayload, tsBackSections, tsFrontMarks, tsStageRows, tsTotals, totalsRows, validateStages,
 } from '../src/lib/trip-sheet-stages.js';
 
 const APP = new URL('../', import.meta.url);
-const read = (rel) => fs.readFileSync(new URL(rel, APP), 'utf8');
+const read = (rel) => unwrapTr(rel, fs.readFileSync(new URL(rel, APP), 'utf8'));
 const fonts = {
     regular: new Uint8Array(fs.readFileSync(new URL('public/fonts/NotoSans-Regular.ttf', APP))),
     bold: new Uint8Array(fs.readFileSync(new URL('public/fonts/NotoSans-Bold.ttf', APP))),

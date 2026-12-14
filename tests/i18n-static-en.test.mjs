@@ -12,7 +12,7 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 const dom = (path) => new JSDOM(read(path)).window.document;
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 const ORIGIN = 'https://trip-control.com';
-const urlOf = (spec) => ORIGIN + (spec.path === '/' ? '/en/' : '/en' + spec.path);
+const urlOf = (spec) => ORIGIN + (spec.path === '/' ? '/en' : '/en' + spec.path);
 
 test('en/*.html синхронні з uk-сторінками і словниками; генерація детермінована', () => {
     assert.deepEqual(staleFiles(ROOT), [], 'застарілі en-файли: запусти npm run i18n:build-en');
@@ -97,6 +97,10 @@ test('vercel.json: /en* ведуть на статичні файли, по од
     assert.deepEqual(rewrites.filter((r) => /^\/en(\/|$)/.test(r.source)).map((r) => [r.source, r.destination]), [
         ['/en', '/en/index.html'], ['/en/', '/en/index.html'], ['/en/kontrol-plus', '/en/kontrol-plus.html'], ['/en/park-control', '/en/park-control.html']
     ]);
+    // /en/ — не друга копія сторінки, а 308 на /en. Патерн "/en/?" Vercel не приймає (invalid route source pattern).
+    const redirects = JSON.parse(read('vercel.json')).redirects;
+    assert.deepEqual(redirects.filter((r) => /^\/en(\/|$)/.test(r.source)), [{ source: '/en/', destination: '/en', statusCode: 308 }]);
+    assert.ok(!read('vercel.json').includes('/en/?'), 'source "/en/?" ламає деплой');
     const sitemap = read('sitemap.xml');
     for (const spec of PAGES) assert.equal(sitemap.split('<loc>' + urlOf(spec) + '</loc>').length, 2, urlOf(spec));
 });

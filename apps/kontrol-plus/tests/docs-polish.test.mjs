@@ -3,12 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TAB_STATUS_OPTIONS, statusAllowed, statusOptions, validityBadge } from '../src/lib/docs-tabs.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 import {
     MAX_OTHER_BYTES, OTHER_CATEGORIES, contractCancelErrorText, otherErrorText, otherFileProblem, otherPath,
 } from '../src/lib/other-docs.js';
 
 const APP = new URL('../', import.meta.url);
-const read = (rel) => fs.readFileSync(new URL(rel, APP), 'utf8');
+const read = (rel) => unwrapTr(rel, fs.readFileSync(new URL(rel, APP), 'utf8'));
 const migrations = fs.readdirSync(new URL('../../supabase/migrations/', APP));
 const values = (tab) => statusOptions(tab).map(([v]) => v);
 

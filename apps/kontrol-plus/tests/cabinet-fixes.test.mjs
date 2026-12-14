@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { navTopPx } from '../src/bridge.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
-const read = (file) => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const read = (file) => unwrapTr(file, fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const css = read('src/crm.css');
 const bridge = read('src/bridge.js');
 

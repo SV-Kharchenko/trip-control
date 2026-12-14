@@ -16,9 +16,25 @@ export function trn(key, n, forms, params) {
     return interpolate(forms[cat] || forms.other, { ...params, n });
 }
 
+// Українською завжди, незалежно від мови інтерфейсу: типове значення параметра tr у функціях, спільних для екрана й документа.
+export const ukTr = (key, uk, params) => interpolate(uk, params);
+
 export function locale() {
     const rt = runtime();
     return rt && rt.locale ? rt.locale() : 'uk-UA';
+}
+
+// Десятковий знак на екрані: uk — кома, en — крапка. Документи (tr === ukTr) — завжди кома.
+export function uiDecimal(value, t = tr) {
+    return String(value).replace('.', t === ukTr || locale().startsWith('uk') ? ',' : '.');
+}
+
+// Пара [значення, підпис] і словник із таких пар, де підпис обчислюється під час читання (мова може змінитися).
+export const lazyPair = (value, text) => Object.defineProperty([value, ''], 1, { get: text, enumerable: true });
+export function lazyMap(pairs) {
+    const out = {};
+    for (const pair of pairs) Object.defineProperty(out, pair[0], { get: () => pair[1], enumerable: true, configurable: true });
+    return out;
 }
 
 export function fmtNum(value, options = { maximumFractionDigits: 1 }) {

@@ -6,8 +6,9 @@ import { DOC_TABS, legacyRedirect, parseCrmHash, tabOf } from '../src/lib/route.
 import { COUNTED_STATUSES, byMonth, countedRows, monthsChartShapes, summarize } from '../src/lib/stats.js';
 import { NAV_ICON_NAMES } from '../src/nav-icons.js';
 import { vehicleRows } from '../src/views/fleet.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
-const read = (file) => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const read = (file) => unwrapTr(file, fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const css = read('src/crm.css');
 const bridge = read('src/bridge.js');
 

@@ -4,7 +4,7 @@
     <loc>https://trip-control.com/</loc>
     <lastmod>2026-11-02</lastmod>
     <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/"/>
   </url>
   <url>
@@ -42,10 +42,10 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/park-control"/>
   </url>
   <url>
-    <loc>https://trip-control.com/en/</loc>
+    <loc>https://trip-control.com/en</loc>
     <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="uk" href="https://trip-control.com/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trip-control.com/en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://trip-control.com/"/>
   </url>
   <url>

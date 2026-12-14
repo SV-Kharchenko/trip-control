@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { parseCrmHash } from '../src/lib/route.js';
 import { TRIP_STATUS_LABELS, DOC_KIND_LABELS, docStatusLabel } from '../src/lib/docs.js';
 import { TS_STATUS_LABELS, TS_FIELD_LABELS } from '../src/lib/trip-sheet.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
-const read = (file) => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const read = (file) => unwrapTr(file, fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const ID = '11111111-1111-4111-8111-111111111111';
 const CLIENT = '22222222-2222-4222-8222-222222222222';
 

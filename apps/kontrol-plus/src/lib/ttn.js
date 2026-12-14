@@ -2,6 +2,7 @@
 // збереження, тексти помилок. Сервер перевіряє те саме й рахує загальну масу сам; тут — підсвітка до відправки.
 import { errorText } from './errors.js';
 import { kyivDate } from './format.js';
+import { lazyMap, lazyPair, tr, uiDecimal } from './i18n.js';
 
 export const TTN_MAX_LINES = 50;
 // Тара й макс. маса в ТТН — автопоїзд (авто + причіп), тож до 200 т (kp_doc_ttn_mass, kp_ttn_create); картки авто й причепа лишаються до 100 т.
@@ -9,43 +10,43 @@ export const TTN_MASS_MAX_T = 200;
 
 // Обовʼязкові реквізити ст. 48 Закону «Про автомобільний транспорт» (поле → підпис у формі й у помилці).
 export const TTN_REQUIRED = [
-    ['place_of_issue', 'Місце складання'],
-    ['shipper.name', 'Вантажовідправник: повне найменування / ПІБ'],
-    ['shipper.code', 'Вантажовідправник: код ЄДРПОУ / РНОКПП / паспорт'],
-    ['consignee.name', 'Вантажоодержувач: повне найменування / ПІБ'],
-    ['consignee.code', 'Вантажоодержувач: код ЄДРПОУ / РНОКПП / паспорт'],
-    ['driver.full_name', 'Водій: ПІБ'],
-    ['driver.license_no', 'Водій: номер посвідчення'],
-    ['vehicle.make_model', 'Автомобіль: марка, модель'],
-    ['vehicle.type', 'Автомобіль: тип'],
-    ['vehicle.reg_number', 'Автомобіль: реєстраційний номер'],
-    ['vehicle.length_m', 'Довжина ТЗ, м'],
-    ['vehicle.width_m', 'Ширина ТЗ, м'],
-    ['vehicle.height_m', 'Висота ТЗ, м'],
-    ['tare_t', 'Тара (маса ТЗ без вантажу), т'],
-    ['cargo_gross_t', 'Маса брутто вантажу, т'],
-    ['load_point', 'Пункт навантаження'],
-    ['unload_point', 'Пункт розвантаження'],
+    lazyPair('place_of_issue', () => tr('kpa.ttn.f_place', 'Місце складання')),
+    lazyPair('shipper.name', () => tr('kpa.ttn.f_shipper_name', 'Вантажовідправник: повне найменування / ПІБ')),
+    lazyPair('shipper.code', () => tr('kpa.ttn.f_shipper_code', 'Вантажовідправник: код ЄДРПОУ / РНОКПП / паспорт')),
+    lazyPair('consignee.name', () => tr('kpa.ttn.f_consignee_name', 'Вантажоодержувач: повне найменування / ПІБ')),
+    lazyPair('consignee.code', () => tr('kpa.ttn.f_consignee_code', 'Вантажоодержувач: код ЄДРПОУ / РНОКПП / паспорт')),
+    lazyPair('driver.full_name', () => tr('kpa.ts.f_drv_name', 'Водій: ПІБ')),
+    lazyPair('driver.license_no', () => tr('kpa.ttn.f_license_no', 'Водій: номер посвідчення')),
+    lazyPair('vehicle.make_model', () => tr('kpa.ts.f_veh_model', 'Автомобіль: марка, модель')),
+    lazyPair('vehicle.type', () => tr('kpa.ttn.f_veh_type', 'Автомобіль: тип')),
+    lazyPair('vehicle.reg_number', () => tr('kpa.ttn.f_veh_reg', 'Автомобіль: реєстраційний номер')),
+    lazyPair('vehicle.length_m', () => tr('kpa.ttn.f_length', 'Довжина ТЗ, м')),
+    lazyPair('vehicle.width_m', () => tr('kpa.ttn.f_width', 'Ширина ТЗ, м')),
+    lazyPair('vehicle.height_m', () => tr('kpa.ttn.f_height', 'Висота ТЗ, м')),
+    lazyPair('tare_t', () => tr('kpa.ttn.f_tare', 'Тара (маса ТЗ без вантажу), т')),
+    lazyPair('cargo_gross_t', () => tr('kpa.ttn.f_gross', 'Маса брутто вантажу, т')),
+    lazyPair('load_point', () => tr('kpa.ttn.load_point', 'Пункт навантаження')),
+    lazyPair('unload_point', () => tr('kpa.ts.unload_point', 'Пункт розвантаження')),
 ];
 // Причіп / напівпричіп — обовʼязкові, якщо він є (вказано номер або марку).
 export const TTN_TRAILER_REQUIRED = [
-    ['vehicle.trailer_make_model', 'Причіп: марка, модель'],
-    ['vehicle.trailer_type', 'Причіп: тип'],
-    ['vehicle.trailer_reg_number', 'Причіп: реєстраційний номер'],
+    lazyPair('vehicle.trailer_make_model', () => tr('kpa.ttn.f_trl_make', 'Причіп: марка, модель')),
+    lazyPair('vehicle.trailer_type', () => tr('kpa.ttn.f_trl_type', 'Причіп: тип')),
+    lazyPair('vehicle.trailer_reg_number', () => tr('kpa.ttn.f_trl_reg', 'Причіп: реєстраційний номер')),
 ];
-export const TTN_FIELD_LABELS = Object.fromEntries([
+export const TTN_FIELD_LABELS = lazyMap([
     ...TTN_REQUIRED, ...TTN_TRAILER_REQUIRED,
-    ['customer.name', 'Замовник: найменування'], ['customer.code', 'Замовник: код'],
-    ['forwarder.name', 'Експедитор: найменування'], ['forwarder.code', 'Експедитор: код'],
-    ['cargo_net_t', 'Маса нетто вантажу, т'], ['max_mass_t', 'Максимально дозволена маса, т'],
-    ['places_count', 'Кількість місць'], ['total_amount', 'Усього відпущено на суму'], ['vat_amount', 'У тому числі ПДВ'],
-    ['operations', 'Вантажно-розвантажувальні операції'], ['transport_kind', 'Вид перевезень'],
-    ['vehicle_parking_place', 'Місце, де зберігається автомобіль'], ['readdressing', 'Переадресування вантажу'],
-    ['seal_note', 'Номер пломби'], ['accompanying_docs', 'Супровідні документи'], ['received_by', 'Отримав водій / експедитор'],
-    ['released_by', 'Здав'], ['accepted_by', 'Прийняв'],
+    lazyPair('customer.name', () => tr('kpa.ttn.f_customer_name', 'Замовник: найменування')), lazyPair('customer.code', () => tr('kpa.ttn.f_customer_code', 'Замовник: код')),
+    lazyPair('forwarder.name', () => tr('kpa.ttn.f_forwarder_name', 'Експедитор: найменування')), lazyPair('forwarder.code', () => tr('kpa.ttn.f_forwarder_code', 'Експедитор: код')),
+    lazyPair('cargo_net_t', () => tr('kpa.ttn.f_net', 'Маса нетто вантажу, т')), lazyPair('max_mass_t', () => tr('kpa.ttn.f_max_mass', 'Максимально дозволена маса, т')),
+    lazyPair('places_count', () => tr('kpa.ttn.f_places', 'Кількість місць')), lazyPair('total_amount', () => tr('kpa.ttn.f_total_amount', 'Усього відпущено на суму')), lazyPair('vat_amount', () => tr('kpa.ttn.f_vat_amount', 'У тому числі ПДВ')),
+    lazyPair('operations', () => tr('kpa.ttn.operations_title', 'Вантажно-розвантажувальні операції')), lazyPair('transport_kind', () => tr('kpa.ttn.transport_kind', 'Вид перевезень')),
+    lazyPair('vehicle_parking_place', () => tr('kpa.ttn.f_parking', 'Місце, де зберігається автомобіль')), lazyPair('readdressing', () => tr('kpa.ttn.f_readdress', 'Переадресування вантажу')),
+    lazyPair('seal_note', () => tr('kpa.ttn.f_seal', 'Номер пломби')), lazyPair('accompanying_docs', () => tr('kpa.ttn.f_accompanying', 'Супровідні документи')), lazyPair('received_by', () => tr('kpa.ttn.f_received', 'Отримав водій / експедитор')),
+    lazyPair('released_by', () => tr('kpa.ttn.f_released', 'Здав')), lazyPair('accepted_by', () => tr('kpa.ttn.f_accepted', 'Прийняв')),
 ]);
 
-export const PARTY_CODE = /^([0-9]{8}|[0-9]{9}|[0-9]{10}|[А-ЯҐЄІЇ]{2}[0-9]{6})$/;
+export const PARTY_CODE = /^([0-9]{8}|[0-9]{9}|[0-9]{10}|[А-ЯҐЄІЇ]{2}[0-9]{6})$/; // i18n-keep: літери серії паспорта
 
 // Права як у 4a: створюють owner / logist, анулює owner, director — перегляд (docsAccess у docs.js).
 
@@ -95,10 +96,10 @@ export function massWarning(tare, gross, maxMass) {
     const total = totalMass(tare, gross);
     const max = parseNum(maxMass);
     if (total === null || max === null || Number.isNaN(max) || !(max > 0)) return null;
-    return total > max ? `Загальна маса ${String(total).replace('.', ',')} т більша за максимально дозволену ${String(max).replace('.', ',')} т` : null;
+    return total > max ? tr('kpa.ttn.mass_over', 'Загальна маса {total} т більша за максимально дозволену {max} т', { total: uiDecimal(total), max: uiDecimal(max) }) : null;
 }
 
-const fmtMass = (n) => String(n).replace('.', ',');
+const fmtMass = (n) => uiDecimal(n);
 
 // Маси автопоїзда з карток: тара = авто + причіп, максимально дозволена = авто + причіп (суми в кг, без похибок float).
 // vehicle / trailer — картки (tare_t, max_mass_t) або null; hasTrailer — причіп вибрано в ТТН.
@@ -116,18 +117,20 @@ export function trainMasses(vehicle, trailer, hasTrailer) {
     const max = sum(vMax, tMax);
     const t = (v) => (v === null ? null : v / 1000);
     const missing = hasTrailer && (tTare === null || tMax === null);
-    const split = (v, tr, total) => {
+    const split = (v, trailerKg, total) => {
         if (total === null) return '';
-        return hasTrailer && tr !== null ? 'Авто ' + fmtMass(t(v || 0)) + ' т + причіп ' + fmtMass(t(tr)) + ' т' : 'Авто ' + fmtMass(t(v || 0)) + ' т';
+        return hasTrailer && trailerKg !== null
+            ? tr('kpa.ttn.mass_split', 'Авто {vehicle} т + причіп {trailer} т', { vehicle: fmtMass(t(v || 0)), trailer: fmtMass(t(trailerKg)) })
+            : tr('kpa.ttn.mass_vehicle', 'Авто {vehicle} т', { vehicle: fmtMass(t(v || 0)) });
     };
     return {
         tare: t(tare), max: t(max),
         tareHint: split(vTare, tTare, tare), maxHint: split(vMax, tMax, max),
         trailerMassMissing: missing,
-        warning: missing ? 'немає маси причепа в картці' : '',
+        warning: missing ? tr('kpa.ttn.mass_missing', 'немає маси причепа в картці') : '',
         vehicleWarnings: [
-            ...(vehicle && vTare === null ? ['Немає тари авто в картці — внесіть вручну або заповніть картку'] : []),
-            ...(vehicle && vMax === null ? ['Немає макс. маси авто в картці — внесіть вручну або заповніть картку'] : []),
+            ...(vehicle && vTare === null ? [tr('kpa.ttn.no_tare', 'Немає тари авто в картці — внесіть вручну або заповніть картку')] : []),
+            ...(vehicle && vMax === null ? [tr('kpa.ttn.no_max_mass', 'Немає макс. маси авто в картці — внесіть вручну або заповніть картку')] : []),
         ],
     };
 }
@@ -139,56 +142,56 @@ export function validateTtn(data) {
     const errors = {};
     const d = data || {};
     for (const [path, label] of TTN_REQUIRED) {
-        if (!filled(get(d, path))) errors[path] = label + ' — обовʼязково';
+        if (!filled(get(d, path))) errors[path] = tr('kpa.ttn.err_required', '{label} — обовʼязково', { label });
     }
     const v = d.vehicle || {};
     if (filled(v.trailer_reg_number) || filled(v.trailer_make_model)) {
-        for (const [path, label] of TTN_TRAILER_REQUIRED) if (!filled(get(d, path))) errors[path] = label + ' — обовʼязково, якщо є причіп';
+        for (const [path, label] of TTN_TRAILER_REQUIRED) if (!filled(get(d, path))) errors[path] = tr('kpa.ttn.err_required_trailer', '{label} — обовʼязково, якщо є причіп', { label });
     }
     for (const party of ['shipper', 'consignee', 'customer', 'forwarder']) {
         const p = d[party] || {};
         const code = normalizeCode(p.code);
-        if (code && !PARTY_CODE.test(code)) errors[party + '.code'] = 'Код: ЄДРПОУ (8 цифр), РНОКПП (10), ID-картка (9) або серія й номер паспорта';
+        if (code && !PARTY_CODE.test(code)) errors[party + '.code'] = tr('kpa.ttn.err_code', 'Код: ЄДРПОУ (8 цифр), РНОКПП (10), ID-картка (9) або серія й номер паспорта');
         // Необовʼязкова сторона (замовник, експедитор): якщо щось вказано — потрібні і назва, і код.
         if ((party === 'customer' || party === 'forwarder') && (filled(p.name) || filled(p.code) || filled(p.address))) {
-            if (!filled(p.name)) errors[party + '.name'] = TTN_FIELD_LABELS[party + '.name'] + ' — вкажіть разом із кодом';
-            if (!filled(p.code)) errors[party + '.code'] = TTN_FIELD_LABELS[party + '.code'] + ' — вкажіть разом із назвою';
+            if (!filled(p.name)) errors[party + '.name'] = tr('kpa.ttn.err_with_code', '{label} — вкажіть разом із кодом', { label: TTN_FIELD_LABELS[party + '.name'] });
+            if (!filled(p.code)) errors[party + '.code'] = tr('kpa.ttn.err_with_name', '{label} — вкажіть разом із назвою', { label: TTN_FIELD_LABELS[party + '.code'] });
         }
     }
     for (const key of ['vehicle.length_m', 'vehicle.width_m', 'vehicle.height_m']) {
         const n = parseNum(get(d, key));
-        if (n !== null && (Number.isNaN(n) || n <= 0 || n > 30)) errors[key] = TTN_FIELD_LABELS[key] + ': від 0 до 30 м';
+        if (n !== null && (Number.isNaN(n) || n <= 0 || n > 30)) errors[key] = tr('kpa.ttn.err_dim', '{label}: від 0 до 30 м', { label: TTN_FIELD_LABELS[key] });
     }
     for (const [key, max] of [['tare_t', TTN_MASS_MAX_T], ['max_mass_t', TTN_MASS_MAX_T], ['cargo_gross_t', 1000], ['cargo_net_t', 1000]]) {
         const n = parseNum(d[key]);
-        if (n !== null && (Number.isNaN(n) || n <= 0 || n > max)) errors[key] = TTN_FIELD_LABELS[key] + ': більше 0, до ' + max + ' т';
+        if (n !== null && (Number.isNaN(n) || n <= 0 || n > max)) errors[key] = tr('kpa.ttn.err_mass', '{label}: більше 0, до {max} т', { label: TTN_FIELD_LABELS[key], max });
     }
     const gross = parseNum(d.cargo_gross_t);
     const net = parseNum(d.cargo_net_t);
-    if (!errors.cargo_net_t && net !== null && gross !== null && !Number.isNaN(gross) && net > gross) errors.cargo_net_t = 'Маса нетто не може бути більшою за брутто';
+    if (!errors.cargo_net_t && net !== null && gross !== null && !Number.isNaN(gross) && net > gross) errors.cargo_net_t = tr('kpa.ttn.err_net_gross', 'Маса нетто не може бути більшою за брутто');
     const places = parseNum(d.places_count);
-    if (places !== null && (Number.isNaN(places) || !Number.isInteger(places) || places < 0)) errors.places_count = 'Кількість місць — ціле число від 0';
+    if (places !== null && (Number.isNaN(places) || !Number.isInteger(places) || places < 0)) errors.places_count = tr('kpa.ttn.err_places', 'Кількість місць — ціле число від 0');
     const total = parseNum(d.total_amount);
     const vat = parseNum(d.vat_amount);
-    if (total !== null && (Number.isNaN(total) || total < 0)) errors.total_amount = 'Сума — число від 0';
-    if (vat !== null && (Number.isNaN(vat) || vat < 0 || total === null || vat > total)) errors.vat_amount = 'ПДВ — не більше загальної суми (і лише разом із сумою)';
+    if (total !== null && (Number.isNaN(total) || total < 0)) errors.total_amount = tr('kpa.ttn.err_sum', 'Сума — число від 0');
+    if (vat !== null && (Number.isNaN(vat) || vat < 0 || total === null || vat > total)) errors.vat_amount = tr('kpa.ttn.err_vat', 'ПДВ — не більше загальної суми (і лише разом із сумою)');
     for (const key of ['place_of_issue', 'load_point', 'unload_point']) {
-        if (filled(d[key]) && CONTROL.test(String(d[key]))) errors[key] = TTN_FIELD_LABELS[key] + ': без службових символів';
+        if (filled(d[key]) && CONTROL.test(String(d[key]))) errors[key] = tr('kpa.ttn.err_control', '{label}: без службових символів', { label: TTN_FIELD_LABELS[key] });
     }
     const lines = d.lines || [];
-    if (!lines.length) errors.lines = 'Додайте хоча б один рядок вантажу';
-    else if (lines.length > TTN_MAX_LINES) errors.lines = 'Не більше ' + TTN_MAX_LINES + ' рядків вантажу';
+    if (!lines.length) errors.lines = tr('kpa.ttn.err_no_lines', 'Додайте хоча б один рядок вантажу');
+    else if (lines.length > TTN_MAX_LINES) errors.lines = tr('kpa.ttn.err_max_lines', 'Не більше {max} рядків вантажу', { max: TTN_MAX_LINES });
     lines.forEach((l, i) => {
-        if (!filled(l.cargo_name)) errors['lines.' + i] = 'Рядок ' + (i + 1) + ': найменування вантажу';
-        else if (l.owner_price && filled(l.price)) errors['lines.' + i] = 'Рядок ' + (i + 1) + ': облікова ціна власника — без ціни';
+        if (!filled(l.cargo_name)) errors['lines.' + i] = tr('kpa.ttn.err_line_name', 'Рядок {n}: найменування вантажу', { n: i + 1 });
+        else if (l.owner_price && filled(l.price)) errors['lines.' + i] = tr('kpa.ttn.err_line_owner', 'Рядок {n}: облікова ціна власника — без ціни', { n: i + 1 });
         else {
             const g = parseNum(l.gross_t);
-            if (g !== null && (Number.isNaN(g) || g <= 0 || g > 1000)) errors['lines.' + i] = 'Рядок ' + (i + 1) + ': маса брутто більше 0';
+            if (g !== null && (Number.isNaN(g) || g <= 0 || g > 1000)) errors['lines.' + i] = tr('kpa.ttn.err_line_gross', 'Рядок {n}: маса брутто більше 0', { n: i + 1 });
         }
     });
     const sum = linesGross(lines);
     if (!errors.lines && sum !== null && gross !== null && !Number.isNaN(gross) && Math.round(sum * 1000) !== Math.round(gross * 1000)) {
-        errors.cargo_gross_t = 'Маса брутто вантажу не дорівнює сумі мас у рядках (' + String(sum).replace('.', ',') + ' т)';
+        errors.cargo_gross_t = tr('kpa.ttn.err_gross_sum', 'Маса брутто вантажу не дорівнює сумі мас у рядках ({sum} т)', { sum: uiDecimal(sum) });
     }
     return errors;
 }
@@ -257,7 +260,7 @@ export function ttnPayload(d) {
 
 // Графа 5 «Одиниця вимірювання» — назва (т, кг, шт…). Якщо туди вписали число (кількість), одиниця стає «т», а число йде в
 // «Кількість місць» і «Маса брутто» (лише в порожні графи).
-export const DEFAULT_UNIT = 'т';
+export const DEFAULT_UNIT = 'т'; // i18n-keep: одиниця в документі
 export function normalizeCargoLine(line) {
     const l = line || {};
     const unit = String(l.unit === null || l.unit === undefined ? '' : l.unit).trim();
@@ -272,7 +275,7 @@ export function normalizeCargoLine(line) {
 }
 
 export function emptyLine() {
-    return { cargo_name: '', unit: 'т', places: '', price: '', owner_price: false, amount: '', packaging: '', docs: '', gross_t: '', bulk: false };
+    return { cargo_name: '', unit: 'т', places: '', price: '', owner_price: false, amount: '', packaging: '', docs: '', gross_t: '', bulk: false }; // i18n-keep: одиниця в документі
 }
 
 // Початкові дані форми з kp_ttn_prefill: вантажовідправник і вантажоодержувач порожні (рішення 26.10).
@@ -308,7 +311,7 @@ export function ttnFromPrefill(pre) {
         accompanying_docs: '',
         total_amount: '',
         vat_amount: '',
-        received_by: p.driver && p.driver.full_name ? p.driver.full_name + ', водій' : '',
+        received_by: p.driver && p.driver.full_name ? p.driver.full_name + ', водій' : '', // i18n-keep: підпис у документі
         released_by: '',
         accepted_by: '',
         operations: [{ op: 'load' }, { op: 'unload' }],
@@ -337,35 +340,35 @@ export function ttnFileName(doc, ext = 'pdf') {
 }
 
 const TTN_ERRORS = [
-    [/KP_FORBIDDEN/, 'Недостатньо прав для цієї дії.'],
-    [/CALC_NOT_ACCEPTED/, 'Спершу прийміть заявку: документ створюється лише з прийнятої заявки.'],
-    [/REQUISITES_REQUIRED/, 'Спершу заповніть реквізити компанії: назва, ЄДРПОУ або ІПН (перевізник у ТТН — ваша компанія).'],
-    [/TTN_BAD_LINES/, 'Перевірте рядки вантажу: найменування, маса більша за 0, 1–50 рядків; облікова ціна власника — без ціни.'],
-    [/TTN_MASS_MISMATCH/, 'Маса брутто вантажу не дорівнює сумі мас у рядках.'],
-    [/TTN_DRIVER_FORBIDDEN/, 'Водія не знайдено серед водіїв вашої компанії.'],
-    [/TTN_VEHICLE_FORBIDDEN/, 'Авто не знайдено серед авто вашої компанії.'],
-    [/TTN_BAD_DATA/, 'Перевірте дані ТТН.'],
-    [/DOC_TRIP_FORBIDDEN/, 'Рейс не належить цьому клієнту або недоступний вам.'],
-    [/DOC_NUMBER_TAKEN/, 'ТТН з таким номером цього року вже є (номери анульованих теж зайняті).'],
-    [/DOC_BAD_NUMBER/, 'Номер — ціле число від 1.'],
-    [/DOC_NOT_FOUND/, 'ТТН не знайдено.'],
-    [/DOC_ALREADY_CANCELLED/, 'ТТН уже анульовано.'],
-    [/DOC_CANCEL_REASON/, 'Вкажіть причину анулювання (до 500 символів).'],
-    [/DOC_ASSETS_NOT_COPIED|DOC_ID_TAKEN/, 'Не вдалося додати підпис і печатку до ТТН. Спробуйте ще раз.'],
-    [/CLIENT_NOT_FOUND/, 'Клієнта не знайдено.'],
-    [/CLIENT_ARCHIVED/, 'Клієнт в архіві — поверніть його з архіву, щоб виписати ТТН.'],
-    [/VEHICLE_NOT_FOUND/, 'Авто не знайдено.'],
-    [/VEHICLE_DRIVER_FORBIDDEN/, 'Водія не знайдено серед водіїв вашої компанії.'],
-    [/DRIVER_BAD_NAME/, 'Вкажіть ПІБ водія (до 200 символів).'],
-    [/DRIVER_BAD_LICENSE/, 'Номер посвідчення — до 30 символів.'],
-    [/DRIVER_LIMIT/, 'У довіднику вже 500 водіїв.'],
-    [/DRIVER_BAD_PHONE/, 'Телефон: 10–15 цифр, напр. +380671234567.'],
-    [/DRIVER_BAD_PASSPORT/, 'Паспорт: 2 літери + 6 цифр (АА123456) або ID-картка з 9 цифр.'],
-    [/DRIVER_BAD_IPN/, 'ІПН / РНОКПП — рівно 10 цифр.'],
-    [/DRIVER_BAD_ADDRESS/, 'Адреса — до 300 символів.'],
-    [/DRIVER_NOT_FOUND/, 'Водія не знайдено.'],
-    [/BAD_DATE/, 'Перевірте дату (не пізніше завтрашньої).'],
-    [/BAD_PERIOD/, 'Перевірте період: «з» не пізніше «по», не довше двох років.'],
+    [/KP_FORBIDDEN/, () => tr('kpa.doc.e_forbidden', 'Недостатньо прав для цієї дії.')],
+    [/CALC_NOT_ACCEPTED/, () => tr('kpa.ts.e_not_accepted', 'Спершу прийміть заявку: документ створюється лише з прийнятої заявки.')],
+    [/REQUISITES_REQUIRED/, () => tr('kpa.ttn.e_requisites', 'Спершу заповніть реквізити компанії: назва, ЄДРПОУ або ІПН (перевізник у ТТН — ваша компанія).')],
+    [/TTN_BAD_LINES/, () => tr('kpa.ttn.e_bad_lines', 'Перевірте рядки вантажу: найменування, маса більша за 0, 1–50 рядків; облікова ціна власника — без ціни.')],
+    [/TTN_MASS_MISMATCH/, () => tr('kpa.ttn.e_mass_mismatch', 'Маса брутто вантажу не дорівнює сумі мас у рядках.')],
+    [/TTN_DRIVER_FORBIDDEN/, () => tr('kpa.ttn.e_driver', 'Водія не знайдено серед водіїв вашої компанії.')],
+    [/TTN_VEHICLE_FORBIDDEN/, () => tr('kpa.ttn.e_vehicle', 'Авто не знайдено серед авто вашої компанії.')],
+    [/TTN_BAD_DATA/, () => tr('kpa.ttn.e_bad', 'Перевірте дані ТТН.')],
+    [/DOC_TRIP_FORBIDDEN/, () => tr('kpa.doc.e_trip_forbidden', 'Рейс не належить цьому клієнту або недоступний вам.')],
+    [/DOC_NUMBER_TAKEN/, () => tr('kpa.ttn.e_number_taken', 'ТТН з таким номером цього року вже є (номери анульованих теж зайняті).')],
+    [/DOC_BAD_NUMBER/, () => tr('kpa.doc.e_bad_number', 'Номер — ціле число від 1.')],
+    [/DOC_NOT_FOUND/, () => tr('kpa.ttn.e_not_found', 'ТТН не знайдено.')],
+    [/DOC_ALREADY_CANCELLED/, () => tr('kpa.ttn.e_cancelled', 'ТТН уже анульовано.')],
+    [/DOC_CANCEL_REASON/, () => tr('kpa.doc.e_cancel_reason', 'Вкажіть причину анулювання (до 500 символів).')],
+    [/DOC_ASSETS_NOT_COPIED|DOC_ID_TAKEN/, () => tr('kpa.ttn.e_assets', 'Не вдалося додати підпис і печатку до ТТН. Спробуйте ще раз.')],
+    [/CLIENT_NOT_FOUND/, () => tr('kpa.ttn.e_client', 'Клієнта не знайдено.')],
+    [/CLIENT_ARCHIVED/, () => tr('kpa.ttn.e_client_archived', 'Клієнт в архіві — поверніть його з архіву, щоб виписати ТТН.')],
+    [/VEHICLE_NOT_FOUND/, () => tr('kpa.ttn.e_no_vehicle', 'Авто не знайдено.')],
+    [/VEHICLE_DRIVER_FORBIDDEN/, () => tr('kpa.ttn.e_driver', 'Водія не знайдено серед водіїв вашої компанії.')],
+    [/DRIVER_BAD_NAME/, () => tr('kpa.ttn.e_drv_name', 'Вкажіть ПІБ водія (до 200 символів).')],
+    [/DRIVER_BAD_LICENSE/, () => tr('kpa.ttn.e_drv_license', 'Номер посвідчення — до 30 символів.')],
+    [/DRIVER_LIMIT/, () => tr('kpa.ttn.e_drv_limit', 'У довіднику вже 500 водіїв.')],
+    [/DRIVER_BAD_PHONE/, () => tr('kpa.ttn.e_drv_phone', 'Телефон: 10–15 цифр, напр. +380671234567.')],
+    [/DRIVER_BAD_PASSPORT/, () => tr('kpa.ttn.e_drv_passport', 'Паспорт: 2 літери + 6 цифр (АА123456) або ID-картка з 9 цифр.')],
+    [/DRIVER_BAD_IPN/, () => tr('kpa.ttn.e_drv_ipn', 'ІПН / РНОКПП — рівно 10 цифр.')],
+    [/DRIVER_BAD_ADDRESS/, () => tr('kpa.ttn.e_drv_address', 'Адреса — до 300 символів.')],
+    [/DRIVER_NOT_FOUND/, () => tr('kpa.ttn.e_drv_missing', 'Водія не знайдено.')],
+    [/BAD_DATE/, () => tr('kpa.ttn.e_date', 'Перевірте дату (не пізніше завтрашньої).')],
+    [/BAD_PERIOD/, () => tr('kpa.ttn.e_period', 'Перевірте період: «з» не пізніше «по», не довше двох років.')],
 ];
 
 // TTN_FIELD_REQUIRED:<поле> / TTN_FIELD_INVALID:<поле> / VEHICLE_FIELD_INVALID:<поле> → текст із назвою поля.
@@ -379,9 +382,9 @@ export function ttnErrorText(error) {
     const field = ttnErrorField(error);
     if (field) {
         const label = TTN_FIELD_LABELS[field.field] || TTN_FIELD_LABELS['vehicle.' + field.field] || field.field;
-        return field.kind === 'TTN_FIELD_REQUIRED' ? label + ' — обовʼязково.' : label + ' — перевірте значення.';
+        return field.kind === 'TTN_FIELD_REQUIRED' ? tr('kpa.doc.field_required', '{label} — обовʼязково.', { label }) : tr('kpa.doc.field_invalid', '{label} — перевірте значення.', { label });
     }
     const message = String((error && (error.message || error.error_description)) || error || '');
-    for (const [pattern, t] of TTN_ERRORS) if (pattern.test(message)) return t;
+    for (const [pattern, t] of TTN_ERRORS) if (pattern.test(message)) return t();
     return errorText(error);
 }

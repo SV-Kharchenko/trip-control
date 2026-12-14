@@ -3,7 +3,7 @@
 // замовчуванням, пункти маршруту. Вантажовідправник і вантажоодержувач порожні — вибір в один клік «Клієнт» /
 // «Наша компанія» / «Вручну». Усе можна правити; обовʼязкові поля підсвічуються одразу, перевірка — як на сервері.
 import { h, clear, spinner, notice, toast } from '../ui.js';
-import { fmtDate, kyivDate } from '../lib/format.js';
+import { fmtUiDate as fmtDate, kyivDate } from '../lib/format.js';
 import { callKpApi } from '../lib/gps-client.js';
 import {
     TTN_FIELD_LABELS, TTN_MAX_LINES, TTN_REQUIRED, TTN_TRAILER_REQUIRED, createTtn, emptyLine, linesGross, massWarning, totalMass,
@@ -16,6 +16,7 @@ import { showError } from './docs.js';
 import { requestPicker, requestDocsNotice } from './docs-request-picker.js';
 import { linkClientPanel } from './docs-link-client.js';
 import { withApprovedVariant, docsBackHash } from '../lib/docs-requests.js';
+import { tr, uiDecimal } from '../lib/i18n.js';
 
 function shiftDays(iso, days) {
     return new Date(Date.parse(iso + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
@@ -32,7 +33,7 @@ function setPath(obj, path, value) {
     o[keys[keys.length - 1]] = value;
 }
 
-const fmtT = (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : String(n).replace('.', ','));
+const fmtT = (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : uiDecimal(n));
 
 export function renderTtnForm(app, access, route) {
     const root = h('div', null, spinner());
@@ -49,9 +50,9 @@ export function renderTtnForm(app, access, route) {
         if (drv.error) return showError(app, root, drv.error);
         const requisites = (req.data || [])[0];
         if (!requisites || (!requisites.edrpou && !requisites.ipn)) {
-            clear(root, notice('Спершу заповніть реквізити компанії — перевізник у ТТН завжди ваша компанія (назва і ЄДРПОУ або ІПН).', 'info'),
-                access.isOwner ? h('a', { class: 'btn btn-primary', href: '#/docs/requisites' }, 'Заповнити реквізити')
-                    : h('p', { class: 'muted' }, 'Реквізити заповнює директор компанії.'));
+            clear(root, notice(tr('kpa.ttn.need_requisites', 'Спершу заповніть реквізити компанії — перевізник у ТТН завжди ваша компанія (назва і ЄДРПОУ або ІПН).'), 'info'),
+                access.isOwner ? h('a', { class: 'btn btn-primary', href: '#/docs/requisites' }, tr('kpa.doc.fill_requisites', 'Заповнити реквізити'))
+                    : h('p', { class: 'muted' }, tr('kpa.doc.director_fills', 'Реквізити заповнює директор компанії.')));
             return;
         }
         const clients = (cl.data || []).filter((c) => !c.archived_at);
@@ -59,9 +60,9 @@ export function renderTtnForm(app, access, route) {
         let calcPre = null;
         if (route.calc) {
             const res = await app.supabase.rpc('kp_calc_doc_prefill', { p_calculation: route.calc });
-            const back = h('a', { class: 'back', href: docsBackHash('ttn') }, '← До документів');
+            const back = h('a', { class: 'back', href: docsBackHash('ttn') }, tr('kpa.doc.back', '← До документів'));
             if (res.error) {
-                clear(root, back, notice(/CALC_NOT_ACCEPTED/.test(String(res.error.message)) ? 'Спершу прийміть заявку: ТТН з рейсу створюється лише з прийнятої заявки.' : ttnErrorText(res.error)));
+                clear(root, back, notice(/CALC_NOT_ACCEPTED/.test(String(res.error.message)) ? tr('kpa.ttn.need_accept', 'Спершу прийміть заявку: ТТН з рейсу створюється лише з прийнятої заявки.') : ttnErrorText(res.error)));
                 return;
             }
             calcPre = withApprovedVariant(res.data);
@@ -92,12 +93,12 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
     const trailerPaths = new Set(TTN_TRAILER_REQUIRED.map(([p]) => p));
 
     const clientSel = h('select', { id: 't-client', required: true },
-        h('option', { value: '' }, '— оберіть клієнта (замовника) —'),
+        h('option', { value: '' }, tr('kpa.ttn.pick_customer', '— оберіть клієнта (замовника) —')),
         clients.map((c) => h('option', { value: c.id, selected: c.id === route.client }, c.name)));
     const docDate = h('input', { type: 'date', id: 't-date', value: today, max: shiftDays(today, 1) });
-    const number = h('input', { type: 'number', id: 't-number', min: 1, step: 1, inputmode: 'numeric', placeholder: 'авто' });
+    const number = h('input', { type: 'number', id: 't-number', min: 1, step: 1, inputmode: 'numeric', placeholder: tr('kpa.doc.auto', 'авто') });
     const numberHint = h('div', { class: 'hint' });
-    const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Створити ТТН');
+    const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, tr('kpa.docs.create_ttn', 'Створити ТТН'));
     const massBox = h('div', { class: 'kpr-totals kpt-mass', 'aria-live': 'polite' });
 
     const isRequired = (path) => requiredPaths.has(path) || (trailerPaths.has(path) && Boolean(d.vehicle.trailer_reg_number || d.vehicle.trailer_make_model));
@@ -127,11 +128,11 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
         const sum = linesGross(d.lines);
         const masses = currentMasses();
         clear(massBox,
-            h('span', null, 'Загальна маса з вантажем: ', h('b', null, total === null ? '—' : fmtT(total) + ' т'), h('span', { class: 'muted small' }, ' = тара + брутто '), fieldHint('Загальна маса', ttnHint('total_mass'))),
+            h('span', null, tr('kpa.ttn.mass_total', 'Загальна маса з вантажем: '), h('b', null, total === null ? '—' : tr('kpa.ttn.val_t', '{value} т', { value: fmtT(total) })), h('span', { class: 'muted small' }, tr('kpa.ttn.formula', ' = тара + брутто ')), fieldHint(tr('kpa.ttn.total_mass_label', 'Загальна маса'), ttnHint('total_mass'))),
             masses.vehicleWarnings.map((text) => h('span', { class: 'hint hint-warn', role: 'status' }, text)),
-            masses.warning ? h('span', { class: 'hint hint-warn', role: 'status' }, 'Тара і макс. маса: лише авто — ' + masses.warning) : null,
-            sum !== null ? h('span', { class: 'muted small' }, 'Сума брутто в рядках: ' + fmtT(sum) + ' т') : null,
-            warn ? h('span', { class: 'hint hint-warn', role: 'status' }, warn + ' (попередження, створити можна)') : null);
+            masses.warning ? h('span', { class: 'hint hint-warn', role: 'status' }, tr('kpa.ttn.mass_only_vehicle', 'Тара і макс. маса: лише авто — {warning}', { warning: masses.warning })) : null,
+            sum !== null ? h('span', { class: 'muted small' }, tr('kpa.ttn.lines_gross', 'Сума брутто в рядках: {value} т', { value: fmtT(sum) })) : null,
+            warn ? h('span', { class: 'hint hint-warn', role: 'status' }, tr('kpa.ttn.warn_create', '{warning} (попередження, створити можна)', { warning: warn })) : null);
     }
 
     // Маса автопоїзда: картка авто (kp_vehicles_list) + картка причепа (за номером), якщо причіп вибрано. Без картки авто нічого не чіпаємо.
@@ -170,10 +171,10 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
         });
         const req = h('span', { class: 'req', 'aria-hidden': 'true' }, ' *');
         const reset = h('button', {
-            type: 'button', class: 'kpts-reset', title: 'Повернути значення із заявки', 'aria-label': 'Повернути значення із заявки: ' + (label || TTN_FIELD_LABELS[path] || path),
+            type: 'button', class: 'kpts-reset', title: tr('kpa.doc.reset_value', 'Повернути значення із заявки'), 'aria-label': tr('kpa.doc.reset_aria', 'Повернути значення із заявки: {label}', { label: label || TTN_FIELD_LABELS[path] || path }),
             onclick: () => { if (!snap) return; setPath(d, path, snap[path]); input.value = snap[path]; paint(); },
         }, '↺');
-        const mark = h('span', { class: 'kpts-changed', hidden: true }, 'змінено ', reset);
+        const mark = h('span', { class: 'kpts-changed', hidden: true }, tr('kpa.doc.changed', 'змінено '), reset);
         const text = label || TTN_FIELD_LABELS[path] || path;
         const tip = ttnHint(opts.hintKey || path);
         const labelEl = h('label', { for: id }, text, req);
@@ -199,14 +200,14 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
             clear(box,
                 h('h3', { class: 'kpd-party-title' }, title),
                 note ? h('p', { class: 'muted small' }, note) : null,
-                choices ? h('div', { class: 'segmented kpt-choice', role: 'group', 'aria-label': title + ': заповнити' },
-                    h('button', { type: 'button', disabled: !options.client, onclick: () => pick(options.client) }, 'Клієнт'),
-                    h('button', { type: 'button', disabled: !options.ours, onclick: () => pick(options.ours) }, 'Наша компанія'),
-                    h('button', { type: 'button', onclick: () => pick(null) }, 'Вручну')) : null,
+                choices ? h('div', { class: 'segmented kpt-choice', role: 'group', 'aria-label': tr('kpa.ttn.fill_party', '{title}: заповнити', { title }) },
+                    h('button', { type: 'button', disabled: !options.client, onclick: () => pick(options.client) }, tr('kpa.common.client', 'Клієнт')),
+                    h('button', { type: 'button', disabled: !options.ours, onclick: () => pick(options.ours) }, tr('kpa.ttn.our_company', 'Наша компанія')),
+                    h('button', { type: 'button', onclick: () => pick(null) }, tr('kpa.ttn.manual', 'Вручну'))) : null,
                 h('div', { class: 'kpd-grid' },
-                    field(key + '.name', 'Повне найменування / ПІБ', { maxlength: 300 }, { wide: true }),
-                    field(key + '.code', 'Код ЄДРПОУ / РНОКПП / паспорт', { maxlength: 12, class: 'mono', inputmode: 'text' }, { hint: '8 цифр — ЄДРПОУ, 10 — РНОКПП, 9 — ID-картка, 2 літери + 6 цифр — паспорт' }),
-                    field(key + '.address', 'Адреса / місцезнаходження', { maxlength: 500 })));
+                    field(key + '.name', tr('kpa.ttn.full_name', 'Повне найменування / ПІБ'), { maxlength: 300 }, { wide: true }),
+                    field(key + '.code', tr('kpa.ttn.code_label', 'Код ЄДРПОУ / РНОКПП / паспорт'), { maxlength: 12, class: 'mono', inputmode: 'text' }, { hint: tr('kpa.ttn.code_hint', '8 цифр — ЄДРПОУ, 10 — РНОКПП, 9 — ID-картка, 2 літери + 6 цифр — паспорт') }),
+                    field(key + '.address', tr('kpa.ttn.address_label', 'Адреса / місцезнаходження'), { maxlength: 500 })));
         };
         draw();
         return box;
@@ -215,10 +216,10 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
     function carrierBlock() {
         const c = (pre && pre.carrier) || {};
         return h('div', { class: 'card kpt-party' },
-            h('h3', { class: 'kpd-party-title' }, 'Автомобільний перевізник'),
+            h('h3', { class: 'kpd-party-title' }, tr('kpa.ttn.carrier_title', 'Автомобільний перевізник')),
             h('p', { class: 'kpd-party-name' }, c.name || '—'),
-            h('p', { class: 'small' }, [c.code ? 'Код ' + c.code : null, c.address].filter(Boolean).join(', ') || '—'),
-            h('p', { class: 'muted small' }, 'Перевізник — завжди ваша компанія (реквізити). Підпис і печатка — зі знімка реквізитів на момент створення.'));
+            h('p', { class: 'small' }, [c.code ? tr('kpa.ttn.code', 'Код {code}', { code: c.code }) : null, c.address].filter(Boolean).join(', ') || '—'),
+            h('p', { class: 'muted small' }, tr('kpa.ttn.carrier_note', 'Перевізник — завжди ваша компанія (реквізити). Підпис і печатка — зі знімка реквізитів на момент створення.')));
     }
 
     function applyVehicle(v) {
@@ -245,49 +246,50 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
     function transportSection() {
         const tripIds = new Set(((pre && pre.vehicles) || []).map((v) => v.id));
         const sorted = [...vehicles].sort((a, b) => Number(tripIds.has(b.id)) - Number(tripIds.has(a.id)));
-        const vehicleSel = h('select', { id: 't-vehicle', 'aria-label': 'Авто з автопарку' },
-            h('option', { value: '' }, vehicles.length ? '— авто з автопарку (заповнить поля) —' : 'Авто ще немає — заповніть вручну'),
-            sorted.map((v) => h('option', { value: v.id, selected: v.id === d.vehicle_id }, v.label + (v.make_model ? ' · ' + v.make_model : '') + (tripIds.has(v.id) ? ' (рейс)' : ''))));
+        const vehicleSel = h('select', { id: 't-vehicle', 'aria-label': tr('kpa.doc.fleet_vehicle', 'Авто з автопарку') },
+            h('option', { value: '' }, vehicles.length ? tr('kpa.doc.fleet_vehicle_pick', '— авто з автопарку (заповнить поля) —') : tr('kpa.doc.no_fleet_vehicles', 'Авто ще немає — заповніть вручну')),
+            sorted.map((v) => h('option', { value: v.id, selected: v.id === d.vehicle_id }, v.label + (v.make_model ? ' · ' + v.make_model : '') + (tripIds.has(v.id) ? tr('kpa.ttn.trip_mark', ' (рейс)') : ''))));
         vehicleSel.addEventListener('change', () => {
             applyVehicle(vehicles.find((v) => v.id === vehicleSel.value));
             drawBody();
         });
-        const driverSel = h('select', { id: 't-driver', 'aria-label': 'Водій з довідника' },
-            h('option', { value: '' }, drivers.length ? '— водій з довідника —' : 'Довідник водіїв порожній — вкажіть вручну'),
+        const driverSel = h('select', { id: 't-driver', 'aria-label': tr('kpa.doc.driver_dir', 'Водій з довідника') },
+            h('option', { value: '' }, drivers.length ? tr('kpa.doc.driver_dir_pick', '— водій з довідника —') : tr('kpa.ttn.no_drivers_manual', 'Довідник водіїв порожній — вкажіть вручну')),
             drivers.map((x) => h('option', { value: x.id, selected: x.id === (d.driver && d.driver.id) }, x.full_name + (x.license_no ? ' · ' + x.license_no : ''))));
         driverSel.addEventListener('change', () => {
             const x = drivers.find((y) => y.id === driverSel.value);
             d.driver = x ? { id: x.id, full_name: x.full_name, license_no: x.license_no || '' } : { id: null, full_name: '', license_no: '' };
-            if (x && !String(d.received_by || '').trim()) d.received_by = x.full_name + ', водій';
+            if (x && !String(d.received_by || '').trim()) d.received_by = x.full_name + ', водій'; // i18n-keep: підпис у документі
+           
             drawBody();
         });
         const picked = trailers.find((t) => d.vehicle.trailer_reg_number && String(t.plate).toLowerCase() === String(d.vehicle.trailer_reg_number).toLowerCase());
-        const trailerSel = h('select', { id: 't-trailer', 'aria-label': 'Причіп з автопарку' },
-            h('option', { value: '' }, trailers.length ? '— причіп з автопарку (заповнить поля) —' : 'Причепів ще немає — заповніть вручну'),
+        const trailerSel = h('select', { id: 't-trailer', 'aria-label': tr('kpa.doc.fleet_trailer', 'Причіп з автопарку') },
+            h('option', { value: '' }, trailers.length ? tr('kpa.ttn.trailer_pick_fill', '— причіп з автопарку (заповнить поля) —') : tr('kpa.ttn.no_trailers_manual', 'Причепів ще немає — заповніть вручну')),
             trailers.map((t) => h('option', { value: t.id, selected: Boolean(picked && picked.id === t.id) }, t.plate + (t.make_model ? ' · ' + t.make_model : ''))));
         trailerSel.addEventListener('change', () => {
             applyTrailer(trailers.find((t) => t.id === trailerSel.value));
             drawBody();
         });
         return [
-            h('h2', { class: 'form-section' }, 'Транспорт і водій'),
+            h('h2', { class: 'form-section' }, tr('kpa.ttn.section_transport', 'Транспорт і водій')),
             h('div', { class: 'kpd-grid' },
-                h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-vehicle' }, 'Авто'), fieldHint('Авто', ttnHint('vehicle_pick'))), vehicleSel, h('div', { class: 'hint' }, 'Поля ТЗ редагуються в «Авто й водії» або тут лише для цієї ТТН.')),
-                h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-driver' }, 'Водій'), fieldHint('Водій', ttnHint('driver_pick'))), driverSel),
-                field('vehicle.make_model', null, { maxlength: 100, placeholder: 'напр. DAF XF 480' }),
-                field('vehicle.type', null, { maxlength: 100, placeholder: 'напр. тягач сідловий' }),
-                field('vehicle.reg_number', null, { maxlength: 20, class: 'mono', placeholder: 'напр. AA0000AA' }),
+                h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-vehicle' }, tr('kpa.common.vehicle_short', 'Авто')), fieldHint(tr('kpa.common.vehicle_short', 'Авто'), ttnHint('vehicle_pick'))), vehicleSel, h('div', { class: 'hint' }, tr('kpa.ttn.veh_edit_note', 'Поля ТЗ редагуються в «Авто й водії» або тут лише для цієї ТТН.'))),
+                h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-driver' }, tr('kpa.common.driver', 'Водій')), fieldHint(tr('kpa.common.driver', 'Водій'), ttnHint('driver_pick'))), driverSel),
+                field('vehicle.make_model', null, { maxlength: 100, placeholder: tr('kpa.ttn.ph_model', 'напр. DAF XF 480') }),
+                field('vehicle.type', null, { maxlength: 100, placeholder: tr('kpa.ttn.ph_type', 'напр. тягач сідловий') }),
+                field('vehicle.reg_number', null, { maxlength: 20, class: 'mono', placeholder: tr('kpa.ttn.ph_reg', 'напр. AA0000AA') }),
                 field('driver.full_name', null, { maxlength: 200 }),
                 field('driver.license_no', null, { maxlength: 30, class: 'mono' }),
-                h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-trailer' }, 'Причіп'), fieldHint('Причіп', ttnHint('trailer_pick'))), trailerSel),
-                field('vehicle.trailer_make_model', 'Причіп / напівпричіп: марка, модель', { maxlength: 100 }),
-                field('vehicle.trailer_type', 'Причіп: тип', { maxlength: 100, placeholder: 'напр. напівпричіп-зерновоз' }),
-                field('vehicle.trailer_reg_number', 'Причіп: реєстраційний номер', { maxlength: 20, class: 'mono' }),
-                numField('vehicle.length_m', null, { placeholder: 'напр. 16,5', hint: 'Автопоїзд разом' }),
-                numField('vehicle.width_m', null, { placeholder: 'напр. 2,55' }),
-                numField('vehicle.height_m', null, { placeholder: 'напр. 4' }),
-                field('transport_kind', 'Вид перевезень', { maxlength: 100, placeholder: 'напр. внутрішнє' }),
-                field('vehicle_parking_place', 'Місце, де зберігається автомобіль*', { maxlength: 500 }, { hint: '* за потреби (Положення про робочий час водіїв)' })),
+                h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-trailer' }, tr('kpa.common.trailer', 'Причіп')), fieldHint(tr('kpa.common.trailer', 'Причіп'), ttnHint('trailer_pick'))), trailerSel),
+                field('vehicle.trailer_make_model', tr('kpa.ttn.trailer_make_full', 'Причіп / напівпричіп: марка, модель'), { maxlength: 100 }),
+                field('vehicle.trailer_type', tr('kpa.ttn.f_trl_type', 'Причіп: тип'), { maxlength: 100, placeholder: tr('kpa.ttn.ph_trailer_type', 'напр. напівпричіп-зерновоз') }),
+                field('vehicle.trailer_reg_number', tr('kpa.ttn.f_trl_reg', 'Причіп: реєстраційний номер'), { maxlength: 20, class: 'mono' }),
+                numField('vehicle.length_m', null, { placeholder: tr('kpa.ttn.ph_length', 'напр. 16,5'), hint: tr('kpa.ttn.road_train', 'Автопоїзд разом') }),
+                numField('vehicle.width_m', null, { placeholder: tr('kpa.ttn.ph_width', 'напр. 2,55') }),
+                numField('vehicle.height_m', null, { placeholder: tr('kpa.ttn.ph_height', 'напр. 4') }),
+                field('transport_kind', tr('kpa.ttn.transport_kind', 'Вид перевезень'), { maxlength: 100, placeholder: tr('kpa.ttn.ph_kind', 'напр. внутрішнє') }),
+                field('vehicle_parking_place', tr('kpa.ttn.parking_star', 'Місце, де зберігається автомобіль*'), { maxlength: 500 }, { hint: tr('kpa.ttn.parking_note', '* за потреби (Положення про робочий час водіїв)') })),
         ];
     }
 
@@ -299,7 +301,7 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
                 if (key === 'gross_t') touched.lineGross = true;
                 paint();
             });
-            return withHint(input, attrs['aria-label'].replace(/, рядок d+$/, ''), ttnHint('line.' + (key === 'cargo_name' ? 'cargo_name' : key)));
+            return withHint(input, attrs['aria-label'].replace(/, рядок d+$/, ''), ttnHint('line.' + (key === 'cargo_name' ? 'cargo_name' : key))); // i18n-keep: шаблон підпису
         };
         const check = (key, label) => {
             const input = h('input', { type: 'checkbox', checked: Boolean(line[key]) });
@@ -313,42 +315,42 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
         const n = index + 1;
         return h('div', { class: 'kpt-line', 'data-line': String(index) },
             h('div', { class: 'kpt-line-main' },
-                bind('cargo_name', { maxlength: 500, 'aria-label': 'Найменування вантажу, рядок ' + n, placeholder: 'Найменування вантажу / № контейнера' }),
-                bind('unit', { maxlength: 20, 'aria-label': 'Одиниця вимірювання (т, кг, шт), рядок ' + n, placeholder: 'од.: т, кг, шт', title: 'Назва одиниці вимірювання: т, кг, шт. Кількість вписуйте в «місць» і «брутто, т»' }),
-                bind('places', { inputmode: 'numeric', 'aria-label': 'Кількість місць, рядок ' + n, placeholder: 'місць' }),
-                line.owner_price ? h('span', { class: 'muted small' }, 'ОЦВТ') : bind('price', { inputmode: 'decimal', 'aria-label': 'Ціна без ПДВ, рядок ' + n, placeholder: 'ціна' }),
-                bind('amount', { inputmode: 'decimal', 'aria-label': 'Сума з ПДВ, рядок ' + n, placeholder: 'сума' }),
-                bind('packaging', { maxlength: 100, 'aria-label': 'Вид пакування, рядок ' + n, placeholder: 'Насипом' }),
-                bind('gross_t', { inputmode: 'decimal', 'aria-label': 'Маса брутто, т, рядок ' + n, placeholder: 'брутто, т' }),
-                h('button', { type: 'button', class: 'btn btn-sm btn-ghost kpt-line-del', 'aria-label': 'Прибрати рядок ' + n, disabled: d.lines.length <= 1,
+                bind('cargo_name', { maxlength: 500, 'aria-label': tr('kpa.ttn.a_cargo', 'Найменування вантажу, рядок {n}', { n }), placeholder: tr('kpa.ttn.cargo_ph', 'Найменування вантажу / № контейнера') }),
+                bind('unit', { maxlength: 20, 'aria-label': tr('kpa.ttn.a_unit', 'Одиниця вимірювання (т, кг, шт), рядок {n}', { n }), placeholder: tr('kpa.ttn.unit_ph', 'од.: т, кг, шт'), title: tr('kpa.ttn.unit_title', 'Назва одиниці вимірювання: т, кг, шт. Кількість вписуйте в «місць» і «брутто, т»') }),
+                bind('places', { inputmode: 'numeric', 'aria-label': tr('kpa.ttn.a_places', 'Кількість місць, рядок {n}', { n }), placeholder: tr('kpa.ttn.places_ph', 'місць') }),
+                line.owner_price ? h('span', { class: 'muted small' }, tr('kpa.ttn.ocvt', 'ОЦВТ')) : bind('price', { inputmode: 'decimal', 'aria-label': tr('kpa.ttn.a_price', 'Ціна без ПДВ, рядок {n}', { n }), placeholder: tr('kpa.ttn.price_ph', 'ціна') }),
+                bind('amount', { inputmode: 'decimal', 'aria-label': tr('kpa.ttn.a_amount', 'Сума з ПДВ, рядок {n}', { n }), placeholder: tr('kpa.ttn.amount_ph', 'сума') }),
+                bind('packaging', { maxlength: 100, 'aria-label': tr('kpa.ttn.a_packaging', 'Вид пакування, рядок {n}', { n }), placeholder: tr('kpa.ttn.bulk_ph', 'Насипом') }),
+                bind('gross_t', { inputmode: 'decimal', 'aria-label': tr('kpa.ttn.a_gross', 'Маса брутто, т, рядок {n}', { n }), placeholder: tr('kpa.ttn.gross_ph', 'брутто, т') }),
+                h('button', { type: 'button', class: 'btn btn-sm btn-ghost kpt-line-del', 'aria-label': tr('kpa.ttn.a_remove', 'Прибрати рядок {n}', { n }), disabled: d.lines.length <= 1,
                     onclick: () => { d.lines.splice(index, 1); drawBody(); } }, '✕')),
             h('div', { class: 'kpt-line-extra' },
-                check('owner_price', 'Облікова ціна власника (ОЦВТ)'),
-                check('bulk', 'Насип / налив (брутто = нетто)'),
-                bind('docs', { maxlength: 300, 'aria-label': 'Документи з вантажем, рядок ' + n, placeholder: 'Документи з вантажем' }),
-                bind('temperature', { maxlength: 50, 'aria-label': 'Температурний режим, рядок ' + n, placeholder: 'Температура***' }),
-                bind('animal_id', { maxlength: 100, 'aria-label': 'Ідентифікаційний номер тварини, рядок ' + n, placeholder: 'ID тварини**' }),
-                bind('animal_kind', { maxlength: 100, 'aria-label': 'Вид тварини, рядок ' + n, placeholder: 'Вид тварини**' })));
+                check('owner_price', tr('kpa.ttn.owner_price', 'Облікова ціна власника (ОЦВТ)')),
+                check('bulk', tr('kpa.ttn.bulk_check', 'Насип / налив (брутто = нетто)')),
+                bind('docs', { maxlength: 300, 'aria-label': tr('kpa.ttn.a_docs', 'Документи з вантажем, рядок {n}', { n }), placeholder: tr('kpa.ttn.docs_ph', 'Документи з вантажем') }),
+                bind('temperature', { maxlength: 50, 'aria-label': tr('kpa.ttn.a_temp', 'Температурний режим, рядок {n}', { n }), placeholder: tr('kpa.ttn.temp_ph', 'Температура***') }),
+                bind('animal_id', { maxlength: 100, 'aria-label': tr('kpa.ttn.a_animal_id', 'Ідентифікаційний номер тварини, рядок {n}', { n }), placeholder: tr('kpa.ttn.animal_id_ph', 'ID тварини**') }),
+                bind('animal_kind', { maxlength: 100, 'aria-label': tr('kpa.ttn.a_animal_kind', 'Вид тварини, рядок {n}', { n }), placeholder: tr('kpa.ttn.animal_kind_ph', 'Вид тварини**') })));
     }
 
     function cargoSection() {
         const lineErr = tried ? Object.entries(validateTtn(d)).filter(([k]) => k === 'lines' || k.startsWith('lines.')).map(([, v]) => v) : [];
         return [
-            h('h2', { class: 'form-section' }, 'Вантаж'),
+            h('h2', { class: 'form-section' }, tr('kpa.ts.cargo', 'Вантаж')),
             h('div', { class: 'kpt-lines' }, d.lines.map(lineRow),
                 h('button', { type: 'button', class: 'btn btn-sm', disabled: d.lines.length >= TTN_MAX_LINES,
-                    onclick: () => { d.lines.push(emptyLine()); drawBody(); } }, '+ Рядок вантажу'),
+                    onclick: () => { d.lines.push(emptyLine()); drawBody(); } }, tr('kpa.ttn.add_cargo', '+ Рядок вантажу')),
                 lineErr.length ? h('div', { class: 'hint hint-error', role: 'alert' }, lineErr.join(' · ')) : null),
             h('div', { class: 'kpd-grid' },
                 numField('cargo_net_t', null, { onInput: (value) => { if (!touched.gross) { d.cargo_gross_t = value; syncInput('cargo_gross_t'); } syncLineGross(); } }),
-                numField('cargo_gross_t', null, { onInput: () => { touched.gross = true; syncLineGross(); }, hint: 'Для насипу / наливу — дорівнює нетто' }),
-                numField('tare_t', null, { hint: currentMasses().tareHint || 'З картки авто й причепа; можна виправити для цієї ТТН' }),
-                numField('max_mass_t', null, { hint: currentMasses().maxHint || 'Лише для попередження' }),
-                field('places_count', 'Кількість місць (усього)', { inputmode: 'numeric', placeholder: '0' }, { hint: 'Друкується словами' }),
+                numField('cargo_gross_t', null, { onInput: () => { touched.gross = true; syncLineGross(); }, hint: tr('kpa.ttn.hint_bulk', 'Для насипу / наливу — дорівнює нетто') }),
+                numField('tare_t', null, { hint: currentMasses().tareHint || tr('kpa.ttn.hint_tare', 'З картки авто й причепа; можна виправити для цієї ТТН') }),
+                numField('max_mass_t', null, { hint: currentMasses().maxHint || tr('kpa.ttn.hint_warn_only', 'Лише для попередження') }),
+                field('places_count', tr('kpa.ttn.places_total', 'Кількість місць (усього)'), { inputmode: 'numeric', placeholder: '0' }, { hint: tr('kpa.ttn.places_words', 'Друкується словами') }),
                 field('accompanying_docs', null, { maxlength: 500 }),
-                numField('total_amount', 'Усього відпущено на суму, грн (з ПДВ)', { placeholder: '0,00', hint: 'Порожньо — «ОЦВТ», якщо ціна власника, або прочерк' }),
-                numField('vat_amount', 'У тому числі ПДВ, грн', { placeholder: '0,00' }),
-                field('seal_note', 'Номер пломби (додатковий реквізит)', { maxlength: 300 })),
+                numField('total_amount', tr('kpa.ttn.total_label', 'Усього відпущено на суму, грн (з ПДВ)'), { placeholder: '0,00', hint: tr('kpa.ttn.total_empty', 'Порожньо — «ОЦВТ», якщо ціна власника, або прочерк') }),
+                numField('vat_amount', tr('kpa.ttn.vat_label', 'У тому числі ПДВ, грн'), { placeholder: '0,00' }),
+                field('seal_note', tr('kpa.ttn.seal_label', 'Номер пломби (додатковий реквізит)'), { maxlength: 300 })),
             massBox,
         ];
     }
@@ -362,7 +364,7 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
     function syncLineGross() {
         if (d.lines.length === 1 && !touched.lineGross) {
             d.lines[0].gross_t = d.cargo_gross_t;
-            const input = body.querySelector('[data-line="0"] input[aria-label^="Маса брутто"]');
+            const input = body.querySelector('[data-line="0"] input[aria-label^="' + tr('kpa.ttn.gross_label', 'Маса брутто') + '"]');
             if (input) input.value = d.cargo_gross_t ?? '';
         }
     }
@@ -378,12 +380,12 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
             };
             return h('div', { class: 'kpt-op' },
                 h('b', null, label),
-                bind('gross_t', { inputmode: 'decimal', placeholder: 'брутто, т', 'aria-label': label + ': маса брутто, т' }),
-                bind('tare_t', { inputmode: 'decimal', placeholder: 'тара, т', 'aria-label': label + ': тара, т' }),
-                bind('net_t', { inputmode: 'decimal', placeholder: 'нетто, т', 'aria-label': label + ': нетто, т' }),
-                bind('arrival', { maxlength: 20, placeholder: 'прибуття 08:00', 'aria-label': label + ': час прибуття' }),
-                bind('departure', { maxlength: 20, placeholder: 'вибуття 09:30', 'aria-label': label + ': час вибуття' }),
-                bind('idle', { maxlength: 20, placeholder: 'простій 0 год 30 хв', 'aria-label': label + ': час простою' }));
+                bind('gross_t', { inputmode: 'decimal', placeholder: tr('kpa.ttn.gross_ph', 'брутто, т'), 'aria-label': tr('kpa.ttn.op_gross_aria', '{label}: маса брутто, т', { label }) }),
+                bind('tare_t', { inputmode: 'decimal', placeholder: tr('kpa.ttn.tare_ph', 'тара, т'), 'aria-label': tr('kpa.ttn.op_tare_aria', '{label}: тара, т', { label }) }),
+                bind('net_t', { inputmode: 'decimal', placeholder: tr('kpa.ttn.net_ph', 'нетто, т'), 'aria-label': tr('kpa.ttn.op_net_aria', '{label}: нетто, т', { label }) }),
+                bind('arrival', { maxlength: 20, placeholder: tr('kpa.ttn.arrival_ph', 'прибуття 08:00'), 'aria-label': tr('kpa.ttn.op_arrival_aria', '{label}: час прибуття', { label }) }),
+                bind('departure', { maxlength: 20, placeholder: tr('kpa.ttn.departure_ph', 'вибуття 09:30'), 'aria-label': tr('kpa.ttn.op_departure_aria', '{label}: час вибуття', { label }) }),
+                bind('idle', { maxlength: 20, placeholder: tr('kpa.ttn.idle_ph', 'простій 0 год 30 хв'), 'aria-label': tr('kpa.ttn.op_idle_aria', '{label}: час простою', { label }) }));
         };
         const fill = () => {
             const total = totalMass(d.tare_t, d.cargo_gross_t);
@@ -392,46 +394,46 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
             drawBody();
         };
         return [
-            h('h2', { class: 'form-section' }, 'Операції'),
-            h('p', { class: 'muted small' }, 'Вантажно-розвантажувальні операції: маса брутто / тара / нетто друкується як «39,84/15,75/24,09». Можна лишити порожнім — заповнять на місці.'),
-            row('load', 'Завантаження'),
-            row('unload', 'Розвантаження'),
-            h('button', { type: 'button', class: 'btn btn-sm kpt-fill', onclick: fill }, 'Заповнити завантаження масами з форми'),
+            h('h2', { class: 'form-section' }, tr('kpa.ttn.sec_operations', 'Операції')),
+            h('p', { class: 'muted small' }, tr('kpa.ttn.operations_note', 'Вантажно-розвантажувальні операції: маса брутто / тара / нетто друкується як «39,84/15,75/24,09». Можна лишити порожнім — заповнять на місці.')),
+            row('load', tr('kpa.ts.load', 'Завантаження')),
+            row('unload', tr('kpa.ts.unload', 'Розвантаження')),
+            h('button', { type: 'button', class: 'btn btn-sm kpt-fill', onclick: fill }, tr('kpa.ttn.fill_loading', 'Заповнити завантаження масами з форми')),
         ];
     }
 
     function drawBody() {
         for (const key of Object.keys(fields)) delete fields[key];
         clear(body,
-            h('h2', { class: 'form-section' }, 'Сторони'),
+            h('h2', { class: 'form-section' }, tr('kpa.ttn.sec_parties', 'Сторони')),
             h('div', { class: 'grid-2 kpt-parties' },
                 carrierBlock(),
-                partyBlock('customer', 'Замовник (платник)', { choices: false, note: 'Додатковий реквізит (п. 11.1 Правил): клієнт, для якого рейс. Можна очистити.' }),
-                partyBlock('shipper', 'Вантажовідправник'),
-                partyBlock('consignee', 'Вантажоодержувач')),
+                partyBlock('customer', tr('kpa.ttn.customer_payer', 'Замовник (платник)'), { choices: false, note: tr('kpa.ttn.customer_note', 'Додатковий реквізит (п. 11.1 Правил): клієнт, для якого рейс. Можна очистити.') }),
+                partyBlock('shipper', tr('kpa.ttn.consignor', 'Вантажовідправник')),
+                partyBlock('consignee', tr('kpa.ttn.consignee', 'Вантажоодержувач'))),
             ...transportSection(),
-            h('h2', { class: 'form-section' }, 'Маршрут'),
+            h('h2', { class: 'form-section' }, tr('kpa.doc.route', 'Маршрут')),
             h('div', { class: 'kpd-grid' },
-                field('place_of_issue', null, { maxlength: 200, placeholder: 'напр. м. Київ' }, { hint: 'Населений пункт, де складено ТТН' }),
+                field('place_of_issue', null, { maxlength: 200, placeholder: tr('kpa.ttn.ph_place', 'напр. м. Київ') }, { hint: tr('kpa.ttn.place_hint', 'Населений пункт, де складено ТТН') }),
                 field('load_point', null, { maxlength: 500 }, { wide: false }),
                 field('unload_point', null, { maxlength: 500 }),
-                field('readdressing', 'Переадресування вантажу (додатковий реквізит)', { maxlength: 500 })),
+                field('readdressing', tr('kpa.ttn.readdress_label', 'Переадресування вантажу (додатковий реквізит)'), { maxlength: 500 })),
             ...cargoSection(),
             ...operationsSection(),
-            h('h2', { class: 'form-section' }, 'Підписи'),
+            h('h2', { class: 'form-section' }, tr('kpa.ttn.signatures', 'Підписи')),
             h('div', { class: 'kpd-grid' },
-                field('received_by', 'Отримав водій / експедитор (ПІБ, посада)', { maxlength: 300 }),
-                field('released_by', 'Здав — відповідальна особа вантажовідправника (ПІБ, посада)', { maxlength: 300 }),
-                field('accepted_by', 'Прийняв — відповідальна особа вантажоодержувача (ПІБ, посада)', { maxlength: 300 })));
+                field('received_by', tr('kpa.ttn.received_label', 'Отримав водій / експедитор (ПІБ, посада)'), { maxlength: 300 }),
+                field('released_by', tr('kpa.ttn.released_label', 'Здав — відповідальна особа вантажовідправника (ПІБ, посада)'), { maxlength: 300 }),
+                field('accepted_by', tr('kpa.ttn.accepted_label', 'Прийняв — відповідальна особа вантажоодержувача (ПІБ, посада)'), { maxlength: 300 })));
         paint();
     }
 
     async function prefill() {
         if (!clientSel.value) {
-            clear(body, h('p', { class: 'muted' }, 'Оберіть клієнта — підставимо замовника, авто й маршрут рейсу.'));
+            clear(body, h('p', { class: 'muted' }, tr('kpa.ttn.pick_client_prefill', 'Оберіть клієнта — підставимо замовника, авто й маршрут рейсу.')));
             return;
         }
-        clear(body, spinner('Підставляємо дані…'));
+        clear(body, spinner(tr('kpa.ttn.prefilling', 'Підставляємо дані…')));
         const { data, error } = await app.supabase.rpc('kp_ttn_prefill', {
             p_calculation: route.calc && clientSel.value === route.client ? route.calc : null, p_client: clientSel.value, p_vehicle: null,
         });
@@ -446,10 +448,10 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
         snap = null;
         if (calcPre && route.calc) applyCalcExtras();
         applyMasses();
-        numberHint.textContent = 'Порожньо — автоматичний номер (наступний: ' + (pre.prefix || '') + pre.next_number + '). Можна вказати свій, якщо він вільний.';
+        numberHint.textContent = tr('kpa.doc.number_auto', 'Порожньо — автоматичний номер (наступний: {next}). Можна вказати свій, якщо він вільний.', { next: (pre.prefix || '') + pre.next_number });
         if (pre.calculation) {
-            clear(message, notice('Заявку прийнято. Рейс ' + fmtDate(pre.calculation.trip_date) + ': ' + [pre.calculation.route_from, pre.calculation.route_to].filter(Boolean).join(' — ')
-                + ((pre.vehicles || []).length > 1 ? '. У рейсі кілька авто — на кожне можна виписати окрему ТТН (оберіть авто нижче).' : ''), 'info'));
+            clear(message, notice(tr('kpa.ttn.prefilled', 'Заявку прийнято. Рейс {date}: {route}', { date: fmtDate(pre.calculation.trip_date), route: [pre.calculation.route_from, pre.calculation.route_to].filter(Boolean).join(' — ') })
+                + ((pre.vehicles || []).length > 1 ? tr('kpa.ttn.many_vehicles', '. У рейсі кілька авто — на кожне можна виписати окрему ТТН (оберіть авто нижче).') : ''), 'info'));
         }
         drawBody();
         if (calcPre && route.calc) {
@@ -482,7 +484,7 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
 
     async function loadNextNumber() {
         const { data, error } = await app.supabase.rpc('kp_ttn_next_number', { p_doc_date: docDate.value || today });
-        if (!error) numberHint.textContent = 'Порожньо — автоматичний номер (наступний: ' + ((pre && pre.prefix) || '') + data + '). Можна вказати свій, якщо він вільний.';
+        if (!error) numberHint.textContent = tr('kpa.doc.number_auto', 'Порожньо — автоматичний номер (наступний: {next}). Можна вказати свій, якщо він вільний.', { next: ((pre && pre.prefix) || '') + data });
     }
 
     function focusField(path) {
@@ -498,17 +500,17 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
         onsubmit: async (event) => {
             event.preventDefault();
             clear(message);
-            if (!clientSel.value) return clear(message, notice('Оберіть клієнта (замовника).'));
+            if (!clientSel.value) return clear(message, notice(tr('kpa.ttn.choose_customer', 'Оберіть клієнта (замовника).')));
             tried = true;
             const errors = paint();
             drawBody();
             const keys = Object.keys(errors);
             if (keys.length) {
-                clear(message, notice('Заповніть обовʼязкові поля й виправте помилки (' + keys.length + '): ' + keys.slice(0, 4).map((k) => errors[k]).join('; ') + (keys.length > 4 ? '…' : '')));
+                clear(message, notice(tr('kpa.ttn.fix_errors', 'Заповніть обовʼязкові поля й виправте помилки ({n}): {list}', { n: keys.length, list: keys.slice(0, 4).map((k) => errors[k]).join('; ') + (keys.length > 4 ? '…' : '') })));
                 focusField(keys.find((k) => fields[k]) || keys[0]);
                 return;
             }
-            if (number.value && !(Number(number.value) >= 1 && Number.isInteger(Number(number.value)))) return clear(message, notice('Номер — ціле число від 1.'));
+            if (number.value && !(Number(number.value) >= 1 && Number.isInteger(Number(number.value)))) return clear(message, notice(tr('kpa.doc.e_bad_number', 'Номер — ціле число від 1.')));
             submit.disabled = true;
             const { id, error } = await createTtn(app, {
                 p_client: clientSel.value,
@@ -524,25 +526,25 @@ function buildForm(app, route, clients, drivers, vehicles, trailers = [], calcPr
                 if (bad) focusField(bad.field);
                 return;
             }
-            toast('ТТН створено');
+            toast(tr('kpa.ttn.created', 'ТТН створено'));
             app.go('#/docs/ttn/' + id);
         },
     },
     h('div', { class: 'kpd-grid' },
-        h('div', { class: 'field kpr-wide' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-client' }, 'Клієнт (замовник)', h('span', { class: 'req', 'aria-hidden': 'true' }, ' *')), fieldHint('Клієнт (замовник)', ttnHint('client'))), clientSel),
-        h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-date' }, 'Дата складання'), fieldHint('Дата складання', ttnHint('doc_date'))), docDate),
-        h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-number' }, 'Номер'), fieldHint('Номер', ttnHint('number'))), number, numberHint)),
+        h('div', { class: 'field kpr-wide' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-client' }, tr('kpa.ttn.client_label', 'Клієнт (замовник)'), h('span', { class: 'req', 'aria-hidden': 'true' }, ' *')), fieldHint(tr('kpa.ttn.client_label', 'Клієнт (замовник)'), ttnHint('client'))), clientSel),
+        h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-date' }, tr('kpa.ttn.doc_date_label', 'Дата складання')), fieldHint(tr('kpa.ttn.doc_date_label', 'Дата складання'), ttnHint('doc_date'))), docDate),
+        h('div', { class: 'field' }, h('div', { class: 'kp-label-row' }, h('label', { for: 't-number' }, tr('kpa.ts.f_number', 'Номер')), fieldHint(tr('kpa.ts.f_number', 'Номер'), ttnHint('number'))), number, numberHint)),
     message,
     body,
-    h('p', { class: 'muted small' }, h('span', { class: 'req' }, '*'), ' — обовʼязкові реквізити ст. 48 Закону «Про автомобільний транспорт». Решту полів форми № 1-ТН можна лишити порожніми — у PDF буде прочерк.'),
-    h('div', { class: 'actions kpr-sticky' }, submit, h('a', { class: 'btn btn-ghost', href: docsBackHash('ttn') }, 'Скасувати')));
+    h('p', { class: 'muted small' }, h('span', { class: 'req' }, '*'), tr('kpa.ttn.required_note', ' — обовʼязкові реквізити ст. 48 Закону «Про автомобільний транспорт». Решту полів форми № 1-ТН можна лишити порожніми — у PDF буде прочерк.')),
+    h('div', { class: 'actions kpr-sticky' }, submit, h('a', { class: 'btn btn-ghost', href: docsBackHash('ttn') }, tr('kpa.common.cancel', 'Скасувати'))));
 
     clientSel.addEventListener('change', prefill);
     docDate.addEventListener('change', loadNextNumber);
     prefill();
     return h('div', null,
-        h('a', { class: 'back', href: docsBackHash('ttn') }, '← До документів'),
-        h('h2', null, 'Товарно-транспортна накладна (форма № 1-ТН) — нова'),
+        h('a', { class: 'back', href: docsBackHash('ttn') }, tr('kpa.doc.back', '← До документів')),
+        h('h2', null, tr('kpa.ttn.new_heading', 'Товарно-транспортна накладна (форма № 1-ТН) — нова')),
         h('div', { class: 'card' }, requestPicker(app, 'ttn', { current: route.calc }), requestDocsNotice(app, 'ttn', route.calc)),
         form);
 }

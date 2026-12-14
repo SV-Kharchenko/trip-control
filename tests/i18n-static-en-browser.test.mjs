@@ -13,7 +13,7 @@ const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html
 const REWRITES = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')).rewrites;
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 const SIZES = [[390, 844], [1024, 768], [1366, 768], [1920, 1080]];
-const PAGES = [['/', '/en/'], ['/kontrol-plus', '/en/kontrol-plus'], ['/park-control', '/en/park-control']];
+const PAGES = [['/', '/en'], ['/kontrol-plus', '/en/kontrol-plus'], ['/park-control', '/en/park-control']];
 const fixture = createBrowserFixture({ bundled: true });
 before(() => fixture.warmUp());
 after(() => fixture.close());
@@ -123,7 +123,7 @@ test('перемикач: UA→EN веде на /en/…, EN→UA на uk-URL п�
 
 test('екран входу на /en/: перехід на «/» відкриває той самий екран входу; email відновлюється, пароль не зберігається', async (t) => {
     await withSite(t, async (open, origin) => {
-        const p = await open('/en/');
+        const p = await open('/en');
         await p.evaluate(() => openAuthFromLanding('signup'));
         await p.fill('#auth-email', 'driver@example.com');
         await p.fill('#auth-password', 'Secret123');
@@ -144,7 +144,7 @@ test('екран входу на /en/: перехід на «/» відкрив�
 // Застосунок на статичній en-сторінці (гість увійшов із /en/ без перезавантаження): перемикачі з data-lang-nourl міняють мову на місці.
 test('перемикач застосунку на статичній en-сторінці: UA і назад EN на місці, URL без змін, українські оригінали з uk-сторінки', async (t) => {
     await withSite(t, async (open) => {
-        const p = await open('/en/');
+        const p = await open('/en');
         const before = await p.evaluate(() => {
             window.__sameDocument = true;
             document.querySelector('#landing-screen').hidden = true;
@@ -185,7 +185,7 @@ async function enterApp(p) {
 
 test('uk-оригінали: паралельні виклики — один запит; html проходить санітизацію й лишає виділення в h1', async (t) => {
     await withSite(t, async (open) => {
-        const p = await open('/en/');
+        const p = await open('/en');
         let requests = 0;
         p.on('request', (r) => { if (r.resourceType() === 'fetch' && new URL(r.url()).pathname === '/') requests += 1; });
         await enterApp(p);
@@ -198,7 +198,7 @@ test('uk-оригінали: паралельні виклики — один з
 
 test('uk-оригінали: пізній результат не перебиває новіший вибір EN', async (t) => {
     await withSite(t, async (open) => {
-        const p = await open('/en/');
+        const p = await open('/en');
         await enterApp(p);
         await p.evaluate(() => { TcI18n.setLang('uk', { store: true }); TcI18n.setLang('en', { store: true }); });
         await p.waitForLoadState('networkidle');
@@ -209,7 +209,7 @@ test('uk-оригінали: пізній результат не перебив
 
 test('без мережі в застосунку: лишається англійська, без перезавантаження; після відновлення мережі UA спрацьовує', async (t) => {
     await withSite(t, async (open) => {
-        const p = await open('/en/');
+        const p = await open('/en');
         await enterApp(p);
         await p.context().setOffline(true);
         const failed = p.waitForEvent('requestfailed');
@@ -226,7 +226,7 @@ test('без мережі в застосунку: лишається англі
 
 test('гість на /en/: у видимому тексті немає кирилиці (лендинг, калькулятор, вхід)', async (t) => {
     await withSite(t, async (open) => {
-        const p = await open('/en/');
+        const p = await open('/en');
         const visible = () => p.evaluate(() => document.body.innerText.split('\n').filter((line) => /[А-Яа-яІіЇїЄєҐґ]/.test(line)));
         assert.deepEqual(await visible(), []);
         await p.evaluate(() => document.querySelector('[data-try]').click());

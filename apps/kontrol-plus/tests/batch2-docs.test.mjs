@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { calcAccepted, CALC_DOC_HINT } from '../src/lib/docs.js';
 import { NORM_NEEDS_LOADED_KM, calcTripSheet, closePayload, fuelNorm, tsFromPrefill, tsSections } from '../src/lib/trip-sheet.js';
 import { tsBackSections, tsTotals } from '../src/lib/trip-sheet-stages.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
-const read = (file) => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const read = (file) => unwrapTr(file, fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const readRoot = (file) => fs.readFileSync(new URL('../../../' + file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('п.9: ТТН з рейсу лише з прийнятої заявки — у неприйнятих рядках посилання неактивні з підказкою', () => {
@@ -18,7 +19,7 @@ test('п.9: ТТН з рейсу лише з прийнятої заявки —
     assert.ok(card.includes("h('span', { class: 'muted', title: tr('kpa.doc_kind.accept_first', '" + CALC_DOC_HINT + "'), 'aria-disabled': 'true' }, tr('kpa.term.ttn', 'ТТН'))"));
     const ttn = read('src/views/docs-ttn-card.js');
     assert.ok(ttn.includes('calcAccepted(calcStatus)'));
-    assert.ok(ttn.includes("disabled: true, title: CALC_DOC_HINT }, 'Ще одна ТТН на рейс')"));
+    assert.ok(ttn.includes("disabled: true, title: '" + CALC_DOC_HINT + "' }, 'Ще одна ТТН на рейс')"));
 });
 
 test('п.9: на картці подорожнього активна вкладка «Подорожні листи», на картці ТТН — «ТТН»', () => {

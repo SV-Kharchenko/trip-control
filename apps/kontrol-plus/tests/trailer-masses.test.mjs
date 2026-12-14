@@ -7,8 +7,9 @@ import { trainMasses, totalMass, massWarning, validateTtn, TTN_MASS_MAX_T } from
 import { validateTrailerMasses, trailerCapacityNote } from '../src/lib/fleet.js';
 import { TRAILER_FIELDS } from '../src/lib/registry.js';
 import { frontFields, vehicleParams } from '../src/lib/ttn-text.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
-const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const read = (p) => unwrapTr(p, fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const migration = fs.readFileSync(new URL('../../../supabase/migrations/20261125090000_trailer_tare_masses.sql', import.meta.url), 'utf8');
 
 const CAR = { tare_t: 6.7, max_mass_t: 17.2 };
@@ -119,7 +120,7 @@ test('форма ТТН: маса береться з карток (kp_trailers_
     const form = read('src/views/docs-ttn-form.js');
     assert.match(form, /app\.supabase\.rpc\('kp_trailers_list'\)/);
     assert.match(form, /trainMasses\(vehicleCard\(\), trailerCard, hasTrailer\)/);
-    assert.match(form, /'Тара і макс. маса: лише авто — ' \+ masses\.warning/);
+    assert.match(form, /'Тара і макс\. маса: лише авто — \{warning\}', \{ warning: masses\.warning \}/);
 });
 
 test('міграція: колонки, CHECK-и, право логіста, список, збереження, prefill і create (існуючі ТТН не чіпаємо)', () => {

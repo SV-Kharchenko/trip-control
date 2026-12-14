@@ -3,18 +3,24 @@
 import { errorText } from './errors.js';
 import { fmtDate, kyivDate } from './format.js';
 import { digitsOnly, normalizeIban, edrpouChecksumOk, ipnChecksumOk, ibanChecksumOk, LEGAL_FORMS } from './validate.js';
+import { locale, tr, ukTr } from './i18n.js';
 
-export const DOC_KIND_LABELS = { invoice: 'Рахунок', act: 'Акт', ttn: 'ТТН', trip_sheet: 'Подорожній' };
-export const DOC_TITLES = { invoice: 'Рахунок на оплату', act: 'Акт надання послуг' };
+export const DOC_KIND_LABELS = { get invoice() { return tr('kpa.common.invoice', 'Рахунок'); }, get act() { return tr('kpa.common.act', 'Акт'); }, get ttn() { return tr('kpa.term.ttn', 'ТТН'); }, get trip_sheet() { return tr('kpa.doc_kind.trip_sheet', 'Подорожній'); } };
+export const DOC_TITLES = { invoice: 'Рахунок на оплату', act: 'Акт надання послуг' }; // i18n-keep: назви в юридичних документах
+// Та сама назва на екрані (мовою інтерфейсу); без tr — як у документі.
+export function docTitle(kind, tr = ukTr) {
+    if (kind === 'invoice') return tr('kpa.doc.title_invoice', 'Рахунок на оплату');
+    return kind === 'act' ? tr('kpa.doc.title_act', 'Акт надання послуг') : null;
+}
 export const PAY_STATUS_LABELS = {
-    issued: 'Виставлено',
-    partial: 'Частково оплачено',
-    paid: 'Оплачено',
-    overdue: 'Прострочено',
-    cancelled: 'Анульовано',
+    get issued() { return tr('kpa.pay.issued', 'Виставлено'); },
+    get partial() { return tr('kpa.pay.partial', 'Частково оплачено'); },
+    get paid() { return tr('kpa.pay.paid', 'Оплачено'); },
+    get overdue() { return tr('kpa.pay.overdue', 'Прострочено'); },
+    get cancelled() { return tr('kpa.pay.cancelled', 'Анульовано'); },
 };
 // Акти не мають оплат: «Створено» -> «Підписано» (підписав директор), «Анульовано» лишається. Рахунки — статуси оплати вище.
-export const ACT_STATUS_LABELS = { created: 'Створено', signed: 'Підписано', cancelled: 'Анульовано' };
+export const ACT_STATUS_LABELS = { get created() { return tr('kpa.doc.st_created', 'Створено'); }, get signed() { return tr('kpa.doc.st_signed', 'Підписано'); }, get cancelled() { return tr('kpa.pay.cancelled', 'Анульовано'); } };
 
 // Ключ статусу для відображення: для акта — created | signed | cancelled, для решти — pay_status як є.
 export function docStatusKey(kind, payStatus, signed = false) {
@@ -25,9 +31,9 @@ export function docStatusKey(kind, payStatus, signed = false) {
 
 // Подорожній лист: Видано → Закрито | Анульовано (збігається з TS_STATUS_LABELS у lib/trip-sheet.js).
 // ТТН і подорожній лист з рейсу створюються лише з ПРИЙНЯТОЇ заявки (accepted | done), так само перевіряє база.
-export const CALC_DOC_HINT = 'Спершу прийміть заявку';
+export const CALC_DOC_HINT = 'Спершу прийміть заявку'; // i18n-keep: еталон тексту для тестів; на екрані — kpa.doc_kind.accept_first
 export const calcAccepted = (status) => status === 'accepted' || status === 'done';
-export const TRIP_STATUS_LABELS = { issued: 'Видано', closed: 'Закрито', cancelled: 'Анульовано' };
+export const TRIP_STATUS_LABELS = { get issued() { return tr('kpa.ts.st_issued', 'Видано'); }, get closed() { return tr('kpa.ts.st_closed', 'Закрито'); }, get cancelled() { return tr('kpa.pay.cancelled', 'Анульовано'); } };
 
 export function docStatusLabel(kind, payStatus, signed = false) {
     const key = docStatusKey(kind, payStatus, signed);
@@ -36,10 +42,10 @@ export function docStatusLabel(kind, payStatus, signed = false) {
 }
 
 export const CURRENCIES = ['UAH', 'USD', 'EUR'];
-export const CURRENCY_SHORT = { UAH: 'грн', USD: 'USD', EUR: 'EUR' };
+export const CURRENCY_SHORT = { UAH: 'грн', USD: 'USD', EUR: 'EUR' }; // i18n-keep: позначення валюти в документах
 export const VAT_MODES = [
-    { value: 'net', label: 'Ціна без ПДВ (+20 % зверху)', short: 'Без ПДВ, +20% зверху' },
-    { value: 'gross', label: 'Ціна вже з ПДВ (виділяємо ПДВ всередині)', short: 'ПДВ всередині ціни' },
+    { value: 'net', get label() { return tr('kpa.req.vat_net', 'Ціна без ПДВ (+20 % зверху)'); }, get short() { return tr('kpa.doc.vat_net_short', 'Без ПДВ, +20% зверху'); } },
+    { value: 'gross', get label() { return tr('kpa.req.vat_gross', 'Ціна вже з ПДВ (виділяємо ПДВ всередині)'); }, get short() { return tr('kpa.doc.vat_gross_short', 'ПДВ всередині ціни'); } },
 ];
 export const MAX_LINES = 200;
 export const ASSET_MAX_BYTES = 524288;
@@ -82,18 +88,33 @@ export function fmtQty(value) {
     return Number.isFinite(n) ? new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 3 }).format(n) : '—';
 }
 
+// Суми й кількості на екрані: українською — як у документах, інакше — за мовою інтерфейсу.
+const isUk = () => locale().startsWith('uk');
+const uiFmt = (value, options) => {
+    const n = Number(value);
+    return value === null || value === undefined || value === '' || !Number.isFinite(n) ? '—' : new Intl.NumberFormat(locale(), options).format(n);
+};
+export function uiAmount(value, currency = 'UAH') {
+    if (isUk()) return fmtAmount(value, currency);
+    const text = uiFmt(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return text === '—' ? text : text + ' ' + (currency === 'UAH' ? '₴' : currency);
+}
+export const uiMoneyPlain = (value) => (isUk() ? fmtMoneyPlain(value) : uiFmt(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+export const uiQty = (value) => (isUk() ? fmtQty(value) : uiFmt(value, { maximumFractionDigits: 3 }));
+export const uiRate = (value) => (isUk() ? fmtRate(value) : uiFmt(value, { minimumFractionDigits: 2, maximumFractionDigits: 6 }));
+
 export function docNumberText(doc) {
     if (!doc) return '';
     return doc.number_text || (doc.prefix || '') + String(doc.number ?? '');
 }
 
-const MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']; // i18n-keep: дата словами в юридичних документах
 
 // «12 жовтня 2026 р.»
 export function dateWords(iso) {
     const [y, m, d] = String(iso || '').slice(0, 10).split('-').map(Number);
     if (!y || !m || !d) return String(iso || '');
-    return `${d} ${MONTHS_GEN[m - 1]} ${y} р.`;
+    return `${d} ${MONTHS_GEN[m - 1]} ${y} р.`; // i18n-keep: дата словами в юридичних документах
 }
 
 // Копійки, як на сервері: рядок = round(qty × price, 2) з округленням половини вгору.
@@ -127,19 +148,19 @@ export function previewTotals(lines, { vatPayer, vatMode }) {
     return { subtotal: subtotal / 100, vat: vat / 100, total: total / 100, vatRate: vatPayer ? 20 : 0 };
 }
 
-export function tripRoute(trip) {
+export function tripRoute(trip, tr = ukTr) {
     const route = [trip.route_from, trip.route_to].filter(Boolean).join(' — ');
-    return route || trip.name || 'рейс';
+    return route || trip.name || tr('kpa.doc.trip_fallback', 'рейс');
 }
 
 export function defaultLineTitle(trip) {
-    return 'Послуги з перевезення вантажу за маршрутом ' + tripRoute(trip) + (trip.trip_date ? ', ' + fmtDate(trip.trip_date) : '');
+    return 'Послуги з перевезення вантажу за маршрутом ' + tripRoute(trip) + (trip.trip_date ? ', ' + fmtDate(trip.trip_date) : ''); // i18n-keep: найменування в документі
 }
 
 export function tripsToLines(trips) {
     return (trips || []).map((t) => ({
         title: defaultLineTitle(t),
-        unit: 'послуга',
+        unit: 'послуга', // i18n-keep: одиниця в документі
         qty: 1,
         price: Number(t.price) || 0,
         calculation_id: t.calculation_id,
@@ -149,17 +170,17 @@ export function tripsToLines(trips) {
 // Перевірка рядків до відправлення (ті самі межі, що в kp_doc_create). Повертає { index: текст }.
 export function validateLines(lines) {
     const errors = {};
-    if (!lines || !lines.length) errors.all = 'Додайте хоча б один рядок';
-    else if (lines.length > MAX_LINES) errors.all = 'Не більше ' + MAX_LINES + ' рядків у документі';
+    if (!lines || !lines.length) errors.all = tr('kpa.doc.add_line', 'Додайте хоча б один рядок');
+    else if (lines.length > MAX_LINES) errors.all = tr('kpa.doc.err_max_lines', 'Не більше {max} рядків у документі', { max: MAX_LINES });
     (lines || []).forEach((l, i) => {
         const title = String(l.title || '').trim();
         const qty = Number(String(l.qty).replace(',', '.'));
         const price = Number(String(l.price).replace(',', '.'));
-        if (!title) errors[i] = 'Вкажіть найменування';
-        else if (title.length > 500) errors[i] = 'Найменування довше за 500 символів';
-        else if (!(qty > 0) || qty > 1000000) errors[i] = 'Кількість має бути більшою за 0';
-        else if (!(price >= 0) || price > 1000000000 || String(l.price).trim() === '') errors[i] = 'Ціна не може бути відʼємною';
-        else if (String(l.unit || '').trim().length > 20) errors[i] = 'Одиниця — до 20 символів';
+        if (!title) errors[i] = tr('kpa.doc.line_name', 'Вкажіть найменування');
+        else if (title.length > 500) errors[i] = tr('kpa.doc.line_name_long', 'Найменування довше за 500 символів');
+        else if (!(qty > 0) || qty > 1000000) errors[i] = tr('kpa.doc.line_qty', 'Кількість має бути більшою за 0');
+        else if (!(price >= 0) || price > 1000000000 || String(l.price).trim() === '') errors[i] = tr('kpa.doc.line_price', 'Ціна не може бути відʼємною');
+        else if (String(l.unit || '').trim().length > 20) errors[i] = tr('kpa.doc.line_unit', 'Одиниця — до 20 символів');
     });
     return errors;
 }
@@ -169,7 +190,7 @@ export function linesPayload(lines) {
     return lines.map((l) => {
         const out = {
             title: String(l.title || '').trim(),
-            unit: String(l.unit || '').trim() || 'послуга',
+            unit: String(l.unit || '').trim() || 'послуга', // i18n-keep: одиниця в документі
             qty: Number(String(l.qty).replace(',', '.')),
             price: Number(String(l.price).replace(',', '.')),
         };
@@ -189,11 +210,11 @@ export function dueDateFor(docDate, termsDays) {
 export function rateProblem(currency, rate, rateDate, docDate) {
     if (currency === 'UAH') return null;
     const r = Number(String(rate || '').replace(',', '.'));
-    if (!(r > 0)) return 'Вкажіть курс НБУ (більше 0)';
-    if (!rateDate) return 'Вкажіть дату курсу';
-    if (rateDate > docDate) return 'Дата курсу не може бути пізнішою за дату документа';
+    if (!(r > 0)) return tr('kpa.doc.rate_required', 'Вкажіть курс НБУ (більше 0)');
+    if (!rateDate) return tr('kpa.doc.rate_date_required', 'Вкажіть дату курсу');
+    if (rateDate > docDate) return tr('kpa.doc.rate_date_late', 'Дата курсу не може бути пізнішою за дату документа');
     const days = Math.round((Date.parse(docDate + 'T00:00:00Z') - Date.parse(rateDate + 'T00:00:00Z')) / 86400000);
-    if (days > 7) return 'Курс старший за 7 днів — оновіть курс';
+    if (days > 7) return tr('kpa.doc.rate_old', 'Курс старший за 7 днів — оновіть курс');
     return null;
 }
 
@@ -203,7 +224,7 @@ export function docFileName(doc) {
 }
 
 // Реквізити компанії: формат як у клієнтів (ті самі CHECK-и в базі), контрольні суми — попередження.
-const PREFIX = /^[0-9A-Za-zА-яҐґЄєІіЇї/._-]{1,10}$/;
+const PREFIX = /^[0-9A-Za-zА-яҐґЄєІіЇї/._-]{1,10}$/; // i18n-keep: літери префікса номера
 function clean(value) {
     const text = String(value == null ? '' : value).trim();
     return text === '' ? null : text;
@@ -231,32 +252,32 @@ export function validateRequisites(input) {
         default_currency: clean(input.default_currency) || 'UAH',
         default_vat_mode: clean(input.default_vat_mode) || 'net',
     };
-    if (!data.legal_name) errors.legal_name = 'Вкажіть повну назву компанії';
-    else if (data.legal_name.length > 300) errors.legal_name = 'Назва довша за 300 символів';
-    if (data.legal_form && !LEGAL_FORMS.some((f) => f.value === data.legal_form)) errors.legal_form = 'Невідома форма';
+    if (!data.legal_name) errors.legal_name = tr('kpa.valid.company_name', 'Вкажіть повну назву компанії');
+    else if (data.legal_name.length > 300) errors.legal_name = tr('kpa.valid.company_name_long', 'Назва довша за 300 символів');
+    if (data.legal_form && !LEGAL_FORMS.some((f) => f.value === data.legal_form)) errors.legal_form = tr('kpa.valid.form_unknown', 'Невідома форма');
     if (data.edrpou) {
-        if (data.edrpou.length !== 8) errors.edrpou = 'ЄДРПОУ — 8 цифр';
-        else if (!edrpouChecksumOk(data.edrpou)) warnings.edrpou = 'Контрольна цифра ЄДРПОУ не збігається — перевірте код';
+        if (data.edrpou.length !== 8) errors.edrpou = tr('kpa.valid.edrpou_len', 'ЄДРПОУ — 8 цифр');
+        else if (!edrpouChecksumOk(data.edrpou)) warnings.edrpou = tr('kpa.valid.edrpou_sum', 'Контрольна цифра ЄДРПОУ не збігається — перевірте код');
     }
     if (data.ipn) {
-        if (data.ipn.length !== 10) errors.ipn = 'ІПН (РНОКПП) — 10 цифр';
-        else if (!ipnChecksumOk(data.ipn)) warnings.ipn = 'Контрольна цифра ІПН не збігається — перевірте номер';
+        if (data.ipn.length !== 10) errors.ipn = tr('kpa.valid.ipn_len', 'ІПН (РНОКПП) — 10 цифр');
+        else if (!ipnChecksumOk(data.ipn)) warnings.ipn = tr('kpa.valid.ipn_sum', 'Контрольна цифра ІПН не збігається — перевірте номер');
     }
-    if (!data.edrpou && !data.ipn && !errors.edrpou && !errors.ipn) errors.edrpou = 'Для документів потрібен ЄДРПОУ або ІПН';
-    if (data.vat_number && data.vat_number.length !== 10 && data.vat_number.length !== 12) errors.vat_number = 'Номер платника ПДВ — 10 або 12 цифр';
-    if (data.vat_payer && !data.vat_number) warnings.vat_number = 'Платник ПДВ без ІПН платника ПДВ';
+    if (!data.edrpou && !data.ipn && !errors.edrpou && !errors.ipn) errors.edrpou = tr('kpa.valid.code_required', 'Для документів потрібен ЄДРПОУ або ІПН');
+    if (data.vat_number && data.vat_number.length !== 10 && data.vat_number.length !== 12) errors.vat_number = tr('kpa.valid.vat_len', 'Номер платника ПДВ — 10 або 12 цифр');
+    if (data.vat_payer && !data.vat_number) warnings.vat_number = tr('kpa.valid.vat_missing', 'Платник ПДВ без ІПН платника ПДВ');
     if (data.iban) {
-        if (!/^UA[0-9]{27}$/.test(data.iban)) errors.iban = 'IBAN України: UA і 27 цифр';
-        else if (!ibanChecksumOk(data.iban)) warnings.iban = 'Контрольна сума IBAN не збігається — перевірте рахунок';
-    } else warnings.iban = 'Без IBAN рахунок на оплату не створити';
+        if (!/^UA[0-9]{27}$/.test(data.iban)) errors.iban = tr('kpa.valid.iban_format', 'IBAN України: UA і 27 цифр');
+        else if (!ibanChecksumOk(data.iban)) warnings.iban = tr('kpa.valid.iban_sum', 'Контрольна сума IBAN не збігається — перевірте рахунок');
+    } else warnings.iban = tr('kpa.valid.iban_missing', 'Без IBAN рахунок на оплату не створити');
     for (const [key, max] of [['bank_name', 300], ['legal_address', 500], ['signer_name', 200], ['signer_position', 200], ['doc_place', 200]]) {
-        if (data[key] && data[key].length > max) errors[key] = 'Не довше ' + max + ' символів';
+        if (data[key] && data[key].length > max) errors[key] = tr('kpa.valid.max_len', 'Не довше {max} символів', { max });
     }
     for (const key of ['invoice_prefix', 'act_prefix', 'ttn_prefix']) {
-        if (data[key] && !PREFIX.test(data[key])) errors[key] = 'До 10 символів: літери, цифри, / . _ -';
+        if (data[key] && !PREFIX.test(data[key])) errors[key] = tr('kpa.valid.prefix', 'До 10 символів: літери, цифри, / . _ -');
     }
-    if (!CURRENCIES.includes(data.default_currency)) errors.default_currency = 'Невідома валюта';
-    if (!VAT_MODES.some((m) => m.value === data.default_vat_mode)) errors.default_vat_mode = 'Невідомий режим ПДВ';
+    if (!CURRENCIES.includes(data.default_currency)) errors.default_currency = tr('kpa.doc.unknown_currency', 'Невідома валюта');
+    if (!VAT_MODES.some((m) => m.value === data.default_vat_mode)) errors.default_vat_mode = tr('kpa.doc.unknown_vat', 'Невідомий режим ПДВ');
     return { data, errors, warnings };
 }
 
@@ -269,12 +290,12 @@ export function sniffImage(bytes) {
 }
 
 export function assetProblem({ type, size, bytes }) {
-    if (!['image/png', 'image/jpeg'].includes(type)) return 'Лише PNG або JPEG';
-    if (!(size > 0)) return 'Порожній файл';
-    if (size > ASSET_MAX_BYTES) return 'Файл більший за 512 КБ';
+    if (!['image/png', 'image/jpeg'].includes(type)) return tr('kpa.req.a_type', 'Лише PNG або JPEG');
+    if (!(size > 0)) return tr('kpa.req.a_empty', 'Порожній файл');
+    if (size > ASSET_MAX_BYTES) return tr('kpa.req.a_big', 'Файл більший за 512 КБ');
     const kind = bytes ? sniffImage(bytes) : null;
-    if (bytes && !kind) return 'Файл не схожий на PNG чи JPEG';
-    if (kind && (kind === 'png') !== (type === 'image/png')) return 'Розширення не відповідає вмісту файлу';
+    if (bytes && !kind) return tr('kpa.req.a_not_image', 'Файл не схожий на PNG чи JPEG');
+    if (kind && (kind === 'png') !== (type === 'image/png')) return tr('kpa.req.a_mismatch', 'Розширення не відповідає вмісту файлу');
     return null;
 }
 
@@ -303,42 +324,42 @@ export function sortDebts(rows, key = 'overdue') {
 }
 
 const DOC_ERRORS = [
-    [/KP_FORBIDDEN/, 'Недостатньо прав для цієї дії.'],
-    [/REQUISITES_REQUIRED/, 'Спершу заповніть реквізити компанії: назва, ЄДРПОУ або ІПН, для рахунку — IBAN.'],
-    [/REQUISITES_ASSET_MISSING/, 'Файл підпису чи печатки не завантажено. Спробуйте ще раз.'],
-    [/REQUISITES_BAD/, 'Перевірте реквізити компанії.'],
-    [/DOC_NUMBER_TAKEN/, 'Документ з таким номером цього року вже є (номери анульованих теж зайняті).'],
-    [/DOC_BAD_NUMBER/, 'Номер — ціле число від 1.'],
-    [/DOC_BAD_LINES/, 'Перевірте рядки: найменування, кількість більша за 0, ціна не відʼємна, 1–200 рядків.'],
-    [/DOC_ZERO_TOTAL/, 'Сума документа має бути більшою за 0.'],
-    [/DOC_TOTAL_TOO_LARGE/, 'Сума документа завелика (до 999 999 999,99).'],
-    [/DOC_TRIP_FORBIDDEN/, 'Рейс не належить цьому клієнту або недоступний вам.'],
-    [/CALC_NOT_ACCEPTED/, 'Заявка не прийнята або належить іншій компанії: документ можна створити лише з прийнятої заявки.'],
-    [/TRIP_ALREADY_BILLED/, 'Цей рейс уже є в активному документі такого типу. Анулюйте той документ або приберіть рейс.'],
-    [/DOC_BAD_RATE/, 'Перевірте курс: більше 0, дата курсу не пізніше дати документа і не старша за 7 днів.'],
-    [/DOC_BAD_CURRENCY/, 'Невідома валюта.'],
-    [/DOC_BAD_VAT_MODE/, 'Невідомий режим ПДВ.'],
-    [/DOC_BAD_PARENT/, 'Акт можна привʼязати лише до активного рахунку того самого клієнта.'],
-    [/DOC_BAD_DUE_DATE/, 'Строк оплати — не раніше дати документа і не пізніше ніж через рік.'],
-    [/DOC_BAD_KIND|DOC_KIND_NOT_READY/, 'Цей тип документа ще недоступний.'],
-    [/DOC_NOT_FOUND/, 'Документ не знайдено.'],
-    [/DOC_ALREADY_CANCELLED/, 'Документ уже анульовано.'],
-    [/DOC_SIGN_ACT_ONLY/, 'Підписувати можна лише акти.'],
-    [/DOC_CANCEL_REASON/, 'Вкажіть причину анулювання (до 500 символів).'],
-    [/DOC_HAS_PAYMENTS/, 'Спершу анулюйте оплати цього рахунку.'],
-    [/DOC_CANCELLED/, 'Анульований документ не приймає оплат.'],
-    [/DOC_BAD_STATUS/, 'Невідомий статус.'],
-    [/PAYMENT_EXCEEDS/, 'Оплата більша за залишок боргу.'],
-    [/PAYMENT_NOT_INVOICE/, 'Оплати відмічаються лише на рахунках.'],
-    [/PAYMENT_BAD_DATE/, 'Дата оплати — не в майбутньому.'],
-    [/PAYMENT_BAD_AMOUNT/, 'Сума оплати має бути більшою за 0.'],
-    [/PAYMENT_BAD_NOTE/, 'Коментар до оплати — до 500 символів.'],
-    [/PAYMENT_NOT_FOUND/, 'Оплату не знайдено.'],
-    [/PAYMENT_ALREADY_VOIDED/, 'Оплату вже анульовано.'],
-    [/CLIENT_ARCHIVED/, 'Клієнт в архіві — поверніть його з архіву, щоб виставити документ.'],
-    [/BAD_DATE/, 'Перевірте дату.'],
-    [/kp_documents_client_id_fkey/, 'Клієнта з документами не можна видалити — перенесіть його в архів.'],
-    [/DOC_ASSETS_NOT_COPIED|DOC_ID_TAKEN/, 'Не вдалося додати підпис і печатку до документа. Спробуйте ще раз.'],
+    [/KP_FORBIDDEN/, () => tr('kpa.doc.e_forbidden', 'Недостатньо прав для цієї дії.')],
+    [/REQUISITES_REQUIRED/, () => tr('kpa.doc.e_requisites', 'Спершу заповніть реквізити компанії: назва, ЄДРПОУ або ІПН, для рахунку — IBAN.')],
+    [/REQUISITES_ASSET_MISSING/, () => tr('kpa.doc.e_asset_missing', 'Файл підпису чи печатки не завантажено. Спробуйте ще раз.')],
+    [/REQUISITES_BAD/, () => tr('kpa.doc.e_requisites_bad', 'Перевірте реквізити компанії.')],
+    [/DOC_NUMBER_TAKEN/, () => tr('kpa.doc.e_number_taken', 'Документ з таким номером цього року вже є (номери анульованих теж зайняті).')],
+    [/DOC_BAD_NUMBER/, () => tr('kpa.doc.e_bad_number', 'Номер — ціле число від 1.')],
+    [/DOC_BAD_LINES/, () => tr('kpa.doc.e_bad_lines', 'Перевірте рядки: найменування, кількість більша за 0, ціна не відʼємна, 1–200 рядків.')],
+    [/DOC_ZERO_TOTAL/, () => tr('kpa.doc.e_zero_total', 'Сума документа має бути більшою за 0.')],
+    [/DOC_TOTAL_TOO_LARGE/, () => tr('kpa.doc.e_total_large', 'Сума документа завелика (до 999 999 999,99).')],
+    [/DOC_TRIP_FORBIDDEN/, () => tr('kpa.doc.e_trip_forbidden', 'Рейс не належить цьому клієнту або недоступний вам.')],
+    [/CALC_NOT_ACCEPTED/, () => tr('kpa.doc.e_not_accepted', 'Заявка не прийнята або належить іншій компанії: документ можна створити лише з прийнятої заявки.')],
+    [/TRIP_ALREADY_BILLED/, () => tr('kpa.doc.e_billed', 'Цей рейс уже є в активному документі такого типу. Анулюйте той документ або приберіть рейс.')],
+    [/DOC_BAD_RATE/, () => tr('kpa.doc.e_bad_rate', 'Перевірте курс: більше 0, дата курсу не пізніше дати документа і не старша за 7 днів.')],
+    [/DOC_BAD_CURRENCY/, () => tr('kpa.doc.e_currency', 'Невідома валюта.')],
+    [/DOC_BAD_VAT_MODE/, () => tr('kpa.doc.e_vat_mode', 'Невідомий режим ПДВ.')],
+    [/DOC_BAD_PARENT/, () => tr('kpa.doc.e_bad_parent', 'Акт можна привʼязати лише до активного рахунку того самого клієнта.')],
+    [/DOC_BAD_DUE_DATE/, () => tr('kpa.doc.e_due_date', 'Строк оплати — не раніше дати документа і не пізніше ніж через рік.')],
+    [/DOC_BAD_KIND|DOC_KIND_NOT_READY/, () => tr('kpa.doc.e_kind', 'Цей тип документа ще недоступний.')],
+    [/DOC_NOT_FOUND/, () => tr('kpa.doc.e_not_found', 'Документ не знайдено.')],
+    [/DOC_ALREADY_CANCELLED/, () => tr('kpa.doc.e_already_cancelled', 'Документ уже анульовано.')],
+    [/DOC_SIGN_ACT_ONLY/, () => tr('kpa.doc.e_sign_act', 'Підписувати можна лише акти.')],
+    [/DOC_CANCEL_REASON/, () => tr('kpa.doc.e_cancel_reason', 'Вкажіть причину анулювання (до 500 символів).')],
+    [/DOC_HAS_PAYMENTS/, () => tr('kpa.doc.e_has_payments', 'Спершу анулюйте оплати цього рахунку.')],
+    [/DOC_CANCELLED/, () => tr('kpa.doc.e_cancelled_pay', 'Анульований документ не приймає оплат.')],
+    [/DOC_BAD_STATUS/, () => tr('kpa.doc.e_status', 'Невідомий статус.')],
+    [/PAYMENT_EXCEEDS/, () => tr('kpa.doc.e_pay_exceeds', 'Оплата більша за залишок боргу.')],
+    [/PAYMENT_NOT_INVOICE/, () => tr('kpa.doc.e_pay_invoice', 'Оплати відмічаються лише на рахунках.')],
+    [/PAYMENT_BAD_DATE/, () => tr('kpa.doc.e_pay_date', 'Дата оплати — не в майбутньому.')],
+    [/PAYMENT_BAD_AMOUNT/, () => tr('kpa.doc.e_pay_amount', 'Сума оплати має бути більшою за 0.')],
+    [/PAYMENT_BAD_NOTE/, () => tr('kpa.doc.e_pay_note', 'Коментар до оплати — до 500 символів.')],
+    [/PAYMENT_NOT_FOUND/, () => tr('kpa.doc.e_pay_not_found', 'Оплату не знайдено.')],
+    [/PAYMENT_ALREADY_VOIDED/, () => tr('kpa.doc.e_pay_voided', 'Оплату вже анульовано.')],
+    [/CLIENT_ARCHIVED/, () => tr('kpa.doc.e_client_archived', 'Клієнт в архіві — поверніть його з архіву, щоб виставити документ.')],
+    [/BAD_DATE/, () => tr('kpa.doc.e_bad_date', 'Перевірте дату.')],
+    [/kp_documents_client_id_fkey/, () => tr('kpa.doc.e_client_has_docs', 'Клієнта з документами не можна видалити — перенесіть його в архів.')],
+    [/DOC_ASSETS_NOT_COPIED|DOC_ID_TAKEN/, () => tr('kpa.doc.e_assets_not_copied', 'Не вдалося додати підпис і печатку до документа. Спробуйте ще раз.')],
 ];
 
 // Підпис / печатка в PDF — лише знімок цього документа (<org>/docs/<id>/…), ніколи не поточний файл реквізитів:
@@ -371,7 +392,7 @@ export async function createDocument(app, params, callApi) {
 
 export function docErrorText(error) {
     const message = String((error && (error.message || error.error_description)) || error || '');
-    for (const [pattern, text] of DOC_ERRORS) if (pattern.test(message)) return text;
+    for (const [pattern, text] of DOC_ERRORS) if (pattern.test(message)) return text();
     return errorText(error);
 }
 

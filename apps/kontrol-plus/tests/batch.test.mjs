@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 import { docStatusKey, docStatusLabel } from '../src/lib/docs.js';
 
-const read = (file) => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const read = (file) => unwrapTr(file, fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const readRoot = (file) => fs.readFileSync(new URL('../../../' + file, import.meta.url), 'utf8');
 const css = read('src/crm.css');
 

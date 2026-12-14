@@ -32,7 +32,7 @@ const FIELDS = [
     { key: 'act_prefix', get label() { return tr('kpa.req.act_prefix', 'Префікс актів'); }, maxlength: 10, get placeholder() { return tr('kpa.req.act_prefix_ph', 'напр. АКТ-'); } },
     { key: 'ttn_prefix', get label() { return tr('kpa.req.ttn_prefix', 'Префікс ТТН'); }, maxlength: 10, get placeholder() { return tr('kpa.req.ttn_prefix_ph', 'напр. ТТН-'); } },
     { key: 'default_currency', get label() { return tr('kpa.req.currency', 'Валюта за замовчуванням'); }, type: 'select', options: CURRENCIES.map((c) => ({ value: c, label: c })) },
-    { key: 'default_vat_mode', get label() { return tr('kpa.req.vat_mode', 'Ціни в документах'); }, type: 'select', get options() { return VAT_MODES.map((m) => ({ value: m.value, label: vatLabel(m.value) })); } },
+    { key: 'default_vat_mode', get label() { return tr('kpa.req.vat_mode', 'Ціни в документах'); }, type: 'select', get options() { return VAT_MODES; } },
 ];
 
 const ASSETS = [
@@ -47,23 +47,6 @@ function readDataUrl(blob) {
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(blob);
     });
-}
-
-// Тексти перевірок і режим ПДВ з lib/docs.js (перекладається у 2b-2): тут переклад за українським оригіналом / значенням.
-const vatLabel = (value) => ({ net: () => tr('kpa.req.vat_net', 'Ціна без ПДВ (+20 % зверху)'), gross: () => tr('kpa.req.vat_gross', 'Ціна вже з ПДВ (виділяємо ПДВ всередині)') }[value] || (() => ''))();
-function localize(text) {
-    const long = /^Не довше (\d+) символів$/.exec(text); // i18n-keep: шаблон тексту з lib/docs.js
-    if (long) return tr('kpa.valid.max_len', 'Не довше {max} символів', { max: long[1] });
-    const list = [
-        tr('kpa.valid.company_name', 'Вкажіть повну назву компанії'), tr('kpa.valid.company_name_long', 'Назва довша за 300 символів'), tr('kpa.valid.form_unknown', 'Невідома форма'), tr('kpa.valid.edrpou_len', 'ЄДРПОУ — 8 цифр'), tr('kpa.valid.edrpou_sum', 'Контрольна цифра ЄДРПОУ не збігається — перевірте код'), tr('kpa.valid.ipn_len', 'ІПН (РНОКПП) — 10 цифр'), tr('kpa.valid.ipn_sum', 'Контрольна цифра ІПН не збігається — перевірте номер'), tr('kpa.valid.code_required', 'Для документів потрібен ЄДРПОУ або ІПН'), tr('kpa.valid.vat_len', 'Номер платника ПДВ — 10 або 12 цифр'), tr('kpa.valid.vat_missing', 'Платник ПДВ без ІПН платника ПДВ'), tr('kpa.valid.iban_format', 'IBAN України: UA і 27 цифр'), tr('kpa.valid.iban_sum', 'Контрольна сума IBAN не збігається — перевірте рахунок'), tr('kpa.valid.iban_missing', 'Без IBAN рахунок на оплату не створити'), tr('kpa.valid.prefix', 'До 10 символів: літери, цифри, / . _ -'),
-        tr('kpa.req.a_type', 'Лише PNG або JPEG'), tr('kpa.req.a_empty', 'Порожній файл'), tr('kpa.req.a_big', 'Файл більший за 512 КБ'), tr('kpa.req.a_not_image', 'Файл не схожий на PNG чи JPEG'), tr('kpa.req.a_mismatch', 'Розширення не відповідає вмісту файлу'),
-    ];
-    const source = [
-        'Вкажіть повну назву компанії', 'Назва довша за 300 символів', 'Невідома форма', 'ЄДРПОУ — 8 цифр', 'Контрольна цифра ЄДРПОУ не збігається — перевірте код', 'ІПН (РНОКПП) — 10 цифр', 'Контрольна цифра ІПН не збігається — перевірте номер', 'Для документів потрібен ЄДРПОУ або ІПН', 'Номер платника ПДВ — 10 або 12 цифр', 'Платник ПДВ без ІПН платника ПДВ', 'IBAN України: UA і 27 цифр', 'Контрольна сума IBAN не збігається — перевірте рахунок', 'Без IBAN рахунок на оплату не створити', 'До 10 символів: літери, цифри, / . _ -', // i18n-keep: тексти з lib/docs.js
-        'Лише PNG або JPEG', 'Порожній файл', 'Файл більший за 512 КБ', 'Файл не схожий на PNG чи JPEG', 'Розширення не відповідає вмісту файлу', // i18n-keep: тексти з lib/docs.js
-    ];
-    const at = source.indexOf(text);
-    return at < 0 ? text : list[at];
 }
 
 // Збережені поля реквізитів без шляхів до файлів (kp_requisites_save замінює всі передані поля).
@@ -101,7 +84,7 @@ export function renderRequisites(app, access) {
             dd(tr('kpa.term.iban', 'IBAN'), row.iban, true), dd(tr('kpa.common.bank', 'Банк'), row.bank_name), dd(tr('kpa.common.address', 'Адреса'), row.legal_address), dd(tr('kpa.req.place', 'Місце складання'), row.doc_place),
             dd(tr('kpa.common.signatory', 'Підписант'), [row.signer_position, row.signer_name].filter(Boolean).join(' ')),
             dd(tr('kpa.req.prefixes', 'Префікси'), [row.invoice_prefix && tr('kpa.req.pre_invoices', 'рахунки {p}', { p: row.invoice_prefix }), row.act_prefix && tr('kpa.req.pre_acts', 'акти {p}', { p: row.act_prefix }), row.ttn_prefix && tr('kpa.req.pre_ttn', 'ТТН {p}', { p: row.ttn_prefix })].filter(Boolean).join(', ')),
-            dd(tr('kpa.req.defaults', 'За замовчуванням'), row.default_currency + ', ' + vatLabel(row.default_vat_mode))));
+            dd(tr('kpa.req.defaults', 'За замовчуванням'), row.default_currency + ', ' + ((VAT_MODES.find((m) => m.value === row.default_vat_mode) || {}).label || ''))));
     }
 
     function buildForm(row) {
@@ -135,7 +118,7 @@ export function renderRequisites(app, access) {
         const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.type === 'checkbox' ? el.checked : el.value]));
         const show = (result) => {
             for (const key of Object.keys(hints)) {
-                const text = localize(result.errors[key] || result.warnings[key] || '');
+                const text = result.errors[key] || result.warnings[key] || '';
                 hints[key].textContent = text;
                 hints[key].className = 'hint' + (result.errors[key] ? ' hint-error' : result.warnings[key] ? ' hint-warn' : '');
                 inputs[key].toggleAttribute('aria-invalid', Boolean(result.errors[key]));
@@ -180,7 +163,7 @@ export function renderRequisites(app, access) {
             if (!picked) return;
             const head = new Uint8Array(await picked.slice(0, 16).arrayBuffer());
             const problem = assetProblem({ type: picked.type, size: picked.size, bytes: head });
-            if (problem) return clear(status, notice(localize(problem)));
+            if (problem) return clear(status, notice(problem));
             const target = assetPath(app.context.org_id, asset.kind, sniffImage(head));
             clear(status, spinner(tr('kpa.req.uploading', 'Завантажуємо файл…')));
             const { error } = await app.supabase.storage.from(ASSET_BUCKET).upload(target, picked, { upsert: true, contentType: picked.type, cacheControl: '0' });

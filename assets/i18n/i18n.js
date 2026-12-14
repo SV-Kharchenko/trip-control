@@ -7,7 +7,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-22';
+    var I18N_VERSION = '2026-12-23';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -61,7 +61,8 @@
     function localizedPath(pathname, lang) {
         var base = stripLangPath(pathname);
         if (!lang || lang === DEFAULT_LANG) return base;
-        return base === '/' ? '/' + lang + '/' : '/' + lang + base;
+        // Головна — /en без слеша в кінці: /en/ віддає 308 на /en (vercel.json).
+        return base === '/' ? '/' + lang : '/' + lang + base;
     }
 
     // Порядок: 1) префікс шляху; 2) збережений вибір (tc_lang пише лише явний вибір); 3) uk. Мова браузера (navigator.languages) не враховується:

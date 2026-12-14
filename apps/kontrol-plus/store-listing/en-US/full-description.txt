@@ -11,7 +11,7 @@ REQUESTS AND APPROVAL
 
 CLIENTS AND DOCUMENTS
 • Client cards with company details and contracts
-• Invoices, acts, consignment notes and trip sheets
+• Invoices, acts, waybills (TTN) and trip sheets
 • Export to PDF and Excel, email documents to the client
 Legal documents are generated in Ukrainian.
 
@@ -26,6 +26,6 @@ TEAM
 • Statistics on profit, mileage and costs for any period
 
 WHO IT IS FOR
-Directors of transport companies, dispatchers and logistics teams, and sole traders who run their own trucks.
+Directors of transport companies, dispatchers and logistics teams, and sole proprietors who run their own trucks.
 
 Kontrol+ works with your Trip Control account and needs an internet connection. Some sections are available only to companies connected to Kontrol+.

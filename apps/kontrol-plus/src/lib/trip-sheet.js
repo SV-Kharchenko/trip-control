@@ -2,35 +2,36 @@
 // пального (та сама формула, що kp_trip_sheet_close / kp_trip_sheet_fuel_norm у базі), форма → payload, тексти розділів
 // для картки, PDF і Excel, помилки. Усе, що називається trip_sheet, — подорожній лист; ТТН — окремо (lib/ttn.js).
 // Персональні дані водія (телефон, паспорт, ІПН, адреса) сюди не потрапляють: у payload йдуть лише ПІБ, посвідчення, табельний.
-import { fmtDate } from './format.js';
+import { fmtDate, fmtUiDate } from './format.js';
 import { errorText } from './errors.js';
 import { ttnErrorText } from './ttn.js';
+import { tr, uiDecimal, ukTr } from './i18n.js';
 
-export const TS_STATUS_LABELS = { issued: 'Видано', closed: 'Закрито', cancelled: 'Анульовано' };
-export const TS_FORM_NO = 'Типова форма № 2';
-export const TS_FORM_REF = 'Подорожній лист вантажного автомобіля (типова форма № 2, наказ Мінтрансу та Мінстату від 29.12.1995 № 488/346)';
+export const TS_STATUS_LABELS = { get issued() { return tr('kpa.ts.st_issued', 'Видано'); }, get closed() { return tr('kpa.ts.st_closed', 'Закрито'); }, get cancelled() { return tr('kpa.pay.cancelled', 'Анульовано'); } };
+export const TS_FORM_NO = 'Типова форма № 2'; // i18n-keep: форма документа
+export const TS_FORM_REF = 'Подорожній лист вантажного автомобіля (типова форма № 2, наказ Мінтрансу та Мінстату від 29.12.1995 № 488/346)'; // i18n-keep: форма документа
 
 export const TS_FIELD_LABELS = {
-    doc_date: 'Дата видачі', number: 'Номер', series: 'Серія', valid_from: 'Дійсний з', valid_to: 'Дійсний по',
-    'driver.full_name': 'Водій: ПІБ', 'driver.license_no': 'Водій: посвідчення', 'driver.tab_no': 'Водій: табельний номер',
-    'vehicle.make_model': 'Автомобіль: марка, модель', 'vehicle.reg_number': 'Автомобіль: держномер', 'vehicle.garage_no': 'Автомобіль: гаражний номер',
-    'vehicle.trailer_make_model': 'Причіп: марка', 'vehicle.trailer_reg_number': 'Причіп: держномер',
-    'vehicle.fuel_load': 'Норма з вантажем, л/100 км', 'vehicle.fuel_empty': 'Норма порожнього, л/100 км',
-    'task.customer': 'Замовник', 'task.route_from': 'Звідки', 'task.route_to': 'Куди', 'task.feed_point': 'Подача', 'task.via': 'Проміжні точки',
-    'task.cargo': 'Вантаж', 'task.tonnage': 'Маса вантажу, т', 'task.loaded_km': 'Пробіг із вантажем, км',
-    'depart.at': 'Виїзд: дата і час', 'depart.odometer': 'Виїзд: спідометр, км', 'depart.fuel_left': 'Виїзд: залишок пального, л',
-    'depart.fuel_issued': 'Видано пального, л', 'depart.fuel_kind': 'Марка пального',
-    dispatcher: 'Диспетчер: ПІБ', 'medical.ok': 'Допущений до рейсу',
-    'medical.by': 'Передрейсовий медогляд: хто', 'medical.at': 'Передрейсовий медогляд: коли',
-    'tech.by': 'Технічний огляд: хто', 'tech.at': 'Технічний огляд: коли', 'tech.ok': 'Технічно справний',
-    'stages.customer': 'Етап: замовник', 'stages.ttn_no': 'Етап: № ТТН', 'stages.load_point': 'Етап: пункт завантаження', 'stages.unload_point': 'Етап: пункт розвантаження',
-    'stages.arrive_load_at': 'Етап: прибуття на завантаження', 'stages.depart_load_at': 'Етап: вибуття із завантаження',
-    'stages.arrive_unload_at': 'Етап: прибуття на розвантаження', 'stages.depart_unload_at': 'Етап: вибуття з розвантаження',
-    'stages.loaded_km': 'Етап: км з вантажем', 'stages.tonnage': 'Етап: тонни',
-    'refuels.liters': 'Дозаправка: літри', 'refuels.price_per_l': 'Дозаправка: ціна за л', 'refuels.refuel_at': 'Дозаправка: дата й час',
-    'refuels.place': 'Дозаправка: місце / АЗС', 'refuels.pay_method': 'Дозаправка: спосіб оплати', 'refuels.receipt_no': 'Дозаправка: № чека',
-    medical_at: 'Медогляд: дата й час', tech_at: 'Механік: дата й час', medical_post_at: 'Медогляд після рейсу: дата й час', mech_return_at: 'Механік при поверненні: дата й час',
-    return_at: 'Повернення: дата і час', return_odometer: 'Повернення: спідометр, км', return_fuel_left: 'Повернення: залишок пального, л',
+    get doc_date() { return tr('kpa.ts.f_doc_date', 'Дата видачі'); }, get number() { return tr('kpa.ts.f_number', 'Номер'); }, get series() { return tr('kpa.ts.f_series', 'Серія'); }, get valid_from() { return tr('kpa.ts.f_valid_from', 'Дійсний з'); }, get valid_to() { return tr('kpa.ts.f_valid_to', 'Дійсний по'); },
+    get 'driver.full_name'() { return tr('kpa.ts.f_drv_name', 'Водій: ПІБ'); }, get 'driver.license_no'() { return tr('kpa.ts.f_drv_license', 'Водій: посвідчення'); }, get 'driver.tab_no'() { return tr('kpa.ts.f_drv_tab', 'Водій: табельний номер'); },
+    get 'vehicle.make_model'() { return tr('kpa.ts.f_veh_model', 'Автомобіль: марка, модель'); }, get 'vehicle.reg_number'() { return tr('kpa.ts.f_veh_reg', 'Автомобіль: держномер'); }, get 'vehicle.garage_no'() { return tr('kpa.ts.f_veh_garage', 'Автомобіль: гаражний номер'); },
+    get 'vehicle.trailer_make_model'() { return tr('kpa.ts.f_trl_model', 'Причіп: марка'); }, get 'vehicle.trailer_reg_number'() { return tr('kpa.ts.f_trl_reg', 'Причіп: держномер'); },
+    get 'vehicle.fuel_load'() { return tr('kpa.ts.f_fuel_load', 'Норма з вантажем, л/100 км'); }, get 'vehicle.fuel_empty'() { return tr('kpa.ts.f_fuel_empty', 'Норма порожнього, л/100 км'); },
+    get 'task.customer'() { return tr('kpa.ts.customer', 'Замовник'); }, get 'task.route_from'() { return tr('kpa.ts.from', 'Звідки'); }, get 'task.route_to'() { return tr('kpa.ts.to', 'Куди'); }, get 'task.feed_point'() { return tr('kpa.ts.feed', 'Подача'); }, get 'task.via'() { return tr('kpa.ts.via', 'Проміжні точки'); },
+    get 'task.cargo'() { return tr('kpa.ts.cargo', 'Вантаж'); }, get 'task.tonnage'() { return tr('kpa.ts.cargo_mass', 'Маса вантажу, т'); }, get 'task.loaded_km'() { return tr('kpa.ts.tot_loaded', 'Пробіг із вантажем, км'); },
+    get 'depart.at'() { return tr('kpa.ts.f_depart_at', 'Виїзд: дата і час'); }, get 'depart.odometer'() { return tr('kpa.ts.f_depart_odo', 'Виїзд: спідометр, км'); }, get 'depart.fuel_left'() { return tr('kpa.ts.f_depart_fuel', 'Виїзд: залишок пального, л'); },
+    get 'depart.fuel_issued'() { return tr('kpa.ts.fuel_issued', 'Видано пального, л'); }, get 'depart.fuel_kind'() { return tr('kpa.ts.fuel_kind', 'Марка пального'); },
+    get dispatcher() { return tr('kpa.ts.m_dispatcher', 'Диспетчер: ПІБ'); }, get 'medical.ok'() { return tr('kpa.ts.m_medical_ok', 'Допущений до рейсу'); },
+    get 'medical.by'() { return tr('kpa.ts.f_medical_by', 'Передрейсовий медогляд: хто'); }, get 'medical.at'() { return tr('kpa.ts.f_medical_at', 'Передрейсовий медогляд: коли'); },
+    get 'tech.by'() { return tr('kpa.ts.f_tech_by', 'Технічний огляд: хто'); }, get 'tech.at'() { return tr('kpa.ts.f_tech_at', 'Технічний огляд: коли'); }, get 'tech.ok'() { return tr('kpa.ts.f_tech_ok', 'Технічно справний'); },
+    get 'stages.customer'() { return tr('kpa.ts.f_stage_customer', 'Етап: замовник'); }, get 'stages.ttn_no'() { return tr('kpa.ts.f_stage_ttn', 'Етап: № ТТН'); }, get 'stages.load_point'() { return tr('kpa.ts.f_stage_load', 'Етап: пункт завантаження'); }, get 'stages.unload_point'() { return tr('kpa.ts.f_stage_unload', 'Етап: пункт розвантаження'); },
+    get 'stages.arrive_load_at'() { return tr('kpa.ts.f_stage_arr_load', 'Етап: прибуття на завантаження'); }, get 'stages.depart_load_at'() { return tr('kpa.ts.f_stage_dep_load', 'Етап: вибуття із завантаження'); },
+    get 'stages.arrive_unload_at'() { return tr('kpa.ts.f_stage_arr_unload', 'Етап: прибуття на розвантаження'); }, get 'stages.depart_unload_at'() { return tr('kpa.ts.f_stage_dep_unload', 'Етап: вибуття з розвантаження'); },
+    get 'stages.loaded_km'() { return tr('kpa.ts.f_stage_km', 'Етап: км з вантажем'); }, get 'stages.tonnage'() { return tr('kpa.ts.f_stage_t', 'Етап: тонни'); },
+    get 'refuels.liters'() { return tr('kpa.ts.f_rf_liters', 'Дозаправка: літри'); }, get 'refuels.price_per_l'() { return tr('kpa.ts.f_rf_price', 'Дозаправка: ціна за л'); }, get 'refuels.refuel_at'() { return tr('kpa.ts.f_rf_at', 'Дозаправка: дата й час'); },
+    get 'refuels.place'() { return tr('kpa.ts.f_rf_place', 'Дозаправка: місце / АЗС'); }, get 'refuels.pay_method'() { return tr('kpa.ts.f_rf_pay', 'Дозаправка: спосіб оплати'); }, get 'refuels.receipt_no'() { return tr('kpa.ts.f_rf_receipt', 'Дозаправка: № чека'); },
+    get medical_at() { return tr('kpa.ts.f_med_at', 'Медогляд: дата й час'); }, get tech_at() { return tr('kpa.ts.f_mech_at', 'Механік: дата й час'); }, get medical_post_at() { return tr('kpa.ts.m_post_at', 'Медогляд після рейсу: дата й час'); }, get mech_return_at() { return tr('kpa.ts.m_return_at', 'Механік при поверненні: дата й час'); },
+    get return_at() { return tr('kpa.ts.f_return_at', 'Повернення: дата і час'); }, get return_odometer() { return tr('kpa.ts.f_return_odo', 'Повернення: спідометр, км'); }, get return_fuel_left() { return tr('kpa.ts.f_return_fuel', 'Повернення: залишок пального, л'); },
 };
 
 export const TS_REQUIRED = [
@@ -48,7 +49,8 @@ const round1 = (n) => Math.round(n * 10) / 10;
 
 // Нормативна витрата, л. loadedKm (пробіг із вантажем) не задано → null: весь пробіг за нормою завантаженого не рахуємо
 // (тоді в картці «—» з підказкою, див. NORM_NEEDS_LOADED_KM). Немає потрібної норми → null.
-export const NORM_NEEDS_LOADED_KM = 'Вкажіть пробіг із вантажем у завданні — без нього норму не рахуємо';
+export const normNeedsLoadedKm = (tr = ukTr) => tr('kpa.ts.norm_needs_km', 'Вкажіть пробіг із вантажем у завданні — без нього норму не рахуємо');
+export const NORM_NEEDS_LOADED_KM = normNeedsLoadedKm();
 export function fuelNorm(distance, loadedKm, fuelLoad, fuelEmpty) {
     const dist = toNum(distance);
     if (dist === null || Number.isNaN(dist) || dist < 0) return null;
@@ -76,15 +78,15 @@ export function calcTripSheet(input) {
     const issued = toNum(i.fuel_issued) ?? 0;
     // Дозаправки в дорозі (сума літрів); без них — 0, як і раніше.
     const refueled = toNum(i.fuel_refueled) ?? 0;
-    if (odo0 === null || Number.isNaN(odo0)) errors.depart_odometer = 'Вкажіть спідометр при виїзді';
-    if (odo1 === null || Number.isNaN(odo1)) errors.return_odometer = 'Вкажіть спідометр при поверненні';
-    else if (odo0 !== null && !Number.isNaN(odo0) && odo1 < odo0) errors.return_odometer = 'Не менше, ніж при виїзді';
-    if (left0 === null || Number.isNaN(left0)) errors.depart_fuel_left = 'Вкажіть залишок при виїзді';
-    if (left1 === null || Number.isNaN(left1)) errors.return_fuel_left = 'Вкажіть залишок при поверненні';
+    if (odo0 === null || Number.isNaN(odo0)) errors.depart_odometer = tr('kpa.ts.need_depart_odo', 'Вкажіть спідометр при виїзді');
+    if (odo1 === null || Number.isNaN(odo1)) errors.return_odometer = tr('kpa.ts.need_return_odo', 'Вкажіть спідометр при поверненні');
+    else if (odo0 !== null && !Number.isNaN(odo0) && odo1 < odo0) errors.return_odometer = tr('kpa.ts.not_less_depart', 'Не менше, ніж при виїзді');
+    if (left0 === null || Number.isNaN(left0)) errors.depart_fuel_left = tr('kpa.ts.need_depart_fuel', 'Вкажіть залишок при виїзді');
+    if (left1 === null || Number.isNaN(left1)) errors.return_fuel_left = tr('kpa.ts.need_left_return', 'Вкажіть залишок при поверненні');
     if (Object.keys(errors).length) return { distance_km: null, fuel_actual: null, fuel_norm: null, fuel_diff: null, errors };
     const distance = Math.round(odo1 - odo0);
     const actual = round1(left0 + issued + (Number.isNaN(refueled) ? 0 : refueled) - left1);
-    if (actual < 0) errors.return_fuel_left = 'Залишок більший, ніж було пального (з видачею і дозаправками)';
+    if (actual < 0) errors.return_fuel_left = tr('kpa.ts.left_too_big', 'Залишок більший, ніж було пального (з видачею і дозаправками)');
     const norm = fuelNorm(distance, i.loaded_km, i.fuel_load, i.fuel_empty);
     return { distance_km: distance, fuel_actual: actual, fuel_norm: norm, fuel_diff: norm === null ? null : round1(actual - norm), errors };
 }
@@ -108,10 +110,11 @@ export function isoToLocal(iso) {
         .format(new Date(iso));
     return parts.replace(' ', 'T');
 }
-export function fmtDateTime(iso) {
+// date — fmtDate (документи) або fmtUiDate (екран).
+export function fmtDateTime(iso, date = fmtDate) {
     if (!iso) return '—';
     const local = isoToLocal(iso);
-    return `${fmtDate(local.slice(0, 10))} ${local.slice(11, 16)}`;
+    return `${date(local.slice(0, 10))} ${local.slice(11, 16)}`;
 }
 
 // ---- Форма ----
@@ -122,7 +125,7 @@ export function emptyTripSheet(today) {
         vehicle_id: '', trailer_id: '',
         vehicle: { make_model: '', reg_number: '', garage_no: '', trailer_make_model: '', trailer_reg_number: '', fuel_load: '', fuel_empty: '' },
         task: { customer: '', route_from: '', feed_point: '', via: '', route_to: '', cargo: '', tonnage: '', loaded_km: '', planned_km: '' },
-        depart: { at: '', odometer: '', fuel_left: '', fuel_issued: '', fuel_kind: 'ДП' },
+        depart: { at: '', odometer: '', fuel_left: '', fuel_issued: '', fuel_kind: 'ДП' }, // i18n-keep: марка пального в документі
         medical: { by: '', at: '', ok: false }, tech: { by: '', at: '', ok: true }, dispatcher: '',
     };
 }
@@ -198,12 +201,12 @@ export function changedPaths(d, snapshot) {
 
 export function validateTripSheet(d) {
     const errors = {};
-    for (const path of TS_REQUIRED) if (!hasValue(getPath(d, path))) errors[path] = 'Обовʼязкове поле';
+    for (const path of TS_REQUIRED) if (!hasValue(getPath(d, path))) errors[path] = tr('kpa.doc.required_field', 'Обовʼязкове поле');
     for (const path of ['depart.odometer', 'depart.fuel_left', 'depart.fuel_issued', 'vehicle.fuel_load', 'vehicle.fuel_empty', 'task.tonnage', 'task.loaded_km']) {
         const n = toNum(getPath(d, path));
-        if (n !== null && (Number.isNaN(n) || n < 0)) errors[path] = 'Число не менше 0';
+        if (n !== null && (Number.isNaN(n) || n < 0)) errors[path] = tr('kpa.ts.num_min0', 'Число не менше 0');
     }
-    if (hasValue(d.valid_from) && hasValue(d.valid_to) && d.valid_to < d.valid_from) errors.valid_to = 'Не раніше, ніж «дійсний з»';
+    if (hasValue(d.valid_from) && hasValue(d.valid_to) && d.valid_to < d.valid_from) errors.valid_to = tr('kpa.ts.not_before_valid', 'Не раніше, ніж «дійсний з»');
     return errors;
 }
 
@@ -242,13 +245,15 @@ export function closePayload(c) {
 // ---- Тексти розділів (картка, PDF, Excel — один порядок) ----
 const DASH = '—';
 const v = (x) => (hasValue(x) ? String(x) : DASH);
-const n1 = (x) => (x === null || x === undefined || x === '' ? DASH : String(Number(x)).replace('.', ','));
+const n1 = (x, t) => (x === null || x === undefined || x === '' ? DASH : uiDecimal(Number(x), t));
 
-export function tsHeading(doc) {
-    return `Подорожній лист вантажного автомобіля № ${doc.number_text || (doc.prefix || '') + doc.number}`;
+export function tsHeading(doc, tr = ukTr) {
+    return tr('kpa.ts.heading', 'Подорожній лист вантажного автомобіля № {number}', { number: doc.number_text || (doc.prefix || '') + doc.number });
 }
 
-export function tsSections(doc) {
+export function tsSections(doc, tr = ukTr) {
+    const date = tr === ukTr ? fmtDate : fmtUiDate;
+    const dateTime = (iso) => fmtDateTime(iso, date);
     const veh = doc.vehicle || {};
     const drv = doc.driver || {};
     const task = doc.task || {};
@@ -256,44 +261,44 @@ export function tsSections(doc) {
     const closed = doc.status === 'closed';
     const via = Array.isArray(task.via) ? task.via.join('; ') : '';
     return [
-        { title: 'Шапка', rows: [
-            ['Номер', doc.number_text || (doc.prefix || '') + doc.number],
-            ['Дата видачі', fmtDate(doc.doc_date)],
-            ['Строк дії', `${fmtDate(doc.valid_from)} — ${fmtDate(doc.valid_to)}`],
-            ['Перевізник', [carrier.name, carrier.code ? 'код ' + carrier.code : null, carrier.address].filter(Boolean).join(', ') || DASH],
+        { title: tr('kpa.ts.sec_header', 'Шапка'), rows: [
+            [tr('kpa.ts.f_number', 'Номер'), doc.number_text || (doc.prefix || '') + doc.number],
+            [tr('kpa.ts.f_doc_date', 'Дата видачі'), date(doc.doc_date)],
+            [tr('kpa.ts.validity', 'Строк дії'), `${date(doc.valid_from)} — ${date(doc.valid_to)}`],
+            [tr('kpa.ts.carrier', 'Перевізник'), [carrier.name, carrier.code ? tr('kpa.ts.carrier_code', 'код {code}', { code: carrier.code }) : null, carrier.address].filter(Boolean).join(', ') || DASH],
         ] },
-        { title: 'ТЗ і водій', rows: [
-            ['Автомобіль', [veh.make_model, veh.reg_number].filter(Boolean).join(', ') || DASH],
-            ['Гаражний номер', v(veh.garage_no)],
-            ['Причіп', [veh.trailer_make_model, veh.trailer_reg_number].filter(Boolean).join(', ') || DASH],
-            ['Норма з вантажем, л/100 км', n1(veh.fuel_load)],
-            ['Норма порожнього, л/100 км', n1(veh.fuel_empty)],
-            ['Водій', drv.full_name || DASH],
-            ['Посвідчення водія', v(drv.license_no)],
-            ['Табельний номер', v(drv.tab_no)],
+        { title: tr('kpa.ts.sec_vehicle', 'ТЗ і водій'), rows: [
+            [tr('kpa.common.vehicle', 'Автомобіль'), [veh.make_model, veh.reg_number].filter(Boolean).join(', ') || DASH],
+            [tr('kpa.ts.garage_no', 'Гаражний номер'), v(veh.garage_no)],
+            [tr('kpa.common.trailer', 'Причіп'), [veh.trailer_make_model, veh.trailer_reg_number].filter(Boolean).join(', ') || DASH],
+            [tr('kpa.ts.f_fuel_load', 'Норма з вантажем, л/100 км'), n1(veh.fuel_load, tr)],
+            [tr('kpa.ts.f_fuel_empty', 'Норма порожнього, л/100 км'), n1(veh.fuel_empty, tr)],
+            [tr('kpa.common.driver', 'Водій'), drv.full_name || DASH],
+            [tr('kpa.ts.license', 'Посвідчення водія'), v(drv.license_no)],
+            [tr('kpa.ts.tab_no', 'Табельний номер'), v(drv.tab_no)],
         ] },
-        { title: 'Завдання', rows: [
-            ['Замовник', v(task.customer)],
-            ['Звідки', v(task.route_from)],
-            ['Подача', v(task.feed_point)],
-            ['Проміжні точки', via || DASH],
-            ['Куди', v(task.route_to)],
-            ['Вантаж', v(task.cargo)],
-            ['Маса вантажу, т', n1(task.tonnage)],
-            ['Пробіг із вантажем (план), км', n1(task.loaded_km)],
+        { title: tr('kpa.ts.sec_task', 'Завдання'), rows: [
+            [tr('kpa.ts.customer', 'Замовник'), v(task.customer)],
+            [tr('kpa.ts.from', 'Звідки'), v(task.route_from)],
+            [tr('kpa.ts.feed', 'Подача'), v(task.feed_point)],
+            [tr('kpa.ts.via', 'Проміжні точки'), via || DASH],
+            [tr('kpa.ts.to', 'Куди'), v(task.route_to)],
+            [tr('kpa.ts.cargo', 'Вантаж'), v(task.cargo)],
+            [tr('kpa.ts.cargo_mass', 'Маса вантажу, т'), n1(task.tonnage, tr)],
+            [tr('kpa.ts.loaded_plan', 'Пробіг із вантажем (план), км'), n1(task.loaded_km, tr)],
         ] },
-        { title: 'Виїзд', rows: [
-            ['Дата і час виїзду', fmtDateTime(doc.depart_at)],
-            ['Спідометр, км', n1(doc.depart_odometer)],
-            ['Залишок пального, л', n1(doc.depart_fuel_left)],
-            ['Видано пального, л', n1(doc.fuel_issued)],
-            ['Марка пального', v(doc.fuel_kind)],
+        { title: tr('kpa.ts.sec_depart', 'Виїзд'), rows: [
+            [tr('kpa.ts.depart_at', 'Дата і час виїзду'), dateTime(doc.depart_at)],
+            [tr('kpa.ts.odometer', 'Спідометр, км'), n1(doc.depart_odometer, tr)],
+            [tr('kpa.ts.fuel_left', 'Залишок пального, л'), n1(doc.depart_fuel_left, tr)],
+            [tr('kpa.ts.fuel_issued', 'Видано пального, л'), n1(doc.fuel_issued, tr)],
+            [tr('kpa.ts.fuel_kind', 'Марка пального'), v(doc.fuel_kind)],
         ] },
-        { title: 'Повернення', rows: closed ? [
-            ['Дата і час повернення', fmtDateTime(doc.return_at)],
-            ['Спідометр, км', n1(doc.return_odometer)],
-            ['Залишок пального, л', n1(doc.return_fuel_left)],
-        ] : [['Статус', doc.status === 'cancelled' ? 'Анульовано' : 'Не закрито — дані повернення ще не внесено']] },
+        { title: tr('kpa.ts.sec_return', 'Повернення'), rows: closed ? [
+            [tr('kpa.ts.return_at', 'Дата і час повернення'), dateTime(doc.return_at)],
+            [tr('kpa.ts.odometer', 'Спідометр, км'), n1(doc.return_odometer, tr)],
+            [tr('kpa.ts.fuel_left', 'Залишок пального, л'), n1(doc.return_fuel_left, tr)],
+        ] : [[tr('kpa.common.status', 'Статус'), doc.status === 'cancelled' ? tr('kpa.pay.cancelled', 'Анульовано') : tr('kpa.ts.not_closed', 'Не закрито — дані повернення ще не внесено')]] },
     ];
 }
 
@@ -303,19 +308,19 @@ export function tsFileName(doc, ext = 'pdf') {
 
 // ---- Помилки ----
 const TS_ERRORS = [
-    [/KP_FORBIDDEN/, 'Недостатньо прав для цієї дії.'],
-    [/CALC_NOT_ACCEPTED/, 'Спершу прийміть заявку: документ створюється лише з прийнятої заявки.'],
-    [/TS_NOT_ISSUED/, 'Лист уже закрито або анульовано.'],
-    [/TS_CLOSED_IMMUTABLE/, 'Закритий лист не змінюється й не анулюється.'],
-    [/TS_ODOMETER_DECREASE/, 'Спідометр при поверненні не може бути меншим, ніж при виїзді.'],
-    [/TS_RETURN_BEFORE_DEPART/, 'Повернення не може бути раніше виїзду.'],
-    [/TS_PRETRIP_LOCKED/, 'Передрейсові відмітки (медогляд, механік на виїзді) після виїзду не змінюються.'],
-    [/TS_FUEL_NEGATIVE/, 'Залишок пального при поверненні більший, ніж було з видачею і дозаправками.'],
-    [/TS_BAD_DATA/, 'Некоректні дані листа.'],
-    [/DOC_IMMUTABLE/, 'Виданий лист не змінюється.'],
-    [/DOC_NUMBER_TAKEN/, 'Такий номер уже використано.'],
-    [/DOC_CANCEL_REASON/, 'Вкажіть причину анулювання (до 500 символів).'],
-    [/DOC_NOT_FOUND/, 'Лист не знайдено.'],
+    [/KP_FORBIDDEN/, () => tr('kpa.doc.e_forbidden', 'Недостатньо прав для цієї дії.')],
+    [/CALC_NOT_ACCEPTED/, () => tr('kpa.ts.e_not_accepted', 'Спершу прийміть заявку: документ створюється лише з прийнятої заявки.')],
+    [/TS_NOT_ISSUED/, () => tr('kpa.ts.e_not_issued', 'Лист уже закрито або анульовано.')],
+    [/TS_CLOSED_IMMUTABLE/, () => tr('kpa.ts.e_closed', 'Закритий лист не змінюється й не анулюється.')],
+    [/TS_ODOMETER_DECREASE/, () => tr('kpa.ts.e_odo', 'Спідометр при поверненні не може бути меншим, ніж при виїзді.')],
+    [/TS_RETURN_BEFORE_DEPART/, () => tr('kpa.ts.e_return_before', 'Повернення не може бути раніше виїзду.')],
+    [/TS_PRETRIP_LOCKED/, () => tr('kpa.ts.e_pretrip', 'Передрейсові відмітки (медогляд, механік на виїзді) після виїзду не змінюються.')],
+    [/TS_FUEL_NEGATIVE/, () => tr('kpa.ts.e_fuel_neg', 'Залишок пального при поверненні більший, ніж було з видачею і дозаправками.')],
+    [/TS_BAD_DATA/, () => tr('kpa.ts.e_bad', 'Некоректні дані листа.')],
+    [/DOC_IMMUTABLE/, () => tr('kpa.ts.e_immutable', 'Виданий лист не змінюється.')],
+    [/DOC_NUMBER_TAKEN/, () => tr('kpa.ts.e_number', 'Такий номер уже використано.')],
+    [/DOC_CANCEL_REASON/, () => tr('kpa.doc.e_cancel_reason', 'Вкажіть причину анулювання (до 500 символів).')],
+    [/DOC_NOT_FOUND/, () => tr('kpa.ts.e_not_found', 'Лист не знайдено.')],
 ];
 
 export function tsErrorField(error) {
@@ -328,9 +333,9 @@ export function tsErrorText(error) {
     const field = tsErrorField(error);
     if (field) {
         const label = TS_FIELD_LABELS[field.field] || field.field;
-        return field.kind === 'TS_FIELD_REQUIRED' ? label + ' — обовʼязково.' : label + ' — перевірте значення.';
+        return field.kind === 'TS_FIELD_REQUIRED' ? tr('kpa.doc.field_required', '{label} — обовʼязково.', { label }) : tr('kpa.doc.field_invalid', '{label} — перевірте значення.', { label });
     }
     const message = String((error && (error.message || error.error_description)) || error || '');
-    for (const [pattern, t] of TS_ERRORS) if (pattern.test(message)) return t;
+    for (const [pattern, t] of TS_ERRORS) if (pattern.test(message)) return t();
     return /REQUISITES_REQUIRED|CLIENT_|DRIVER_|VEHICLE_|TRAILER_/.test(message) ? ttnErrorText(error) : errorText(error);
 }
