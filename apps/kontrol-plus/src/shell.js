@@ -7,6 +7,7 @@ import { shellIcon } from './shell-icons.js';
 import { parseCrmHash, windowSpecOf } from './lib/route.js';
 import { MOBILE_MAX, backFallback, isBackRoute, swipeAction } from './lib/mobile-core.js';
 import { mountUiScale } from './ui-scale.js';
+import { createBinder, hint, onLangChange, tr } from './lib/i18n.js';
 
 const SEARCH_SELECTORS = ['#registry-q', '#history-search', '#kp-crm input[type="search"]', '#main-app input[type="search"]'];
 
@@ -32,6 +33,7 @@ export function mountShell(env = {}) {
 
     const buttons = {};
     const counters = { registry: null, unpaid: null };
+    const bind = createBinder(); // підписи каркаса: перемальовуються при зміні мови без перебудови DOM
     const itemEls = [];
     const groupEls = [];
     let userId = null;
@@ -41,7 +43,8 @@ export function mountShell(env = {}) {
     let agroBusy = false;
     const agroButtons = [];
     const agroBtn = (cls) => {
-        const btn = h('button', { type: 'button', class: cls, hidden: true, title: 'Відкрити Park-Control', 'aria-label': 'Відкрити Park-Control', onclick: openAgro }, 'Park-Control');
+        const btn = h('button', { type: 'button', class: cls, hidden: true, onclick: openAgro }, 'Park-Control');
+        bind(btn, (el) => hint(el, tr('kpa.shell.open_park', 'Відкрити Park-Control')));
         agroButtons.push(btn);
         return btn;
     };
@@ -53,9 +56,9 @@ export function mountShell(env = {}) {
         try {
             const out = await open();
             if (out && out.ok && typeof out.url === 'string') win.location.assign(out.url);
-            else toast((out && out.error) || 'Не вдалося відкрити Park-Control. Спробуйте ще раз.', 'error');
+            else toast((out && out.error) || tr('kpa.shell.park_failed', 'Не вдалося відкрити Park-Control. Спробуйте ще раз.'), 'error');
         } catch {
-            toast('Не вдалося відкрити Park-Control. Спробуйте ще раз.', 'error');
+            toast(tr('kpa.shell.park_failed', 'Не вдалося відкрити Park-Control. Спробуйте ще раз.'), 'error');
         } finally {
             agroBusy = false;
             for (const btn of agroButtons) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
@@ -64,50 +67,60 @@ export function mountShell(env = {}) {
     const agroTop = agroBtn('kp-shell-agro');
     const agroSide = agroBtn('kp-shell-agro kp-shell-agro-m');
     // ---- бокове меню ----
-    const nav = h('nav', { class: 'kp-shell-nav', 'aria-label': 'Розділи Контроль+' });
+    const nav = bind(h('nav', { class: 'kp-shell-nav' }), (el) => el.setAttribute('aria-label', tr('kpa.shell.sections', 'Розділи Контроль+')));
     for (const group of SHELL_GROUPS) {
         const els = group.items.map((item) => {
             const count = h('span', { class: 'kp-shell-count', hidden: true });
             const btn = h('button', {
-                type: 'button', class: 'kp-shell-item' + (item.kind === 'soon' ? ' is-soon' : ''), title: item.label, 'data-key': item.key,
+                type: 'button', class: 'kp-shell-item' + (item.kind === 'soon' ? ' is-soon' : ''), 'data-key': item.key,
                 'aria-disabled': item.kind === 'soon' ? 'true' : null,
                 onclick: () => openItem(item),
-            }, shellIcon(item.icon), h('span', { class: 'kp-shell-lb' }, item.label), item.kind === 'soon' ? h('span', { class: 'kp-shell-soon' }, 'скоро') : count);
+            }, shellIcon(item.icon), bind(h('span', { class: 'kp-shell-lb' }), (el) => { el.textContent = item.label; }),
+                item.kind === 'soon' ? bind(h('span', { class: 'kp-shell-soon' }), (el) => { el.textContent = tr('kpa.shell.soon', 'скоро'); }) : count);
+            bind(btn, (el) => el.setAttribute('title', item.label));
             buttons[item.key] = btn;
             itemEls.push({ item, btn, count });
             return btn;
         });
-        const box = h('div', { class: 'kp-shell-group', 'data-group': group.key }, h('div', { class: 'kp-shell-glabel' }, group.label), els);
+        const box = h('div', { class: 'kp-shell-group', 'data-group': group.key }, bind(h('div', { class: 'kp-shell-glabel' }), (el) => { el.textContent = group.label; }), els);
         groupEls.push({ group, box });
         nav.append(box);
     }
-    const collapseBtn = h('button', { type: 'button', class: 'kp-shell-collapse', title: 'Згорнути меню', 'aria-label': 'Згорнути меню', onclick: () => setCollapsed(!body.classList.contains('kp-shell-collapsed')) }, shellIcon('collapse'));
+    const collapseBtn = h('button', { type: 'button', class: 'kp-shell-collapse', onclick: () => setCollapsed(!body.classList.contains('kp-shell-collapsed')) }, shellIcon('collapse'));
+    const paintCollapse = () => hint(collapseBtn, body.classList.contains('kp-shell-collapsed') ? tr('kpa.shell.expand_menu', 'Розгорнути меню') : tr('kpa.shell.collapse_menu', 'Згорнути меню'));
+    bind(collapseBtn, paintCollapse);
     const sideName = h('span', { class: 'kp-shell-side-name' });
     const sideRole = h('span', { class: 'kp-shell-side-role' });
-    const side = h('aside', { id: 'kp-shell-side', class: 'kp-shell-side', 'aria-label': 'Меню Контроль+' },
-        h('div', { class: 'kp-shell-brand' }, h('span', { class: 'kp-shell-logo' }, 'Контроль', h('b', null, '+')), collapseBtn),
+    const logo = bind(h('span', { class: 'kp-shell-logo' }), (el) => { el.replaceChildren(); el.append(tr('kpa.brand', 'Контроль'), h('b', null, '+')); });
+    const side = h('aside', { id: 'kp-shell-side', class: 'kp-shell-side' },
+        h('div', { class: 'kp-shell-brand' }, logo, collapseBtn),
         h('div', { class: 'kp-shell-side-who' }, sideName, sideRole),
         nav, agroSide);
+    bind(side, (el) => el.setAttribute('aria-label', tr('kpa.shell.menu', 'Меню Контроль+')));
 
     // ---- верхня панель ----
-    const searchBtn = h('button', { type: 'button', class: 'kp-shell-search', 'aria-label': 'Пошук (Ctrl+K)', onclick: onSearchClick },
-        shellIcon('search'), h('span', { class: 'kp-shell-search-t' }, 'Пошук'), h('kbd', null, 'Ctrl K'));
-    const companyEl = h('span', { class: 'kp-shell-company', title: 'Компанія' });
+    const searchBtn = h('button', { type: 'button', class: 'kp-shell-search', onclick: onSearchClick },
+        shellIcon('search'), bind(h('span', { class: 'kp-shell-search-t' }), (el) => { el.textContent = tr('kpa.shell.search', 'Пошук'); }), h('kbd', null, 'Ctrl K'));
+    bind(searchBtn, (el) => el.setAttribute('aria-label', tr('kpa.shell.search_hotkey', 'Пошук (Ctrl+K)')));
+    const companyEl = bind(h('span', { class: 'kp-shell-company' }), (el) => el.setAttribute('title', tr('kpa.shell.company', 'Компанія')));
     const bellCount = h('span', { class: 'kp-shell-bell-n', hidden: true });
-    const bell = h('button', { type: 'button', class: 'kp-shell-bell', title: 'Сповіщення', 'aria-label': 'Сповіщення', onclick: () => site('openCabinetTab', 'notifications') }, shellIcon('bell'), bellCount);
+    const bell = bind(h('button', { type: 'button', class: 'kp-shell-bell', onclick: () => site('openCabinetTab', 'notifications') }, shellIcon('bell'), bellCount),
+        (el) => hint(el, tr('kpa.shell.notifications', 'Сповіщення')));
     const whoName = h('span', { class: 'kp-shell-who-name' });
     const whoRole = h('span', { class: 'kp-shell-who-role' });
     const who = h('div', { class: 'kp-shell-who' }, whoName, whoRole);
     // Телефон: пошук — іконка, що розгортається в поле; текст пересилається в поле пошуку поточного розділу.
-    const searchIn = h('input', { type: 'search', class: 'kp-shell-search-in', 'aria-label': 'Пошук по розділу', placeholder: 'Пошук', autocomplete: 'off',
+    const searchIn = h('input', { type: 'search', class: 'kp-shell-search-in', autocomplete: 'off',
         oninput: () => forwardSearch(searchIn.value), onkeydown: (e) => { if (e.key === 'Escape') setSearchOpen(false); } });
-    const searchX = h('button', { type: 'button', class: 'kp-shell-search-x', 'aria-label': 'Закрити пошук', onclick: () => setSearchOpen(false) }, '×');
+    bind(searchIn, (el) => { el.setAttribute('aria-label', tr('kpa.shell.search_section', 'Пошук по розділу')); el.setAttribute('placeholder', tr('kpa.shell.search', 'Пошук')); });
+    const searchX = bind(h('button', { type: 'button', class: 'kp-shell-search-x', onclick: () => setSearchOpen(false) }, '×'), (el) => el.setAttribute('aria-label', tr('kpa.shell.search_close', 'Закрити пошук')));
     let uiScale = null;
     try { uiScale = mountUiScale({ document: doc, window: win, storage: env.storage }); } catch { /* без масштабу шапка працює як раніше */ }
-    const burger = h('button', { type: 'button', class: 'kp-shell-burger', 'aria-label': 'Меню', 'aria-expanded': 'false', onclick: () => setMobile(!body.classList.contains('kp-shell-open')) }, shellIcon('burger'));
+    const burger = bind(h('button', { type: 'button', class: 'kp-shell-burger', 'aria-expanded': 'false', onclick: () => setMobile(!body.classList.contains('kp-shell-open')) }, shellIcon('burger')),
+        (el) => el.setAttribute('aria-label', tr('kpa.shell.burger', 'Меню')));
     const top = h('header', { id: 'kp-shell-top', class: 'kp-shell-top' }, burger, searchBtn, searchIn, searchX, h('span', { class: 'kp-shell-grow' }), uiScale && uiScale.el, agroTop, companyEl, bell, who);
     // «← Назад» на повноекранних сторінках карток і форм (телефон): ті самі hash-маршрути, Back браузера працює.
-    const backBtn = h('button', { type: 'button', class: 'kp-shell-back-btn', onclick: goBack }, '← Назад');
+    const backBtn = bind(h('button', { type: 'button', class: 'kp-shell-back-btn', onclick: goBack }), (el) => { el.textContent = tr('kpa.shell.back', '← Назад'); });
     const backBar = h('div', { id: 'kp-shell-back', class: 'kp-shell-back', hidden: true }, backBtn);
     const strip = h('div', { id: 'kp-shell-strip', class: 'kp-shell-strip' });
     const backdrop = h('div', { id: 'kp-shell-backdrop', class: 'kp-shell-backdrop', onclick: () => setMobile(false) });
@@ -216,8 +229,7 @@ export function mountShell(env = {}) {
 
     function setCollapsed(on, persist = true) {
         body.classList.toggle('kp-shell-collapsed', on);
-        collapseBtn.title = on ? 'Розгорнути меню' : 'Згорнути меню';
-        collapseBtn.setAttribute('aria-label', collapseBtn.title);
+        paintCollapse();
         if (persist) store.set(sidebarKey(userId), on ? 'collapsed' : 'expanded');
     }
 
@@ -357,6 +369,8 @@ export function mountShell(env = {}) {
             watch($(id), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
         }
     }
+
+    onLangChange(() => { bind.repaint(); if (uiScale) uiScale.repaint(); update(); });
 
     watchRpc();
     loadUser();

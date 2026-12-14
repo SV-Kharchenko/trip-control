@@ -9,7 +9,7 @@ const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 
 test('кнопка в шапці й у шторці: текст «Park-Control», title і aria-label «Відкрити Park-Control»', () => {
     const shell = read('src/shell.js');
-    assert.match(shell, /title: 'Відкрити Park-Control', 'aria-label': 'Відкрити Park-Control', onclick: openAgro \}, 'Park-Control'\)/);
+    assert.match(shell, /onclick: openAgro \}, 'Park-Control'\);\s+bind\(btn, \(el\) => hint\(el, tr\('kpa\.shell\.open_park', 'Відкрити Park-Control'\)\)\)/);
     assert.equal((shell.match(/Не вдалося відкрити Park-Control\./g) || []).length, 2);
 });
 

@@ -167,23 +167,25 @@ test('чужі дані в innerHTML команди, автопарку, спо�
     assert.match(fnSource('renderTeamPanel'), /TcI18n\.tHtml\('app\.team\.invite_link_for'/);
 });
 
-test('рантайм зі збірки Контроль+ (data-app="kp"): TcI18n.t повертає український дефолт, appLabel — підпис із таблиці', () => {
-    const doc = { documentElement: { getAttribute: (n) => (n === 'data-app' ? 'kp' : null), lang: 'uk', classList: { add() {}, remove() {} } }, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], readyState: 'loading', getElementById: () => null, head: { appendChild() {} } };
+test('рантайм зі збірки Контроль+ (data-app="kp"): той самий, плюс словник kp; без словників — український дефолт', () => {
+    const scripts = [];
+    const doc = { documentElement: { getAttribute: (n) => (n === 'data-app' ? 'kp' : null), setAttribute() {}, lang: 'uk', classList: { add() {}, remove() {} } }, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], readyState: 'loading', getElementById: () => null, createElement: () => ({}), head: { appendChild: (el) => { if (el.src) scripts.push(el.src.replace(/\?.*$/, '')); } } };
     const window = { navigator: { languages: ['en'] }, localStorage: { getItem: () => 'en', setItem() {} }, location: { pathname: '/', hostname: 'app.trip-control.com' }, console, setTimeout: () => 0, document: doc };
     const ctx = vm.createContext({ window, localStorage: window.localStorage, navigator: window.navigator, console, Intl, Date, document: doc });
     vm.runInContext(runtime, ctx);
+    assert.deepEqual(scripts, ['common', 'site', 'app', 'kp'].map((ns) => '/assets/i18n/en/' + ns + '.js'));
     assert.equal(window.TcI18n.t('app.cabinet.company_settings', 'Налаштування компанії'), 'Налаштування компанії');
     assert.equal(window.TcI18n.plural('app.units.days', 2, { one: 'доба', few: 'доби', many: 'діб', other: 'доби' }), 'доби');
 });
 
 test('i18n-версія піднята: I18N_VERSION і ?v= для i18n.js у всіх 13 підключеннях (10 + 3 статичні en), старого значення ніде немає', () => {
-    assert.match(runtime, /var I18N_VERSION = '2026-12-20'/);
+    assert.match(runtime, /var I18N_VERSION = '2026-12-21'/);
     const files = execFileSync('git', ['ls-files', '*.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('apps/'));
     let n = 0;
     for (const f of files) {
         const text = read(f);
-        assert.equal(/i18n\/i18n\.js\?v=2026-12-1[0-9]/.test(text), false, f + ': старе значення');
-        if (text.includes('i18n/i18n.js?v=2026-12-20')) n++;
+        assert.equal(/i18n\/i18n\.js\?v=2026-12-(1[0-9]|20)/.test(text), false, f + ': старе значення');
+        if (text.includes('i18n/i18n.js?v=2026-12-21')) n++;
     }
     assert.equal(n, 13);
 });

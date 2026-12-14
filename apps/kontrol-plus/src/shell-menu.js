@@ -6,35 +6,36 @@
 // `access` — id старої кнопки меню (#kp-nav-<key>): пункт зникає й з'являється разом із нею (доступ, тариф, роль рахує bridge.js).
 import { DOC_TABS, parseCrmHash } from './lib/route.js';
 import { ROLE_LABELS } from './lib/gate.js';
+import { tr } from './lib/i18n.js';
 
 // «Огляд» у Контроль+ веде на дашборд (#/dashboard, PR 4); сайтовий «Огляд компанії» лишається на сайті й відкривається
 // посиланням «Детальний огляд» з дашборда (SITE_BUTTONS.overview).
 export const SHELL_GROUPS = [
-    { key: 'work', label: 'Робота', items: [
-        { key: 'overview', label: 'Огляд', icon: 'overview', kind: 'hash', hash: '#/dashboard', access: 'overview' },
-        { key: 'registry', label: 'Реєстр заявок', icon: 'registry', kind: 'site', site: 'registry', counter: 'registry', access: 'calc' },
-        { key: 'history', label: 'Заявки', icon: 'history', kind: 'site', site: 'history', access: 'calc' },
-        { key: 'calc', label: 'Розрахунок рейсу', icon: 'calc', kind: 'site', site: 'calc', access: 'calc' },
-        { key: 'report', label: 'План/факт', icon: 'report', kind: 'hash', hash: '#/report', access: 'report' },
+    { key: 'work', get label() { return tr('kpa.nav.group_work', 'Робота'); }, items: [
+        { key: 'overview', get label() { return tr('kpa.nav.overview', 'Огляд'); }, icon: 'overview', kind: 'hash', hash: '#/dashboard', access: 'overview' },
+        { key: 'registry', get label() { return tr('kpa.nav.registry', 'Реєстр заявок'); }, icon: 'registry', kind: 'site', site: 'registry', counter: 'registry', access: 'calc' },
+        { key: 'history', get label() { return tr('kpa.nav.history', 'Заявки'); }, icon: 'history', kind: 'site', site: 'history', access: 'calc' },
+        { key: 'calc', get label() { return tr('kpa.nav.calc', 'Розрахунок рейсу'); }, icon: 'calc', kind: 'site', site: 'calc', access: 'calc' },
+        { key: 'report', get label() { return tr('kpa.nav.report', 'План/факт'); }, icon: 'report', kind: 'hash', hash: '#/report', access: 'report' },
     ] },
-    { key: 'docs', label: 'Документи', items: [
-        { key: 'contracts', label: 'Договори', icon: 'contracts', kind: 'hash', hash: '#/docs/tab/contracts', access: 'docs' },
-        { key: 'invoices', label: 'Рахунки', icon: 'invoices', kind: 'hash', hash: '#/docs/tab/invoices', counter: 'unpaid', access: 'docs' },
-        { key: 'acts', label: 'Акти', icon: 'acts', kind: 'hash', hash: '#/docs/tab/acts', access: 'docs' },
-        { key: 'ttn', label: 'ТТН', icon: 'ttn', kind: 'hash', hash: '#/docs/tab/ttn', access: 'docs' },
-        { key: 'trip_sheets', label: 'Подорожні листи', icon: 'trip_sheets', kind: 'hash', hash: '#/docs/tab/trip_sheets', access: 'docs' },
+    { key: 'docs', get label() { return tr('kpa.nav.group_docs', 'Документи'); }, items: [
+        { key: 'contracts', get label() { return tr('kpa.nav.contracts', 'Договори'); }, icon: 'contracts', kind: 'hash', hash: '#/docs/tab/contracts', access: 'docs' },
+        { key: 'invoices', get label() { return tr('kpa.nav.invoices', 'Рахунки'); }, icon: 'invoices', kind: 'hash', hash: '#/docs/tab/invoices', counter: 'unpaid', access: 'docs' },
+        { key: 'acts', get label() { return tr('kpa.nav.acts', 'Акти'); }, icon: 'acts', kind: 'hash', hash: '#/docs/tab/acts', access: 'docs' },
+        { key: 'ttn', get label() { return tr('kpa.nav.ttn', 'ТТН'); }, icon: 'ttn', kind: 'hash', hash: '#/docs/tab/ttn', access: 'docs' },
+        { key: 'trip_sheets', get label() { return tr('kpa.nav.trip_sheets', 'Подорожні листи'); }, icon: 'trip_sheets', kind: 'hash', hash: '#/docs/tab/trip_sheets', access: 'docs' },
     ] },
-    { key: 'company', label: 'Компанія', items: [
-        { key: 'clients', label: 'Клієнти', icon: 'clients', kind: 'hash', hash: '#/clients', access: 'clients' },
-        { key: 'fleet', label: 'Автопарк', icon: 'fleet', kind: 'hash', hash: '#/fleet', access: 'fleet' },
-        { key: 'drivers', label: 'Водії', icon: 'drivers', kind: 'hash', hash: '#/drivers', access: 'drivers' },
-        { key: 'gps', label: 'GPS', icon: 'gps', kind: 'hash', hash: '#/gps', access: 'gps' },
-        { key: 'repairs', label: 'Ремонти', icon: 'repairs', kind: 'hash', hash: '#/repairs', access: 'repairs' },
+    { key: 'company', get label() { return tr('kpa.nav.group_company', 'Компанія'); }, items: [
+        { key: 'clients', get label() { return tr('kpa.nav.clients', 'Клієнти'); }, icon: 'clients', kind: 'hash', hash: '#/clients', access: 'clients' },
+        { key: 'fleet', get label() { return tr('kpa.nav.fleet', 'Автопарк'); }, icon: 'fleet', kind: 'hash', hash: '#/fleet', access: 'fleet' },
+        { key: 'drivers', get label() { return tr('kpa.nav.drivers', 'Водії'); }, icon: 'drivers', kind: 'hash', hash: '#/drivers', access: 'drivers' },
+        { key: 'gps', get label() { return tr('kpa.nav.gps', 'GPS'); }, icon: 'gps', kind: 'hash', hash: '#/gps', access: 'gps' },
+        { key: 'repairs', get label() { return tr('kpa.nav.repairs', 'Ремонти'); }, icon: 'repairs', kind: 'hash', hash: '#/repairs', access: 'repairs' },
         // «Власний парк» із меню прибрано для всіх ролей (у AGRO повніша версія). Маршрут #/own-fleet і модуль own_fleet не змінено: пряме посилання працює.
-        { key: 'superadmin', label: 'Платформа', icon: 'superadmin', kind: 'hash', hash: '#/superadmin', access: 'superadmin' },
-        { key: 'team', label: 'Команда', icon: 'team', kind: 'cabinet', tab: 'team', access: 'calc' },
-        { key: 'stats', label: 'Статистика', icon: 'stats', kind: 'cabinet', tab: 'stats', access: 'calc' },
-        { key: 'settings', label: 'Налаштування', icon: 'settings', kind: 'cabinet', tab: null, access: 'calc' },
+        { key: 'superadmin', get label() { return tr('kpa.nav.superadmin', 'Платформа'); }, icon: 'superadmin', kind: 'hash', hash: '#/superadmin', access: 'superadmin' },
+        { key: 'team', get label() { return tr('kpa.nav.team', 'Команда'); }, icon: 'team', kind: 'cabinet', tab: 'team', access: 'calc' },
+        { key: 'stats', get label() { return tr('kpa.nav.stats', 'Статистика'); }, icon: 'stats', kind: 'cabinet', tab: 'stats', access: 'calc' },
+        { key: 'settings', get label() { return tr('kpa.nav.settings', 'Налаштування'); }, icon: 'settings', kind: 'cabinet', tab: null, access: 'calc' },
     ] },
 ];
 

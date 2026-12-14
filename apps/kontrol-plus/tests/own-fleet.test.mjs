@@ -332,7 +332,7 @@ test('lazy-модуль: основний бандл імпортує лише �
     assert.match(bridge, /import\('\.\/views\/own-fleet\/index\.js'\)/);
     assert.match(bridge, /if \(!fleet\.enabled\) \{[\s\S]*?location\.hash = '#\/dashboard';[\s\S]*?return;[\s\S]*?\}\s*runCleanups\(\);\s*clear\(root, head\(\), lazyView\(\(\) => import\('\.\/views\/own-fleet\/index\.js'\)/,
         'без прапорця — редірект на огляд ДО lazy import');
-    assert.match(bridge, /if \(!ownFleetAccess\(state\.ownFleet\)\.enabled\) \{ clear\(container, notice\('Розділ «Власний парк» не ввімкнено/, 'вікна карток теж за прапорцем');
+    assert.match(bridge, /if \(!ownFleetAccess\(state\.ownFleet\)\.enabled\) \{ clear\(container, notice\(tr\('kpa\.gate\.own_fleet_off', 'Розділ «Власний парк» не ввімкнено/, 'вікна карток теж за прапорцем');
     assert.ok(fs.existsSync(path.join(APP, 'src/views/own-fleet/index.js')));
     for (const file of ['src/site-bridge.js', 'src/shell.js', 'src/shell-menu.js']) assert.doesNotMatch(read(file), /own-fleet\/|lib\/own-fleet\.js/, file);
     assert.doesNotMatch(read('src/site-bridge.js'), /kp-own-fleet\.css/, 'стилі модуля вантажаться разом із чанком, не з основним бандлом');

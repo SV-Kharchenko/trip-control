@@ -1230,5 +1230,7 @@ TcI18n.register('en', 'app', {
     "app.costs.warning_label.washFreq": "Washes per year",
     "app.costs.warning_label.refFuelRate": "Reefer fuel consumption",
     "app.costs.warning_label.refHours": "Reefer operating hours",
-    "app.vehicle.default_label": "Vehicle"
+    "app.vehicle.default_label": "Vehicle",
+    "app.account.delete_mail_subject": "Kontrol+ account deletion",
+    "app.account.delete_mail_body": "Please delete my Kontrol+ account and data.\n\nAccount email: {email}\nCompany: {company}\n"
 });

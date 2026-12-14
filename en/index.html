@@ -13,10 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tc-i18n-page" content="index">
     <meta name="tc-i18n-static" content="en">
-    <script src="/assets/i18n/i18n.js?v=2026-12-20"></script>
-    <script src="/assets/i18n/en/common.js?v=2026-12-20"></script>
-    <script src="/assets/i18n/en/site.js?v=2026-12-20"></script>
-    <script src="/assets/i18n/en/app.js?v=2026-12-20"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-21"></script>
+    <script src="/assets/i18n/en/common.js?v=2026-12-21"></script>
+    <script src="/assets/i18n/en/site.js?v=2026-12-21"></script>
+    <script src="/assets/i18n/en/app.js?v=2026-12-21"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -1698,7 +1698,7 @@
             overflow: hidden;
             background:
                 linear-gradient(165deg, rgba(5,10,15,0.55), rgba(5,12,18,0.4) 45%, rgba(5,10,15,0.7)),
-                url('assets/bg-network.jpg') center / cover no-repeat,
+                url('/assets/bg-network.jpg') center / cover no-repeat,
                 #050a0f;
         }
         #auth-screen::before { display: none; }
@@ -8765,9 +8765,8 @@
     // ==========================================
     // ЛОГІКА АВТОРИЗАЦІЇ
     // ==========================================
-    // Мова інтерфейсу для сервера (помилки й листи): uk | en; у Контроль+ завжди uk. Сервер ігнорує будь-що інше.
+    // Мова інтерфейсу для сервера (помилки й листи): uk | en. Сервер ігнорує будь-що інше (компаніям на тарифі Контроль+ відповідає українською).
     function tcLang() {
-        if (document.documentElement.getAttribute('data-app') === 'kp') return 'uk';
         return window.TcI18n && TcI18n.getLang && TcI18n.getLang() === 'en' ? 'en' : 'uk';
     }
     async function teamApi(method, body) {
@@ -8930,12 +8929,10 @@
     // «Видалити акаунт»: лише діалог із листом на support@trip-control.com (mailto) і посиланням на сторінку /account-deletion. Нічого не видаляється з коду.
     // Усі ролі (owner / director / logist / repair_manager / requester), і сайт, і Контроль+, і Android TWA; оплати та isAndroidApp не торкається.
     const DELETE_ACCOUNT_URL = 'https://trip-control.com/account-deletion';
-    // i18n-uk-source:start KP-only: лист у підтримку українською, переклад у фазі 2
     function deleteAccountMailto(email, company) {
-        const body = 'Прошу видалити акаунт і дані в «Контроль+».\n\nEmail акаунта: ' + (email || '') + '\nКомпанія: ' + (company || '') + '\n';
-        return 'mailto:support@trip-control.com?subject=' + encodeURIComponent('Видалення акаунта Контроль+') + '&body=' + encodeURIComponent(body);
+        const body = TcI18n.t('app.account.delete_mail_body', 'Прошу видалити акаунт і дані в «Контроль+».\n\nEmail акаунта: {email}\nКомпанія: {company}\n', { email: email || '', company: company || '' });
+        return 'mailto:support@trip-control.com?subject=' + encodeURIComponent(TcI18n.t('app.account.delete_mail_subject', 'Видалення акаунта Контроль+')) + '&body=' + encodeURIComponent(body);
     }
-    // i18n-uk-source:end
     let deleteReturnFocus = null;
     function openDeleteAccountDialog() {
         const modal = document.getElementById('tc-delete-modal');
@@ -11200,10 +11197,16 @@
         if (!screen || !box || !box.dataset.built) return;
         if (screen.style.display !== 'block') { box.innerHTML = ''; delete box.dataset.built; return; } // закритий: перебудується при відкритті
         const snap = cabinetLangSnapshot();
+        // Контроль+: форму «Реквізитів» малює його модуль. Той самий вузол переноситься в нову розмітку, щоб не стерти незбережене.
+        const slot = document.getElementById('cab-req-slot');
+        const kept = slot && slot.querySelector('input, select, textarea') ? slot : null;
         box.innerHTML = '';
         delete box.dataset.built;
         cabinetLangRebuild = true;
-        try { openCabinet(); } finally { cabinetLangRebuild = false; }
+        window.tcKeepReqSlot = !!kept;
+        try { openCabinet(); } finally { cabinetLangRebuild = false; window.tcKeepReqSlot = false; }
+        const fresh = kept && document.getElementById('cab-req-slot');
+        if (fresh) fresh.replaceWith(kept);
         cabinetLangRestore(snap);
         if (typeof renderNotifications === 'function' && notesState && notesState.loaded) renderNotifications();
         refreshCabOverheadSum();
@@ -11225,7 +11228,7 @@
     function rerenderAppListsLang() {
         try { refreshHistoryPlateOptions(); } catch (e) { /* фільтр «Авто» оновиться при наступному завантаженні */ }
         try {
-            if (!isKP() && registryFilters && registryState.loaded) {
+            if (registryFilters && registryState.loaded) {
                 registryReadControls();      // вибране у фільтрах → registryFilters
                 registryPopulateSelects();   // нові підписи, вибране значення лишається
                 registryApplyControls();
@@ -13346,7 +13349,7 @@
             profileFieldHtml(byKey.coOwnership) +
             profileFieldHtml(byKey.coZip) +
             profileFieldHtml(byKey.coTimezone) +
-            (!isKP() ? '<div class="cab-field" id="cabrow-uiLang"><label>' + TcI18n.t('app.cabinet.interface_language', 'Мова інтерфейсу') + '</label><div class="cab-input"><div class="cab-lang" data-lang-switch data-lang-nourl></div></div></div>' : '') +
+            '<div class="cab-field" id="cabrow-uiLang"><label>' + TcI18n.t('app.cabinet.interface_language', 'Мова інтерфейсу') + '</label><div class="cab-input"><div class="cab-lang" data-lang-switch data-lang-nourl></div></div></div>' +
             '</div></div>' +
             (!isKP() ? '<p class="cab-note cab-kp-demo">' + TcI18n.t('app.cabinet.crm_for_fleet', 'Потрібна CRM для автопарку?') + ' <a href="' + TcI18n.href('/kontrol-plus') + '" target="_blank" rel="noopener">' + TcI18n.t('app.cabinet.order_demo', 'Замовити демо') + '</a></p>' : '') +
             '<div class="cab-card tc-mode-box">' +

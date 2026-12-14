@@ -2,6 +2,7 @@
 // панель «Фільтри (N)». Лише Контроль+ (<html data-app="kp">); на сайті не підключається. Розмітку розділів не міняє: вузли лише переносяться
 // (їхні обробники лишаються), на ширшому екрані все повертається на місце. Реєстр заявок сайту має власну панель фільтрів — її не чіпаємо.
 import { CARDS_MAX, filterCount } from './lib/mobile-core.js';
+import { onLangChange, tr } from './lib/i18n.js';
 
 // Контейнери дій у картках: реєстр заявок (сайт) і таблиці розділів Контроль+.
 const ACTIONS = '.tc-history-cards .tc-history-actions, .kpr-cards td > .actions, .kpr-cards td[data-label=""]';
@@ -29,7 +30,7 @@ export function mountMobile(env = {}) {
         const btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'kp-more-btn';
-        btn.setAttribute('aria-label', 'Дії');
+        btn.setAttribute('aria-label', tr('kpa.mobile.actions', 'Дії'));
         btn.setAttribute('aria-haspopup', 'menu');
         btn.setAttribute('aria-expanded', 'false');
         btn.textContent = '⋯';
@@ -77,7 +78,7 @@ export function mountMobile(env = {}) {
                 const was = initial.find((x) => x.el === el);
                 return { type: el.type, value: el.value, initial: was ? was.value : '', checked: el.checked, initialChecked: was ? was.checked : false };
             }));
-            toggle.textContent = 'Фільтри' + (n ? ' (' + n + ')' : '');
+            toggle.textContent = tr('kpa.mobile.filters', 'Фільтри') + (n ? ' (' + n + ')' : '');
         };
         toggle.addEventListener('click', () => { const open = !box.classList.contains('is-open'); box.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); });
         box.addEventListener('input', paint);
@@ -85,6 +86,7 @@ export function mountMobile(env = {}) {
         box.classList.add('kp-flt');
         box.parentNode.insertBefore(toggle, box);
         box._kpToggle = toggle;
+        toggle.kpPaint = paint;
         paint();
     }
     function unwrapFilters(box) {
@@ -117,5 +119,9 @@ export function mountMobile(env = {}) {
     if (mq && typeof mq.addEventListener === 'function') mq.addEventListener('change', apply);
     else win.addEventListener('resize', schedule);
     apply();
+    onLangChange(() => {
+        for (const btn of doc.querySelectorAll('.kp-more-btn')) btn.setAttribute('aria-label', tr('kpa.mobile.actions', 'Дії'));
+        for (const toggle of doc.querySelectorAll('.kp-flt-toggle')) if (toggle.kpPaint) toggle.kpPaint();
+    });
     return { apply, closeAll };
 }

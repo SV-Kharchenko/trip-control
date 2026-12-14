@@ -1,0 +1,54 @@
+// Переклад у модулях Контроль+: тонка обгортка над наявним рантаймом сайту (window.TcI18n, assets/i18n/i18n.js). Свого рантайму тут немає.
+// Тексти: tr(ключ kpa.<область>.<елемент>, український текст, параметри); словник en — assets/i18n/en/kp.js. Без TcI18n (node-тести) — українською.
+const interpolate = (text, params) => String(text).replace(/\{(\w+)\}/g, (all, name) => (params && params[name] != null ? String(params[name]) : all));
+const runtime = () => globalThis.TcI18n || null;
+
+export function tr(key, uk, params) {
+    const rt = runtime();
+    return rt ? rt.t(key, uk, params) : interpolate(uk, params);
+}
+
+export function locale() {
+    const rt = runtime();
+    return rt && rt.locale ? rt.locale() : 'uk-UA';
+}
+
+export function fmtNum(value, options = { maximumFractionDigits: 1 }) {
+    const n = Number(value);
+    return value === null || value === undefined || value === '' || !Number.isFinite(n) ? '—' : new Intl.NumberFormat(locale(), options).format(n);
+}
+
+// Дата YYYY-MM-DD на екрані: uk — 03.11.2026, en — 03/11/2026. Лише інтерфейс: документи форматує lib/format.js (завжди uk).
+export function fmtDay(value) {
+    if (!value) return '—';
+    const date = new Date(String(value).slice(0, 10) + 'T00:00:00Z');
+    if (Number.isNaN(date.getTime())) return String(value);
+    return new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+export function onLangChange(fn) {
+    const rt = runtime();
+    if (rt && rt.onChange) rt.onChange(fn);
+}
+
+// Чекає словники стартової мови, щоб каркас не малювався українською перед англійською. Fail-open: не довше за timeoutMs.
+export function whenLangReady(timeoutMs = 1500) {
+    const rt = runtime();
+    if (!rt || !rt.whenReady) return Promise.resolve();
+    return new Promise((resolve) => {
+        const timer = setTimeout(resolve, timeoutMs);
+        rt.whenReady(() => { clearTimeout(timer); resolve(); });
+    });
+}
+
+// Підписи постійних вузлів (меню, шапка, вікна): bind(el, paint) малює одразу й повторно після зміни мови.
+export function createBinder() {
+    const list = [];
+    const bind = (el, paint) => { list.push([el, paint]); paint(el); return el; };
+    bind.repaint = () => { for (const [el, paint] of list) paint(el); };
+    bind.forget = (el) => { for (let i = list.length - 1; i >= 0; i -= 1) if (list[i][0] === el) list.splice(i, 1); };
+    return bind;
+}
+
+// Атрибут title та aria-label одним текстом.
+export const hint = (el, text) => { el.setAttribute('title', text); el.setAttribute('aria-label', text); };

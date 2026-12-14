@@ -121,13 +121,13 @@ export function shortLabel(title) {
 export function cleanTitle(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return '';
-    const cut = t.split(' від ')[0].trim();
+    const cut = t.split(' від ')[0].trim(); // i18n-keep: розбір українського заголовка документа
     return (cut.length > 60 ? cut.slice(0, 59) + '…' : cut);
 }
 
 // Який значок показувати: за типом вікна, для документів — за словом у заголовку.
 export function iconFor(type, title) {
-    if (type === 'doc') return /^Акт/i.test(String(title || '')) ? 'acts' : 'invoices';
+    if (type === 'doc') return /^Акт/i.test(String(title || '')) ? 'acts' : 'invoices'; // i18n-keep: розбір українського заголовка документа
     return { ttn: 'ttn', trip_sheet: 'trip_sheets', form: 'contracts', client: 'clients', client_form: 'clients', request: 'registry', vehicle: 'fleet', trailer: 'fleet', driver: 'drivers' }[type] || 'contracts';
 }
 

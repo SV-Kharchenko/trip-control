@@ -1,0 +1,31 @@
+Kontrol+ is a CRM for road carriers: calculate a trip, approve the request, prepare the documents and see where your trucks are.
+
+TRIP CALCULATOR
+• Google routes with alternatives: distance, travel time, fuel and profit for each option
+• Costs that matter: fuel, AdBlue, driver, maintenance, tyres and taxes
+
+REQUESTS AND APPROVAL
+• A dispatcher creates a request, the director approves it or sends it back with a comment
+• Request history and a request registry
+• Plan vs actual report by dispatcher, vehicle, client and lane
+
+CLIENTS AND DOCUMENTS
+• Client cards with company details and contracts
+• Invoices, acts, consignment notes and trip sheets
+• Export to PDF and Excel, email documents to the client
+Legal documents are generated in Ukrainian.
+
+FLEET, REPAIRS AND GPS
+• Vehicles, trailers, drivers and fuel consumption norms
+• Repairs, spare parts stock and scheduled maintenance
+• Wialon integration: vehicle positions, actual trips and mileage
+
+TEAM
+• Roles: Director, Manager, Dispatcher, Repairs manager
+• Access rights are set for each person
+• Statistics on profit, mileage and costs for any period
+
+WHO IT IS FOR
+Directors of transport companies, dispatchers and logistics teams, and sole traders who run their own trucks.
+
+Kontrol+ works with your Trip Control account and needs an internet connection. Some sections are available only to companies connected to Kontrol+.

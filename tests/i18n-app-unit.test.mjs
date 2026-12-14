@@ -95,7 +95,8 @@ test('профіль компанії: поле «Мова інтерфейсу�
     assert.equal(html.includes("key: 'coLang'"), false);
     assert.equal(html.includes('byKey.coLang'), false);
     assert.match(html, /<div class="cab-lang" data-lang-switch data-lang-nourl><\/div>/);
-    assert.match(html, /\(!isKP\(\) \? '<div class="cab-field" id="cabrow-uiLang">/, 'у Контроль+ перемикача немає');
+    assert.match(html, /'<div class="cab-field" id="cabrow-uiLang">/, 'перемикач у кабінеті і на сайті, і в Контроль+');
+    assert.doesNotMatch(html, /!isKP\(\) \? '<div class="cab-field" id="cabrow-uiLang">/);
     const save = fnSource('saveCabinet');
     assert.equal(/\blang\b|coLang/.test(save), false, 'збереження профілю не пише lang');
 });

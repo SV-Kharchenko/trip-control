@@ -100,7 +100,7 @@ test('верхня панель: роль «Директор» для owner, «�
     assert.equal(parseSidebarPref(null), 'expanded');
     assert.equal(parseSidebarPref('x'), 'expanded');
     // Перемикач компанії: у коді немає вибору кількох компаній для директора КП (kp_context віддає одну) — показуємо назву компанії.
-    assert.match(shell, /companyEl = h\('span', \{ class: 'kp-shell-company'/);
+    assert.match(shell, /companyEl = bind\(h\('span', \{ class: 'kp-shell-company'/);
     assert.match(shell, /win\.tcKpOrgName \|\| text\('tc-menu-company'\)/);
     assert.match(shell, /openCabinetTab', 'notifications'/, 'дзвіночок веде на наявні сповіщення');
     assert.match(shell, /String\(event\.key\)\.toLowerCase\(\) === 'k'/, 'Ctrl+K');

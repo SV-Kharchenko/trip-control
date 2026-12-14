@@ -137,17 +137,17 @@ test('шапка: 390 / 1024 / 1366 / 1920, light і dark, uk і en: без ск
     });
 });
 
-test('Контроль+ (data-app="kp"): перемикача в шапці немає, контейнер порожній і прихований, шапка без порожнього місця', async (t) => {
+test('Контроль+ (data-app="kp"): той самий перемикач у шапці, без горизонтального виходу за край', async (t) => {
     await withApp(t, async (open) => {
         for (const [w, h] of [[390, 844], [1366, 768]]) {
             const p = await open(w, h, { lang: 'en' });
             const r = await p.evaluate(() => {
                 const c = document.querySelector('.tc-head-lang');
-                return { kp: document.documentElement.getAttribute('data-app'), btns: document.querySelectorAll('.tc-head-lang .tc-lang-btn').length, empty: c && c.children.length === 0, display: c && getComputedStyle(c).display, over: document.documentElement.scrollWidth - innerWidth };
+                return { kp: document.documentElement.getAttribute('data-app'), btns: document.querySelectorAll('.tc-head-lang .tc-lang-btn').length, display: c && getComputedStyle(c).display, over: document.documentElement.scrollWidth - innerWidth };
             });
             assert.equal(r.kp, 'kp');
-            assert.equal(r.btns, 0);
-            assert.equal(r.display, 'none');
+            assert.equal(r.btns, 1);
+            assert.notEqual(r.display, 'none');
             assert.ok(r.over <= 0);
             const ok = await p.evaluate(() => { placeViewSwitch(); return !!document.getElementById('tc-view-switch'); });
             assert.ok(ok);

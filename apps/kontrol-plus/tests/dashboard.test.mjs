@@ -230,7 +230,7 @@ test('меню «Огляд» і маршрут #/dashboard: Контроль+ �
     assert.equal(activeKey({ hash: '#/dashboard', studioView: 'calc', cabinetOpen: false }), 'overview');
     assert.equal(activeKey({ hash: '', studioView: 'overview', cabinetOpen: false }), 'overview', 'сайтовий огляд теж підсвічує «Огляд»');
     const bridge = read('src/bridge.js');
-    assert.match(bridge, /\['overview', 'Огляд', go\('#\/dashboard'\), false\]/);
+    assert.match(bridge, /navItem\('overview', \(\) => tr\('kpa\.nav\.overview', 'Огляд'\), go\('#\/dashboard'\), false\)/);
     assert.match(bridge, /route\.view === 'dashboard'\) view = lazyView\(\(\) => import\('\.\/views\/dashboard\.js'\)/);
     assert.match(bridge, /openSite: \(view\) => openSite\(view\)\(\)/, 'дашборд відкриває розділи сайту наявним openSite');
 });

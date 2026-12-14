@@ -1,0 +1,111 @@
+// Контроль+ у браузері без збірки dist: index.html сайту з тим самим інжектом (scripts/site-html.mjs), міст — esbuild з src/.
+// Без входу й без мережі (зовнішні запити відсікає helpers/browser.mjs). Використовують tests/i18n-kp-*.test.mjs.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { injectSite } from '../../scripts/site-html.mjs';
+import { buildEntry, localizeHtml } from '../../../../tests/helpers/browser.mjs';
+import { handleFakeConfig } from '../../../../tests/helpers/fake-config.mjs';
+
+export const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+export const ROOT = path.resolve(APP, '../..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json', '.ico': 'image/x-icon' };
+const CSS = ['crm', 'kp-shell', 'kp-registry', 'kp-win-scope', 'kp-windows', 'kp-calc', 'kp-dashboard', 'kp-report', 'kp-mobile', 'kp-site-rem', 'cabinet-slot', 'kp-own-fleet', 'kp-superadmin'];
+
+const ENTRY = `
+import { startBridge } from './src/bridge.js';
+import { renderPaywall } from './src/views/paywall.js';
+import { renderAgroStub } from './src/views/agro-stub.js';
+import { errorText } from './src/lib/errors.js';
+import { toast, spinner } from './src/ui.js';
+window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner };
+startBridge().then((ok) => { window.__kpReady = ok; });
+`;
+
+let bundle = null;
+export async function kpServer(fixture) {
+    if (bundle === null) bundle = await buildEntry({ contents: ENTRY, resolveDir: APP, options: { loader: { '.css': 'empty' } } });
+    if (bundle === null) return null;
+    const css = CSS.map((name) => '/src/' + name + '.css').filter((p) => fs.existsSync(path.join(APP, p)));
+    const page = () => injectSite(localizeHtml(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), { js: '/bridge.js', css });
+    return fixture.server('kp', (req, res) => {
+        if (handleFakeConfig(req, res)) return;
+        let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+        if (p === '/' || p === '/en/' || p === '/en') { res.writeHead(200, { 'content-type': TYPES['.html'] }); res.end(page()); return; }
+        if (p === '/bridge.js') { res.writeHead(200, { 'content-type': TYPES['.js'] }); res.end(bundle); return; }
+        const base = p.startsWith('/src/') ? APP : p.startsWith('/assets/') || p.startsWith('/legal/') ? ROOT : path.join(APP, 'public');
+        const file = path.join(base, p);
+        if (!file.startsWith(base) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end('no'); return; }
+        res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+        res.end(fs.readFileSync(file));
+    });
+}
+
+// Сторінка гостя (екран входу + каркас). lang: null — нічого не збережено; urlPath — '/' або '/en/'.
+export async function kpOpen(fixture, { width = 1366, height = 900, lang = null, urlPath = '/', android = false, locale = 'en-US' } = {}) {
+    const browser = await fixture.browser();
+    const origin = browser && await kpServer(fixture);
+    if (!browser || !origin) return null;
+    const page = await browser.newPage({ viewport: { width, height }, locale });
+    page.errors = [];
+    page.on('pageerror', (e) => page.errors.push(String(e)));
+    await page.addInitScript(([value, twa]) => {
+        try {
+            if (value && !sessionStorage.getItem('seeded')) { localStorage.setItem('tc_lang', value); sessionStorage.setItem('seeded', '1'); }
+            if (twa) sessionStorage.setItem('kp-android-app', '1');
+        } catch (e) { /* приватний режим */ }
+    }, [lang, android]);
+    await fixture.goto(page, origin + urlPath);
+    await page.waitForFunction(() => window.__kpReady === true && document.getElementById('kp-shell-side') && getComputedStyle(document.getElementById('auth-screen')).display !== 'none');
+    await page.waitForTimeout(300);
+    return page;
+}
+
+// Канонічний текст DOM: тег, відсортовані атрибути, текстові вузли. Вузли перемикача мови (.tc-lang, рядок «Мова інтерфейсу» кабінету) не враховуються:
+// це єдина навмисна зміна української розмітки Контроль+.
+export function serializeDom(page, selectors) {
+    return page.evaluate((list) => {
+        const out = [];
+        const skip = (el) => el.matches('script, style, .tc-lang, #cabrow-uiLang, .tc-legal-footer__lang');
+        const walk = (node, depth) => {
+            const pad = ' '.repeat(depth);
+            if (node.nodeType === 3) { const t = node.textContent.replace(/\s+/g, ' ').trim(); if (t) out.push(pad + '"' + t + '"'); return; }
+            if (node.nodeType !== 1 || skip(node)) return;
+            const attrs = [...node.attributes].filter((a) => a.name !== 'style').map((a) => a.name + '=' + JSON.stringify(a.value)).sort().join(' ');
+            out.push(pad + '<' + node.tagName.toLowerCase() + (attrs ? ' ' + attrs : '') + '>');
+            for (const child of node.childNodes) walk(child, depth + 1);
+        };
+        for (const sel of list) { out.push('### ' + sel); const el = document.querySelector(sel); if (el) walk(el, 0); }
+        return out;
+    }, selectors);
+}
+
+export const CHROME_SELECTORS = ['#kp-shell-side', '#kp-shell-top', '#kp-shell-back', '#kp-side', '#kp-calc-tabs'];
+
+// Знімок усіх екранів 2a: каркас, вхід, реєстрація, відновлення пароля, пейвол, заглушка, тексти помилок.
+export async function snapshotScreens(page) {
+    const out = {};
+    out.chrome = await serializeDom(page, CHROME_SELECTORS);
+    out.login = await serializeDom(page, ['#auth-screen']);
+    await page.click('#auth-tab-signup');
+    out.signup = await serializeDom(page, ['#auth-screen']);
+    await page.click('#auth-tab-login');
+    await page.click('#auth-forgot-btn').catch(() => {});
+    out.reset = await serializeDom(page, ['#auth-screen']);
+    await page.evaluate(() => {
+        const box = document.createElement('div');
+        box.id = 't-views';
+        box.append(window.__kp.renderPaywall({ context: { org_name: 'Demo' }, siteUrl: 'https://trip-control.com', android: false }),
+            window.__kp.renderPaywall({ context: null, siteUrl: 'https://trip-control.com', android: false }),
+            window.__kp.renderPaywall({ context: null, siteUrl: 'https://trip-control.com', android: true }),
+            window.__kp.renderAgroStub({ tcKpAgro: true }), window.__kp.renderAgroStub({ tcKpAgro: false }), window.__kp.spinner());
+        document.body.append(box);
+    });
+    out.views = await serializeDom(page, ['#t-views']);
+    out.errors = await page.evaluate(() => [
+        { message: 'CONTROL_PLUS_REQUIRED' }, { message: 'Invalid login credentials' }, { message: 'Email not confirmed' }, { message: 'Failed to fetch' },
+        { code: '42501', message: 'x' }, { code: 'PGRST301', message: 'x' }, { message: 'unknown' },
+        { message: 'ODOMETER_DECREASE', details: '125000|2026-11-03', hint: 'prev' },
+    ].map((e) => window.__kp.errorText(e)));
+    return out;
+}

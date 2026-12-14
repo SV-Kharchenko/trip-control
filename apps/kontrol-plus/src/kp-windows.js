@@ -5,6 +5,7 @@
 // зміна розміру за 4 краї й 4 кути, розмір і позиція у sessionStorage, Back закриває верхнє вікно.
 import { h } from './ui.js';
 import { shellIcon } from './shell-icons.js';
+import { createBinder, hint, onLangChange, tr } from './lib/i18n.js';
 import {
     MAX_WINDOWS, MIN_WIDE, TASKBAR_H, WIN_Z_BASE, backTarget, clampPos, clampRect, cleanTitle, escHtml, formSnapshot, iconFor, initialRect, parseWindows, resizeRect,
     serializeWindows, shortLabel, storageKey,
@@ -37,7 +38,8 @@ export function createWindowManager(env = {}) {
     let lastHash = win.location ? win.location.hash : '';
     let counter = 0;
 
-    const taskbar = h('div', { id: 'kp-taskbar', class: 'kp-taskbar', role: 'toolbar', 'aria-label': 'Відкриті вікна', hidden: true });
+    const bind = createBinder();
+    const taskbar = bind(h('div', { id: 'kp-taskbar', class: 'kp-taskbar', role: 'toolbar', hidden: true }), (el) => el.setAttribute('aria-label', tr('kpa.win.taskbar', 'Відкриті вікна')));
     body.append(taskbar);
 
     function wide() {
@@ -131,8 +133,8 @@ export function createWindowManager(env = {}) {
     }
 
     function paintMax(w) {
-        w.maxBtn.setAttribute('aria-label', w.maximized ? 'Відновити розмір' : 'Розгорнути');
-        w.maxBtn.title = w.maxBtn.getAttribute('aria-label');
+        w.maxBtn.setAttribute('aria-label', w.maximized ? tr('kpa.win.restore', 'Відновити розмір') : tr('kpa.win.maximize', 'Розгорнути'));
+        w.maxBtn.setAttribute('title', w.maxBtn.getAttribute('aria-label'));
     }
 
     // «Брудна» форма: користувач справді змінив значення відносно стану після відкриття й автозаповнення (знімок полів), а не просто торкнувся форми.
@@ -164,13 +166,14 @@ export function createWindowManager(env = {}) {
         const w = wins.get(key);
         if (!w) return false;
         if (isDirty(w) && !opts.force) {
-            const answer = await confirmClose({ title: 'Закрити вікно?', text: 'У формі «' + w.title + '» є незбережені зміни. Закрити без збереження?', confirmText: 'Закрити', danger: true });
+            const answer = await confirmClose({ title: tr('kpa.win.close_q', 'Закрити вікно?'), text: tr('kpa.win.unsaved', 'У формі «{title}» є незбережені зміни. Закрити без збереження?', { title: w.title }), confirmText: tr('kpa.win.close', 'Закрити'), danger: true });
             if (!answer || !answer.ok) return false;
         }
         if (!wins.has(key)) return false;
         restoreHash(w);
         wins.delete(key);
         zorder = zorder.filter((k) => k !== key);
+        for (const node of [w.minBtn, w.closeBtn]) bind.forget(node);
         for (const fn of w.cleanups.splice(0)) { try { fn(); } catch { /* прибирання не має ламати закриття */ } }
         if (w.observer && typeof w.observer.disconnect === 'function') w.observer.disconnect();
         w.el.remove();
@@ -233,7 +236,7 @@ export function createWindowManager(env = {}) {
             return { ok: true, win: existing, existing: true };
         }
         if (wins.size >= MAX_WINDOWS) {
-            notify('Відкрито максимум ' + MAX_WINDOWS + ' вікон. Закрийте одне з них.');
+            notify(tr('kpa.win.limit', 'Відкрито максимум {max} вікон. Закрийте одне з них.', { max: MAX_WINDOWS }));
             return { ok: false, reason: 'limit' };
         }
         counter += 1;
@@ -247,9 +250,9 @@ export function createWindowManager(env = {}) {
         const isForm = FORM_TYPES.includes(spec.type);
         w.iconSlot = h('span', { class: 'kp-win-ic' });
         w.titleEl = h('span', { class: 'kp-win-title' });
-        w.minBtn = h('button', { type: 'button', class: 'kp-win-btn', title: 'Згорнути', 'aria-label': 'Згорнути', onclick: () => minimize(w.key) }, '–');
-        w.maxBtn = h('button', { type: 'button', class: 'kp-win-btn', title: 'Розгорнути', 'aria-label': 'Розгорнути', onclick: () => toggleMax(w.key) }, '▢');
-        w.closeBtn = h('button', { type: 'button', class: 'kp-win-btn is-close', title: 'Закрити', 'aria-label': 'Закрити', onclick: () => close(w.key) }, '×');
+        w.minBtn = bind(h('button', { type: 'button', class: 'kp-win-btn', onclick: () => minimize(w.key) }, '–'), (el) => hint(el, tr('kpa.win.minimize', 'Згорнути')));
+        w.maxBtn = h('button', { type: 'button', class: 'kp-win-btn', onclick: () => toggleMax(w.key) }, '▢');
+        w.closeBtn = bind(h('button', { type: 'button', class: 'kp-win-btn is-close', onclick: () => close(w.key) }, '×'), (el) => hint(el, tr('kpa.win.close', 'Закрити')));
         const head = h('header', { class: 'kp-win-head', onpointerdown: (e) => startDrag(w, e), ondblclick: (e) => { if (!(e.target && e.target.closest && e.target.closest('button'))) toggleMax(w.key); } },
             w.iconSlot, w.titleEl, h('span', { class: 'kp-win-btns' }, w.minBtn, w.maxBtn, w.closeBtn));
         w.bodyEl = h('div', { class: 'kp-win-body' });
@@ -306,7 +309,7 @@ export function createWindowManager(env = {}) {
         paint();
         persist();
         Promise.resolve().then(() => spec.build(w.bodyEl, ctl)).catch(() => {
-            w.bodyEl.replaceChildren(h('p', { class: 'kp-win-error' }, 'Не вдалося відкрити вікно. Закрийте його й спробуйте ще раз.'));
+            w.bodyEl.replaceChildren(h('p', { class: 'kp-win-error' }, tr('kpa.win.failed', 'Не вдалося відкрити вікно. Закрийте його й спробуйте ще раз.')));
         });
         return { ok: true, win: w };
     }
@@ -368,6 +371,9 @@ export function createWindowManager(env = {}) {
         paint();
         persist();
     }
+
+    // Зміна мови: лише рамка вікон (вміст розділів не перемальовується, незбережене не губиться).
+    onLangChange(() => { bind.repaint(); for (const w of wins.values()) paintMax(w); });
 
     // Вікно браузера змінилось: вікна лишаються в межах робочої області.
     win.addEventListener('resize', () => {

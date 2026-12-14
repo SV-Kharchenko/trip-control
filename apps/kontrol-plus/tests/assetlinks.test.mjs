@@ -21,7 +21,8 @@ test('vercel.json: .well-known is served as a static file — no catch-all / SPA
     for (const r of cfg.rewrites || []) {
         assert.equal(/^\/\(?[.*(]|^\/:path\*|^\/\(\.\*\)/.test(r.source), false, 'a catch-all rewrite: ' + r.source);
         assert.equal(r.source.startsWith('/.well-known'), false);
-        assert.notEqual(r.destination, '/index.html');
+        // Єдиний виняток: англійська версія того самого застосунку (точні шляхи, не catch-all).
+        if (!['/en', '/en/'].includes(r.source)) assert.notEqual(r.destination, '/index.html', r.source);
     }
     assert.deepEqual((cfg.redirects || []).map((r) => r.source), ['/delete-account'], 'only the /delete-account redirect: the file must answer 200 directly');
     const rule = (cfg.headers || []).find((h) => h.source === '/.well-known/assetlinks.json');

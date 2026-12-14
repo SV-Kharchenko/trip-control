@@ -7,12 +7,13 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-20';
+    var I18N_VERSION = '2026-12-21';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
     ];
     var NAMESPACES = ['common', 'site', 'app'];
+    var KP_NAMESPACE = 'kp'; // лише Контроль+: тексти застосунку (apps/kontrol-plus/src)
     var DEFAULT_LANG = 'uk';
     var STORE_KEY = 'tc_lang';
     var TIME_ZONE = 'Europe/Kyiv';
@@ -31,6 +32,7 @@
     var state = { lang: DEFAULT_LANG, active: true };
     var ukSource = null;      // лише на статичній en-сторінці: { text, html, attrs, meta } з української сторінки (за ключами)
     var ukWaiting = null;     // колбеки, що чекають на той самий запит uk-сторінки (null — запиту немає)
+    var bootWaiting = null;   // колбеки whenReady, доки вантажаться словники стартової мови
     var langRequest = 0;      // номер останнього setLang: пізній результат старішого запиту ігнорується
     var AUTH_KEY = 'tc_lang_auth'; // sessionStorage: екран входу, який треба відкрити знову після переходу на іншу мовну URL
 
@@ -179,13 +181,14 @@
     }
 
     // ---------- DOM ----------
-    // Контроль+ (html[data-app="kp"] у збірці; його legal-сторінки без атрибута впізнаємо за хостом app.*): рантайм там не активний.
+    // Контроль+ (html[data-app="kp"] у збірці; його legal-сторінки без атрибута впізнаємо за хостом app.*): той самий рантайм плюс словник kp.
     function isKP() {
         if (!doc || !doc.documentElement) return false;
         if (doc.documentElement.getAttribute('data-app') === 'kp') return true;
         var l = root.location;
         return !!(l && /^app\./.test(String(l.hostname || '')));
     }
+    function namespaces() { return isKP() ? NAMESPACES.concat(KP_NAMESPACE) : NAMESPACES; }
     // Юридичні документи лише українською: <html lang> лишається uk, але перемикач і примітка працюють.
     function pageLang() {
         var marker = doc && doc.querySelector('meta[name="tc-i18n-page"]');
@@ -233,6 +236,7 @@
     // Внутрішні посилання на публічні сторінки: не-uk мова веде на /<код>/…; uk відновлює оригінал.
     var INTERNAL_LINKS = { '/': 1, '/kontrol-plus': 1, '/park-control': 1 };
     function applyLinks(scope) {
+        if (isKP()) return; // лендингів /kontrol-plus і /park-control у Контроль+ немає: посилання не чіпаємо
         var links = scope.querySelectorAll('a[href^="/"]');
         for (var i = 0; i < links.length; i++) {
             var a = links[i], mem = remember(a);
@@ -246,7 +250,7 @@
         }
     }
     function apply(scope) {
-        if (!doc || isKP()) return;
+        if (!doc) return;
         scope = scope || doc;
         applyLinks(scope);
         if (scope.nodeType === 1 && (scope.hasAttribute('data-i18n') || scope.hasAttribute('data-i18n-html') || scope.hasAttribute('data-i18n-attr'))) applyEl(scope);
@@ -276,7 +280,7 @@
         return out;
     }
     function applyMeta() {
-        if (!doc || isKP()) return;
+        if (!doc) return;
         var marker = doc.querySelector('meta[name="tc-i18n-page"]');
         if (!marker) return;
         var page = marker.getAttribute('content');
@@ -349,7 +353,7 @@
         var pending = 0;
         var finished = false;
         function finish() { if (!finished && pending === 0) { finished = true; if (done) done(); } }
-        NAMESPACES.forEach(function (ns) {
+        namespaces().forEach(function (ns) {
             if (loaded[code][ns]) return;
             pending++;
             var s = doc.createElement('script');
@@ -479,6 +483,8 @@
     function locale() { return intlCode(); }
     function href(path) { return translating() ? localizedPath(path, state.lang) : localizedPath(path, DEFAULT_LANG); }
     function onChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
+    // Колбек, щойно словники стартової мови зареєстровані (для uk і статичних сторінок — одразу). Потрібен коду, що будує DOM сам (Контроль+).
+    function whenReady(fn) { if (bootWaiting) bootWaiting.push(fn); else fn(); }
 
     // ---------- Перемикач мови ----------
     var CSS = [
@@ -508,7 +514,7 @@
         (doc.head || doc.documentElement).appendChild(st);
     }
     function mountSwitcher(el, opts) {
-        if (!doc || !el || isKP() || el.__tcLang) return null;
+        if (!doc || !el || el.__tcLang) return null;
         opts = opts || {};
         injectCss();
         var id = 'tc-lang-' + (switchers.length + 1);
@@ -631,7 +637,7 @@
     }
     // Футери з юридичними посиланнями: перемикач мови (крім екрана входу) і примітка «лише українською» в англійському режимі.
     function syncFooters() {
-        if (!doc || isKP()) return;
+        if (!doc) return;
         var marker = doc.querySelector('meta[name="tc-i18n-page"]');
         var page = marker ? marker.getAttribute('content') : '';
         var footers = doc.querySelectorAll('.tc-legal-footer');
@@ -662,7 +668,7 @@
     }
     // Усі контейнери [data-lang-switch] на сторінці (опції: data-lang-align="end", data-lang-up).
     function mountAll(scope) {
-        if (!doc || isKP()) return;
+        if (!doc) return;
         var nodes = (scope || doc).querySelectorAll('[data-lang-switch]');
         for (var i = 0; i < nodes.length; i++) {
             mountSwitcher(nodes[i], { align: nodes[i].getAttribute('data-lang-align') === 'end' ? 'end' : '', up: nodes[i].hasAttribute('data-lang-up'), noUrl: nodes[i].hasAttribute('data-lang-nourl') });
@@ -672,7 +678,6 @@
     // ---------- Старт ----------
     function init() {
         if (!doc) return;
-        if (isKP()) { state.active = false; state.lang = DEFAULT_LANG; unhide(); return; } // Контроль+: без перекладу й без перемикача
         var fixed = staticLang();
         var lang = fixed || detect();
         state.lang = lang;
@@ -689,9 +694,13 @@
         doc.documentElement.lang = pageLang();
         doc.documentElement.classList.add('i18n-loading');
         var timer = root.setTimeout ? root.setTimeout(unhide, FAIL_OPEN_MS) : null;
+        bootWaiting = [];
         loadLang(lang, function () {
             if (timer && root.clearTimeout) root.clearTimeout(timer);
             if (!dicts[lang]) state.lang = DEFAULT_LANG; // словник не завантажився: лишається українська (fail-open)
+            var waiting = bootWaiting;
+            bootWaiting = null;
+            waiting.forEach(function (fn) { fn(); });
             var go = function () { render(); unhide(); emit({ initial: true }); };
             if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go); else go();
         });
@@ -701,7 +710,7 @@
         version: I18N_VERSION, LANGS: LANGS, NAMESPACES: NAMESPACES, DEFAULT_LANG: DEFAULT_LANG,
         resolveLang: resolveLang, pathLang: pathLang, stripLangPath: stripLangPath, localizedPath: localizedPath, isPublicPath: isPublicPath,
         t: t, plural: plural, tHtml: tHtml, sanitizeHtml: sanitizeHtml, interpolate: interpolate, fmt: fmt,
-        register: register, apply: apply, applyMeta: applyMeta, setLang: setLang, onChange: onChange, loadLang: loadLang,
+        register: register, apply: apply, applyMeta: applyMeta, setLang: setLang, onChange: onChange, whenReady: whenReady, loadLang: loadLang,
         mountSwitcher: mountSwitcher, mountAll: mountAll, locale: locale, href: href, readStored: readStored,
         getLang: function () { return state.lang; },
         isActive: function () { return state.active; },

@@ -1,3 +1,5 @@
+import { tr } from './lib/i18n.js';
+
 // Мінімальний DOM-хелпер. Текст завжди йде через textContent — жодного innerHTML з даними користувачів.
 export function h(tag, attrs, ...children) {
     const el = document.createElement(tag);
@@ -45,7 +47,7 @@ export function clear(el, ...children) {
     return el;
 }
 
-export function spinner(text = 'Завантаження…') {
+export function spinner(text = tr('kpa.ui.loading', 'Завантаження…')) {
     return h('div', { class: 'loading', role: 'status' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), text);
 }
 

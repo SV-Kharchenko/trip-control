@@ -143,14 +143,14 @@ test('браузер: результат на 390 / 1024 / 1366 / 1920 (light і
     });
 });
 
-test('Контроль+ (html[data-app="kp"]) з tc_lang=en: текст результату українською, ті самі рядки, що серверні', async (t) => {
+test('Контроль+ (html[data-app="kp"]) без tc_lang: текст результату українською, ті самі рядки, що серверні', async (t) => {
     await withApp(t, async (open) => {
-        const p = await open(1366, 900, { lang: 'en' });
+        const p = await open(1366, 900, {});
         const res = await result('vehicles_round_trip_warning');
         await p.evaluate(([r, pl]) => { lastExport = { result: r, payload: pl, routeName: 'X', preview: false }; applyCalcResult(r, pl, 'X', null, true); }, [res, SCENARIOS.vehicles_round_trip_warning.body]);
         const tx = await texts(p);
         assert.equal(await p.evaluate(() => document.documentElement.getAttribute('data-app')), 'kp');
-        assert.equal(await p.evaluate(() => TcI18n.isActive()), false);
+        assert.equal(await p.evaluate(() => TcI18n.getLang()), 'uk');
         assert.equal(tx['#trip-volume-info'], golden.vehicles_round_trip_warning.result.tripVolumeText);
         assert.equal(tx['#rt-info'], golden.vehicles_round_trip_warning.result.rtInfoText);
         assert.equal(tx['#fuel-summary-box'], golden.vehicles_round_trip_warning.result.fuelSummaryText);

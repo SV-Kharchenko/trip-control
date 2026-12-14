@@ -92,7 +92,7 @@ const cfg = JSON.parse(read('vercel.json'));
 const headersFor = (pathname, key) => cfg.headers
     .filter((block) => sourceRegex(block.source).test(pathname))
     .flatMap((block) => block.headers.filter((h) => h.key === key).map((h) => h.value));
-const SITE_PAGES = ['/', '/index.html', '/offer', '/privacy', '/payment-refund', '/support', '/legal/offer.html', '/legal/privacy.html'];
+const SITE_PAGES = ['/', '/en', '/index.html', '/offer', '/privacy', '/payment-refund', '/support', '/legal/offer.html', '/legal/privacy.html'];
 const APP_FILES = ['/sw.js', '/offline.html', '/manifest.webmanifest', '/kp-entry.js', '/kp-assets/site-bridge-x.js', '/assets/landing.js', '/icons/icon-192.png'];
 
 test('vercel.json: /api is a server-side proxy to trip-control.com; legal rewrites match the site', () => {
@@ -100,7 +100,8 @@ test('vercel.json: /api is a server-side proxy to trip-control.com; legal rewrit
     assert.equal(api && api.destination, 'https://trip-control.com/api/:path*');
     const site = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'vercel.json'), 'utf8'));
     // /kontrol-plus і /park-control — рекламні лендинги сайту (landing/*.html у корені); у застосунку Контроль+ їх немає (sync-site копіює
-    // лише index.html і assets / legal), тож rewrite там вів би в 404. Те саме для /en/* (мовні версії публічних сторінок): в Контроль+ рантайм i18n неактивний. Усі інші rewrite-и сайту (юридичні сторінки) дзеркалюються.
+    // лише index.html і assets / legal), тож rewrite там вів би в 404. Статичних en-сторінок сайту (/en/*.html) у Контроль+ теж немає: рантайм i18n тут активний (словник kp), а /en веде на той самий index.html
+    // і перекладається на місці. Усі інші rewrite-и сайту (юридичні сторінки) дзеркалюються.
     for (const rule of site.rewrites.filter((r) => r.source !== '/kontrol-plus' && r.source !== '/park-control' && !/^\/en(\/|$)/.test(r.source))) assert.ok(cfg.rewrites.some((r) => r.source === rule.source && r.destination === rule.destination), rule.source);
     // Власні функції — лише GPS (етап 2a), і лише статичні файли: реальний файл у api/ має пріоритет над rewrite
     // /api/:path* (для динамічних [param] це не гарантовано). Решта /api/* — проксі на сайт.
