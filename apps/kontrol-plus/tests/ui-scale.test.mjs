@@ -122,9 +122,9 @@ test('масштаб лише через базовий font-size: без zoom, 
 test('контрол у шапці: підказки, лівіше «Park-Control», усім ролям, без width: 100%', () => {
     const ui = read('src/ui-scale.js');
     for (const text of ['Зменшити масштаб', 'Збільшити масштаб', 'Масштаб інтерфейсу']) {
-        assert.match(ui, new RegExp(`title: '${text}', 'aria-label': '${text}'`), text);
+        assert.match(ui, new RegExp(`tr\\('kpa\\.scale\\.\\w+', '${text}'\\)`), text);
     }
-    assert.match(ui, /'Авто \(' \+ autoScale\(widthNow\(\)\) \+ '%\)'/, 'поруч з «Авто» — поточне авто-значення');
+    assert.match(ui, /'Авто \(\{pct\}%\)', \{ pct: autoScale\(widthNow\(\)\) \}/, 'поруч з «Авто» — поточне авто-значення');
     assert.match(ui, /'Скинути \(100%\)'/);
     assert.match(ui, /min: SCALE_MIN, max: SCALE_MAX, step: SCALE_STEP/);
     const shell = read('src/shell.js');

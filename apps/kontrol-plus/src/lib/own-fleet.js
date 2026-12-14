@@ -2,6 +2,7 @@
 // роблять RLS і функції БД (*_own_fleet.sql); тут лише підказка інтерфейсу. Цей файл НЕ імпортується з основного бандла:
 // його тягне лише lazy-чанк views/own-fleet/ і невеликий гейт у bridge.js (lib/own-fleet-gate.js).
 import { kyivDate } from './format.js';
+import { ROLE_LABELS } from './gate.js';
 
 export const STATUSES = ['new', 'accepted', 'assigned', 'in_progress', 'done', 'cancelled'];
 export const STATUS_LABELS = {
@@ -13,7 +14,12 @@ export const PRIORITIES = ['normal', 'high', 'urgent'];
 export const PRIORITY_LABELS = { normal: 'Звичайний', high: 'Високий', urgent: 'Терміново' };
 export const UNIT_KINDS = { agro: 'Агро', elevator: 'Елеватор', livestock: 'Тваринництво', warehouse: 'Склад', other: 'Інше' };
 export const POINT_KINDS = { field: 'Поле', elevator: 'Елеватор', warehouse: 'Склад', farm: 'Ферма', other: 'Інше' };
-export const OWN_FLEET_ROLE_LABELS = { owner: 'Директор', director: 'Менеджер', logist: 'Логіст', requester: 'Замовник підрозділу' };
+export const OWN_FLEET_ROLE_LABELS = {
+    get owner() { return ROLE_LABELS.owner; },
+    get director() { return ROLE_LABELS.director; },
+    get logist() { return ROLE_LABELS.logist; },
+    get requester() { return ROLE_LABELS.requester; },
+};
 
 export { ownFleetAccess, ownFleetOnly } from './own-fleet-gate.js';
 

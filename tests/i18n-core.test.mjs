@@ -211,19 +211,16 @@ test('data-i18n, data-i18n-html, data-i18n-attr: en перекладає, пов
     assert.equal(doc.documentElement.lang, 'uk');
 });
 
-test('Контроль+ (html[data-app="kp"] або хост app.*): рантайм неактивний — нічого не перекладає, мову не міняє, перемикача немає', () => {
+test('Контроль+ (html[data-app="kp"] або хост app.*): той самий рантайм — мова з tc_lang і /en/, без вибору українська', () => {
     for (const opts of [{ kp: true, hostname: 'trip-control.com' }, { kp: false, hostname: 'app.trip-control.com' }]) {
-        const { doc, classes } = fakeDoc({ kp: opts.kp });
-        const { T, store } = load({ doc, path: '/en/', stored: 'en', languages: ['en'], hostname: opts.hostname });
-        assert.equal(T.isActive(), false);
-        assert.equal(T.getLang(), 'uk');
-        assert.equal(classes.has('i18n-loading'), false, 'контент не ховається');
-        assert.equal(T.setLang('en', { explicit: true }), false);
-        assert.equal(store.get('tc_lang'), 'en', 'збережений вибір не чіпається');
-        assert.equal(T.mountSwitcher({}), null);
-        T.register('en', 'site', { 'x.a': 'Hello' });
-        assert.equal(T.t('x.a', 'Привіт'), 'Привіт');
-        assert.equal(doc.documentElement.lang, 'uk');
+        for (const [path, stored, want] of [['/en/', null, 'en'], ['/', 'en', 'en'], ['/', null, 'uk']]) {
+            const { doc } = fakeDoc({ kp: opts.kp });
+            const { T } = load({ doc, path, stored, languages: ['en'], hostname: opts.hostname });
+            assert.equal(T.isActive(), true);
+            assert.equal(T.getLang(), want, path + ' ' + stored);
+            T.register('en', 'kp', { 'kpa.x': 'Hello' });
+            assert.equal(T.t('kpa.x', 'Привіт'), want === 'en' ? 'Hello' : 'Привіт');
+        }
     }
 });
 

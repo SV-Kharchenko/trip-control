@@ -9,12 +9,15 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { checkServer } from './i18n-server-check.mjs';
+import { KP_LEGAL_MARKER, KP_SCOPE, KP_SRC } from './i18n-kp-scope.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const HTML_FILES = ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html'];
 export const JS_FILES = ['assets/landing.js', 'assets/product-pages.js', 'assets/i18n/i18n.js', 'assets/cost-hints.js', 'assets/osm-geo.js', 'assets/calc-menu.js'];
 // Ключі застосунку (неймспейс app): app.<область>.<елемент>, англійською, без транслітерації; довжина ≤ 56.
 export const APP_KEY_FORMAT = /^app\.[a-z0-9_]+(\.[A-Za-z0-9_]+)+$/;
+// Ключі Контроль+ (неймспейс kp, словник assets/i18n/<мова>/kp.js): kpa.<область>.<елемент> (префікс kp.* уже зайнятий лендингом /kontrol-plus у site.js).
+export const KP_KEY_FORMAT = /^kpa(\.[a-z0-9_]+)+$/;
 // Ключі, які можуть лишатися у словнику без використання в розмітці (реєстр ролей для наступних PR).
 export const RESERVED = [/^roles\./, /^units\./];
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
@@ -61,6 +64,10 @@ export function collectUsage(root = ROOT) {
         scanCode(src, file, uses);
     }
     for (const file of JS_FILES) scanCode(readFileSync(join(root, file), 'utf8').replace(/\r\n/g, '\n'), file, uses);
+    for (const rel of KP_SCOPE['2a']) {
+        const file = KP_SRC + '/' + rel;
+        if (existsSync(join(root, file))) scanCode(readFileSync(join(root, file), 'utf8').replace(/\r\n/g, '\n'), file, uses);
+    }
     uses.push(...dynamicUses(root));
     for (const p of pages) {
         if (p.page === 'legal') continue;
@@ -94,7 +101,8 @@ function dynamicUses(root) {
 }
 function scanCode(src, file, uses) {
     const str = "'((?:[^'\\\\\\n]|\\\\.)*)'";
-    const own = file.endsWith('i18n/i18n.js') ? '|(?<![.\\w])t' : file.endsWith('calc-menu.js') ? '|\\btr' : ''; // у рантаймі функція зветься t(), у calc-menu.js — tr()
+    // у рантаймі функція зветься t(), у calc-menu.js і модулях Контроль+ — tr()
+    const own = file.endsWith('i18n/i18n.js') && !file.startsWith(KP_SRC) ? '|(?<![.\\w])t' : file.endsWith('calc-menu.js') || file.startsWith(KP_SRC) ? '|(?<![.\\w])tr' : '';
     const tRe = new RegExp('(?:TcI18n\\.t|\\bT|\\bdemoHintT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
     let m;
     while ((m = tRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
@@ -127,8 +135,54 @@ export function pluralCategories(code, intlTag) {
     try { return new Intl.PluralRules(intlTag || code).resolvedOptions().pluralCategories; } catch { return ['one', 'other']; }
 }
 
-export function check(root = ROOT) {
+// ---- храповик Контроль+ (scripts/i18n-kp-scope.mjs) ----
+// Рядки коду без коментарів (з урахуванням лапок): { no, raw, code }.
+function codeLines(src) {
+    let block = false;
+    return src.replace(/\r\n/g, '\n').split('\n').map((raw, i) => {
+        let code = '', quote = null;
+        for (let j = 0; j < raw.length; j++) {
+            const c = raw[j], n = raw[j + 1];
+            if (block) { if (c === '*' && n === '/') { block = false; j++; } continue; }
+            if (quote) { code += c; if (c === '\\') { code += n || ''; j++; } else if (c === quote) quote = null; continue; }
+            if (c === '/' && n === '/') break;
+            if (c === '/' && n === '*') { block = true; j++; continue; }
+            if (c === "'" || c === '"' || c === '`') quote = c;
+            code += c;
+        }
+        return { no: i + 1, raw, code };
+    });
+}
+// Українські рядки модуля поза tr('ключ', '…') і без // i18n-keep: <причина> (у тому ж рядку).
+export function unmanagedLines(src) {
+    const managed = /(?<![.\w])tr\(\s*'(?:[^'\\\n]|\\.)*'\s*,\s*'(?:[^'\\\n]|\\.)*'/g;
+    return codeLines(src).filter((l) => !/\/\/ i18n-keep: \S{3}/.test(l.raw) && CYR.test(l.code.replace(managed, 'tr('))).map((l) => l.no + ': ' + l.raw.trim().slice(0, 140));
+}
+const listJs = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listJs(join(dir, e.name), base)
+    : e.name.endsWith('.js') ? [join(dir, e.name).slice(base.length + 1).replace(/\\/g, '/')] : []));
+export function checkKp(root = ROOT) {
     const errors = [];
+    const dir = join(root, KP_SRC);
+    if (!existsSync(dir)) return errors;
+    const listed = Object.values(KP_SCOPE).flat();
+    const files = listJs(dir);
+    for (const rel of files) if (listed.filter((x) => x === rel).length !== 1) errors.push('[kp] ' + rel + ': модуль має бути рівно в одному списку scripts/i18n-kp-scope.mjs');
+    for (const rel of listed) if (!files.includes(rel)) errors.push('[kp] ' + rel + ': у scripts/i18n-kp-scope.mjs є, а файла немає');
+    for (const rel of KP_SCOPE['2a']) {
+        if (!files.includes(rel)) continue;
+        for (const line of unmanagedLines(readFileSync(join(dir, rel), 'utf8'))) errors.push('[kp] ' + rel + ':' + line + ' — український рядок без tr() / i18n-keep');
+    }
+    for (const rel of KP_SCOPE.legal) {
+        if (!files.includes(rel)) continue;
+        const src = readFileSync(join(dir, rel), 'utf8').replace(/\r\n/g, '\n');
+        if (!src.startsWith(KP_LEGAL_MARKER + '\n')) errors.push('[kp] ' + rel + ': юридичний документ без маркера «' + KP_LEGAL_MARKER + '» у першому рядку');
+        if (/i18n\.js'|(?<![.\w])tr\(|TcI18n/.test(src)) errors.push('[kp] ' + rel + ': юридичний документ не перекладається (tr / TcI18n заборонені)');
+    }
+    return errors;
+}
+
+export function check(root = ROOT) {
+    const errors = checkKp(root);
     const { uses } = collectUsage(root);
     const dicts = loadDictionaries(root);
     const byKey = new Map();
@@ -143,6 +197,7 @@ export function check(root = ROOT) {
         for (const u of list) if (u.def && RU.test(u.def)) errors.push('російська літера в українському тексті ключа «' + key + '» (' + u.file + ')');
     }
     for (const key of byKey.keys()) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
+    for (const key of byKey.keys()) if (byKey.get(key).some((u) => u.file.startsWith(KP_SRC)) && !/^roles\./.test(key) && !KP_KEY_FORMAT.test(key)) errors.push('ключ «' + key + '» не відповідає формату kpa.<область>.<елемент>');
     for (const [code, dict] of Object.entries(dicts)) {
         for (const key of Object.keys(dict)) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('[' + code + '] ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
         const intl = code === 'en' ? 'en-GB' : code;

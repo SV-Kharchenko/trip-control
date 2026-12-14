@@ -1,4 +1,5 @@
-// Контроль+ (html[data-app="kp"]): рантайм i18n неактивний, перемикача мови немає, кабінет українською навіть із tc_lang=en.
+// Контроль+ (html[data-app="kp"]): той самий рантайм i18n, що на сайті. Без явного вибору — українською (мова браузера не враховується), з tc_lang=en — англійською.
+// Оболонка, меню й тексти модулів КП: apps/kontrol-plus/tests/i18n-kp-*.test.mjs.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -13,7 +14,7 @@ const fixture = createBrowserFixture({ bundled: true });
 before(() => fixture.warmUp());
 after(() => fixture.close());
 
-test('Контроль+: з tc_lang=en кабінет лишається українським, перемикача мови немає, TcI18n.t повертає український дефолт', async (t) => {
+for (const lang of [null, 'en']) test('Контроль+: кабінет ' + (lang ? 'англійською з tc_lang=en' : 'українською за замовчуванням') + ', перемикач мови є', async (t) => {
     const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
     const origin = await fixture.server('site', (req, res) => {
@@ -27,7 +28,7 @@ test('Контроль+: з tc_lang=en кабінет лишається укр�
     });
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'en-US' });
     try {
-        await ctx.addInitScript(() => { try { localStorage.setItem('tc_lang', 'en'); } catch (e) { /* приватний режим */ } });
+        if (lang) await ctx.addInitScript(() => { try { localStorage.setItem('tc_lang', 'en'); } catch (e) { /* приватний режим */ } });
         const p = await ctx.newPage();
         await fixture.goto(p, origin + '/?preview=1', { waitUntil: 'load' });
         await p.waitForFunction(() => typeof buildCabinet === 'function' && document.getElementById('cabinet-fields'));
@@ -45,17 +46,31 @@ test('Контроль+: з tc_lang=en кабінет лишається укр�
             };
         });
         assert.equal(r.kp, true);
-        assert.equal(r.active, false);
-        assert.equal(r.lang, 'uk');
-        assert.equal(r.t, 'Налаштування компанії');
-        assert.equal(r.switcher, 0);
-        assert.equal(r.company, true);
-        assert.ok(!/Company settings|Account/.test(r.text), r.text.slice(0, 200));
+        assert.equal(r.active, true);
+        assert.equal(r.lang, lang || 'uk');
+        assert.equal(r.t, lang ? 'Company settings' : 'Налаштування компанії');
+        assert.ok(r.switcher > 0, 'перемикач мови');
+        assert.equal(r.company, !lang);
+        if (lang) assert.ok(/Account|Company/.test(r.text), r.text.slice(0, 200));
+        else assert.ok(!/Company settings/.test(r.text), r.text.slice(0, 200));
+        // Перемикання мови у відкритому кабінеті не стирає форму «Реквізитів», яку малює модуль Контроль+.
+        await p.evaluate(() => {
+            openCabinet();
+            const slot = document.getElementById('cab-req-slot');
+            slot.innerHTML = '<input id="t-req">';
+            document.getElementById('t-req').value = 'IBAN-123';
+            window.__slot = slot;
+        });
+        await p.evaluate((next) => TcI18n.setLang(next, { explicit: true }), lang ? 'uk' : 'en');
+        await p.waitForFunction(() => /company settings|налаштування компанії/i.test(document.getElementById('cabinet-fields').innerHTML) && document.documentElement.lang !== (window.__before || ''));
+        await p.waitForTimeout(400);
+        const kept = await p.evaluate(() => ({ same: document.getElementById('cab-req-slot') === window.__slot, value: (document.getElementById('t-req') || {}).value, flag: window.tcKeepReqSlot, lang: document.documentElement.lang }));
+        assert.deepEqual(kept, { same: true, value: 'IBAN-123', flag: false, lang: lang ? 'uk' : 'en' });
     } finally { await ctx.close().catch(() => {}); }
 });
 
-// 1b-3: історія, реєстр заявок, огляд і вікно погодження в Контроль+ лишаються українськими (ті самі тексти), навіть із tc_lang=en; перемикача немає.
-test('Контроль+: з tc_lang=en історія, реєстр, огляд і вікно погодження показують ті самі українські тексти', async (t) => {
+// Історія, реєстр заявок, огляд і вікно погодження в Контроль+ без явного вибору мови — ті самі українські тексти, навіть із браузером en-US.
+test('Контроль+: без tc_lang історія, реєстр, огляд і вікно погодження показують українські тексти', async (t) => {
     const browser = await fixture.browser();
     if (!browser) { t.skip('no playwright-core / Chrome'); return; }
     const origin = await fixture.server('site', (req, res) => {
@@ -69,7 +84,6 @@ test('Контроль+: з tc_lang=en історія, реєстр, огляд 
     });
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'en-US' });
     try {
-        await ctx.addInitScript(() => { try { localStorage.setItem('tc_lang', 'en'); } catch (e) { /* приватний режим */ } });
         const p = await ctx.newPage();
         await fixture.goto(p, origin + '/?preview=1', { waitUntil: 'load' });
         await p.waitForFunction(() => typeof setStudioView === 'function' && typeof renderSavedTable === 'function' && document.getElementById('saved-section'));
@@ -100,7 +114,7 @@ test('Контроль+: з tc_lang=en історія, реєстр, огляд 
             return out;
         });
         assert.equal(r.kp, true);
-        assert.equal(r.active, false);
+        assert.equal(r.active, true);
         assert.equal(r.lang, 'uk');
         assert.equal(r.placeholder, 'Пошук: маршрут, клієнт, місто');
         for (const word of ['Заявки', 'Заявка', 'Маршрут 1', 'Київ → Львів', 'На погодженні', 'Скасована', 'Назва / маршрут', 'Дії']) assert.ok(r.history.includes(word) || r.statusOptions.includes(word), 'історія: ' + word);

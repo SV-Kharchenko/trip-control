@@ -28,6 +28,7 @@ import { mountShell } from './shell.js';
 import { mountMobile } from './kp-mobile.js';
 import { createWindowManager } from './kp-windows.js';
 import { renderRequestWindow } from './views/request-window.js';
+import { onLangChange, tr, whenLangReady } from './lib/i18n.js';
 
 const SITE_URL = 'https://trip-control.com';
 
@@ -93,19 +94,22 @@ function openSite(view) {
         if (typeof setStudioView === 'function') setStudioView(view); // eslint-disable-line no-undef
     };
 }
-// [ключ, підпис, обробник, схований до перевірки доступу]
+// [ключ, підпис, обробник, схований до перевірки доступу]. Підпис — геттер: щоразу мовою інтерфейсу.
+function navItem(key, label, onclick, hidden) {
+    return Object.defineProperty([key, null, onclick, hidden], 1, { get: label, enumerable: true });
+}
 export const NAV_ITEMS = [
-    ['overview', 'Огляд', go('#/dashboard'), false],
-    ['calc', 'Розрахунки', openSite('calc'), false],
-    ['clients', 'Клієнти', go('#/clients'), false],
-    ['fleet', 'Автопарк', go('#/fleet'), true],
-    ['drivers', 'Водії', go('#/drivers'), true],
-    ['repairs', 'Ремонти', go('#/repairs'), true],
-    ['own_fleet', 'Власний парк', go('#/own-fleet'), true],
-    ['superadmin', 'Платформа', go('#/superadmin'), true],
-    ['gps', 'GPS', go('#/gps'), true],
-    ['docs', 'Документи', go('#/docs'), true],
-    ['report', 'План/факт', go('#/report'), false],
+    navItem('overview', () => tr('kpa.nav.overview', 'Огляд'), go('#/dashboard'), false),
+    navItem('calc', () => tr('kpa.nav.calc_group', 'Розрахунки'), openSite('calc'), false),
+    navItem('clients', () => tr('kpa.nav.clients', 'Клієнти'), go('#/clients'), false),
+    navItem('fleet', () => tr('kpa.nav.fleet', 'Автопарк'), go('#/fleet'), true),
+    navItem('drivers', () => tr('kpa.nav.drivers', 'Водії'), go('#/drivers'), true),
+    navItem('repairs', () => tr('kpa.nav.repairs', 'Ремонти'), go('#/repairs'), true),
+    navItem('own_fleet', () => tr('kpa.nav.own_fleet', 'Власний парк'), go('#/own-fleet'), true),
+    navItem('superadmin', () => tr('kpa.nav.superadmin', 'Платформа'), go('#/superadmin'), true),
+    navItem('gps', () => tr('kpa.nav.gps', 'GPS'), go('#/gps'), true),
+    navItem('docs', () => tr('kpa.nav.docs', 'Документи'), go('#/docs'), true),
+    navItem('report', () => tr('kpa.nav.report', 'План/факт'), go('#/report'), false),
 ];
 
 // Верх меню = низ шапки сайту, поки вона в кадрі (шапка пролистується, меню лишається біля верху вікна).
@@ -396,7 +400,7 @@ const acceptRequesterInvite = () => {
                 if (hint) hint.remove();
                 state.context = null; state.contextUser = null; state.ownFleet = null;
                 await refreshGpsTab();
-                toast('Ви — замовник підрозділу' + (orgName ? ' компанії «' + orgName + '»' : '') + '.');
+                toast(orgName ? tr('kpa.invite.requester_org', 'Ви — замовник підрозділу компанії «{org}».', { org: orgName }) : tr('kpa.invite.requester', 'Ви — замовник підрозділу.'));
                 location.hash = '#/own-fleet';
             },
         });
@@ -410,8 +414,8 @@ const acceptRequesterInvite = () => {
 // Власна організація людини не змінюється.
 export const REPAIR_INVITE_KEY = 'kp_repair_invite';
 const REPAIR_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-export const REPAIR_INVITE_LOGIN_HINT = 'Увійдіть або зареєструйтеся тією поштою, на яку прийшло запрошення. '
-    + 'Після підтвердження пошти запрошення буде прийнято автоматично.';
+const repairLoginHint = () => tr('kpa.invite.login_hint', 'Увійдіть або зареєструйтеся тією поштою, на яку прийшло запрошення. Після підтвердження пошти запрошення буде прийнято автоматично.');
+export const REPAIR_INVITE_LOGIN_HINT = repairLoginHint();
 
 function takeInviteFromUrl() {
     let url;
@@ -452,7 +456,7 @@ function inviteHint(text, kind = 'info') {
     const old = document.getElementById('kp-invite-hint');
     const box = h('div', { id: 'kp-invite-hint', class: 'kp-invite-hint kp-invite-hint-' + kind, role: kind === 'error' ? 'alert' : 'status' },
         h('span', null, text),
-        h('button', { type: 'button', class: 'kp-invite-hint-close', onclick: () => box.remove() }, 'Зрозуміло'));
+        h('button', { type: 'button', class: 'kp-invite-hint-close', onclick: () => box.remove() }, tr('kpa.invite.ok', 'Зрозуміло')));
     if (old) old.replaceWith(box);
     else document.body.append(box);
 }
@@ -471,7 +475,7 @@ async function acceptRepairInviteOnce() {
         try {
             localStorage.setItem(REPAIR_INVITE_KEY, JSON.stringify({ token: fromUrl, at: Date.now() }));
         } catch { /* приватний режим: після входу посилання доведеться відкрити ще раз */ }
-        inviteHint(REPAIR_INVITE_LOGIN_HINT);
+        inviteHint(repairLoginHint());
         return;
     }
     if (!state.session) return;
@@ -481,7 +485,7 @@ async function acceptRepairInviteOnce() {
     // Відповідь сервера (успіх, 404 / 409 / 403) — ключ більше не потрібен; без мережі — спробуємо при наступному вході.
     if (!out.network) forgetInvite();
     if (!out.ok) {
-        inviteHint(out.error || 'Не вдалося прийняти запрошення.', 'error');
+        inviteHint(out.error || tr('kpa.invite.failed', 'Не вдалося прийняти запрошення.'), 'error');
         return;
     }
     const hint = document.getElementById('kp-invite-hint');
@@ -489,7 +493,7 @@ async function acceptRepairInviteOnce() {
     state.context = null; window.tcKpRole = null; window.tcKpOrgId = null; window.tcKpOrgName = null;
     state.contextUser = null;
     await refreshGpsTab();
-    toast('Ви — відповідальний за ремонти' + (out.org_name ? ' компанії «' + out.org_name + '»' : '') + '.');
+    toast(out.org_name ? tr('kpa.invite.repairs_org', 'Ви — відповідальний за ремонти компанії «{org}».', { org: out.org_name }) : tr('kpa.invite.repairs', 'Ви — відповідальний за ремонти.'));
     location.hash = '#/repairs';
 }
 
@@ -497,7 +501,7 @@ function head() {
     const ctx = state.context;
     if (!ctx || !ctx.control_plus) return null;
     return h('div', { class: 'kp-who' },
-        h('span', { class: 'kp-brand' }, 'Контроль', h('b', null, '+')),
+        h('span', { class: 'kp-brand' }, tr('kpa.brand', 'Контроль'), h('b', null, '+')),
         ctx.org_name ? h('span', { class: 'org' }, ctx.org_name) : null,
         ctx.role ? h('span', { class: 'badge badge-' + ctx.role }, ROLE_LABELS[ctx.role]) : null);
 }
@@ -507,7 +511,7 @@ async function render() {
     if (!route || !root) return;
     syncNav();
     if (!state.session) {
-        clear(root, h('section', { class: 'page narrow' }, notice('Увійдіть, щоб відкрити розділ Контроль+.', 'info')));
+        clear(root, h('section', { class: 'page narrow' }, notice(tr('kpa.gate.login', 'Увійдіть, щоб відкрити розділ Контроль+.'), 'info')));
         return;
     }
     // Кабінет суперадміна не залежить від організації й тарифу: перевіряємо до kp_context. Не суперадмін — сторінки не існує, редирект на огляд.
@@ -524,8 +528,8 @@ async function render() {
         if (check && check.error && !known) {
             // Перевірка не вдалась: не редиректимо (це був би хибний «ні»), а даємо повторити. Редирект — лише при точному false.
             superadminRetryShown = true;
-            clear(root, h('section', { class: 'page narrow' }, notice('Не вдалося перевірити доступ. Спробуйте ще раз.'),
-                h('button', { type: 'button', class: 'btn', 'data-act': 'retry-superadmin', onclick: () => { superadminCheck.recheck().catch(() => {}); render(); } }, 'Повторити')));
+            clear(root, h('section', { class: 'page narrow' }, notice(tr('kpa.gate.check_failed', 'Не вдалося перевірити доступ. Спробуйте ще раз.')),
+                h('button', { type: 'button', class: 'btn', 'data-act': 'retry-superadmin', onclick: () => { superadminCheck.recheck().catch(() => {}); render(); } }, tr('kpa.gate.retry', 'Повторити'))));
             return;
         }
         superadminRetryShown = false;
@@ -540,13 +544,13 @@ async function render() {
         return;
     }
     if (!state.context || state.contextUser !== state.session.user.id) {
-        clear(root, spinner('Перевіряємо доступ…'));
+        clear(root, spinner(tr('kpa.gate.checking', 'Перевіряємо доступ…')));
         const result = await loadContext();
         if (!result || state.route !== route) return;
         syncGpsTab();
         if (result.error) {
             clear(root, h('section', { class: 'page' }, notice(errorText(result.error)),
-                h('button', { type: 'button', class: 'btn', onclick: render }, 'Спробувати ще')));
+                h('button', { type: 'button', class: 'btn', onclick: render }, tr('kpa.gate.retry_more', 'Спробувати ще'))));
             return;
         }
     }
@@ -588,7 +592,7 @@ async function render() {
     }
     runCleanups();
     let view;
-    if (route.view === 'repairs') view = h('section', { class: 'page' }, notice('Розділ «Ремонти» ще не ввімкнено для вашої компанії.', 'info'));
+    if (route.view === 'repairs') view = h('section', { class: 'page' }, notice(tr('kpa.gate.repairs_off', 'Розділ «Ремонти» ще не ввімкнено для вашої компанії.'), 'info'));
     else if (route.view === 'dashboard') view = lazyView(() => import('./views/dashboard.js').then((m) => m.renderDashboard(app())));
     else if (route.view === 'docs') view = lazyView(() => import('./views/docs.js').then((m) => m.renderDocs(app(), route)));
     else if (route.view === 'report') {
@@ -612,7 +616,7 @@ function lazyView(load) {
     load().then((el) => {
         if (box.isConnected) box.replaceWith(el);
     }, () => {
-        clear(box, h('section', { class: 'page' }, notice('Не вдалося завантажити розділ. Оновіть сторінку.')));
+        clear(box, h('section', { class: 'page' }, notice(tr('kpa.gate.load_failed', 'Не вдалося завантажити розділ. Оновіть сторінку.'))));
     });
     return box;
 }
@@ -623,10 +627,11 @@ const SLOT_IDS = { requisites: 'cab-req-slot', stats: 'cab-stats-slot' };
 let slotTicket = 0;
 export async function fillCabinetSlot(tab) {
     const slot = SLOT_IDS[tab] && document.getElementById(SLOT_IDS[tab]);
-    if (!slot || !state.session) return;
+    // Зміна мови в кабінеті: сайт сам повертає вже заповнений слот реквізитів (rerenderCabinetLang) — не перезавантажуємо його.
+    if (!slot || !state.session || (tab === 'requisites' && window.tcKeepReqSlot)) return;
     const ticket = ++slotTicket;
     const stale = () => ticket !== slotTicket || !slot.isConnected;
-    clear(slot, spinner('Перевіряємо доступ…'));
+    clear(slot, spinner(tr('kpa.gate.checking', 'Перевіряємо доступ…')));
     if (!state.context || state.contextUser !== state.session.user.id) {
         const result = await loadContext();
         if (stale()) return;
@@ -637,7 +642,7 @@ export async function fillCabinetSlot(tab) {
         }
     }
     if (crmAccess(state.context) !== 'open') {
-        clear(slot, notice('Цей розділ доступний на тарифі Контроль+.', 'info'));
+        clear(slot, notice(tr('kpa.gate.plan', 'Цей розділ доступний на тарифі Контроль+.'), 'info'));
         return;
     }
     runCleanups();
@@ -646,7 +651,7 @@ export async function fillCabinetSlot(tab) {
             if (state.docs === null) await loadDocsAvailability();
             if (stale()) return;
             if (!docsAccess(state.context).visible || state.docs !== true) {
-                clear(slot, notice('Реквізити ще не ввімкнено для вашої компанії.', 'info'));
+                clear(slot, notice(tr('kpa.gate.requisites_off', 'Реквізити ще не ввімкнено для вашої компанії.'), 'info'));
                 return;
             }
             const view = await import('./views/company.js').then((m) => m.renderCabinetRequisites(app()));
@@ -656,7 +661,7 @@ export async function fillCabinetSlot(tab) {
             if (!stale()) clear(slot, view);
         }
     } catch {
-        if (!stale()) clear(slot, notice('Не вдалося завантажити розділ. Оновіть сторінку.'));
+        if (!stale()) clear(slot, notice(tr('kpa.gate.load_failed', 'Не вдалося завантажити розділ. Оновіть сторінку.')));
     }
 }
 
@@ -682,7 +687,7 @@ export async function fillRequestersBlock() {
         const module = await import('./views/own-fleet/index.js');
         if (ticket === teamTicket) clear(slot, module.renderRequestersBlock(app()));
     } catch {
-        clear(slot, notice('Не вдалося завантажити блок «Замовники підрозділів». Оновіть сторінку.'));
+        clear(slot, notice(tr('kpa.gate.requesters_failed', 'Не вдалося завантажити блок «Замовники підрозділів». Оновіть сторінку.')));
     }
 }
 
@@ -696,8 +701,19 @@ function onCabinetTab(event) {
 let windows = null;
 let coldStart = true;
 const WINDOW_TITLES = {
-    doc: 'Документ', ttn: 'ТТН', trip_sheet: 'Подорожній лист', form: 'Новий документ', client: 'Клієнт', client_form: 'Клієнт', request: 'Заявка',
-    vehicle: 'Авто', trailer: 'Причіп', driver: 'Водій', of_request: 'Заявка на рейс', of_unit: 'Підрозділ', of_point: 'Точка',
+    get doc() { return tr('kpa.wintitle.doc', 'Документ'); },
+    get ttn() { return tr('kpa.nav.ttn', 'ТТН'); },
+    get trip_sheet() { return tr('kpa.wintitle.trip_sheet', 'Подорожній лист'); },
+    get form() { return tr('kpa.wintitle.form', 'Новий документ'); },
+    get client() { return tr('kpa.wintitle.client', 'Клієнт'); },
+    get client_form() { return tr('kpa.wintitle.client', 'Клієнт'); },
+    get request() { return tr('kpa.wintitle.request', 'Заявка'); },
+    get vehicle() { return tr('kpa.wintitle.vehicle', 'Авто'); },
+    get trailer() { return tr('kpa.wintitle.trailer', 'Причіп'); },
+    get driver() { return tr('kpa.wintitle.driver', 'Водій'); },
+    get of_request() { return tr('kpa.wintitle.of_request', 'Заявка на рейс'); },
+    get of_unit() { return tr('kpa.wintitle.of_unit', 'Підрозділ'); },
+    get of_point() { return tr('kpa.wintitle.of_point', 'Точка'); },
 };
 
 // Те саме, що app(), але навігація зсередини вікна: заміна вікна (після збереження форми), а не перемальовування розділу.
@@ -717,9 +733,9 @@ function windowGo(ctl, hash) {
 }
 
 async function buildWindow(type, id, container, ctl) {
-    clear(container, spinner('Завантаження…'));
+    clear(container, spinner());
     if (!state.session) {
-        clear(container, notice('Увійдіть, щоб відкрити розділ Контроль+.', 'info'));
+        clear(container, notice(tr('kpa.gate.login', 'Увійдіть, щоб відкрити розділ Контроль+.'), 'info'));
         return;
     }
     if (!state.context || state.contextUser !== state.session.user.id) {
@@ -728,7 +744,7 @@ async function buildWindow(type, id, container, ctl) {
     }
     // «Власний парк»: картки заявки, підрозділу й точки; доступ за прапорцем own_fleet, не за тарифом (замовник підрозділу без Контроль+).
     if (type.startsWith('of_')) {
-        if (!ownFleetAccess(state.ownFleet).enabled) { clear(container, notice('Розділ «Власний парк» не ввімкнено для вашої компанії.', 'info')); return; }
+        if (!ownFleetAccess(state.ownFleet).enabled) { clear(container, notice(tr('kpa.gate.own_fleet_off', 'Розділ «Власний парк» не ввімкнено для вашої компанії.'), 'info')); return; }
         if (container.classList && typeof container.classList.add === 'function') container.classList.add('kpr-page', 'kpg-page');
         const view = (await import('./views/own-fleet/index.js')).renderOwnFleetCard(winApp(ctl), type.slice(3), id || null);
         clear(container, view);
@@ -736,7 +752,7 @@ async function buildWindow(type, id, container, ctl) {
         return;
     }
     if (crmAccess(state.context) !== 'open') {
-        clear(container, notice('Цей розділ доступний на тарифі Контроль+.', 'info'));
+        clear(container, notice(tr('kpa.gate.plan', 'Цей розділ доступний на тарифі Контроль+.'), 'info'));
         return;
     }
     if (type === 'request') {
@@ -758,7 +774,7 @@ async function buildWindow(type, id, container, ctl) {
         if (state.docs === null) await loadDocsAvailability();
         const access = docsAccess(state.context);
         if (!access.visible || state.docs !== true) {
-            clear(container, notice('Документи ще не ввімкнено для вашої компанії.', 'info'));
+            clear(container, notice(tr('kpa.gate.docs_off', 'Документи ще не ввімкнено для вашої компанії.'), 'info'));
             return;
         }
         if (type === 'doc') view = (await import('./views/docs-card.js')).renderDocCard(a, access, id);
@@ -766,8 +782,8 @@ async function buildWindow(type, id, container, ctl) {
         else if (type === 'trip_sheet') view = (await import('./views/docs-ts-card.js')).renderTripSheetCard(a, access, id);
         else {
             const route = parseCrmHash(id);
-            if (!route || route.view !== 'docs' || route.sub !== 'new') { clear(container, notice('Не вдалося відкрити форму.')); return; }
-            if (!access.canWrite) view = notice('Створювати документи можуть директор і логіст.', 'info');
+            if (!route || route.view !== 'docs' || route.sub !== 'new') { clear(container, notice(tr('kpa.gate.form_failed', 'Не вдалося відкрити форму.'))); return; }
+            if (!access.canWrite) view = notice(tr('kpa.gate.docs_write', 'Створювати документи можуть директор і логіст.'), 'info');
             else if (route.kind === 'ttn') view = (await import('./views/docs-ttn-form.js')).renderTtnForm(a, access, route);
             else if (route.kind === 'trip_sheet') view = (await import('./views/docs-ts-form.js')).renderTripSheetForm(a, access, route);
             else view = (await import('./views/docs-form.js')).renderDocForm(a, access, route);
@@ -779,7 +795,7 @@ async function buildWindow(type, id, container, ctl) {
 
 // spec вікна за маршрутом (або за елементом збереженого стану): ключ, тип, id і функція монтування.
 function toWindowSpec(base) {
-    return { ...base, title: WINDOW_TITLES[base.type] || 'Вікно', build: (container, ctl) => buildWindow(base.type, base.id, container, ctl) };
+    return { ...base, title: WINDOW_TITLES[base.type] || tr('kpa.wintitle.window', 'Вікно'), build: (container, ctl) => buildWindow(base.type, base.id, container, ctl) };
 }
 function specFromItem(item) {
     if (item.type === 'form') {
@@ -855,10 +871,11 @@ function mount() {
     for (const [key, label, onclick, hidden] of NAV_ITEMS) {
         const button = h('button', { type: 'button', id: 'kp-nav-' + key, title: label, onclick }, navIcon(key), h('span', { class: 'lb' }, label));
         button.kpIcon = button.children[0];
+        button.kpLabel = button.children[1];
         if (hidden) button.hidden = true;
         tabs[key] = button;
     }
-    const side = h('aside', { id: 'kp-side', class: 'kp-side', 'aria-label': 'Меню кабінету' },
+    const side = h('aside', { id: 'kp-side', class: 'kp-side' },
         h('nav', { id: 'kp-nav-list', class: 'kp-nav' }, NAV_ITEMS.map(([key]) => tabs[key])));
     if (main.parentNode && typeof main.parentNode.insertBefore === 'function') main.parentNode.insertBefore(side, main);
     else document.body.append(side);
@@ -866,15 +883,36 @@ function mount() {
     watchHeader();
     window.addEventListener('scroll', syncNavTop, { passive: true });
     window.addEventListener('resize', syncNavTop);
-    root = h('section', { id: 'kp-crm', class: 'kp-crm', 'aria-label': 'Контроль+', tabindex: '-1' });
+    root = h('section', { id: 'kp-crm', class: 'kp-crm', tabindex: '-1' });
     main.insertBefore(root, document.getElementById('studio-overview'));
     // «Розрахунок» і «Заявки» — вкладки всередині «Розрахунків» (кнопки з верхньої шапки сайту прибрано, щоб не дублювати меню).
-    const calcTabs = h('nav', { id: 'kp-calc-tabs', class: 'kp-calc-tabs', 'aria-label': 'Розрахунки' },
-        h('button', { type: 'button', id: 'kp-calc-tab-calc', onclick: openSite('calc') }, 'Розрахунок рейсу'),
-        h('button', { type: 'button', id: 'kp-calc-tab-history', onclick: openSite('history') }, 'Заявки'),
-        h('button', { type: 'button', id: 'kp-calc-tab-registry', onclick: openSite('registry') }, 'Реєстр заявок'));
+    const calcTabs = h('nav', { id: 'kp-calc-tabs', class: 'kp-calc-tabs' },
+        h('button', { type: 'button', id: 'kp-calc-tab-calc', onclick: openSite('calc') }),
+        h('button', { type: 'button', id: 'kp-calc-tab-history', onclick: openSite('history') }),
+        h('button', { type: 'button', id: 'kp-calc-tab-registry', onclick: openSite('registry') }));
     // Одразу під шапкою, над розрахунком рейсу (#studio-columns сайт перебудовує, тому прив'язуємось до шапки, а не до нього).
     insertAfterHeader(main, calcTabs, document.getElementById('sticky-top'), root);
+    // Підписи старого меню, вкладок «Розрахунків» і самого розділу — мовою інтерфейсу (перемальовуються без перебудови).
+    const calcButtons = Array.from(calcTabs.children);
+    const paintMountLabels = () => {
+        NAV_ITEMS.forEach(([key, label]) => {
+            tabs[key].setAttribute('title', label);
+            if (tabs[key].kpLabel) tabs[key].kpLabel.textContent = label;
+        });
+        side.setAttribute('aria-label', tr('kpa.shell.cabinet_menu', 'Меню кабінету'));
+        root.setAttribute('aria-label', tr('kpa.brand_full', 'Контроль+'));
+        calcTabs.setAttribute('aria-label', tr('kpa.nav.calc_group', 'Розрахунки'));
+        const [calcTab, historyTab, registryTab] = calcButtons;
+        calcTab.textContent = tr('kpa.nav.calc', 'Розрахунок рейсу');
+        historyTab.textContent = tr('kpa.nav.history', 'Заявки');
+        registryTab.textContent = tr('kpa.nav.registry', 'Реєстр заявок');
+    };
+    paintMountLabels();
+    onLangChange(() => {
+        paintMountLabels();
+        // Перемальовуємо лише екрани без введення (пейвол, заглушка, повідомлення); розділи з формами не чіпаємо.
+        if (state.route && root.querySelector && root.querySelector('.paywall, .kp-agro-stub, .narrow > .notice')) render();
+    });
     // «Розрахунок рейсу» / «Огляд» / логотип / «Історія» з меню — усе, що кличе setStudioView() сайту, закриває розділ Контроль+.
     // Зміна розділу сайту: закриваємо розділ Контроль+ і завжди перемальовуємо підсвітку (leave() без відкритого розділу нічого не робить).
     new MutationObserver((records) => {
@@ -899,11 +937,12 @@ export async function startBridge() {
     dropLegacySession();
     state.supabase = siteSupabase();
     if (!state.supabase || !mount()) {
-        console.warn('[kontrol-plus] site-bridge: немає supabaseClient або навігації сайту — вкладки Контроль+ не додано');
+        console.warn('[kontrol-plus] site-bridge: немає supabaseClient або навігації сайту — вкладки Контроль+ не додано'); // i18n-keep: повідомлення для розробника в консолі
         return false;
     }
     const { data } = await state.supabase.auth.getSession();
     state.session = data.session;
+    await whenLangReady();
     mountShell({ supabase: state.supabase });
     mountMobile();
     windows = createWindowManager({

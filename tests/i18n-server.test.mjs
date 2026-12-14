@@ -163,7 +163,7 @@ test('API: публічна форма kp-lead і поверхня помило�
     assert.equal(out.body.error, 'Authorization is required.');
 });
 
-test('клієнт: кожен fetch до /api/team, /api/billing, /api/weekly-report, /api/calculate, /api/poi шле X-TC-Lang; у Контроль+ — uk', () => {
+test('клієнт: кожен fetch до /api/team, /api/billing, /api/weekly-report, /api/calculate, /api/poi шле X-TC-Lang з мовою інтерфейсу (і в Контроль+)', () => {
     const html = read('index.html');
     assert.equal((html.match(/'X-TC-Lang': tcLang\(\)/g) || []).length, 8, 'teamApi, invite_info, billingFetch, weekly-report, calculate, calculate?mode=fact, poi, kp-lead');
     for (const url of ["'/api/team', options", "'/api/team', {", "'/api/billing/' + path", "'/api/weekly-report'", "'/api/calculate'", "'/api/calculate?mode=fact'", "'/api/poi'"]) assert.ok(html.includes(url), url);
@@ -174,7 +174,7 @@ test('клієнт: кожен fetch до /api/team, /api/billing, /api/weekly-r
     const run = (kp, lang) => vm.runInNewContext(fn + '\ntcLang();', { document: { documentElement: { getAttribute: (n) => (n === 'data-app' && kp ? 'kp' : null) } }, window: { TcI18n: lang ? { getLang: () => lang } : undefined }, TcI18n: lang ? { getLang: () => lang } : undefined });
     assert.equal(run(false, 'en'), 'en');
     assert.equal(run(false, 'uk'), 'uk');
-    assert.equal(run(true, 'en'), 'uk', 'Контроль+ шле uk');
+    assert.equal(run(true, 'en'), 'en', 'Контроль+ шле мову інтерфейсу; компаніям control_plus сервер однаково відповідає uk (requestLang)');
     assert.equal(run(false, null), 'uk');
     assert.match(read('assets/osm-geo.js'), /'X-TC-Lang': lang/);
     assert.match(read('assets/product-pages.js'), /'X-TC-Lang':/);

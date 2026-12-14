@@ -5,10 +5,10 @@ import { odometerErrorText } from './errors.js';
 import { ROLE_LABELS } from './gate.js';
 
 export const REPAIR_ROLE_LABELS = {
-    owner: ROLE_LABELS.owner,
-    director: ROLE_LABELS.director,
-    logist: ROLE_LABELS.logist,
-    repair_manager: ROLE_LABELS.repair_manager,
+    get owner() { return ROLE_LABELS.owner; },
+    get director() { return ROLE_LABELS.director; },
+    get logist() { return ROLE_LABELS.logist; },
+    get repair_manager() { return ROLE_LABELS.repair_manager; },
 };
 
 // rctx — kp_repairs_context(), kpctx — kp_context().

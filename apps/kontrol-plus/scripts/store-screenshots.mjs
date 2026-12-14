@@ -2,6 +2,7 @@
 // Playwright + власний Chromium (не системний Chrome). Потрібен вхід: див. store-screenshots/README.md. PNG лежать поза public/, щоб не потрапити в dist і коміт.
 //   node scripts/store-screenshots.mjs --login                    # один раз: вхід вручну, зберігає сесію
 //   node scripts/store-screenshots.mjs [--base https://app.trip-control.com]
+//   node scripts/store-screenshots.mjs --lang en                  # ті самі екрани англійською → store-screenshots/en-US/
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,15 @@ const STATE = process.env.KP_STORAGE_STATE || path.join(APP_DIR, '.store-session
 const args = process.argv.slice(2);
 const arg = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : fallback; };
 const BASE = arg('--base', process.env.KP_BASE_URL || 'https://app.trip-control.com').replace(/\/+$/, '');
+
+// Мова знімків: uk (за замовчуванням) або en. en вмикається тим самим tc_lang, що й перемикач у застосунку.
+export const LANGS = { uk: { locale: 'uk-UA', dir: '' }, en: { locale: 'en-GB', dir: 'en-US' } };
+export function shotsLang(argv = []) {
+    const i = argv.indexOf('--lang');
+    const lang = i >= 0 ? argv[i + 1] : 'uk';
+    if (!LANGS[lang]) throw new Error('--lang: лише ' + Object.keys(LANGS).join(' | '));
+    return { lang, locale: LANGS[lang].locale, outDir: path.join(OUT_DIR, LANGS[lang].dir) };
+}
 
 export const SHOTS = [
     { file: 'store-overview.png', hash: '#/cabinet', label: 'Огляд' },
@@ -47,15 +57,18 @@ async function main() {
         console.error('Немає збереженої сесії (' + STATE + '). Спершу: node scripts/store-screenshots.mjs --login');
         process.exit(1);
     }
-    fs.mkdirSync(OUT_DIR, { recursive: true });
+    const { lang, locale, outDir } = shotsLang(args);
+    fs.mkdirSync(outDir, { recursive: true });
     const browser = await chromium.launch();
-    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, storageState: STATE, locale: 'uk-UA' });
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, storageState: STATE, locale });
+    // Мова задається явно для обох варіантів: збережена сесія могла пам'ятати іншу.
+    await context.addInitScript((value) => { try { localStorage.setItem('tc_lang', value); } catch { /* приватний режим */ } }, lang);
     const page = await context.newPage();
     for (const shot of SHOTS) {
         await page.goto(BASE + '/' + shot.hash);
         await page.waitForLoadState('networkidle');
         await page.waitForTimeout(1500);
-        const out = path.join(OUT_DIR, shot.file);
+        const out = path.join(outDir, shot.file);
         await page.screenshot({ path: out, fullPage: false });
         console.log(shot.label, '→', path.relative(APP_DIR, out));
     }

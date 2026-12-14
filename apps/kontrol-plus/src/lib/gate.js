@@ -1,6 +1,16 @@
 // Гейт вкладок Контроль+ за відповіддю kp_context(). Лише підказка інтерфейсу: справжня перевірка — RLS і функції БД
 // (CONTROL_PLUS_REQUIRED для org без plan = 'control_plus').
-export const ROLE_LABELS = { owner: 'Директор', logist: 'Логіст', director: 'Менеджер', repair_manager: 'Відповідальний за ремонти', requester: 'Замовник підрозділу' };
+import { tr } from './i18n.js';
+
+// Підписи ролей мовою інтерфейсу (коди ролей у БД і коді не міняються): owner — Директор / Director, director — Менеджер / Manager,
+// logist — Логіст / Dispatcher, repair_manager — Відповідальний за ремонти / Repairs manager, requester — Замовник підрозділу / Department requester.
+export const ROLE_LABELS = {
+    get owner() { return tr('roles.owner', 'Директор'); },
+    get logist() { return tr('roles.logist', 'Логіст'); },
+    get director() { return tr('roles.director', 'Менеджер'); },
+    get repair_manager() { return tr('roles.repair_manager', 'Відповідальний за ремонти'); },
+    get requester() { return tr('roles.requester', 'Замовник підрозділу'); },
+};
 
 export function crmAccess(context) {
     if (!context) return 'paywall';
