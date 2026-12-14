@@ -58,7 +58,7 @@ body.kp-shell-on #registry-section .kp-mono {
     }
     body.kp-shell-on #registry-section.kp-reg #registry-filters .tc-history-search { flex: 1 1 8.75rem; min-width: 7.5rem; max-width: 13.75rem; grid-column: auto; }
     body.kp-shell-on #registry-section.kp-reg #registry-filters input[type="date"] { width: 7.375rem; }
-    body.kp-shell-on #registry-section.kp-reg #registry-filters select { max-width: 7.75rem; }
+    body.kp-shell-on #registry-section.kp-reg #registry-filters select { max-width: 7.75rem; padding-right: 1.375rem; text-overflow: ellipsis; } /* місце під стрілку списку (намальована фоном) */
     body.kp-shell-on #registry-section.kp-reg #registry-filters label.team-feature { grid-column: auto; margin: 0; }
     body.kp-shell-on #registry-section.kp-reg #registry-filters .tc-registry-reset { grid-column: auto; }
     @media (max-width: 1599px) {

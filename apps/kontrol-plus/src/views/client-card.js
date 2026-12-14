@@ -4,8 +4,8 @@ import { LEGAL_FORMS } from '../lib/validate.js';
 import { emailControl } from './doc-email.js';
 import { renderContracts } from './contracts.js';
 import { fmtMoney, fmtNumber, fmtUiDate, num, STATUS_LABELS, kyivDate, monthRange } from '../lib/format.js';
-import { DOC_KIND_LABELS, PAY_STATUS_LABELS, calcAccepted, docNumberText, fmtAmount, isMissingFeature } from '../lib/docs.js';
-import { locale, tr, trn } from '../lib/i18n.js';
+import { DOC_KIND_LABELS, PAY_STATUS_LABELS, calcAccepted, docNumberText, isMissingFeature, uiAmount } from '../lib/docs.js';
+import { tr, trn } from '../lib/i18n.js';
 
 // Підпис форми — на момент малювання (мова могла змінитися).
 const formLabel = (value) => (LEGAL_FORMS.find((f) => f.value === value) || {}).label;
@@ -25,20 +25,6 @@ export function requisitesText(c) {
         c.email ? 'Email: ' + c.email : null,
     ];
     return lines.filter(Boolean).join('\n');
-}
-
-// Підписи документів і оплати з lib/docs.js (перекладається у 2b-2) — тут власні ключі для цього екрана.
-const kindLabel = (kind) => ({
-    invoice: () => tr('kpa.common.invoice', 'Рахунок'), act: () => tr('kpa.common.act', 'Акт'), ttn: () => tr('kpa.term.ttn', 'ТТН'), trip_sheet: () => tr('kpa.doc_kind.trip_sheet', 'Подорожній'),
-}[kind] || (() => DOC_KIND_LABELS[kind] || kind))();
-const payLabel = (status) => ({
-    issued: () => tr('kpa.pay.issued', 'Виставлено'), partial: () => tr('kpa.pay.partial', 'Частково оплачено'), paid: () => tr('kpa.pay.paid', 'Оплачено'), overdue: () => tr('kpa.pay.overdue', 'Прострочено'), cancelled: () => tr('kpa.pay.cancelled', 'Анульовано'),
-}[status] || (() => PAY_STATUS_LABELS[status] || status))();
-// Сума документа: українською — як у документах (грн), інакше — Intl за мовою інтерфейсу з ₴.
-function amount(value, currency = 'UAH') {
-    const n = Number(value);
-    if (locale().startsWith('uk') || value === null || value === undefined || value === '' || !Number.isFinite(n)) return fmtAmount(value, currency);
-    return new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' ' + (currency === 'UAH' ? '₴' : currency);
 }
 
 function ibanGroups(iban) {
@@ -147,17 +133,17 @@ export function renderClientCard(app, clientId) {
         clear(docs, h('h2', { class: 'section-title' }, tr('kpa.client.docs_and_debt', 'Документи і борг')),
             mail ? h('div', { class: 'actions' }, mail.button) : null, mail ? mail.panel : null,
             mine.length ? h('div', { class: 'stats' }, mine.map((d) => [
-                stat(tr('kpa.client.debt', 'Борг, {currency}', { currency: d.currency }), amount(d.debt, d.currency)),
-                stat(tr('kpa.client.overdue', 'Прострочено, {currency}', { currency: d.currency }), Number(d.overdue) > 0 ? amount(d.overdue, d.currency) + ' (' + trn('kpa.client.overdue_days', d.overdue_days, { one: '{n} дн.', few: '{n} дн.', many: '{n} дн.', other: '{n} дн.' }) + ')' : '—')])) : null,
+                stat(tr('kpa.client.debt', 'Борг, {currency}', { currency: d.currency }), uiAmount(d.debt, d.currency)),
+                stat(tr('kpa.client.overdue', 'Прострочено, {currency}', { currency: d.currency }), Number(d.overdue) > 0 ? uiAmount(d.overdue, d.currency) + ' (' + trn('kpa.client.overdue_days', d.overdue_days, { one: '{n} дн.', few: '{n} дн.', many: '{n} дн.', other: '{n} дн.' }) + ')' : '—')])) : null,
             rows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table table-num' },
                 h('thead', null, h('tr', null, h('th', null, tr('kpa.common.date', 'Дата')), h('th', null, '№'), h('th', null, tr('kpa.client.col_type', 'Тип')), h('th', null, tr('kpa.client.col_sum', 'Сума')), h('th', null, tr('kpa.client.col_debt', 'Борг')), h('th', null, tr('kpa.common.status', 'Статус')))),
                 h('tbody', null, rows.slice(0, 50).map((d) => h('tr', { class: d.status === 'cancelled' ? 'is-archived' : '' },
                     h('td', null, fmtUiDate(d.doc_date)),
                     h('td', { class: 'text' }, h('a', { href: '#/docs/' + d.id }, docNumberText(d))),
-                    h('td', { class: 'text' }, kindLabel(d.kind)),
-                    h('td', null, amount(d.total, d.currency)),
-                    h('td', null, d.debt === null || d.debt === undefined ? '—' : amount(d.debt, d.currency)),
-                    h('td', { class: 'text' }, payLabel(d.pay_status)))))))
+                    h('td', { class: 'text' }, DOC_KIND_LABELS[d.kind] || d.kind),
+                    h('td', null, uiAmount(d.total, d.currency)),
+                    h('td', null, d.debt === null || d.debt === undefined ? '—' : uiAmount(d.debt, d.currency)),
+                    h('td', { class: 'text' }, PAY_STATUS_LABELS[d.pay_status] || d.pay_status))))))
                 : h('p', { class: 'muted' }, tr('kpa.client.no_docs', 'Документів ще немає.') + (app.canWrite && !client.archived_at ? tr('kpa.client.no_docs_hint', ' Створіть рахунок або акт кнопками вгорі.') : '')));
     }
 

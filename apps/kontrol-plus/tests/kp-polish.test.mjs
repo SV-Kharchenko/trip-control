@@ -9,8 +9,9 @@ import { createWindowManager } from '../src/kp-windows.js';
 import { repairCopyData } from '../src/views/repairs-form.js';
 import { VAT_MODES } from '../src/lib/docs.js';
 import { slotCss, winCss } from '../scripts/gen-slot-css.mjs';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
-const read = (file) => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const read = (file) => unwrapTr(file, fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const UUID = '0b6f6a52-2a4e-4a52-9a43-1d9d6f0d1c11';
 
 // ---- мінімальний DOM (як у kp-windows.test.mjs) ----

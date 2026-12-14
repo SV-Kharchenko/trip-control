@@ -77,7 +77,7 @@ test('TcI18n.href: /, /kontrol-plus, /park-control локалізуються; u
     const uk = appContext('uk'), en = appContext('en');
     assert.equal(vm.runInContext("TcI18n.href('/kontrol-plus')", uk), '/kontrol-plus');
     assert.equal(vm.runInContext("TcI18n.href('/kontrol-plus')", en), '/en/kontrol-plus');
-    assert.equal(vm.runInContext("TcI18n.href('/')", en), '/en/');
+    assert.equal(vm.runInContext("TcI18n.href('/')", en), '/en');
     assert.equal(vm.runInContext("TcI18n.href('/park-control')", en), '/en/park-control');
     assert.match(html, /TcI18n\.href\('\/kontrol-plus'\)/, 'посилання «Замовити демо» у кабінеті');
 });

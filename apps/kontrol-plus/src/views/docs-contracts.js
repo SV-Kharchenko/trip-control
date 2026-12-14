@@ -18,18 +18,10 @@ const uuid = () => (globalThis.crypto && globalThis.crypto.randomUUID ? globalTh
 const labeled = (text, control) => h('label', { class: 'kpd-f' }, h('span', null, text), control);
 const field = (label, id, control) => h('div', { class: 'field' }, h('label', { for: id }, label), control);
 
-// Підписи фільтра й бейджа з lib/docs-tabs.js (перекладається у 2b-2) — тут за значенням / ключем.
-const statusText = (value, fallback) => ({
-    '': () => tr('kpa.contract.all_statuses', 'Усі статуси'), active: () => tr('kpa.contract.v_active', 'Діє'), expired: () => tr('kpa.contract.v_expired', 'Закінчився'), cancelled: () => tr('kpa.pay.cancelled', 'Анульовано'),
-}[value] || (() => fallback))();
-const badgeLabel = (badge) => ({
-    cancelled: () => tr('kpa.pay.cancelled', 'Анульовано'), overdue: () => tr('kpa.contract.v_expired', 'Закінчився'), partial: () => tr('kpa.contract.v_soon', 'Закінчується за 30 днів'), issued: () => tr('kpa.contract.v_active', 'Діє'),
-}[badge.key] || (() => badge.label))();
-
 export function renderContractsTab(app, access) {
     const from = h('input', { type: 'date', 'aria-label': tr('kpa.contract.period_from', 'Період з') });
     const to = h('input', { type: 'date', 'aria-label': tr('kpa.contract.period_to_label', 'Період по') });
-    const status = h('select', { 'aria-label': tr('kpa.common.status', 'Статус') }, statusOptions('contracts').map(([v, l]) => h('option', { value: v }, statusText(v, l))));
+    const status = h('select', { 'aria-label': tr('kpa.common.status', 'Статус') }, statusOptions('contracts').map(([v, l]) => h('option', { value: v }, l)));
     const client = h('select', { 'aria-label': tr('kpa.common.client', 'Клієнт') }, h('option', { value: '' }, tr('kpa.contract.all_clients', 'Усі клієнти')));
     const list = h('div', { class: 'list' }, spinner());
     const formBox = h('div');
@@ -65,7 +57,7 @@ export function renderContractsTab(app, access) {
             h('thead', null, h('tr', null, [tr('kpa.common.date', 'Дата'), tr('kpa.common.contract', 'Договір'), tr('kpa.common.client', tr('kpa.common.client', 'Клієнт')), tr('kpa.common.subject', 'Предмет'), tr('kpa.common.valid_until', 'Діє до'), tr('kpa.common.status', tr('kpa.common.status', 'Статус')), ''].map((t) => h('th', null, t)))),
             h('tbody', null, rows.map((r) => {
                 const badge = validityBadge(r);
-                const badgeText = badgeLabel(badge);
+                const badgeText = badge.label;
                 return h('tr', { class: r.status === 'cancelled' ? 'is-archived' : '' },
                     h('td', { 'data-label': tr('kpa.common.date', 'Дата') }, fmtDate(r.contract_date)),
                     h('td', { 'data-label': tr('kpa.common.contract', 'Договір') }, h('b', null, contractLabel(r)),

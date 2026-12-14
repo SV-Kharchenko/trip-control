@@ -5,8 +5,9 @@ import { h, clear, uniqueId } from '../ui.js';
 import {
     MARK_LABELS, PRETRIP_FIELDS, STAGE_LABELS, addStage, emptyStage, moveStage, removeStage, stageTkm, validateStages,
 } from '../lib/trip-sheet-stages.js';
+import { tr, uiDecimal } from '../lib/i18n.js';
 
-const num = (x) => (x === null || x === undefined ? '—' : String(x).replace('.', ','));
+const num = (x) => (x === null || x === undefined ? '—' : uiDecimal(x));
 
 // list — масив рядків форми (emptyStage). onChange() викликається після кожної зміни (картка перераховує підсумки).
 export function stagesEditor(list, onChange) {
@@ -15,7 +16,7 @@ export function stagesEditor(list, onChange) {
     const status = h('div', { 'aria-live': 'polite' });
 
     function cellInput(index, field, attrs, label) {
-        const input = h('input', Object.assign({ type: 'text', autocomplete: 'off', 'aria-label': label + ', етап ' + (index + 1) }, attrs));
+        const input = h('input', Object.assign({ type: 'text', autocomplete: 'off', 'aria-label': tr('kpa.ts.stage_aria', '{label}, етап {n}', { label, n: index + 1 }) }, attrs));
         input.value = state.list[index][field] || '';
         input.addEventListener('input', () => {
             state.list[index][field] = input.value;
@@ -30,17 +31,17 @@ export function stagesEditor(list, onChange) {
 
     function rowControls(index) {
         const last = state.list.length - 1;
-        const btn = (text, title, disabled, fn) => h('button', { type: 'button', class: 'btn btn-sm btn-ghost', title, 'aria-label': title + ', етап ' + (index + 1), disabled, onclick: fn }, text);
+        const btn = (text, title, disabled, fn) => h('button', { type: 'button', class: 'btn btn-sm btn-ghost', title, 'aria-label': tr('kpa.ts.stage_aria', '{label}, етап {n}', { label: title, n: index + 1 }), disabled, onclick: fn }, text);
         return h('div', { class: 'actions kpts-rowctl' },
-            btn('↑', 'Вище', index === 0, () => { state.list = moveStage(state.list, index, -1); draw(); onChange(); }),
-            btn('↓', 'Нижче', index === last, () => { state.list = moveStage(state.list, index, 1); draw(); onChange(); }),
-            btn('Видалити', 'Видалити рядок', false, () => { state.list = removeStage(state.list, index); draw(); onChange(); }));
+            btn('↑', tr('kpa.ts.up', 'Вище'), index === 0, () => { state.list = moveStage(state.list, index, -1); draw(); onChange(); }),
+            btn('↓', tr('kpa.ts.down', 'Нижче'), index === last, () => { state.list = moveStage(state.list, index, 1); draw(); onChange(); }),
+            btn(tr('kpa.common.delete', 'Видалити'), tr('kpa.doc.del_line', 'Видалити рядок'), false, () => { state.list = removeStage(state.list, index); draw(); onChange(); }));
     }
 
     function pair(index, a, b, label) {
         return h('div', { class: 'kpts-pair' },
-            h('label', null, h('span', { class: 'kpts-sub' }, 'прибуття'), cellInput(index, a, { type: 'datetime-local' }, label + ': прибуття')),
-            h('label', null, h('span', { class: 'kpts-sub' }, 'вибуття'), cellInput(index, b, { type: 'datetime-local' }, label + ': вибуття')));
+            h('label', null, h('span', { class: 'kpts-sub' }, tr('kpa.ts.arrival', 'прибуття')), cellInput(index, a, { type: 'datetime-local' }, tr('kpa.ts.arrive_aria', '{label}: прибуття', { label }))),
+            h('label', null, h('span', { class: 'kpts-sub' }, tr('kpa.ts.departure', 'вибуття')), cellInput(index, b, { type: 'datetime-local' }, tr('kpa.ts.depart_aria', '{label}: вибуття', { label }))));
     }
 
     function draw() {
@@ -50,8 +51,8 @@ export function stagesEditor(list, onChange) {
             h('td', { 'data-label': STAGE_LABELS.ttn_no }, cellInput(i, 'ttn_no', { maxlength: 50 }, STAGE_LABELS.ttn_no)),
             h('td', { 'data-label': STAGE_LABELS.load_point }, cellInput(i, 'load_point', { maxlength: 500 }, STAGE_LABELS.load_point)),
             h('td', { 'data-label': STAGE_LABELS.unload_point }, cellInput(i, 'unload_point', { maxlength: 500 }, STAGE_LABELS.unload_point)),
-            h('td', { 'data-label': 'Завантаження: час' }, pair(i, 'arrive_load_at', 'depart_load_at', 'Завантаження')),
-            h('td', { 'data-label': 'Розвантаження: час' }, pair(i, 'arrive_unload_at', 'depart_unload_at', 'Розвантаження')),
+            h('td', { 'data-label': tr('kpa.ts.load_time', 'Завантаження: час') }, pair(i, 'arrive_load_at', 'depart_load_at', tr('kpa.ts.load', 'Завантаження'))),
+            h('td', { 'data-label': tr('kpa.ts.unload_time', 'Розвантаження: час') }, pair(i, 'arrive_unload_at', 'depart_unload_at', tr('kpa.ts.unload', 'Розвантаження'))),
             h('td', { 'data-label': STAGE_LABELS.loaded_km }, cellInput(i, 'loaded_km', { inputmode: 'decimal' }, STAGE_LABELS.loaded_km)),
             h('td', { 'data-label': STAGE_LABELS.tonnage }, cellInput(i, 'tonnage', { inputmode: 'decimal' }, STAGE_LABELS.tonnage)),
             h('td', { 'data-label': STAGE_LABELS.tkm, class: 'mono' }, h('b', { 'data-tkm': String(i) }, num(stageTkm(s.loaded_km, s.tonnage)))),
@@ -59,13 +60,13 @@ export function stagesEditor(list, onChange) {
         clear(box,
             state.list.length
                 ? h('div', { class: 'table-wrap kpr-cards kpts-table' }, h('table', { class: 'table' },
-                    h('thead', null, h('tr', null, ['№', STAGE_LABELS.customer, STAGE_LABELS.ttn_no, 'Завантаження', 'Розвантаження', 'Завантаження: прибуття / вибуття',
-                        'Розвантаження: прибуття / вибуття', STAGE_LABELS.loaded_km, 'Т', STAGE_LABELS.tkm, ''].map((t) => h('th', null, t)))),
+                    h('thead', null, h('tr', null, ['№', STAGE_LABELS.customer, STAGE_LABELS.ttn_no, tr('kpa.ts.load', 'Завантаження'), tr('kpa.ts.unload', 'Розвантаження'), tr('kpa.ts.load_times_col', 'Завантаження: прибуття / вибуття'),
+                        tr('kpa.ts.unload_times_col', 'Розвантаження: прибуття / вибуття'), STAGE_LABELS.loaded_km, tr('kpa.ts.tonnes_short', 'Т'), STAGE_LABELS.tkm, ''].map((t) => h('th', null, t)))),
                     h('tbody', null, rows)))
-                : h('p', { class: 'muted' }, 'Етапів ще немає. Додайте рядок на кожну їздку.'),
+                : h('p', { class: 'muted' }, tr('kpa.ts.no_stages', 'Етапів ще немає. Додайте рядок на кожну їздку.')),
             h('div', { class: 'actions' }, h('button', {
                 type: 'button', class: 'btn', onclick: () => { state.list = addStage(state.list); draw(); onChange(); },
-            }, 'Додати рядок')),
+            }, tr('kpa.ts.add_row', 'Додати рядок'))),
             status);
     }
 
@@ -97,12 +98,12 @@ export function marksEditor(m, onChange, { locked = false } = {}) {
     dispatcher.value = m.dispatcher_name || '';
     dispatcher.addEventListener('input', () => { m.dispatcher_name = dispatcher.value; onChange(); });
     return h('div', { class: 'kpts-marks' },
-        locked ? h('p', { class: 'muted small' }, 'Передрейсові відмітки (медогляд до рейсу, механік на виїзді) після виїзду тільки для читання.') : null,
-        row('Медогляд перед рейсом', 'medical_by', 'medical_at', 'medical_ok'),
-        row('Механік на виїзді', 'tech_by', 'tech_at', 'tech_ok'),
-        row('Медогляд після рейсу', 'medical_post_by', 'medical_post_at', 'medical_post_ok'),
-        row('Механік при поверненні', 'mech_return_by', 'mech_return_at', 'mech_return_accepted'),
-        h('div', { class: 'field kpc-row' }, h('label', { for: pfx + '-dispatcher_name' }, 'Диспетчер'), h('span', { class: 'kpc-box kpc-w-l' }, dispatcher)));
+        locked ? h('p', { class: 'muted small' }, tr('kpa.ts.pretrip_locked', 'Передрейсові відмітки (медогляд до рейсу, механік на виїзді) після виїзду тільки для читання.')) : null,
+        row(tr('kpa.ts.medical_pre', 'Медогляд перед рейсом'), 'medical_by', 'medical_at', 'medical_ok'),
+        row(tr('kpa.ts.mechanic_out', 'Механік на виїзді'), 'tech_by', 'tech_at', 'tech_ok'),
+        row(tr('kpa.ts.medical_post', 'Медогляд після рейсу'), 'medical_post_by', 'medical_post_at', 'medical_post_ok'),
+        row(tr('kpa.ts.mechanic_in', 'Механік при поверненні'), 'mech_return_by', 'mech_return_at', 'mech_return_accepted'),
+        h('div', { class: 'field kpc-row' }, h('label', { for: pfx + '-dispatcher_name' }, tr('kpa.ts.dispatcher', 'Диспетчер')), h('span', { class: 'kpc-box kpc-w-l' }, dispatcher)));
 }
 
 export { emptyStage };

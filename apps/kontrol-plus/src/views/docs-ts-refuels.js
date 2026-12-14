@@ -1,9 +1,10 @@
 // Подорожній лист, зворотний бік: редактор дозаправок в дорозі (таблиця; на телефоні кожен рядок — картка). Сума = літри × ціна
 // рахується автоматично й не редагується. Кнопки — за розміром вмісту. Зберігає картка листа (kp_trip_sheet_refuels_save), поки лист «Видано».
 import { h, clear } from '../ui.js';
-import { PAY_METHODS, REFUEL_LABELS, addRefuel, refuelAmount, removeRefuel, validateRefuels } from '../lib/trip-sheet-refuels.js';
+import { REFUEL_LABELS, addRefuel, payMethods, refuelAmount, removeRefuel, validateRefuels } from '../lib/trip-sheet-refuels.js';
+import { tr, uiDecimal } from '../lib/i18n.js';
 
-const num = (x) => (x === null || x === undefined ? '—' : String(x).replace('.', ','));
+const num = (x) => (x === null || x === undefined ? '—' : uiDecimal(x));
 
 // list — масив рядків форми (emptyRefuel). onChange() викликається після кожної зміни (картка перераховує факт пального).
 export function refuelsEditor(list, onChange) {
@@ -11,9 +12,9 @@ export function refuelsEditor(list, onChange) {
     const box = h('div', { class: 'kpts-refuels' });
 
     function control(index, field, tag, attrs, label) {
-        const el = h(tag, Object.assign({ 'aria-label': label + ', дозаправка ' + (index + 1) }, tag === 'input' ? { type: 'text', autocomplete: 'off' } : {}, attrs));
+        const el = h(tag, Object.assign({ 'aria-label': tr('kpa.ts.refuel_aria', '{label}, дозаправка {n}', { label, n: index + 1 }) }, tag === 'input' ? { type: 'text', autocomplete: 'off' } : {}, attrs));
         if (tag === 'select') {
-            el.append(h('option', { value: '' }, '—'), ...Object.entries(PAY_METHODS).map(([value, text]) => h('option', { value }, text)));
+            el.append(h('option', { value: '' }, '—'), ...Object.entries(payMethods(tr)).map(([value, text]) => h('option', { value }, text)));
         }
         el.value = state.list[index][field] || '';
         const handler = () => {
@@ -39,19 +40,19 @@ export function refuelsEditor(list, onChange) {
             h('td', { 'data-label': REFUEL_LABELS.pay_method }, control(i, 'pay_method', 'select', {}, REFUEL_LABELS.pay_method)),
             h('td', { 'data-label': REFUEL_LABELS.receipt_no }, control(i, 'receipt_no', 'input', { maxlength: 50 }, REFUEL_LABELS.receipt_no)),
             h('td', { 'data-label': '' }, h('button', {
-                type: 'button', class: 'btn btn-sm btn-ghost', title: 'Видалити рядок', 'aria-label': 'Видалити дозаправку ' + (i + 1),
+                type: 'button', class: 'btn btn-sm btn-ghost', title: tr('kpa.doc.del_line', 'Видалити рядок'), 'aria-label': tr('kpa.ts.refuel_del_aria', 'Видалити дозаправку {n}', { n: i + 1 }),
                 onclick: () => { state.list = removeRefuel(state.list, i); draw(); onChange(); },
-            }, 'Видалити'))));
+            }, tr('kpa.common.delete', 'Видалити')))));
         clear(box,
             state.list.length
                 ? h('div', { class: 'table-wrap kpr-cards kpts-table' }, h('table', { class: 'table' },
                     h('thead', null, h('tr', null, ['№', REFUEL_LABELS.refuel_at, REFUEL_LABELS.place, REFUEL_LABELS.liters, REFUEL_LABELS.price_per_l, REFUEL_LABELS.amount,
                         REFUEL_LABELS.pay_method, REFUEL_LABELS.receipt_no, ''].map((t) => h('th', null, t)))),
                     h('tbody', null, rows)))
-                : h('p', { class: 'muted' }, 'Дозаправок у дорозі немає. Додайте рядок, якщо авто заправлялось у рейсі: літри потрапляють у факт пального.'),
+                : h('p', { class: 'muted' }, tr('kpa.ts.no_refuels', 'Дозаправок у дорозі немає. Додайте рядок, якщо авто заправлялось у рейсі: літри потрапляють у факт пального.')),
             h('div', { class: 'actions' }, h('button', {
                 type: 'button', class: 'btn', onclick: () => { state.list = addRefuel(state.list); draw(); onChange(); },
-            }, 'Додати дозаправку')));
+            }, tr('kpa.ts.add_refuel', 'Додати дозаправку'))));
     }
 
     draw();

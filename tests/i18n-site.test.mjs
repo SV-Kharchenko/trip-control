@@ -54,7 +54,7 @@ test('<html lang="uk"> в index.html незмінний і зустрічаєт�
 });
 
 test('hreflang uk / en / x-default у трьох публічних сторінках і canonical на українську версію', () => {
-    const expect = { 'index.html': ['/', '/en/'], 'landing/kontrol-plus.html': ['/kontrol-plus', '/en/kontrol-plus'], 'landing/park-control.html': ['/park-control', '/en/park-control'] };
+    const expect = { 'index.html': ['/', '/en'], 'landing/kontrol-plus.html': ['/kontrol-plus', '/en/kontrol-plus'], 'landing/park-control.html': ['/park-control', '/en/park-control'] };
     for (const [file, [uk, en]] of Object.entries(expect)) {
         const html = read(file);
         assert.ok(html.includes('<link rel="alternate" hreflang="uk" href="https://trip-control.com' + uk + '">'), file);
@@ -68,7 +68,7 @@ test('hreflang uk / en / x-default у трьох публічних сторін
 test('sitemap.xml: /en/ адреси й xhtml-альтернативи; robots.txt без змін', () => {
     const xml = read('sitemap.xml');
     assert.match(xml, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
-    for (const [uk, en] of [['https://trip-control.com/', 'https://trip-control.com/en/'], ['https://trip-control.com/kontrol-plus', 'https://trip-control.com/en/kontrol-plus'], ['https://trip-control.com/park-control', 'https://trip-control.com/en/park-control']]) {
+    for (const [uk, en] of [['https://trip-control.com/', 'https://trip-control.com/en'], ['https://trip-control.com/kontrol-plus', 'https://trip-control.com/en/kontrol-plus'], ['https://trip-control.com/park-control', 'https://trip-control.com/en/park-control']]) {
         for (const loc of [uk, en]) {
             const block = xml.slice(xml.indexOf('<loc>' + loc + '</loc>'));
             assert.ok(xml.includes('<loc>' + loc + '</loc>'), loc);
@@ -87,7 +87,8 @@ test('vercel.json: rewrites /en/* без редіректів і без нови
     assert.equal(rw['/en/kontrol-plus'], '/en/kontrol-plus.html');
     assert.equal(rw['/en/park-control'], '/en/park-control.html');
     assert.equal(rw['/kontrol-plus'], '/landing/kontrol-plus.html', 'українські rewrites на місці');
-    assert.equal(cfg.redirects.some((r) => /^\/en/.test(r.source)), false, 'без редіректів за мовою');
+    // Жодних редіректів за мовою; єдиний — прибирання слеша /en/ → /en (без нього /en/ була б дублем сторінки).
+    assert.deepEqual(cfg.redirects.filter((r) => /^\/en/.test(r.source)).map((r) => r.source), ['/en/']);
     assert.deepEqual(Object.keys(cfg.functions).sort(), ['api/agro/sso.js', 'api/poi.js'], 'функцій не додано');
 });
 

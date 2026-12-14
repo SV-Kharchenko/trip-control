@@ -17,7 +17,7 @@ before(() => fixture.warmUp());
 after(() => fixture.close());
 const SIZES = [[390, 844], [1024, 768], [1200, 800], [1366, 768], [1920, 1080]]; // 1200: ширина, на якій меню розділів лендингу вже видно в шапці
 const PAGES = [
-    { name: 'index', uk: '/', en: '/en/', h1: /^Know if a trip pays/ },
+    { name: 'index', uk: '/', en: '/en', h1: /^Know if a trip pays/ },
     { name: 'kontrol-plus', uk: '/kontrol-plus', en: '/en/kontrol-plus', h1: null },
     { name: 'park-control', uk: '/park-control', en: '/en/park-control', h1: null }
 ];
@@ -121,7 +121,7 @@ test('браузер: клік на публічному перемикачі в
 test('браузер: «Спробувати розрахунок» і екран входу в en: без горизонтального скролу, без кирилиці в основних підписах; повернення на uk', async (t) => {
     await withSite(t, async (open) => {
         for (const [w, h] of SIZES) {
-            const p = await open('/en/', w, h, { locale: 'en-US' });
+            const p = await open('/en', w, h, { locale: 'en-US' });
             await settled(p, 'en');
             // панель «Спробувати розрахунок»
             await p.evaluate(() => document.querySelector('[data-try]').click());
@@ -208,11 +208,11 @@ test('браузер: мова браузера en не міняє «/»: canoni
 
 test('браузер: з /en/ внутрішні посилання ведуть на /en/…; повернення на uk відновлює початкові href', async (t) => {
     await withSite(t, async (open) => {
-        const p = await open('/en/', 1366, 768);
+        const p = await open('/en', 1366, 768);
         const hrefs = () => p.evaluate(() => [...document.querySelectorAll('#landing-screen a[href^="/kontrol-plus"], #landing-screen a[href^="/en/kontrol-plus"], #landing-screen a[href^="/park-control"], #landing-screen a[href^="/en/park-control"]')].map((a) => a.getAttribute('href')));
         await settled(p, 'en');
         const en = await hrefs();
-        assert.ok(en.length >= 2 && en.every((h) => h.startsWith('/en/')), JSON.stringify(en));
+        assert.ok(en.length >= 2 && en.every((h) => /^\/en(\/|$)/.test(h)), JSON.stringify(en));
         assert.ok(en.includes('/en/kontrol-plus'));
         await chooseLang(p, 'uk');
         const uk = await hrefs();
@@ -221,6 +221,6 @@ test('браузер: з /en/ внутрішні посилання ведуть
         const kp = await open('/en/kontrol-plus', 1366, 768);
         await settled(kp, 'en');
         assert.equal(await kp.evaluate(() => document.querySelector('.kp-nav a[href$="park-control"]').getAttribute('href')), '/en/park-control');
-        assert.equal(await kp.evaluate(() => document.querySelector('.kp-brand').getAttribute('href')), '/en/');
+        assert.equal(await kp.evaluate(() => document.querySelector('.kp-brand').getAttribute('href')), '/en');
     });
 });

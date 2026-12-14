@@ -2,7 +2,7 @@
 // Кожен .js у src має бути рівно в одному списку (новий модуль без запису — помилка перевірки).
 //   2a    — переклад обовʼязковий: жодного українського рядка поза tr(…) і // i18n-keep;
 //   legal — юридичні документи (PDF / Excel / сума прописом): завжди українською, маркер i18n-keep на початку файла, tr(…) заборонено;
-//   2b/2c — ще не перекладені (переносити до 2a у своєму PR).
+//   2c    — ще не перекладені (переносити до 2a у своєму PR).
 export const KP_SRC = 'apps/kontrol-plus/src';
 export const KP_LEGAL_MARKER = '// i18n-keep: юридичний документ, тільки uk';
 
@@ -15,19 +15,11 @@ export const KP_SCOPE = {
         'views/agro-stub.js', 'views/paywall.js',
         // фаза 2b-1: клієнти, договори, реквізити, автопарк-шаблон, вікно заявки, спільні форми й формати
         'lib/contracts.js', 'lib/csv.js', 'lib/field-hint.js', 'lib/form-hints.js', 'lib/format.js', 'lib/kep-widget.js', 'lib/plates.js', 'lib/registry.js', 'lib/validate.js', 'lib/xlsx.js', 'views/client-card.js', 'views/client-form.js', 'views/clients.js', 'views/company.js', 'views/contracts.js', 'views/docs-contracts.js', 'views/docs-link-client.js', 'views/docs-requisites.js', 'views/registry.js', 'views/request-window.js',
+        // фаза 2b-2: ТТН, подорожні листи, рахунки, акти, «Інші документи», лист із документами
+        'lib/docs-pdf-client.js', 'lib/docs-requests.js', 'lib/docs-tabs.js', 'lib/docs.js', 'lib/other-docs.js', 'lib/trip-sheet-refuels.js', 'lib/trip-sheet-stages.js', 'lib/trip-sheet.js', 'lib/ttn-hints.js', 'lib/ttn.js', 'views/doc-email.js', 'views/docs-card.js', 'views/docs-debts.js', 'views/docs-form.js', 'views/docs-other.js', 'views/docs-request-picker.js', 'views/docs-totals.js', 'views/docs-ts-card.js', 'views/docs-ts-form.js', 'views/docs-ts-refuels.js', 'views/docs-ts-stages.js', 'views/docs-ttn-card.js', 'views/docs-ttn-form.js', 'views/docs.js',
     ],
     legal: [
         'lib/amount-words.js', 'lib/count-words.js', 'lib/pdf-docs-text.js', 'lib/pdf-docs.js', 'lib/pdf-trip-sheet.js', 'lib/pdf-ttn.js', 'lib/ttn-text.js', 'lib/xlsx-docs.js',
-    ],
-    // 2b-2: ТТН, подорожні листи, рахунки, акти, «Інші документи», лист із документами
-    '2b': [
-        'lib/docs-pdf-client.js', 'lib/docs-requests.js', 'lib/docs-tabs.js', 'lib/docs.js',
-        'lib/other-docs.js', 'lib/trip-sheet-refuels.js', 'lib/trip-sheet-stages.js',
-        'lib/trip-sheet.js', 'lib/ttn-hints.js', 'lib/ttn.js',
-        'views/doc-email.js', 'views/docs-card.js',
-        'views/docs-debts.js', 'views/docs-form.js', 'views/docs-other.js', 'views/docs-request-picker.js',
-        'views/docs-totals.js', 'views/docs-ts-card.js', 'views/docs-ts-form.js', 'views/docs-ts-refuels.js', 'views/docs-ts-stages.js',
-        'views/docs-ttn-card.js', 'views/docs-ttn-form.js', 'views/docs.js',
     ],
     // автопарк, водії, ремонти, GPS / телематика, власний парк, дашборд, звіти, статистика, суперадмін
     '2c': [

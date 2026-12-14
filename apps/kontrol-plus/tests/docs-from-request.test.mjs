@@ -8,9 +8,10 @@ import {
     requestDocHash, duplicateWarning, withApprovedVariant, requestOptionLabel, filterRows, TAB_DOC_KIND,
 } from '../src/lib/docs-requests.js';
 import { tsFromPrefill } from '../src/lib/trip-sheet.js';
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 
 const APP = new URL('../', import.meta.url);
-const read = (rel) => fs.readFileSync(new URL(rel, APP), 'utf8');
+const read = (rel) => unwrapTr(rel, fs.readFileSync(new URL(rel, APP), 'utf8'));
 const ID = '11111111-2222-4333-8444-555555555555';
 const ID2 = '66666666-7777-4888-8999-000000000000';
 

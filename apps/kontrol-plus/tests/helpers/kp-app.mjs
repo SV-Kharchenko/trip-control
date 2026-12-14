@@ -34,7 +34,20 @@ import { parseCsv, buildImportRows, importTemplateCsv } from './src/lib/csv.js';
 import { openKepWidget } from './src/lib/kep-widget.js';
 import { STATUS_LABELS } from './src/lib/format.js';
 import { validateClient } from './src/lib/validate.js';
+import { renderDocs } from './src/views/docs.js';
+import { renderDebts } from './src/views/docs-debts.js';
+import { requestDocsNotice } from './src/views/docs-request-picker.js';
+import * as docsLib from './src/lib/docs.js';
+import * as ttnLib from './src/lib/ttn.js';
+import * as ttnHints from './src/lib/ttn-hints.js';
+import * as tsLib from './src/lib/trip-sheet.js';
+import * as stagesLib from './src/lib/trip-sheet-stages.js';
+import * as refuelsLib from './src/lib/trip-sheet-refuels.js';
+import * as otherLib from './src/lib/other-docs.js';
+import * as tabsLib from './src/lib/docs-tabs.js';
+import * as requestsLib from './src/lib/docs-requests.js';
 const views = { renderClients, renderClientCard, renderClientForm, renderCabinetRequisites, renderContracts, renderContractsTab, renderRegistry, cardField, cardLayout, drawRequest, linkClientPanel,
+    renderDocs, renderDebts, requestDocsNotice,
     VEHICLE_FIELDS, TRAILER_FIELDS, DRIVER_FIELDS, sectionTitle: (text) => h('h3', { class: 'kpc-section' }, text) };
 // Тексти, що не потрапляють у знімки екранів.
 async function messages() {
@@ -58,7 +71,8 @@ async function messages() {
         JSON.stringify([validateClient({ name: 'a', legal_form: 'tov' }).warnings, validateClient({ name: 'a', legal_form: 'fop', vat_payer: true, edrpou: '12345678' }).warnings]),
     ];
 }
-window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner, views, messages };
+const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib };
+window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner, views, messages, libs };
 startBridge().then((ok) => { window.__kpReady = ok; });
 `;
 
@@ -82,11 +96,11 @@ export async function kpServer(fixture) {
 }
 
 // Сторінка гостя (екран входу + каркас). lang: null — нічого не збережено; urlPath — '/' або '/en/'.
-export async function kpOpen(fixture, { width = 1366, height = 900, lang = null, urlPath = '/', android = false, locale = 'en-US' } = {}) {
+export async function kpOpen(fixture, { width = 1366, height = 900, lang = null, urlPath = '/', android = false, locale = 'en-US', timezone = undefined } = {}) {
     const browser = await fixture.browser();
     const origin = browser && await kpServer(fixture);
     if (!browser || !origin) return null;
-    const page = await browser.newPage({ viewport: { width, height }, locale });
+    const page = await browser.newPage({ viewport: { width, height }, locale, timezoneId: timezone });
     page.errors = [];
     page.on('pageerror', (e) => page.errors.push(String(e)));
     await page.addInitScript(([value, twa]) => {

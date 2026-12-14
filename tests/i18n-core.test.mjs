@@ -53,7 +53,7 @@ test('рантайм визначає мову при завантаженні, 
 
 test('шляхи: /en/ ↔ / на публічних сторінках, інші шляхи не публічні', () => {
     const { T } = load();
-    assert.equal(T.localizedPath('/', 'en'), '/en/');
+    assert.equal(T.localizedPath('/', 'en'), '/en');
     assert.equal(T.localizedPath('/kontrol-plus', 'en'), '/en/kontrol-plus');
     assert.equal(T.localizedPath('/park-control', 'en'), '/en/park-control');
     assert.equal(T.localizedPath('/en/', 'uk'), '/');
@@ -254,7 +254,7 @@ test('safeHref відкидає протокол-відносні та "/\\" п�
     k.T.register('en', 'common', {}); k.T.register('en', 'app', {});
     k.T.register('en', 'site', {});
     k.T.setLang('en');
-    assert.deepEqual(links.map((l) => l.attrs.href), ['/en/', '/en/kontrol-plus', '/en/park-control', '/offer']);
+    assert.deepEqual(links.map((l) => l.attrs.href), ['/en', '/en/kontrol-plus', '/en/park-control', '/offer']);
     k.T.setLang('uk');
     assert.deepEqual(links.map((l) => l.attrs.href), ['/', '/kontrol-plus', '/park-control', '/offer']);
 });

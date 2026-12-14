@@ -16,15 +16,14 @@ const CYR = /[А-Яа-яЄєІіЇїҐґ]/;
 // Видимий текст і підписи без службових атрибутів (ключі, обробники).
 const visible = (lines) => lines.join('\n').split('\n').map((l) => l.replace(/ (data-i18n[a-z-]*|onclick|onchange|oninput)="[^"]*"/g, '').trim()).filter((l) => CYR.test(l));
 
-test('en: клієнти, картка, форма, реквізити, договори, реєстр і вікно заявки — без української, крім модулів 2b-2', async (t) => {
+test('en: клієнти, картка, форма, реквізити, договори, реєстр і вікно заявки — без української', async (t) => {
     const page = await kpOpen(fixture, { lang: 'en' });
     if (!page) { t.skip('no playwright-core / Chromium'); return; }
     try {
         const out = await snapshot2b1(page);
         const messages = out.messages;
         delete out.messages;
-        // «Анулювати…» — спільна кнопка з views/docs-other.js (модуль фази 2b-2).
-        for (const [name, lines] of Object.entries(out)) assert.deepEqual(visible(lines).filter((l) => l !== '"Анулювати…"'), [], name);
+        for (const [name, lines] of Object.entries(out)) assert.deepEqual(visible(lines), [], name);
 
         const text = (name) => out[name].join('\n');
         for (const word of ['Clients', '+ Add client', 'EDRPOU (company code) / Tax ID (IPN)', 'Sole proprietor (FOP)', 'LLC']) assert.ok(text('clients').includes(word), word);
@@ -80,8 +79,8 @@ test('Excel: назва аркуша за замовчуванням і вміс
     assert.match(strFromU8(files['xl/sharedStrings.xml']), /Дохід план/);
 });
 
-test('пейвол: «Learn more on trip-control.com» в en веде на /en/, в uk — на головну', async (t) => {
-    for (const [lang, path] of [['en', '/en/'], ['uk', '/']]) {
+test('пейвол: «Learn more on trip-control.com» в en веде на /en, в uk — на головну', async (t) => {
+    for (const [lang, path] of [['en', '/en'], ['uk', '/']]) {
         const page = await kpOpen(fixture, { lang });
         if (!page) { t.skip('no playwright-core / Chromium'); return; }
         try {

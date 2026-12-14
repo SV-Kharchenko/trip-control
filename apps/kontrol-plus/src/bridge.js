@@ -704,7 +704,7 @@ let coldStart = true;
 const WINDOW_TITLES = {
     get doc() { return tr('kpa.wintitle.doc', 'Документ'); },
     get ttn() { return tr('kpa.nav.ttn', 'ТТН'); },
-    get trip_sheet() { return tr('kpa.wintitle.trip_sheet', 'Подорожній лист'); },
+    get trip_sheet() { return tr('kpa.term.trip_sheet', 'Подорожній лист'); },
     get form() { return tr('kpa.wintitle.form', 'Новий документ'); },
     get client() { return tr('kpa.wintitle.client', 'Клієнт'); },
     get client_form() { return tr('kpa.wintitle.client', 'Клієнт'); },

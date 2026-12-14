@@ -790,6 +790,21 @@ body.kp-nav-on #main-app { min-width: 0; }
     #kp-crm .kpts-table .table { table-layout: fixed; }
     #kp-crm .kpts-table th, #kp-crm .kpts-table td { vertical-align: top; }
 }
+/* Етапи й дозаправки: колонки за вмістом (заголовки не обрізаються, поле дати видно повністю), зайве — горизонтальна прокрутка таблиці. */
+@media (min-width: 768px) {
+    #kp-crm .kpts-table .table { table-layout: auto; }
+    #kp-crm .kpts-table input[type="datetime-local"] { min-width: 11.5rem; }
+    #kp-crm .kpts-table input[type="text"] { min-width: 5rem; }
+}
+/* Вузький телефон: вибір заявки, період рейсів і довгі кнопки не вилазять за картку. */
+@media (max-width: 560px) {
+    #kp-crm .kpd-req, #kp-crm .kpd-req .kpd-f { min-width: 0; }
+    #kp-crm .kpd-req .kpd-f input, #kp-crm .kpd-req .kpd-req-select { max-width: 100%; min-width: 0; }
+    #kp-crm .kpd-trips-filter .kpd-f { max-width: 100%; min-width: 0; }
+    #kp-crm .kpd-trips-filter .kpd-f input { flex: 0 1 auto; min-width: 0; }
+    #kp-crm .kpd-page .kpt-fill { white-space: normal; max-width: 100%; text-align: left; }
+    #kp-crm .kpd-page .kp-label-row { flex-wrap: wrap; }
+}
 
 /* Підказки «?» (src/lib/field-hint.js): кнопка за розміром контенту; сама підказка — окремий шар у <body>, її стилі в kp-shell.css. */
 #kp-crm .kp-label-row { display: flex; align-items: center; gap: 0.375rem; }
