@@ -17,8 +17,48 @@ import { startBridge } from './src/bridge.js';
 import { renderPaywall } from './src/views/paywall.js';
 import { renderAgroStub } from './src/views/agro-stub.js';
 import { errorText } from './src/lib/errors.js';
-import { toast, spinner } from './src/ui.js';
-window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner };
+import { h, toast, spinner } from './src/ui.js';
+import { renderClients } from './src/views/clients.js';
+import { renderClientCard } from './src/views/client-card.js';
+import { renderClientForm } from './src/views/client-form.js';
+import { renderCabinetRequisites } from './src/views/company.js';
+import { renderContracts } from './src/views/contracts.js';
+import { renderContractsTab } from './src/views/docs-contracts.js';
+import { renderRegistry, cardField, cardLayout } from './src/views/registry.js';
+import { drawRequest } from './src/views/request-window.js';
+import { linkClientPanel } from './src/views/docs-link-client.js';
+import { VEHICLE_FIELDS, TRAILER_FIELDS, DRIVER_FIELDS } from './src/lib/registry.js';
+import * as hints from './src/lib/form-hints.js';
+import { scanProblem, sigProblem, contractErrorText, contractLabel } from './src/lib/contracts.js';
+import { parseCsv, buildImportRows, importTemplateCsv } from './src/lib/csv.js';
+import { openKepWidget } from './src/lib/kep-widget.js';
+import { STATUS_LABELS } from './src/lib/format.js';
+import { validateClient } from './src/lib/validate.js';
+const views = { renderClients, renderClientCard, renderClientForm, renderCabinetRequisites, renderContracts, renderContractsTab, renderRegistry, cardField, cardLayout, drawRequest, linkClientPanel,
+    VEHICLE_FIELDS, TRAILER_FIELDS, DRIVER_FIELDS, sectionTitle: (text) => h('h3', { class: 'kpc-section' }, text) };
+// Тексти, що не потрапляють у знімки екранів.
+async function messages() {
+    const thrown = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
+    return [
+        ...Object.entries(hints).flatMap(([name, dict]) => Object.keys(dict).map((k) => name + '.' + k + ': ' + dict[k])),
+        ...Object.keys(STATUS_LABELS).map((k) => k + ': ' + STATUS_LABELS[k]),
+        ...[null, { name: 'a.doc', size: 1 }, { name: 'a.pdf', size: 0 }, { name: 'a.pdf', size: 1e8 }].map((f) => scanProblem(f)),
+        ...[null, { name: 'a.pdf', size: 1 }, { name: 'a.p7s', size: 0 }].map((f) => sigProblem(f)),
+        ...['MEMBER_PERMISSION_DENIED', 'CONTRACT_CANCELLED', 'CONTRACT_LOCKED', 'CONTRACT_FILE_MISSING', 'CONTRACT_FILE_TOO_BIG', 'CONTRACT_BAD', 'CLIENT_NOT_FOUND', '42501', ''].map((m) => contractErrorText({ message: m })),
+        contractLabel({ number: '7', contract_date: '2026-01-15' }),
+        await thrown(() => parseCsv('a;"b')),
+        await thrown(() => parseCsv('a'.repeat(1100000))),
+        await thrown(() => parseCsv('a\\n1\\n2\\n3', { maxRows: 1 })),
+        await thrown(() => buildImportRows('')),
+        await thrown(() => buildImportRows('x;y\\n1;2')),
+        await thrown(() => openKepWidget(null)),
+        await thrown(() => openKepWidget({ widget_url: 'a', widget_origin: 'b' })),
+        importTemplateCsv(),
+        JSON.stringify(validateClient({ name: '', legal_form: 'x', iban: 'UA000000000000000000000000000', contract_date: '1900-01-01', notes: 'n'.repeat(4001), contract_no: 'n'.repeat(101) })),
+        JSON.stringify([validateClient({ name: 'a', legal_form: 'tov' }).warnings, validateClient({ name: 'a', legal_form: 'fop', vat_payer: true, edrpou: '12345678' }).warnings]),
+    ];
+}
+window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner, views, messages };
 startBridge().then((ok) => { window.__kpReady = ok; });
 `;
 

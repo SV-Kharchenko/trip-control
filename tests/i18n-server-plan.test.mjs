@@ -1,4 +1,4 @@
-// Мова за org.plan і інвайт (PR 1c, дрібні правки): Контроль+ завжди українською; invite іде мовою запрошувача;
+// Мова за org.plan і інвайт: помилки — мовою запиту для всіх планів; invite іде мовою запрошувача, а в Контроль+ — мовою одержувача;
 // billing без налаштування відповідає мовою запиту; ручний тижневий звіт: заголовок > metadata власника > uk.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -42,21 +42,35 @@ test('invite іде мовою запрошувача: en-заголовок →
     assert.match((await invite(header, { 'x-tc-lang': 'uk' })).subject, /^Запрошення в /, 'заголовок сильніший за metadata');
 });
 
-test('Контроль+ (plan control_plus) + X-TC-Lang: en → і відповідь, і лист українські', async () => {
+const kpWorld = (recipientLang) => {
     const w = world();
     w.state.organizations[0].plan = 'control_plus';
-    w.state.sessions.owner.user_metadata = { lang: 'en' };
-    const mail = await invite(w, { 'x-tc-lang': 'en' });
-    assert.match(mail.subject, /^Запрошення в /);
-    assert.match(mail.html, />Приєднатися<\/a>/);
-    // відповідь помилки: власник запрошує того, хто вже в команді → українською
-    const err = await w.call('POST', { action: 'invite', email: 'not-an-email' }, 'owner', { 'x-tc-lang': 'en' });
-    assert.equal(err.json.code, 'BAD_EMAIL');
-    assert.equal(err.json.error, 'Вкажіть коректний email.');
-    const plain = world();
-    const enErr = await plain.call('POST', { action: 'invite', email: 'not-an-email' }, 'owner', { 'x-tc-lang': 'en' });
-    assert.equal(enErr.json.error, 'Enter a valid email.');
-    assert.equal(enErr.json.code, 'BAD_EMAIL');
+    if (recipientLang !== undefined) {
+        const me = w.account(21, 'new@example.com');
+        w.state.sessions[me.session].user_metadata = { lang: recipientLang };
+    }
+    return w;
+};
+
+test('Контроль+: помилка API — мовою запиту (en / uk), як у trip-control', async () => {
+    const w = kpWorld();
+    const en = await w.call('POST', { action: 'invite', email: 'not-an-email' }, 'owner', { 'x-tc-lang': 'en' });
+    assert.equal(en.json.code, 'BAD_EMAIL');
+    assert.equal(en.json.error, 'Enter a valid email.');
+    const uk = await w.call('POST', { action: 'invite', email: 'not-an-email' }, 'owner', { 'x-tc-lang': 'uk' });
+    assert.equal(uk.json.error, 'Вкажіть коректний email.');
+});
+
+test('Контроль+: лист-запрошення — мовою одержувача (user_metadata.lang), інакше uk; мова запрошувача не впливає', async () => {
+    const en = await invite(kpWorld('en'), { 'x-tc-lang': 'uk' });
+    assert.equal(en.subject, 'Invitation to Зерно Логістик — TRIP-CONTROL');
+    assert.match(en.html, />Join<\/a>/);
+    for (const w of [kpWorld('uk'), kpWorld('ru'), kpWorld()]) {
+        w.state.sessions.owner.user_metadata = { lang: 'en' };
+        const mail = await invite(w, { 'x-tc-lang': 'en' });
+        assert.match(mail.subject, /^Запрошення в /);
+        assert.match(mail.html, />Приєднатися<\/a>/);
+    }
 });
 
 test('billing без налаштування (503): відповідь мовою запиту; без заголовка — українська', async () => {
@@ -76,9 +90,9 @@ test('billing без налаштування (503): відповідь мово
     assert.deepEqual(await call({ 'x-tc-lang': 'en' }), { status: 503, body: { error: 'Payment is temporarily unavailable.' } });
 });
 
-test('ручний тижневий звіт: заголовок > user_metadata.lang власника > uk; Контроль+ → uk', () => {
+test('ручний тижневий звіт: заголовок > user_metadata.lang власника > uk; лист Контроль+ → uk', () => {
     const src = read('api/weekly-report.js');
-    assert.match(src, /lang = requestLang\(req, owner\.authUser, \{ plan: owner\.organizations && owner\.organizations\.plan \}\);/);
+    assert.match(src, /lang = requestLang\(req, owner\.authUser\);/);
     assert.match(src, /orgRes\.data\.plan === 'control_plus' \? 'uk' : \(requestedLang \|\| await ownerLang/);
     assert.match(src, /organizations\(status, plan\)/);
 });

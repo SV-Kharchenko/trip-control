@@ -1,4 +1,5 @@
 // Заявка без клієнта: привʼязка клієнта до заявки перед створенням документа (ТТН, акт, рахунок, подорожній лист).
+import { tr } from '../lib/i18n.js';
 import { h, clear, notice } from '../ui.js';
 import { errorText } from '../lib/errors.js';
 
@@ -8,7 +9,7 @@ export async function linkCalcClient(app, calcId, clientId) {
     try {
         const { error } = await app.supabase.from('calculation_clients').insert({ calculation_id: calcId, client_id: clientId });
         if (!error) return null;
-        if (/CLIENT_LINK_FORBIDDEN/.test(String(error.message || ''))) return 'Немає права привʼязувати рейси, зверніться до директора.';
+        if (/CLIENT_LINK_FORBIDDEN/.test(String(error.message || ''))) return tr('kpa.link.forbidden', 'Немає права привʼязувати рейси, зверніться до директора.');
         return errorText(error);
     } catch (error) {
         return errorText(error);
@@ -19,8 +20,8 @@ export async function linkCalcClient(app, calcId, clientId) {
 // Спільний блок для ТТН, акта, рахунку й подорожнього листа. onLinked(clientId) відкриває звичайну заповнену форму.
 export function linkClientPanel(app, { kind, calcId, onLinked }) {
     const message = h('div', { 'aria-live': 'polite' });
-    const select = h('select', { id: 'kpd-link-client', 'aria-label': 'Клієнт заявки', disabled: true }, h('option', { value: '' }, '— завантажуємо клієнтів —'));
-    const button = h('button', { type: 'button', class: 'btn btn-primary', disabled: true }, 'Привʼязати і продовжити');
+    const select = h('select', { id: 'kpd-link-client', 'aria-label': tr('kpa.link.client_label', 'Клієнт заявки'), disabled: true }, h('option', { value: '' }, tr('kpa.link.loading', '— завантажуємо клієнтів —')));
+    const button = h('button', { type: 'button', class: 'btn btn-primary', disabled: true }, tr('kpa.link.submit', 'Привʼязати і продовжити'));
     (async () => {
         let rows = [];
         try {
@@ -29,13 +30,13 @@ export function linkClientPanel(app, { kind, calcId, onLinked }) {
         } catch {
             rows = [];
         }
-        clear(select, h('option', { value: '' }, rows.length ? '— оберіть клієнта —' : '— клієнтів немає —'), rows.map((c) => h('option', { value: c.id }, c.name)));
+        clear(select, h('option', { value: '' }, rows.length ? tr('kpa.link.pick', '— оберіть клієнта —') : tr('kpa.link.none', '— клієнтів немає —')), rows.map((c) => h('option', { value: c.id }, c.name)));
         select.disabled = !rows.length;
         button.disabled = !rows.length;
     })();
     button.addEventListener('click', async () => {
         clear(message);
-        if (!select.value) return clear(message, notice('Оберіть клієнта.'));
+        if (!select.value) return clear(message, notice(tr('kpa.link.need', 'Оберіть клієнта.')));
         button.disabled = true;
         const failure = await linkCalcClient(app, calcId, select.value);
         if (failure) {
@@ -45,8 +46,8 @@ export function linkClientPanel(app, { kind, calcId, onLinked }) {
         onLinked(select.value);
     });
     return h('div', { class: 'card kpd-link-client' },
-        notice('У заявці не вказано клієнта. Оберіть клієнта — його буде привʼязано до заявки.', 'info'),
-        h('div', { class: 'field' }, h('label', { for: 'kpd-link-client' }, 'Клієнт'), select),
+        notice(tr('kpa.link.notice', 'У заявці не вказано клієнта. Оберіть клієнта — його буде привʼязано до заявки.'), 'info'),
+        h('div', { class: 'field' }, h('label', { for: 'kpd-link-client' }, tr('kpa.common.client', 'Клієнт')), select),
         message,
-        h('div', { class: 'actions' }, button, h('a', { class: 'btn btn-ghost', href: '#/docs/new/' + kind }, 'Створити без заявки')));
+        h('div', { class: 'actions' }, button, h('a', { class: 'btn btn-ghost', href: '#/docs/new/' + kind }, tr('kpa.link.without', 'Створити без заявки'))));
 }

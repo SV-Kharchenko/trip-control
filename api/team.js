@@ -9,7 +9,7 @@ import { APPROVAL_MODES, cleanCancelReason, cleanRejectReason, normalizeApproval
 import { recalculateRequest } from './calculate.js';
 import { requestOrigin } from '../lib/request-origin.js';
 import { HttpError } from '../lib/http-error.js';
-import { localizeError, requestLang, serverT } from '../lib/i18n-server.js';
+import { localizeError, normLang, requestLang, serverT } from '../lib/i18n-server.js';
 import { isOrgReadOnly, loadOrgContract } from '../lib/billing/access.js';
 
 // Logist seats only. The owner is a fourth person and does not consume one.
@@ -410,6 +410,22 @@ export function createTeamService(deps) {
         };
     }
 
+    // Мова листа-запрошення. Контроль+ — мова одержувача (user_metadata.lang його акаунта, якщо він уже є), інакше uk.
+    // Решта — мова запрошувача, як раніше.
+    async function inviteLang(email, actor) {
+        const org = actor.profile.organizations;
+        if (!org || org.plan !== 'control_plus') return requestLang(actor.req, actor.user);
+        try {
+            const found = await supabase.from('profiles').select('id').eq('email', email).limit(1);
+            const id = found.data && found.data[0] && found.data[0].id;
+            if (!id) return 'uk';
+            const { data } = await supabase.auth.admin.getUserById(id);
+            return normLang(data && data.user && data.user.user_metadata && data.user.user_metadata.lang) || 'uk';
+        } catch {
+            return 'uk';
+        }
+    }
+
     // Own letter through Resend for every invite, new or existing account.
     // On failure the owner still has the link in «Команда».
     async function deliverInvite(invite, url, actor) {
@@ -418,7 +434,7 @@ export function createTeamService(deps) {
             inviterEmail: actor.profile.email || actor.user.email || '',
             url,
             expiresAt: invite.expires_at,
-            lang: requestLang(actor.req, actor.user, { plan: actor.profile.organizations && actor.profile.organizations.plan })
+            lang: await inviteLang(invite.email, actor)
         });
         try {
             await sendInviteEmail(invite.email, message, { fetch: deps.fetch, env, timeoutMs: deps.mailTimeoutMs });
@@ -1522,7 +1538,7 @@ export function createTeamHandler(deps) {
                 allowDisabled: req.method === 'POST' && INVITEE_ACTIONS.has(action)
             });
             actor.req = req;
-            lang = requestLang(req, actor.user, { plan: actor.profile.organizations && actor.profile.organizations.plan });
+            lang = requestLang(req, actor.user);
 
             if (req.method === 'GET') {
                 return res.status(200).json(await service.listTeam(actor));

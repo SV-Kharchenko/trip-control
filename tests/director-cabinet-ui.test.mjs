@@ -126,7 +126,7 @@ test('a tab the role does not have falls back to Profile; only Profile shows Sav
     const fn = fnSource('switchCabTab');
     assert.match(fn, /cab-panel\[data-panel="' \+ id \+ '"\]'\)\) id = 'company'/, 'validity is checked on the panel, not on the tab button');
     assert.match(fn, /actions\.style\.display = id === 'company' \? '' : 'none'/);
-    assert.match(fn, /new CustomEvent\('tc:cabinet-tab', \{ detail: \{ tab: id \} \}\)/);
+    assert.match(fn, /new CustomEvent\('tc:cabinet-tab', \{ detail: \{ tab: id, keepSlot: cabinetKeepReqSlot \} \}\)/);
 });
 
 test('the user menu has one cabinet entry with the unread counter; Company and Team entries are gone', () => {
@@ -254,7 +254,7 @@ function cabSandbox(panels) {
         },
         window: { dispatchEvent: (e) => events.push(e.detail.tab) },
         CustomEvent: class { constructor(_n, o) { this.detail = o.detail; } },
-        loadNotifications() {}, updateCabVisibility() {}, refreshCabOverheadSum() {},
+        loadNotifications() {}, updateCabVisibility() {}, refreshCabOverheadSum() {}, cabinetKeepReqSlot: false,
     });
     vm.runInContext(html.slice(html.indexOf('const CABINET_STANDALONE'), html.indexOf('function switchCabTab(')) + fnSource('switchCabTab'), context);
     return { screen, classes, events, open: (id) => vm.runInContext('switchCabTab(' + JSON.stringify(id) + ')', context) };

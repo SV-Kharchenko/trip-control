@@ -293,7 +293,7 @@ export default async function handler(req, res) {
         }
         const owner = await requireOwner(req);
         // Ручне надсилання: заголовок, інакше user_metadata.lang власника, інакше uk; Контроль+ — uk
-        lang = requestLang(req, owner.authUser, { plan: owner.organizations && owner.organizations.plan });
+        lang = requestLang(req, owner.authUser);
         const action = req.method === 'GET' ? 'preview' : String((req.body || {}).action || '');
         if (action === 'preview') {
             const composed = await compose(owner.org_id, undefined, lang);

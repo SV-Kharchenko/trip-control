@@ -1,11 +1,12 @@
 // Реквізити клієнта. Формат (довжина, цифри, UA-IBAN, email) перевіряє і база (CHECK) — тут це помилки, що блокують
 // збереження. Контрольні цифри ЄДРПОУ / ІПН / IBAN — лише попередження: старі коди й рідкісні винятки трапляються,
 // тож рішення лишається за людиною.
+import { tr } from './i18n.js';
 
 export const LEGAL_FORMS = [
-    { value: 'tov', label: 'ТОВ' },
-    { value: 'fop', label: 'ФОП' },
-    { value: 'other', label: 'Інша форма' },
+    { value: 'tov', get label() { return tr('kpa.term.tov', 'ТОВ'); } },
+    { value: 'fop', get label() { return tr('kpa.term.fop', 'ФОП'); } },
+    { value: 'other', get label() { return tr('kpa.common.form_other', 'Інша форма'); } },
 ];
 
 export function digitsOnly(value) {
@@ -89,40 +90,40 @@ export function validateClient(input) {
         payment_terms_days: clean(input.payment_terms_days),
     };
 
-    if (!data.name) errors.name = 'Вкажіть назву клієнта';
-    else if (data.name.length > 200) errors.name = 'Назва довша за 200 символів';
-    if (data.legal_form && !LEGAL_FORMS.some((f) => f.value === data.legal_form)) errors.legal_form = 'Невідома форма';
+    if (!data.name) errors.name = tr('kpa.valid.name_required', 'Вкажіть назву клієнта');
+    else if (data.name.length > 200) errors.name = tr('kpa.valid.name_long', 'Назва довша за 200 символів');
+    if (data.legal_form && !LEGAL_FORMS.some((f) => f.value === data.legal_form)) errors.legal_form = tr('kpa.valid.form_unknown', 'Невідома форма');
 
     if (data.edrpou) {
-        if (data.edrpou.length !== 8) errors.edrpou = 'ЄДРПОУ — 8 цифр';
-        else if (!edrpouChecksumOk(data.edrpou)) warnings.edrpou = 'Контрольна цифра ЄДРПОУ не збігається — перевірте код';
+        if (data.edrpou.length !== 8) errors.edrpou = tr('kpa.valid.edrpou_len', 'ЄДРПОУ — 8 цифр');
+        else if (!edrpouChecksumOk(data.edrpou)) warnings.edrpou = tr('kpa.valid.edrpou_sum', 'Контрольна цифра ЄДРПОУ не збігається — перевірте код');
     }
     if (data.ipn) {
-        if (data.ipn.length !== 10) errors.ipn = 'ІПН (РНОКПП) — 10 цифр';
-        else if (!ipnChecksumOk(data.ipn)) warnings.ipn = 'Контрольна цифра ІПН не збігається — перевірте номер';
+        if (data.ipn.length !== 10) errors.ipn = tr('kpa.valid.ipn_len', 'ІПН (РНОКПП) — 10 цифр');
+        else if (!ipnChecksumOk(data.ipn)) warnings.ipn = tr('kpa.valid.ipn_sum', 'Контрольна цифра ІПН не збігається — перевірте номер');
     }
     if (data.vat_number && data.vat_number.length !== 10 && data.vat_number.length !== 12) {
-        errors.vat_number = 'Номер платника ПДВ — 10 або 12 цифр';
+        errors.vat_number = tr('kpa.valid.vat_len', 'Номер платника ПДВ — 10 або 12 цифр');
     }
-    if (data.vat_payer && !data.vat_number) warnings.vat_number = 'Платник ПДВ без ІПН платника ПДВ';
+    if (data.vat_payer && !data.vat_number) warnings.vat_number = tr('kpa.valid.vat_missing', 'Платник ПДВ без ІПН платника ПДВ');
     if (data.iban) {
-        if (!/^UA[0-9]{27}$/.test(data.iban)) errors.iban = 'IBAN України: UA і 27 цифр';
-        else if (!ibanChecksumOk(data.iban)) warnings.iban = 'Контрольна сума IBAN не збігається — перевірте рахунок';
+        if (!/^UA[0-9]{27}$/.test(data.iban)) errors.iban = tr('kpa.valid.iban_format', 'IBAN України: UA і 27 цифр');
+        else if (!ibanChecksumOk(data.iban)) warnings.iban = tr('kpa.valid.iban_sum', 'Контрольна сума IBAN не збігається — перевірте рахунок');
     }
-    if (data.email && !EMAIL.test(data.email)) errors.email = 'Некоректний email';
-    if (data.notes && data.notes.length > 4000) errors.notes = 'Нотатки довші за 4000 символів';
-    if (data.contract_no && data.contract_no.length > 100) errors.contract_no = 'Номер договору — до 100 символів';
+    if (data.email && !EMAIL.test(data.email)) errors.email = tr('kpa.valid.email', 'Некоректний email');
+    if (data.notes && data.notes.length > 4000) errors.notes = tr('kpa.valid.notes_long', 'Нотатки довші за 4000 символів');
+    if (data.contract_no && data.contract_no.length > 100) errors.contract_no = tr('kpa.valid.contract_no_long', 'Номер договору — до 100 символів');
     if (data.contract_date && (!/^\d{4}-\d{2}-\d{2}$/.test(data.contract_date) || data.contract_date < '1991-01-01' || data.contract_date > '2100-12-31')) {
-        errors.contract_date = 'Некоректна дата договору';
+        errors.contract_date = tr('kpa.valid.contract_date', 'Некоректна дата договору');
     }
     if (data.payment_terms_days !== null) {
         const days = Number(data.payment_terms_days);
-        if (!Number.isInteger(days) || days < 0 || days > 365) errors.payment_terms_days = 'Строк оплати — ціле число від 0 до 365 днів';
+        if (!Number.isInteger(days) || days < 0 || days > 365) errors.payment_terms_days = tr('kpa.valid.terms', 'Строк оплати — ціле число від 0 до 365 днів');
         else data.payment_terms_days = days;
     }
 
-    if (data.legal_form === 'tov' && !data.edrpou) warnings.edrpou = warnings.edrpou || 'Для ТОВ зазвичай потрібен ЄДРПОУ';
-    if (data.legal_form === 'fop' && !data.ipn) warnings.ipn = warnings.ipn || 'Для ФОП зазвичай потрібен ІПН';
+    if (data.legal_form === 'tov' && !data.edrpou) warnings.edrpou = warnings.edrpou || tr('kpa.valid.tov_edrpou', 'Для ТОВ зазвичай потрібен ЄДРПОУ');
+    if (data.legal_form === 'fop' && !data.ipn) warnings.ipn = warnings.ipn || tr('kpa.valid.fop_ipn', 'Для ФОП зазвичай потрібен ІПН');
 
     return { data, errors, warnings };
 }

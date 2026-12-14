@@ -15,7 +15,7 @@ test('п.9: ТТН з рейсу лише з прийнятої заявки —
     assert.equal(CALC_DOC_HINT, 'Спершу прийміть заявку');
     const card = read('src/views/client-card.js');
     assert.ok(card.includes("calcAccepted(r.status)"));
-    assert.ok(card.includes("h('span', { class: 'muted', title: CALC_DOC_HINT, 'aria-disabled': 'true' }, 'ТТН')"));
+    assert.ok(card.includes("h('span', { class: 'muted', title: tr('kpa.doc_kind.accept_first', '" + CALC_DOC_HINT + "'), 'aria-disabled': 'true' }, tr('kpa.term.ttn', 'ТТН'))"));
     const ttn = read('src/views/docs-ttn-card.js');
     assert.ok(ttn.includes('calcAccepted(calcStatus)'));
     assert.ok(ttn.includes("disabled: true, title: CALC_DOC_HINT }, 'Ще одна ТТН на рейс')"));

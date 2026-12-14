@@ -18,7 +18,7 @@ const { HttpError } = await import('../lib/http-error.js');
 const { createTeamHandler, HttpError: TeamHttpError } = await import('../api/team.js');
 const { HttpError: BillingHttpError } = await import('../lib/billing/service.js');
 
-test('requestLang: заголовок > user_metadata > uk; регістр ігнорується; невалідне → наступний рівень; control_plus → uk', () => {
+test('requestLang: заголовок > user_metadata > uk; регістр ігнорується; невалідне → наступний рівень; план не впливає', () => {
     const req = (lang) => ({ headers: lang === undefined ? {} : { 'x-tc-lang': lang } });
     assert.equal(requestLang(req('en')), 'en');
     assert.equal(requestLang(req(' EN ')), 'en');
@@ -30,7 +30,7 @@ test('requestLang: заголовок > user_metadata > uk; регістр іг�
     assert.equal(requestLang(req('<script>')), 'uk');
     assert.equal(requestLang(req()), 'uk');
     assert.equal(requestLang(null), 'uk');
-    assert.equal(requestLang(req('en'), { user_metadata: { lang: 'en' } }, { plan: 'control_plus' }), 'uk', 'Контроль+ завжди українською');
+    assert.equal(requestLang(req('en'), { user_metadata: { lang: 'en' } }, { plan: 'control_plus' }), 'en', 'Контроль+ — та сама мова запиту, що й у trip-control');
     assert.equal(requestLang({ headers: { get: (n) => (n === 'x-tc-lang' ? 'en' : null) } }), 'en', 'Headers-подібний об’єкт');
     assert.equal(normLang('EN'), 'en');
     assert.equal(normLang('ru'), '');
@@ -174,7 +174,7 @@ test('клієнт: кожен fetch до /api/team, /api/billing, /api/weekly-r
     const run = (kp, lang) => vm.runInNewContext(fn + '\ntcLang();', { document: { documentElement: { getAttribute: (n) => (n === 'data-app' && kp ? 'kp' : null) } }, window: { TcI18n: lang ? { getLang: () => lang } : undefined }, TcI18n: lang ? { getLang: () => lang } : undefined });
     assert.equal(run(false, 'en'), 'en');
     assert.equal(run(false, 'uk'), 'uk');
-    assert.equal(run(true, 'en'), 'en', 'Контроль+ шле мову інтерфейсу; компаніям control_plus сервер однаково відповідає uk (requestLang)');
+    assert.equal(run(true, 'en'), 'en', 'Контроль+ шле мову інтерфейсу; сервер відповідає нею (requestLang)');
     assert.equal(run(false, null), 'uk');
     assert.match(read('assets/osm-geo.js'), /'X-TC-Lang': lang/);
     assert.match(read('assets/product-pages.js'), /'X-TC-Lang':/);

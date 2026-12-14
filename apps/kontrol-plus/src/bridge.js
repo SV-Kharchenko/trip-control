@@ -415,7 +415,8 @@ const acceptRequesterInvite = () => {
 export const REPAIR_INVITE_KEY = 'kp_repair_invite';
 const REPAIR_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const repairLoginHint = () => tr('kpa.invite.login_hint', 'Увійдіть або зареєструйтеся тією поштою, на яку прийшло запрошення. Після підтвердження пошти запрошення буде прийнято автоматично.');
-export const REPAIR_INVITE_LOGIN_HINT = repairLoginHint();
+// Функція, а не стала: мова на момент імпорту модуля ще не готова.
+export const getRepairInviteLoginHint = () => repairLoginHint();
 
 function takeInviteFromUrl() {
     let url;
@@ -625,10 +626,10 @@ function lazyView(load) {
 // а тут, коли є доступ Контроль+, слот заповнюється тим самим екраном, що раніше був окремою сторінкою.
 const SLOT_IDS = { requisites: 'cab-req-slot', stats: 'cab-stats-slot' };
 let slotTicket = 0;
-export async function fillCabinetSlot(tab) {
+export async function fillCabinetSlot(tab, { keepSlot = false } = {}) {
     const slot = SLOT_IDS[tab] && document.getElementById(SLOT_IDS[tab]);
-    // Зміна мови в кабінеті: сайт сам повертає вже заповнений слот реквізитів (rerenderCabinetLang) — не перезавантажуємо його.
-    if (!slot || !state.session || (tab === 'requisites' && window.tcKeepReqSlot)) return;
+    // keepSlot — зміна мови в кабінеті: сайт переносить уже заповнений слот реквізитів (rerenderCabinetLang), не перезавантажуємо його.
+    if (!slot || !state.session || (tab === 'requisites' && keepSlot)) return;
     const ticket = ++slotTicket;
     const stale = () => ticket !== slotTicket || !slot.isConnected;
     clear(slot, spinner(tr('kpa.gate.checking', 'Перевіряємо доступ…')));
@@ -693,7 +694,7 @@ export async function fillRequestersBlock() {
 
 function onCabinetTab(event) {
     const tab = event && event.detail && event.detail.tab;
-    if (tab === 'requisites' || tab === 'stats') fillCabinetSlot(tab);
+    if (tab === 'requisites' || tab === 'stats') fillCabinetSlot(tab, { keepSlot: !!event.detail.keepSlot });
     if (tab === 'team') fillRequestersBlock();
 }
 

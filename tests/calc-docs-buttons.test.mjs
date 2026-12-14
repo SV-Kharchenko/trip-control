@@ -55,7 +55,7 @@ test('Контроль+: «Створити акт / рахунок» є в Ре
     const start = html.indexOf('function registryDocActions(');
     const body = html.slice(start, html.indexOf('function registryRouteLabel(', start));
     assert.ok(body.includes("parts.push({ kind: 'create', docKind: kind"), 'реєстр створює документи');
-    assert.ok(body.includes("labels = { invoice: 'рахунок', act: 'акт' }"));
+    assert.ok(body.includes("'Створити рахунок'") && body.includes("'Створити акт'"));
     const cs = html.indexOf('function calcDocButtons(');
     const row = html.slice(cs, html.indexOf('function openCalcDoc(', cs));
     assert.equal(/Створити акт|Створити рахунок/.test(row), false);

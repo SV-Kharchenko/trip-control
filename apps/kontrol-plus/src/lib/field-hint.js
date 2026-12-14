@@ -1,6 +1,7 @@
 // Значок «?» біля поля: коротка підказка по кліку / тапу й по фокусу з клавіатури. Повторний клік, Esc, клік поза або скрол закривають.
 // Текст — лише через textContent. Кнопка за розміром контенту й не зсуває розмітку. Підказка при відкритті переїжджає в <body>
 // окремим шаром (position: fixed, z-index --kp-z-dropdown), тож рядок, вікно й скрол її не обрізають і не перекривають; відкрита лише одна.
+import { tr } from './i18n.js';
 let seq = 0;
 let current = null; // відкрита підказка: її закриває відкриття нової
 const GAP = 6;
@@ -56,7 +57,7 @@ export function fieldHint(label, text) {
     const wrap = el('span', 'kp-hint');
     const btn = el('button', 'kp-hint-btn');
     btn.setAttribute('type', 'button');
-    btn.setAttribute('aria-label', 'Підказка: ' + label);
+    btn.setAttribute('aria-label', tr('kpa.hintui.label', 'Підказка: {label}', { label }));
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-describedby', id);
     btn.textContent = '?';

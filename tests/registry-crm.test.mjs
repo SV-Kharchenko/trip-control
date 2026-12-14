@@ -26,7 +26,7 @@ const constLine = (name) => {
 };
 const FUNCS = ['historyCsvCell', 'kpDirectorActive', 'registryDocText', 'registryPayState', 'registryRouteLabel', 'registryVehicleLabel', 'registryColumns', 'registryCellValue',
     'registryFactHtml', 'registryCsv', 'registryColsStorageKey', 'registryColsState', 'registryColsSave', 'registryVisibleColumns', 'registryToggleCol', 'registrySetCsvMode',
-    'registryDocLinks', 'registryContractLink', 'registryKpCell', 'registryKpTfoot', 'registryKpSyncQuick', 'registryColsPaint', 'registryQuickStatus'];
+    'registryDocLinks', 'registryContractLink', 'registryKpCell', 'registryKpTfoot', 'registryKpSyncQuick', 'registryColsPaint', 'registryQuickStatus', 'registryPayLabel', 'registryDocStatusLabel', 'registryCancelText'];
 
 function world({ kp = true, team = false, extra = {} } = {}) {
     const store = new Map();
@@ -38,7 +38,7 @@ function world({ kp = true, team = false, extra = {} } = {}) {
         teamState: { members: [] }, savedCalculations: [], historyTripVehicles: () => [], savedAuthorLabel: (id) => 'user:' + id, console, store, foot, table,
         localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
         document: { getElementById: (id) => els[id] || null, querySelectorAll: () => [] },
-        escHtml: (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
+        appLabel: (key, fallback) => fallback, escHtml: (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
         formatHistoryDate: (v) => String(v), formatHistoryNum: (v, d) => Number(v).toFixed(d), registryRender: () => { ctx.renders = (ctx.renders || 0) + 1; }, ...extra,
     });
     vm.runInContext(['REGISTRY_STATUS_LABELS', 'REGISTRY_PAY_LABELS', 'REGISTRY_DOC_STATUS', 'KP_REGISTRY_COLS_KEY', 'KP_REGISTRY_COL_KEYS'].map(constLine).join('\n')
@@ -72,10 +72,11 @@ test('сайт: реєстр без змін — колонки, CSV, розмі
 });
 
 test('КП: панель фільтрів (швидкі статуси, «Колонки», режим CSV) і підсумковий рядок створюються JS-ом, стилі лише під body.kp-shell-on', () => {
-    const enhance = fnSource('registryKpEnhance');
+    const enhance = fnSource('registryKpEnhance') + fnSource('registryKpRelabel'); // вузли створює Enhance, підписи — Relabel (і при зміні мови)
     for (const part of ["quick.id = 'registry-quick'", "KP_REGISTRY_QUICK.map", 'id="registry-cols-btn"', 'id="registry-cols-menu"', "mode.id = 'registry-csv-mode'", 'CSV: як на екрані', 'CSV: усі колонки',
         "section.classList.add('kp-reg')"]) assert.ok(enhance.includes(part), part);
-    assert.match(constLine('KP_REGISTRY_QUICK'), /\['', 'Усі'\], \['accepted', 'Активні'\], \['done', 'Виконані'\], \['cancelled', 'Скасовані'\]/);
+    assert.match(constLine('KP_REGISTRY_QUICK'), /\['', 'accepted', 'done', 'cancelled'\]/);
+    for (const label of ['Усі', 'Активні', 'Виконані', 'Скасовані']) assert.ok(fnSource('registryQuickLabel').includes("'" + label + "'"), label);
     // Швидкі кнопки лише пишуть у наявний select і кличуть наявний registryFilterChanged (логіка й ключ tc_registry_filters:<org>:<user> без змін).
     assert.match(fnSource('registryQuickStatus'), /el\.value = value;\s+registryFilterChanged\(\);/);
     assert.match(fnSource('registryStorageKey'), /REGISTRY_LEGACY_STORAGE_KEY \+ ':' \+ \(currentOrgId \|\| '-'\) \+ ':' \+ \(currentUserId \|\| '-'\)/);
