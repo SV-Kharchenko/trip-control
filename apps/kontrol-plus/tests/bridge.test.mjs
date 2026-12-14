@@ -304,14 +304,14 @@ const ticks = () => new Promise((r) => setTimeout(r, 30));
 test('bridge: repair invite without a session → stored, removed from the URL, hint; after sign-in accepted and the key deleted', async () => {
     const env = setup({ url: 'https://app.trip-control.com/?repair_invite=' + encodeURIComponent(TOKEN) + '&x=1' });
     try {
-        const { startBridge, REPAIR_INVITE_KEY, REPAIR_INVITE_LOGIN_HINT } = await freshBridge();
+        const { startBridge, REPAIR_INVITE_KEY, getRepairInviteLoginHint } = await freshBridge();
         assert.equal(await startBridge(), true);
         assert.equal(REPAIR_INVITE_KEY, 'kp_repair_invite');
         const saved = JSON.parse(env.storage.get('kp_repair_invite'));
         assert.equal(saved.token, TOKEN);
         assert.ok(Math.abs(saved.at - Date.now()) < 5000, 'stored with the time');
         assert.deepEqual(env.calls.replaced, ['/?x=1'], 'parameter removed, the rest of the URL kept');
-        assert.equal(env.byId['kp-invite-hint'].children[0].children[0].text, REPAIR_INVITE_LOGIN_HINT);
+        assert.equal(env.byId['kp-invite-hint'].children[0].children[0].text, getRepairInviteLoginHint());
         assert.deepEqual(env.calls.fetch, [], 'nothing sent without a session');
 
         env.signIn({ user: { id: 'u1' }, access_token: 'jwt' });
@@ -673,4 +673,21 @@ test('bridge: суперадмін у режимі «лише власний п�
     } finally {
         env.restore();
     }
+});
+
+test('bridge: зміна мови (keepSlot) не перемальовує слот «Реквізитів»; звичайне відкриття вкладки — перемальовує', async () => {
+    const env = setup({ session: { user: { id: 'u1' }, access_token: 'jwt' }, context: { control_plus: true, role: 'owner' } });
+    try {
+        const { startBridge, fillCabinetSlot } = await freshBridge();
+        await startBridge();
+        await ticks();
+        const slot = new FakeElement('div', 'cab-req-slot');
+        const typed = new FakeElement('input', 't-req');
+        slot.append(typed);
+        env.byId['cab-req-slot'] = slot;
+        await fillCabinetSlot('requisites', { keepSlot: true });
+        assert.deepEqual(slot.children, [typed]);
+        await fillCabinetSlot('requisites');
+        assert.equal(slot.children.includes(typed), false);
+    } finally { env.restore(); }
 });

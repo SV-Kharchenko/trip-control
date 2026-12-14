@@ -65,7 +65,7 @@ export function needsQuotePrefix(text) {
 
 export function safeSheetName(name) {
     const cleaned = cleanText(name).replace(/[[\]:*?/\\]/g, ' ').replace(/^'+|'+$/g, '').replace(/\s+/g, ' ').trim();
-    return (cleaned || 'Аркуш').slice(0, 31).trim();
+    return (cleaned || 'Аркуш').slice(0, 31).trim(); // i18n-keep: назва аркуша експорту — завжди українською
 }
 
 // Дата 'YYYY-MM-DD' → серійне число Excel (система 1900, з урахуванням вигаданого 29.02.1900: від 01.03.1900 +1).

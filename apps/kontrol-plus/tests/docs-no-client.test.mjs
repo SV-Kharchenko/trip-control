@@ -32,8 +32,8 @@ test('panel: shared component, success opens the normal form, failure shows the 
     const picker = read('src/views/docs-link-client.js');
     const panel = picker.slice(picker.indexOf('export function linkClientPanel'));
     assert.match(panel, /У заявці не вказано клієнта\. Оберіть клієнта — його буде привʼязано до заявки\./);
-    assert.match(panel, /'Привʼязати і продовжити'/);
-    assert.match(panel, /href: '#\/docs\/new\/' \+ kind \}, 'Створити без заявки'/);
+    assert.match(panel, /tr\('kpa\.link\.submit', 'Привʼязати і продовжити'\)/);
+    assert.match(panel, /href: '#\/docs\/new\/' \+ kind \}, tr\('kpa\.link\.without', 'Створити без заявки'\)/);
     assert.match(panel, /const failure = await linkCalcClient\(app, calcId, select\.value\);\s*if \(failure\) \{[^}]*return clear\(message, notice\(failure\)\);\s*\}\s*onLinked\(select\.value\);/);
     assert.doesNotMatch(picker, /alert\(|confirm\(/);
     assert.doesNotMatch(panel, /btn-block/);

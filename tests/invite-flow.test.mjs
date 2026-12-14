@@ -143,7 +143,10 @@ function fakeSupabase(state, calls) {
                 const user = state.sessions[token];
                 return { data: { user: user || null }, error: user ? null : { message: 'bad' } };
             },
-            admin: { async listUsers() { return { data: { users: [] }, error: null }; } }
+            admin: {
+                async listUsers() { return { data: { users: [] }, error: null }; },
+                async getUserById(id) { return { data: { user: Object.values(state.sessions).find((s) => s.id === id) || null }, error: null }; }
+            }
         }
     };
 }

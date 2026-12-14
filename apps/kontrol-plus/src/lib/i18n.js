@@ -8,6 +8,14 @@ export function tr(key, uk, params) {
     return rt ? rt.t(key, uk, params) : interpolate(uk, params);
 }
 
+// Множина: forms — українські { one, few, many, other }, у тексті {n} і параметри; en бере форми зі словника (TcI18n.plural).
+export function trn(key, n, forms, params) {
+    const rt = runtime();
+    if (rt && rt.plural) return rt.plural(key, n, forms, params);
+    const cat = new Intl.PluralRules('uk-UA').select(Number(n));
+    return interpolate(forms[cat] || forms.other, { ...params, n });
+}
+
 export function locale() {
     const rt = runtime();
     return rt && rt.locale ? rt.locale() : 'uk-UA';

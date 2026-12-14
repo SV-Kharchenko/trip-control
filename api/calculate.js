@@ -961,7 +961,7 @@ async function tripFactRequest(req, res) {
             .select('org_id, org_role, member_status, is_approved, organizations(status, plan)')
             .eq('id', user.id)
             .single();
-        L.lang = requestLang(req, user, { plan: profile && profile.organizations && profile.organizations.plan });
+        L.lang = requestLang(req, user);
         if (!profile || !profile.org_id) return fail(403, 'NO_PROFILE', 'Профіль користувача не знайдено.'); // srv.err.auth.no_profile
         if (profile.member_status === 'disabled') return fail(403, 'MEMBER_DISABLED', 'Доступ до компанії відключено.'); // srv.err.auth.member_disabled
         if (!profile.organizations || profile.organizations.status === 'blocked') {
@@ -1111,7 +1111,7 @@ export default async function handler(req, res) {
             .select('is_approved, org_id, member_status, organizations(status, plan)')
             .eq('id', user.id)
             .single();
-        L.lang = requestLang(req, user, { plan: profile && profile.organizations && profile.organizations.plan });
+        L.lang = requestLang(req, user);
         if (!profile || !profile.org_id) {
             return res.status(403).json({ code: 'NO_PROFILE', error: 'Профіль користувача не знайдено.' }); // srv.err.auth.no_profile
         }

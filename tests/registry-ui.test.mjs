@@ -169,7 +169,8 @@ test('розмітка: вкладка поруч із «Заявками», ф�
     assert.ok(html.includes('#registry-section .comparison-table { display: none; }'), 'на ≤720px таблиця → картки');
     assert.ok(html.includes('#registry-filters:not(.is-open) { display: none; }'), 'на ≤720px фільтри згорнуті в блок «Фільтри»');
     assert.ok(html.includes('.tc-registry-row.is-cancelled'), 'скасовані приглушені');
-    assert.ok(html.includes('class="tc-history-reason">Скасовано: '), 'причина під маршрутом');
+    assert.ok(html.includes('<small class="tc-history-reason">\' + escHtml(registryCancelText(row))'), 'причина під маршрутом');
+    assert.match(fnSource('registryCancelText'), /Скасовано: \$\{row\.cancel_reason \|\| 'без причини'\}/);
     assert.ok(html.includes("for (let offset = 0; offset < REGISTRY_FETCH_ALL_LIMIT; offset += 200)"));
     // Лише наявні змінні кольорів, без нових HEX у стилях реєстру.
     const css = html.slice(html.indexOf('.tc-registry-head {'), html.indexOf('.tc-registry-row.is-focus'));

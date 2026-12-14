@@ -1,5 +1,6 @@
 // CSV для Excel з українською локаллю: роздільник «;», десяткова кома, UTF-8 з BOM, CRLF.
 // Текст, що починається з = + - @ (або табуляції / CR), екранується апострофом — захист від формул у CSV.
+import { tr } from './i18n.js';
 
 function cell(value) {
     if (value === null || value === undefined) return '';
@@ -51,7 +52,7 @@ export function parseCsv(input, limits = {}) {
     const maxBytes = limits.maxBytes || CSV_MAX_BYTES;
     const maxRows = limits.maxRows || CSV_MAX_ROWS;
     const raw = String(input ?? '');
-    if (new TextEncoder().encode(raw).length > maxBytes) throw new CsvError('TOO_LARGE', 'Файл більший за ' + Math.round(maxBytes / 1048576) + ' МБ.');
+    if (new TextEncoder().encode(raw).length > maxBytes) throw new CsvError('TOO_LARGE', tr('kpa.csv.too_large', 'Файл більший за {mb} МБ.', { mb: Math.round(maxBytes / 1048576) }));
     const text = raw.replace(/^﻿/, '');
     const delimiter = detectDelimiter(text);
     const records = [];
@@ -90,15 +91,15 @@ export function parseCsv(input, limits = {}) {
         cell += c;
         if (c.trim() !== '') fieldStarted = true;
     }
-    if (quoted) throw new CsvError('UNCLOSED_QUOTE', 'Незакриті лапки в рядку ' + start + '.');
+    if (quoted) throw new CsvError('UNCLOSED_QUOTE', tr('kpa.csv.unclosed', 'Незакриті лапки в рядку {line}.', { line: start }));
     endRecord();
-    if (records.length - 1 > maxRows) throw new CsvError('TOO_MANY_ROWS', 'Понад ' + maxRows + ' рядків. Розбийте файл на частини.');
+    if (records.length - 1 > maxRows) throw new CsvError('TOO_MANY_ROWS', tr('kpa.csv.too_many', 'Понад {max} рядків. Розбийте файл на частини.', { max: maxRows }));
     return { delimiter, records };
 }
 
 // «1 234,50» / «1234.5» → '1234.5'; інше → null.
 export function parseDecimal(value) {
-    const s = String(value ?? '').replace(/[\s ]/g, '').replace(/₴|грн\.?/gi, '');
+    const s = String(value ?? '').replace(/[\s ]/g, '').replace(/₴|грн\.?/gi, ''); // i18n-keep: розбір чисел із файлу
     if (!s) return null;
     if (/^\d+([.,]\d+)?$/.test(s)) return String(Number(s.replace(',', '.')));
     return null;
@@ -119,20 +120,20 @@ export function parseCsvDate(value) {
 }
 
 export const IMPORT_COLUMNS = [
-    { key: 'name', label: 'Назва', required: true, aliases: ['назва', 'найменування', 'name'] },
-    { key: 'article', label: 'Артикул', aliases: ['артикул', 'код', 'article', 'sku'] },
-    { key: 'unit', label: 'Одиниця', aliases: ['одиниця', 'од', 'од.', 'unit'] },
-    { key: 'qty', label: 'Кількість', required: true, aliases: ['кількість', 'к-сть', 'залишок', 'qty'] },
-    { key: 'unit_price', label: 'Ціна за одиницю', required: true, aliases: ['ціна за одиницю', 'ціна', 'собівартість', 'price', 'unit_price'] },
-    { key: 'date', label: 'Дата', aliases: ['дата', 'date'] },
-    { key: 'supplier', label: 'Постачальник', aliases: ['постачальник', 'supplier'] },
-    { key: 'note', label: 'Примітка', aliases: ['примітка', 'коментар', 'note'] },
+    { key: 'name', label: 'Назва', required: true, aliases: ['назва', 'найменування', 'name'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'article', label: 'Артикул', aliases: ['артикул', 'код', 'article', 'sku'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'unit', label: 'Одиниця', aliases: ['одиниця', 'од', 'од.', 'unit'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'qty', label: 'Кількість', required: true, aliases: ['кількість', 'к-сть', 'залишок', 'qty'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'unit_price', label: 'Ціна за одиницю', required: true, aliases: ['ціна за одиницю', 'ціна', 'собівартість', 'price', 'unit_price'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'date', label: 'Дата', aliases: ['дата', 'date'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'supplier', label: 'Постачальник', aliases: ['постачальник', 'supplier'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
+    { key: 'note', label: 'Примітка', aliases: ['примітка', 'коментар', 'note'] }, // i18n-keep: назви колонок і синоніми у файлі імпорту — українські
 ];
 
 // CSV → рядки для kp_parts_import + помилки, знайдені ще в браузері (сервер однаково перевіряє все сам).
 export function buildImportRows(text) {
     const { records } = parseCsv(text);
-    if (!records.length) throw new CsvError('EMPTY', 'Файл порожній.');
+    if (!records.length) throw new CsvError('EMPTY', tr('kpa.csv.empty', 'Файл порожній.'));
     const header = records[0].cells.map((h) => h.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[:*]$/, ''));
     const index = {};
     for (const col of IMPORT_COLUMNS) {
@@ -140,7 +141,7 @@ export function buildImportRows(text) {
         if (at >= 0) index[col.key] = at;
     }
     const missing = IMPORT_COLUMNS.filter((c) => c.required && index[c.key] === undefined).map((c) => c.label);
-    if (missing.length) throw new CsvError('BAD_HEADER', 'У заголовку бракує колонок: ' + missing.join(', ') + '.');
+    if (missing.length) throw new CsvError('BAD_HEADER', tr('kpa.csv.header', 'У заголовку бракує колонок: {columns}.', { columns: missing.join(', ') }));
     const rows = records.slice(1).map(({ line, cells }) => {
         const get = (key) => (index[key] === undefined ? '' : String(cells[index[key]] ?? '').trim());
         const qty = parseDecimal(get('qty'));
@@ -165,7 +166,7 @@ export function buildImportRows(text) {
 export function importTemplateCsv() {
     return '﻿' + [
         IMPORT_COLUMNS.map((c) => c.label).join(';'),
-        'Фільтр масляний;W 950/26;шт;4;385,50;01.10.2026;Автодеталь;',
-        'Колодки гальмівні передні;;компл;2;2 150,00;01.10.2026;;Початковий залишок',
+        'Фільтр масляний;W 950/26;шт;4;385,50;01.10.2026;Автодеталь;', // i18n-keep: рядки шаблону CSV — експорт українською
+        'Колодки гальмівні передні;;компл;2;2 150,00;01.10.2026;;Початковий залишок', // i18n-keep: рядки шаблону CSV — експорт українською
     ].join('\r\n') + '\r\n';
 }

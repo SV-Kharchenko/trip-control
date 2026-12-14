@@ -112,6 +112,10 @@ function scanCode(src, file, uses) {
     const strNC = "'(?:[^'\\\\\\n]|\\\\.)*'";
     const pRe = new RegExp('TcI18n\\.plural\\(\\s*' + str + '\\s*,[^,]+,\\s*(\\{[^}]*\\}|' + strNC + ')', 'g');
     while ((m = pRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: m[2], kind: 'plural', file });
+    if (!file.startsWith(KP_SRC)) return;
+    // trn() — множина в модулях Контроль+ (lib/i18n.js)
+    const nRe = new RegExp('(?<![.\\w])trn\\(\\s*' + str + '\\s*,[^,{]+,\\s*(\\{)', 'g');
+    while ((m = nRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: m[2], kind: 'plural', file });
 }
 
 // ---- словники ----
@@ -156,7 +160,8 @@ function codeLines(src) {
 // Українські рядки модуля поза tr('ключ', '…') і без // i18n-keep: <причина> (у тому ж рядку).
 export function unmanagedLines(src) {
     const managed = /(?<![.\w])tr\(\s*'(?:[^'\\\n]|\\.)*'\s*,\s*'(?:[^'\\\n]|\\.)*'/g;
-    return codeLines(src).filter((l) => !/\/\/ i18n-keep: \S{3}/.test(l.raw) && CYR.test(l.code.replace(managed, 'tr('))).map((l) => l.no + ': ' + l.raw.trim().slice(0, 140));
+    const plural = /(?<![.\w])trn\(\s*'(?:[^'\\\n]|\\.)*'\s*,[^,{]+,\s*\{(?:\s*\w+:\s*'(?:[^'\\\n]|\\.)*'\s*,?)+\s*\}/g;
+    return codeLines(src).filter((l) => !/\/\/ i18n-keep: \S{3}/.test(l.raw) && CYR.test(l.code.replace(managed, 'tr(').replace(plural, 'trn('))).map((l) => l.no + ': ' + l.raw.trim().slice(0, 140));
 }
 const listJs = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listJs(join(dir, e.name), base)
     : e.name.endsWith('.js') ? [join(dir, e.name).slice(base.length + 1).replace(/\\/g, '/')] : []));

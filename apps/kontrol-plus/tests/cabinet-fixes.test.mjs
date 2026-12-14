@@ -30,7 +30,7 @@ test('«Держномер»: поле type=text без нативного хр�
 test('реквізити: одна кнопка «Зберегти» звичайної ширини справа, «Підпис і печатка» всередині картки в тому ж grid', () => {
     const source = read('src/views/docs-requisites.js');
     assert.equal((source.match(/type: 'submit'/g) || []).length, 1);
-    assert.match(source, /h\('button', \{ type: 'submit', class: 'btn btn-primary' \}, 'Зберегти'\)/);
+    assert.match(source, /h\('button', \{ type: 'submit', class: 'btn btn-primary' \}, tr\('kpa\.common\.save', 'Зберегти'\)\)/);
     assert.match(source, /card\.insertBefore\(group, anchor\)/);
     assert.match(source, /class: 'field kpr-asset'/);
     assert.equal(/grid-2/.test(source), false, 'окремих карток підпису / печатки більше немає');

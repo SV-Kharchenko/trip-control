@@ -1,6 +1,7 @@
 // Спільний компонент «Автопарк / Причепи / Водії»: зверху пошук і кнопка «Додати …», під ними список ЛИШЕ для читання
 // (без полів редагування в таблиці), клік по рядку відкриває картку об'єкта в компактному стилі 1С (підпис зліва, вузьке поле).
 // Дані й збереження — у викликаючому view (cfg.load / cfg.renderCard), тут лише оболонка.
+import { tr } from '../lib/i18n.js';
 import { h, clear, spinner } from '../ui.js';
 import { labelHint } from '../lib/field-hint.js';
 
@@ -35,7 +36,7 @@ export function showFieldErrors(fields, errors) {
 
 export function cardLayout({ title, fields, message, actions, back }) {
     return h('div', { class: 'card kpc' },
-        h('div', { class: 'kpc-head' }, back ? h('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: back }, '← До списку') : null, h('h2', null, title)),
+        h('div', { class: 'kpc-head' }, back ? h('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: back }, tr('kpa.registry.back', '← До списку')) : null, h('h2', null, title)),
         h('div', { class: 'kpc-body' }, fields),
         message,
         h('div', { class: 'actions kpc-actions' }, actions));
@@ -43,7 +44,7 @@ export function cardLayout({ title, fields, message, actions, back }) {
 
 export function renderRegistry(app, cfg) {
     const query = h('input', { type: 'text', id: cfg.id + '-q', placeholder: cfg.searchPlaceholder, autocomplete: 'off', 'aria-label': cfg.searchLabel });
-    const clearBtn = h('button', { type: 'button', class: 'kpf-clear', 'aria-label': 'Очистити пошук', hidden: true }, '×');
+    const clearBtn = h('button', { type: 'button', class: 'kpf-clear', 'aria-label': tr('kpa.registry.clear', 'Очистити пошук'), hidden: true }, '×');
     const addBtn = cfg.canAdd ? h('button', { type: 'button', class: 'btn btn-primary', id: cfg.id + '-add', onclick: () => openCard(null) }, cfg.addLabel) : null;
     const listBox = h('div', null, spinner());
     const listWrap = h('div', { class: 'kpg-list' },
@@ -61,12 +62,12 @@ export function renderRegistry(app, cfg) {
                 ? shown.map((r) => {
                     const open = () => openCard(r);
                     return h('tr', {
-                        class: 'kpg-row' + (cfg.rowClass ? ' ' + (cfg.rowClass(r) || '') : ''), tabindex: '0', role: 'button', 'aria-label': 'Відкрити картку: ' + cfg.rowTitle(r),
+                        class: 'kpg-row' + (cfg.rowClass ? ' ' + (cfg.rowClass(r) || '') : ''), tabindex: '0', role: 'button', 'aria-label': tr('kpa.registry.open', 'Відкрити картку: {name}', { name: cfg.rowTitle(r) }),
                         onclick: open,
                         onkeydown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } },
                     }, cfg.columns.map((c) => h('td', { 'data-label': c.label, class: c.mono ? 'mono' : null }, c.cell(r))));
                 })
-                : h('tr', { class: 'kpf-none' }, h('td', { colspan: cfg.columns.length, class: 'muted' }, rows.length ? 'Нічого не знайдено' : cfg.emptyText))))));
+                : h('tr', { class: 'kpf-none' }, h('td', { colspan: cfg.columns.length, class: 'muted' }, rows.length ? tr('kpa.common.nothing_found_row', 'Нічого не знайдено') : cfg.emptyText))))));
     }
 
     async function load() {

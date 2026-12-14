@@ -13,19 +13,21 @@ export const KP_SCOPE = {
         'lib/android-app.js', 'lib/errors.js', 'lib/features.js', 'lib/flag-check.js', 'lib/gate.js', 'lib/gps-client.js', 'lib/i18n.js', 'lib/mobile-core.js',
         'lib/own-fleet-gate.js', 'lib/own-fleet-invite.js', 'lib/route.js', 'lib/ui-scale.js', 'lib/windows-core.js',
         'views/agro-stub.js', 'views/paywall.js',
+        // фаза 2b-1: клієнти, договори, реквізити, автопарк-шаблон, вікно заявки, спільні форми й формати
+        'lib/contracts.js', 'lib/csv.js', 'lib/field-hint.js', 'lib/form-hints.js', 'lib/format.js', 'lib/kep-widget.js', 'lib/plates.js', 'lib/registry.js', 'lib/validate.js', 'lib/xlsx.js', 'views/client-card.js', 'views/client-form.js', 'views/clients.js', 'views/company.js', 'views/contracts.js', 'views/docs-contracts.js', 'views/docs-link-client.js', 'views/docs-requisites.js', 'views/registry.js', 'views/request-window.js',
     ],
     legal: [
         'lib/amount-words.js', 'lib/count-words.js', 'lib/pdf-docs-text.js', 'lib/pdf-docs.js', 'lib/pdf-trip-sheet.js', 'lib/pdf-ttn.js', 'lib/ttn-text.js', 'lib/xlsx-docs.js',
     ],
-    // клієнти, реєстр, документи (ТТН, подорожні листи, рахунки, акти, договори), реквізити
+    // 2b-2: ТТН, подорожні листи, рахунки, акти, «Інші документи», лист із документами
     '2b': [
-        'lib/contracts.js', 'lib/csv.js', 'lib/docs-pdf-client.js', 'lib/docs-requests.js', 'lib/docs-tabs.js', 'lib/docs.js', 'lib/field-hint.js', 'lib/form-hints.js',
-        'lib/format.js', 'lib/kep-widget.js', 'lib/other-docs.js', 'lib/plates.js', 'lib/registry.js', 'lib/trip-sheet-refuels.js', 'lib/trip-sheet-stages.js',
-        'lib/trip-sheet.js', 'lib/ttn-hints.js', 'lib/ttn.js', 'lib/validate.js', 'lib/xlsx.js',
-        'views/client-card.js', 'views/client-form.js', 'views/clients.js', 'views/company.js', 'views/contracts.js', 'views/doc-email.js', 'views/docs-card.js',
-        'views/docs-contracts.js', 'views/docs-debts.js', 'views/docs-form.js', 'views/docs-link-client.js', 'views/docs-other.js', 'views/docs-request-picker.js',
-        'views/docs-requisites.js', 'views/docs-totals.js', 'views/docs-ts-card.js', 'views/docs-ts-form.js', 'views/docs-ts-refuels.js', 'views/docs-ts-stages.js',
-        'views/docs-ttn-card.js', 'views/docs-ttn-form.js', 'views/docs.js', 'views/registry.js', 'views/request-window.js',
+        'lib/docs-pdf-client.js', 'lib/docs-requests.js', 'lib/docs-tabs.js', 'lib/docs.js',
+        'lib/other-docs.js', 'lib/trip-sheet-refuels.js', 'lib/trip-sheet-stages.js',
+        'lib/trip-sheet.js', 'lib/ttn-hints.js', 'lib/ttn.js',
+        'views/doc-email.js', 'views/docs-card.js',
+        'views/docs-debts.js', 'views/docs-form.js', 'views/docs-other.js', 'views/docs-request-picker.js',
+        'views/docs-totals.js', 'views/docs-ts-card.js', 'views/docs-ts-form.js', 'views/docs-ts-refuels.js', 'views/docs-ts-stages.js',
+        'views/docs-ttn-card.js', 'views/docs-ttn-form.js', 'views/docs.js',
     ],
     // автопарк, водії, ремонти, GPS / телематика, власний парк, дашборд, звіти, статистика, суперадмін
     '2c': [

@@ -56,6 +56,9 @@ for (const lang of [null, 'en']) test('Контроль+: кабінет ' + (la
         // Перемикання мови у відкритому кабінеті не стирає форму «Реквізитів», яку малює модуль Контроль+.
         await p.evaluate(() => {
             openCabinet();
+            switchCabTab('requisites');
+            window.__tabs = [];
+            window.addEventListener('tc:cabinet-tab', (e) => window.__tabs.push(e.detail));
             const slot = document.getElementById('cab-req-slot');
             slot.innerHTML = '<input id="t-req">';
             document.getElementById('t-req').value = 'IBAN-123';
@@ -64,8 +67,14 @@ for (const lang of [null, 'en']) test('Контроль+: кабінет ' + (la
         await p.evaluate((next) => TcI18n.setLang(next, { explicit: true }), lang ? 'uk' : 'en');
         await p.waitForFunction(() => /company settings|налаштування компанії/i.test(document.getElementById('cabinet-fields').innerHTML) && document.documentElement.lang !== (window.__before || ''));
         await p.waitForTimeout(400);
-        const kept = await p.evaluate(() => ({ same: document.getElementById('cab-req-slot') === window.__slot, value: (document.getElementById('t-req') || {}).value, flag: window.tcKeepReqSlot, lang: document.documentElement.lang }));
-        assert.deepEqual(kept, { same: true, value: 'IBAN-123', flag: false, lang: lang ? 'uk' : 'en' });
+        const kept = await p.evaluate(() => ({ same: document.getElementById('cab-req-slot') === window.__slot, value: (document.getElementById('t-req') || {}).value, lang: document.documentElement.lang, tabs: window.__tabs }));
+        const { tabs, ...state } = kept;
+        assert.deepEqual(state, { same: true, value: 'IBAN-123', lang: lang ? 'uk' : 'en' });
+        // Усі події відкриття «Реквізитів» під час перебудови кажуть мосту не чіпати слот (інакше незбережене стерлося б).
+        assert.ok(tabs.some((d) => d.tab === 'requisites'), JSON.stringify(tabs));
+        assert.deepEqual(tabs.filter((d) => d.tab === 'requisites' && d.keepSlot !== true), []);
+        const after = await p.evaluate(() => { window.__tabs = []; switchCabTab('requisites'); return window.__tabs; });
+        assert.deepEqual(after, [{ tab: 'requisites', keepSlot: false }]);
     } finally { await ctx.close().catch(() => {}); }
 });
 

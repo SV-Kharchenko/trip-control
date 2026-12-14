@@ -1,5 +1,14 @@
-const money = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
-const number = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 1 });
+import { fmtDay, locale, tr } from './i18n.js';
+
+// Числа, гроші й дати на екрані — мовою інтерфейсу (Intl); валюта лишається ₴. Документи беруть лише fmtDate (завжди uk).
+const formatters = new Map();
+function intl(name, options) {
+    const key = locale() + ':' + name;
+    if (!formatters.has(key)) formatters.set(key, new Intl.NumberFormat(locale(), options));
+    return formatters.get(key);
+}
+const money = () => intl('money', { maximumFractionDigits: 0 });
+const number = () => intl('number', { maximumFractionDigits: 1 });
 
 export function num(value) {
     if (value === null || value === undefined || value === '') return null;
@@ -9,24 +18,24 @@ export function num(value) {
 
 export function fmtMoney(value) {
     const n = num(value);
-    return n === null ? '—' : money.format(n) + ' ₴';
+    return n === null ? '—' : money().format(n) + ' ₴';
 }
 
 // Гроші з копійками (ціна одиниці, середня собівартість).
-const money2 = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money2 = () => intl('money2', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function fmtMoneyCents(value) {
     const n = num(value);
-    return n === null ? '—' : money2.format(n) + ' ₴';
+    return n === null ? '—' : money2().format(n) + ' ₴';
 }
 
 export function fmtNumber(value) {
     const n = num(value);
-    return n === null ? '—' : number.format(n);
+    return n === null ? '—' : number().format(n);
 }
 
 export function fmtPct(value) {
     const n = num(value);
-    return n === null ? '—' : (n > 0 ? '+' : '') + number.format(n) + '%';
+    return n === null ? '—' : (n > 0 ? '+' : '') + number().format(n) + '%';
 }
 
 export function fmtDate(value) {
@@ -35,14 +44,19 @@ export function fmtDate(value) {
     return d && m && y ? `${d}.${m}.${y}` : String(value);
 }
 
+// Дата на екрані мовою інтерфейсу. fmtDate вище лишається українською: ним користуються юридичні документи.
+export function fmtUiDate(value) {
+    return locale().startsWith('uk') ? fmtDate(value) : fmtDay(value);
+}
+
 export const STATUS_LABELS = {
-    draft: 'Чернетка',
-    proposed: 'Запропоновано',
-    pending: 'На погодженні',
-    accepted: 'Прийнято',
-    rejected: 'Відхилено',
-    done: 'Виконано',
-    cancelled: 'Скасовано',
+    get draft() { return tr('kpa.status.draft', 'Чернетка'); },
+    get proposed() { return tr('kpa.status.proposed', 'Запропоновано'); },
+    get pending() { return tr('kpa.status.pending', 'На погодженні'); },
+    get accepted() { return tr('kpa.status.accepted', 'Прийнято'); },
+    get rejected() { return tr('kpa.status.rejected', 'Відхилено'); },
+    get done() { return tr('kpa.status.done', 'Виконано'); },
+    get cancelled() { return tr('kpa.status.cancelled', 'Скасовано'); },
 };
 
 // Дата YYYY-MM-DD у київському часі (так само рахує trip_date на сервері).

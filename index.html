@@ -20,7 +20,7 @@
             if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-21"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-22"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -6317,19 +6317,17 @@
             <select id="registry-client" aria-label="Клієнт" onchange="registryFilterChanged()" data-i18n-attr="aria-label:app.registry.client">
                 <option value="" data-i18n="app.registry.all_clients">Усі клієнти</option>
             </select>
-            <!-- i18n-uk-source:start KP-only: фільтри договору й оплати (hidden), переклад у фазі 2 -->
-            <select id="registry-contract" aria-label="Договір" onchange="registryFilterChanged()" hidden>
-                <option value="">Усі договори</option>
-                <option value="yes">Є договір</option>
-                <option value="no">Немає договору</option>
+            <select id="registry-contract" aria-label="Договір" onchange="registryFilterChanged()" hidden data-i18n-attr="aria-label:app.registry.col_contract">
+                <option value="" data-i18n="app.registry.all_contracts">Усі договори</option>
+                <option value="yes" data-i18n="app.registry.has_contract">Є договір</option>
+                <option value="no" data-i18n="app.registry.no_contract">Немає договору</option>
             </select>
-            <select id="registry-pay" aria-label="Оплата" onchange="registryFilterChanged()" hidden>
-                <option value="">Усі оплати</option>
-                <option value="paid">Оплачені</option>
-                <option value="unpaid">Не оплачені</option>
-                <option value="partial">Частково</option>
+            <select id="registry-pay" aria-label="Оплата" onchange="registryFilterChanged()" hidden data-i18n-attr="aria-label:app.registry.col_pay">
+                <option value="" data-i18n="app.registry.all_payments">Усі оплати</option>
+                <option value="paid" data-i18n="app.registry.paid_filter">Оплачені</option>
+                <option value="unpaid" data-i18n="app.registry.unpaid_filter">Не оплачені</option>
+                <option value="partial" data-i18n="app.registry.partial_filter">Частково</option>
             </select>
-            <!-- i18n-uk-source:end -->
             <label class="team-feature" for="registry-user"><span data-i18n="roles.logist" data-i18n-w>Логіст</span>
                 <select id="registry-user" onchange="registryFilterChanged()">
                     <option value="" data-i18n="app.history.all_members">Усі учасники</option>
@@ -7392,6 +7390,10 @@
         'regcol.revenue': () => TcI18n.t('app.registry.col_revenue', 'Виручка'),
         'regcol.profit': () => TcI18n.t('app.registry.col_profit_plan', 'Прибуток план'),
         'regcol.fact': () => TcI18n.t('app.registry.col_profit_fact', 'Прибуток факт'),
+        'regcol.contract': () => TcI18n.t('app.registry.col_contract', 'Договір'),
+        'regcol.invoice': () => TcI18n.t('app.registry.col_invoice', 'Рахунок'),
+        'regcol.act': () => TcI18n.t('app.registry.col_act', 'Акт'),
+        'regcol.pay': () => TcI18n.t('app.registry.col_pay', 'Оплата'),
         'registry.warning': () => TcI18n.t('app.registry.truncated_warning', 'Показано перші 5000 записів, звузь період або фільтри'),
         'warn.amort': () => TcI18n.t('app.costs.warning_label.amort', 'Амортизація'),
         'warn.admin': () => TcI18n.t('app.costs.warning_label.admin', 'Адміністративні витрати'),
@@ -11210,11 +11212,13 @@
         box.innerHTML = '';
         delete box.dataset.built;
         cabinetLangRebuild = true;
-        window.tcKeepReqSlot = !!kept;
-        try { openCabinet(); } finally { cabinetLangRebuild = false; window.tcKeepReqSlot = false; }
-        const fresh = kept && document.getElementById('cab-req-slot');
-        if (fresh) fresh.replaceWith(kept);
-        cabinetLangRestore(snap);
+        cabinetKeepReqSlot = !!kept; // діє до кінця відновлення: cabinetLangRestore теж перемикає вкладку
+        try {
+            try { openCabinet(); } finally { cabinetLangRebuild = false; }
+            const fresh = kept && document.getElementById('cab-req-slot');
+            if (fresh) fresh.replaceWith(kept);
+            cabinetLangRestore(snap);
+        } finally { cabinetKeepReqSlot = false; }
         if (typeof renderNotifications === 'function' && notesState && notesState.loaded) renderNotifications();
         refreshCabOverheadSum();
     }
@@ -11239,6 +11243,7 @@
                 registryReadControls();      // вибране у фільтрах → registryFilters
                 registryPopulateSelects();   // нові підписи, вибране значення лишається
                 registryApplyControls();
+                registryKpRelabel();
                 registryRender();
             }
         } catch (e) { /* реєстр оновиться при наступному відкритті */ }
@@ -13201,7 +13206,7 @@
         if (id === 'notifications') loadNotifications();
         if (id === 'costs') { updateCabVisibility(); refreshCabOverheadSum(); }
         // Реквізити й «Статистику» малює Контроль+ (міст у apps/kontrol-plus) у своїх слотах; на сайті без нього лишається підказка.
-        window.dispatchEvent(new CustomEvent('tc:cabinet-tab', { detail: { tab: id } }));
+        window.dispatchEvent(new CustomEvent('tc:cabinet-tab', { detail: { tab: id, keepSlot: cabinetKeepReqSlot } }));
     }
     // ===== Кабінет → «Витратна частина» =====
     // Водій, ТО і шини, накладні (річні суми на весь парк), пальне. Зберігається в company_settings.settings тими самими ключами, що й
@@ -14098,6 +14103,7 @@
         }
     }
     let cabinetLangRebuild = false; // true, поки кабінет перебудовується через зміну мови: без запитів на сервер
+    var cabinetKeepReqSlot = false; // true — слот «Реквізитів» із незбереженою формою переноситься: Контроль+ його не перемальовує
     function openCabinet() {
         buildCabinet();
         // «Налаштування» завжди відкриваються на «Профілі», а не на «Команді» / «Статистиці», де кабінет закрили востаннє.
@@ -17122,14 +17128,25 @@
         return Boolean(f.q || (f.client && !isKP()) || (isKP() && (f.contract || f.pay)));
     }
     // ===== Документи заявок (лише Контроль+): договір, рахунки, акти, оплата — RPC registry_documents / registry_doc_set_paid =====
-    // i18n-uk-source:start KP-only: підписи оплати й статусів документів, переклад у фазі 2
+    // i18n-uk-source:start український канон CSV: оплата й статуси документів (на екрані — registryPayLabel / registryDocStatusLabel)
     const REGISTRY_PAY_LABELS = { paid: 'оплачено', unpaid: 'не оплачено', partial: 'частково' };
     const REGISTRY_DOC_STATUS = { issued: 'виданий', cancelled: 'анульований' };
     // i18n-uk-source:end
     let registryDocs = {};
-    function registryDocText(info, kind) {
+    function registryPayLabel(state) {
+        if (state === 'paid') return TcI18n.t('app.registry.pay_state_paid', 'оплачено');
+        if (state === 'unpaid') return TcI18n.t('app.registry.pay_state_unpaid', 'не оплачено');
+        if (state === 'partial') return TcI18n.t('app.registry.pay_state_partial', 'частково');
+        return '';
+    }
+    function registryDocStatusLabel(status) {
+        if (status === 'issued') return TcI18n.t('app.registry.doc_issued', 'виданий');
+        if (status === 'cancelled') return TcI18n.t('app.registry.doc_void', 'анульований');
+        return status;
+    }
+    function registryDocText(info, kind, display) {
         return ((info && info.docs) || []).filter(function (d) { return d.kind === kind; })
-            .map(function (d) { return d.number + ' (' + (REGISTRY_DOC_STATUS[d.status] || d.status) + ')'; }).join(', ');
+            .map(function (d) { return d.number + ' (' + (display ? registryDocStatusLabel(d.status) : (REGISTRY_DOC_STATUS[d.status] || d.status)) + ')'; }).join(', ');
     }
     // Оплата заявки за чинними (не анульованими) рахунками й актами: усі оплачені / жоден / частково; документів немає — порожньо.
     function registryPayState(info) {
@@ -17166,26 +17183,25 @@
         return currentOrgRole === 'logist';
     }
     // Кнопки документів рядка: «Створити …» (наявна форма заявки) або «Відкрити …», якщо документ уже є; оплата — для тих, хто може.
-    // i18n-uk-source:start KP-only: дії з документами реєстру, переклад у фазі 2
     function registryDocActions(row) {
         if (!isKP() || (row.status !== 'accepted' && row.status !== 'done')) return [];
         const info = registryDocs[row.id] || { docs: [] };
         const parts = [];
-        const labels = { invoice: 'рахунок', act: 'акт' };
+        const openLabels = { invoice: TcI18n.t('app.registry.open_invoice', 'Відкрити рахунок'), act: TcI18n.t('app.registry.open_act', 'Відкрити акт') };
+        const createLabels = { invoice: TcI18n.t('app.registry.create_invoice', 'Створити рахунок'), act: TcI18n.t('app.registry.create_act', 'Створити акт') };
         ['invoice', 'act'].forEach(function (kind) {
             const live = (info.docs || []).filter(function (d) { return d.kind === kind && d.status === 'issued'; });
-            if (live.length) parts.push({ kind: 'open', doc: live[0].id, label: 'Відкрити ' + labels[kind] });
-            else if (!kpDirectorActive()) parts.push({ kind: 'create', docKind: kind, label: 'Створити ' + labels[kind] });
+            if (live.length) parts.push({ kind: 'open', doc: live[0].id, label: openLabels[kind] });
+            else if (!kpDirectorActive()) parts.push({ kind: 'create', docKind: kind, label: createLabels[kind] });
         });
         const state = registryPayState(info);
         if (state && registryCanMarkPaid()) {
             const first = (info.docs || []).filter(function (d) { return d.status === 'issued'; });
             const target = (first.find(function (d) { return d.kind === 'invoice'; }) || first[0]).id;
-            parts.push({ kind: 'pay', doc: target, paid: state !== 'paid', label: state === 'paid' ? 'Зняти оплату' : 'Позначити оплаченим' });
+            parts.push({ kind: 'pay', doc: target, paid: state !== 'paid', label: state === 'paid' ? TcI18n.t('app.registry.mark_unpaid', 'Зняти оплату') : TcI18n.t('app.registry.mark_paid', 'Позначити оплаченим') });
         }
         return parts;
     }
-    // i18n-uk-source:end
     // display = true (екран): назва за замовчуванням перекладається; без нього (CSV, дані) — канон.
     function registryRouteLabel(row, display) {
         if (row.route_from && row.route_to) return row.route_from + ' → ' + row.route_to;
@@ -17284,8 +17300,11 @@
         if (key === 'profit') return num(row.profit);
         if (key === 'fact') return num(row.fact_profit);
         if (key === 'contract') return (registryDocs[row.id] && registryDocs[row.id].contract_no) || '';
-        if (key === 'invoice' || key === 'act') return registryDocText(registryDocs[row.id], key);
-        if (key === 'pay') return REGISTRY_PAY_LABELS[registryPayState(registryDocs[row.id])] || '';
+        if (key === 'invoice' || key === 'act') return registryDocText(registryDocs[row.id], key, display);
+        if (key === 'pay') {
+            const state = registryPayState(registryDocs[row.id]);
+            return display ? registryPayLabel(state) : (REGISTRY_PAY_LABELS[state] || '');
+        }
         return '';
     }
     // CSV усіх рядків за фільтром: колонки таблиці плюс причина скасування (той самий екранувальник, що в історії).
@@ -17317,7 +17336,6 @@
 
     // i18n-uk-source:end
 
-    // i18n-uk-source:start KP-only: CRM-вигляд реєстру Контроль+ (registryKp*, KP_REGISTRY_QUICK, колонки), переклад у фазі 2
     // ===== Реєстр у CRM-стилі (лише Контроль+ / isKP(); стилі — у застосунку Контроль+, apps/kontrol-plus) =====
     // Колонки: меню «Колонки», стан у localStorage tc_kp_registry_cols:<org>:<user>; CSV — «як на екрані» або «усі». Дані й логіка
     // фільтрів ті самі (registry_list / registry_totals); тут лише вигляд. Сайт цього коду не виконує (усе за isKP()).
@@ -17373,7 +17391,7 @@
         if (!docs.length) return '<span class="kp-reg-none">—</span>';
         return docs.map(function (d) {
             return '<a class="kp-reg-doc" href="#/docs/' + encodeURIComponent(d.id) + '" onclick="event.stopPropagation()">' + escHtml(d.number) + '</a>' +
-                '<small class="kp-reg-doc-st' + (d.status === 'cancelled' ? ' is-cancelled' : '') + '">' + escHtml(REGISTRY_DOC_STATUS[d.status] || d.status) + '</small>';
+                '<small class="kp-reg-doc-st' + (d.status === 'cancelled' ? ' is-cancelled' : '') + '">' + escHtml(registryDocStatusLabel(d.status)) + '</small>';
         }).join(', ');
     }
     function registryContractLink(info) {
@@ -17384,12 +17402,12 @@
     // Комірка рядка в CRM-вигляді: номери, суми й держномери — моноширинним шрифтом (клас kp-mono), суми праворуч; прибуток план — сірий
     // курсив, факт — жирний: зелений, якщо не менше плану, червоний, якщо менше.
     function registryKpCell(row, c, money, money0) {
-        const value = registryCellValue(row, c.key);
+        const value = registryCellValue(row, c.key, true);
         const attr = ' data-col="' + c.key + '"';
         if (c.key === 'no') return '<td class="is-num kp-mono"' + attr + '><b>' + escHtml(value || '—') + '</b></td>';
         if (c.key === 'route') {
             return '<td class="tc-history-route"' + attr + '><b>' + escHtml(value) + '</b>' +
-                (row.status === 'cancelled' ? '<small class="tc-history-reason">Скасовано: ' + escHtml(row.cancel_reason || 'без причини') + '</small>' : '') + '</td>';
+                (row.status === 'cancelled' ? '<small class="tc-history-reason">' + escHtml(registryCancelText(row)) + '</small>' : '') + '</td>';
         }
         if (c.key === 'status') return '<td' + attr + '><span class="tc-status is-' + escHtml(row.status) + '">' + escHtml(value) + '</span></td>';
         if (c.key === 'date') return '<td class="kp-mono"' + attr + '>' + escHtml(formatHistoryDate(value)) + '</td>';
@@ -17409,7 +17427,7 @@
         if (c.key === 'invoice' || c.key === 'act') return '<td class="kp-mono"' + attr + '>' + registryDocLinks(info, c.key) + '</td>';
         if (c.key === 'pay') {
             const state = registryPayState(info);
-            return '<td' + attr + '>' + (state ? '<span class="kp-pay is-' + state + '">' + escHtml(REGISTRY_PAY_LABELS[state]) + '</span>' : '<span class="kp-reg-none">—</span>') + '</td>';
+            return '<td' + attr + '>' + (state ? '<span class="kp-pay is-' + state + '">' + escHtml(registryPayLabel(state)) + '</span>' : '<span class="kp-reg-none">—</span>') + '</td>';
         }
         return '<td' + attr + '>' + escHtml(value || '—') + '</td>';
     }
@@ -17422,17 +17440,38 @@
         if (!foot) foot = table.createTFoot();
         foot.id = 'registry-tfoot';
         const cell = function (c) {
-            if (c.key === 'no') return '<td class="is-num kp-mono" data-col="no"><b>Разом: ' + escHtml(String(t.count)) + '</b>' + (t.cancelled ? '<small>скасованих: ' + escHtml(String(t.cancelled)) + '</small>' : '') + '</td>';
+            if (c.key === 'no') return '<td class="is-num kp-mono" data-col="no"><b>' + escHtml(TcI18n.t('app.registry.total_row', 'Разом: {n}', { n: t.count })) + '</b>' + (t.cancelled ? '<small>' + escHtml(TcI18n.t('app.registry.cancelled_count', 'скасованих: {n}', { n: t.cancelled })) + '</small>' : '') + '</td>';
             if (c.key === 'km') return '<td class="is-num kp-mono" data-col="km"><b>' + escHtml(formatHistoryNum(t.distance, 0)) + '</b></td>';
             if (c.key === 'revenue') return '<td class="is-num kp-mono" data-col="revenue"><b>' + escHtml(money(t.revenue)) + '</b></td>';
             if (c.key === 'profit') return '<td class="is-num kp-mono kp-plan" data-col="profit"><b>' + escHtml(money(t.profit_plan)) + '</b></td>';
-            if (c.key === 'fact') return '<td class="is-num kp-mono" data-col="fact"><b>' + escHtml(money(t.profit_fact)) + '</b><small>факт у ' + escHtml(String(t.fact_count)) + ' з ' + escHtml(String(t.count)) + '</small></td>';
+            if (c.key === 'fact') return '<td class="is-num kp-mono" data-col="fact"><b>' + escHtml(money(t.profit_fact)) + '</b><small>' + escHtml(TcI18n.t('app.registry.fact_of', 'факт у {n} з {total}', { n: t.fact_count, total: t.count })) + '</small></td>';
             return '<td data-col="' + c.key + '"></td>';
         };
         foot.innerHTML = '<tr class="kp-reg-total">' + columns.map(cell).join('') + '<td></td></tr>';
     }
     // Швидкі кнопки статусів над таблицею: пишуть у наявний select #registry-status і викликають наявний registryFilterChanged().
-    const KP_REGISTRY_QUICK = [['', 'Усі'], ['accepted', 'Активні'], ['done', 'Виконані'], ['cancelled', 'Скасовані']];
+    const KP_REGISTRY_QUICK = ['', 'accepted', 'done', 'cancelled'];
+    function registryQuickLabel(value) {
+        if (value === 'accepted') return TcI18n.t('app.registry.status_active_filter', 'Активні');
+        if (value === 'done') return TcI18n.t('app.registry.status_done_filter', 'Виконані');
+        if (value === 'cancelled') return TcI18n.t('app.registry.status_cancelled_filter', 'Скасовані');
+        return TcI18n.t('app.registry.quick_all', 'Усі');
+    }
+    // Підписи CRM-панелі: після створення та при зміні мови.
+    function registryKpRelabel() {
+        const set = function (selector, text) { const el = document.querySelector(selector); if (el) el.textContent = text; };
+        const quick = document.getElementById('registry-quick');
+        if (!quick) return;
+        quick.setAttribute('aria-label', TcI18n.t('app.history.status', 'Статус'));
+        quick.querySelectorAll('button').forEach(function (btn) { btn.textContent = registryQuickLabel(btn.getAttribute('data-status')); });
+        set('#registry-cols-btn', TcI18n.t('app.registry.columns', 'Колонки'));
+        set('#registry-csv-mode option[value="screen"]', TcI18n.t('app.registry.csv_screen', 'CSV: як на екрані'));
+        set('#registry-csv-mode option[value="all"]', TcI18n.t('app.registry.csv_all', 'CSV: усі колонки'));
+        const mode = document.getElementById('registry-csv-mode');
+        if (mode) mode.setAttribute('aria-label', TcI18n.t('app.registry.csv_columns', 'Колонки CSV'));
+        const menu = document.getElementById('registry-cols-menu');
+        if (menu && !menu.hidden) registryColsPaint();
+    }
     function registryQuickStatus(value) {
         const el = document.getElementById('registry-status');
         if (!el) return;
@@ -17453,8 +17492,8 @@
         const hidden = registryColsState().hidden;
         menu.innerHTML = registryColumns().map(function (c) {
             return '<label><input type="checkbox" data-col="' + c.key + '"' + (hidden.indexOf(c.key) < 0 ? ' checked' : '') + (c.key === 'no' ? ' disabled' : '') +
-                ' onchange="registryToggleCol(\'' + c.key + '\', this.checked)"><span>' + escHtml(c.title) + '</span></label>';
-        }).join('') + '<button type="button" class="kp-reg-cols-reset" onclick="registryResetCols()">Показати всі</button>';
+                ' onchange="registryToggleCol(\'' + c.key + '\', this.checked)"><span>' + escHtml(appLabel('regcol.' + c.key, c.title)) + '</span></label>';
+        }).join('') + '<button type="button" class="kp-reg-cols-reset" onclick="registryResetCols()">' + escHtml(TcI18n.t('app.registry.show_all_cols', 'Показати всі')) + '</button>';
     }
     function registryColsMenuToggle(event) {
         if (event) event.stopPropagation();
@@ -17477,14 +17516,13 @@
             quick.id = 'registry-quick';
             quick.className = 'kp-reg-quick';
             quick.setAttribute('role', 'group');
-            quick.setAttribute('aria-label', 'Статус');
-            quick.innerHTML = KP_REGISTRY_QUICK.map(function (q) {
-                return '<button type="button" data-status="' + q[0] + '" aria-pressed="false" onclick="registryQuickStatus(\'' + q[0] + '\')">' + q[1] + '</button>';
+            quick.innerHTML = KP_REGISTRY_QUICK.map(function (value) {
+                return '<button type="button" data-status="' + value + '" aria-pressed="false" onclick="registryQuickStatus(\'' + value + '\')"></button>';
             }).join('');
             filters.insertBefore(quick, filters.firstChild);
             const cols = document.createElement('div');
             cols.className = 'kp-reg-cols';
-            cols.innerHTML = '<button type="button" id="registry-cols-btn" aria-haspopup="true" aria-expanded="false" onclick="registryColsMenuToggle(event)">Колонки</button>' +
+            cols.innerHTML = '<button type="button" id="registry-cols-btn" aria-haspopup="true" aria-expanded="false" onclick="registryColsMenuToggle(event)"></button>' +
                 '<div id="registry-cols-menu" class="kp-reg-cols-menu" hidden></div>';
             filters.appendChild(cols);
         }
@@ -17493,12 +17531,12 @@
             const mode = document.createElement('select');
             mode.id = 'registry-csv-mode';
             mode.className = 'kp-reg-csv-mode';
-            mode.setAttribute('aria-label', 'Колонки CSV');
-            mode.innerHTML = '<option value="screen">CSV: як на екрані</option><option value="all">CSV: усі колонки</option>';
+            mode.innerHTML = '<option value="screen"></option><option value="all"></option>';
             mode.value = registryColsState().csv;
             mode.addEventListener('change', function () { registrySetCsvMode(mode.value); });
             exportBox.insertBefore(mode, exportBox.firstChild);
         }
+        registryKpRelabel();
         document.addEventListener('click', function (event) {
             const menu = document.getElementById('registry-cols-menu');
             if (menu && !menu.hidden && !event.target.closest('.kp-reg-cols')) { menu.hidden = true; document.getElementById('registry-cols-btn').setAttribute('aria-expanded', 'false'); }
@@ -17509,7 +17547,6 @@
         });
     }
 
-    // i18n-uk-source:end
     // Фільтри окремі для кожної пари компанія + користувач: tc_registry_filters:<org_id>:<user_id>.
     function registryStorageKey() {
         return REGISTRY_LEGACY_STORAGE_KEY + ':' + (currentOrgId || '-') + ':' + (currentUserId || '-');
@@ -17808,11 +17845,9 @@
                     ' · <span class="tc-status is-' + escHtml(row.status) + '">' + escHtml(registryCellValue(row, 'status', true)) + '</span></div>' +
                     '<div class="tc-history-meta">' + escHtml([registryCellValue(row, 'client'), registryCellValue(row, 'vehicles'),
                         registryCellValue(row, 'km') === null ? '' : formatHistoryNum(registryCellValue(row, 'km'), 0) + ' ' + TcI18n.t('units.km', 'км')].filter(Boolean).join(' · ') || '—') + '</div>' +
-                    // i18n-uk-source:start KP-only: колонки договір / рахунок / акт / оплата, переклад у фазі 2
-                    (isKP() ? '<div class="tc-history-meta">' + escHtml(['Договір', 'Рахунок', 'Акт', 'Оплата'].map(function (title, i) {
-                        return title + ': ' + (registryCellValue(row, ['contract', 'invoice', 'act', 'pay'][i]) || '—');
+                    (isKP() ? '<div class="tc-history-meta">' + escHtml(['contract', 'invoice', 'act', 'pay'].map(function (key) {
+                        return appLabel('regcol.' + key, key) + ': ' + (registryCellValue(row, key, true) || '—');
                     }).join(' · ')) + '</div>' : '') +
-                    // i18n-uk-source:end
                     (row.status === 'cancelled' ? '<div class="tc-history-meta tc-history-reason">' + escHtml(registryCancelText(row)) + '</div>' : '') +
                     '<div class="tc-history-meta">' + TcI18n.t('app.registry.card_totals', 'Виручка {revenue} · Прибуток {profit} · Факт {fact}', { revenue: escHtml(money0(registryCellValue(row, 'revenue'))), profit: escHtml(money0(registryCellValue(row, 'profit'))), fact: registryFactHtml(row, money) }) + '</div>' +
                     actions(row) + '</article>';
@@ -17845,7 +17880,6 @@
         } catch (e) { return null; }
     }
     // Дані для вікна «Заявка …»: ті самі поля, що в рядку реєстру, документи, оплата й доступні дії (registryRowCan / registryDocActions).
-    // i18n-uk-source:start KP-only: дані вікна заявки Контроль+, переклад у фазі 2
     async function kpRequestInfo(id) {
         if (!isKP()) return null;
         let row = kpRequestRow(id);
@@ -17863,18 +17897,17 @@
         const state = registryPayState(info);
         const can = registryRowCan(row);
         return {
-            id: id, registry_no: row.registry_no || '', route: registryRouteLabel(row), client: row.client_name || '', vehicles: registryVehicleLabel(row),
+            id: id, registry_no: row.registry_no || '', route: registryRouteLabel(row, true), client: row.client_name || '', vehicles: registryVehicleLabel(row),
             user: currentWorkMode === 'team' ? savedAuthorLabel(row.user_id) : '', date: formatHistoryDate(registryCellValue(row, 'date')),
-            status: row.status, statusLabel: REGISTRY_STATUS_LABELS[row.status] || row.status, km: km === null ? '' : formatHistoryNum(km, 0),
-            revenue: money(registryCellValue(row, 'revenue')), profit: money(plan), fact: fact === null ? (plan === null ? '' : money(plan) + ' (за планом)') : money(fact),
+            status: row.status, statusLabel: appLabel('regstatus.' + row.status, REGISTRY_STATUS_LABELS[row.status] || row.status), km: km === null ? '' : formatHistoryNum(km, 0),
+            revenue: money(registryCellValue(row, 'revenue')), profit: money(plan), fact: fact === null ? (plan === null ? '' : money(plan) + ' (' + TcI18n.t('app.registry.by_plan', 'за планом') + ')') : money(fact),
             factState: fact === null ? 'plan' : (plan !== null && fact < plan ? 'low' : 'ok'),
-            cancelReason: row.status === 'cancelled' ? (row.cancel_reason || 'без причини') : '',
+            cancelReason: row.status === 'cancelled' ? (row.cancel_reason || TcI18n.t('app.registry.no_reason', 'без причини')) : '',
             contract: info.contract_no || '', client_id: info.client_id || '', docs: info.docs || [],
-            payState: state, payLabel: state ? REGISTRY_PAY_LABELS[state] : '',
+            payState: state, payLabel: registryPayLabel(state),
             can: { complete: !!can.complete, cancel: !!can.cancel }, actions: registryDocActions(row)
         };
     }
-    // i18n-uk-source:end
     function openRegistryRow(id) {
         if (isKP() && REGISTRY_UUID.test(String(id)) && typeof window.kpWindowsOn === 'function' && window.kpWindowsOn()) {
             location.hash = '#/requests/' + id;
