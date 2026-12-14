@@ -46,8 +46,21 @@ import * as refuelsLib from './src/lib/trip-sheet-refuels.js';
 import * as otherLib from './src/lib/other-docs.js';
 import * as tabsLib from './src/lib/docs-tabs.js';
 import * as requestsLib from './src/lib/docs-requests.js';
+import { renderDashboard } from './src/views/dashboard.js';
+import { renderFleetPage } from './src/views/fleet.js';
+import { renderDrivers } from './src/views/drivers.js';
+import * as gpsViewLib from './src/views/gps.js';
+import * as gpsMapLib from './src/views/gps-map.js';
+import { renderStats } from './src/views/stats.js';
+import { renderReport } from './src/views/report.js';
+import * as dashboardLib from './src/lib/dashboard.js';
+import * as fleetLib from './src/lib/fleet.js';
+import * as statsLib from './src/lib/stats.js';
+import * as reportLib from './src/lib/report.js';
+import * as gpsCatalogLib from './src/lib/gps-catalog.js';
 const views = { renderClients, renderClientCard, renderClientForm, renderCabinetRequisites, renderContracts, renderContractsTab, renderRegistry, cardField, cardLayout, drawRequest, linkClientPanel,
     renderDocs, renderDebts, requestDocsNotice,
+    renderDashboard, renderFleetPage, renderDrivers, renderGps: gpsViewLib.renderGps, renderStats, renderReport,
     VEHICLE_FIELDS, TRAILER_FIELDS, DRIVER_FIELDS, sectionTitle: (text) => h('h3', { class: 'kpc-section' }, text) };
 // Тексти, що не потрапляють у знімки екранів.
 async function messages() {
@@ -71,7 +84,7 @@ async function messages() {
         JSON.stringify([validateClient({ name: 'a', legal_form: 'tov' }).warnings, validateClient({ name: 'a', legal_form: 'fop', vat_payer: true, edrpou: '12345678' }).warnings]),
     ];
 }
-const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib };
+const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib, dashboardLib, fleetLib, statsLib, reportLib, gpsViewLib, gpsMapLib, gpsCatalogLib };
 window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner, views, messages, libs };
 startBridge().then((ok) => { window.__kpReady = ok; });
 `;
