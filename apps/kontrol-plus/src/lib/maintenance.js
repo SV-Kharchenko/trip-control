@@ -1,6 +1,7 @@
 // ТО і вартість на км (етап 3b): чисті функції інтерфейсу. Джерело істини статусу — SQL (kp_maintenance_eval /
 // kp_maintenance_status); тут — та сама формула лише для сортування, бейджа, текстів і тестів.
-import { fmtNumber, fmtDate, num, kyivDate, daysBetween } from './format.js';
+import { fmtNumber, fmtUiDate, num, kyivDate, daysBetween } from './format.js';
+import { tr, lazyMap, lazyPair, locale } from './i18n.js';
 
 export const KM_WARN = 5000;
 export const DAYS_WARN = 14;
@@ -28,7 +29,12 @@ export function maintenanceEval(leftKm, leftDays) {
     };
 }
 
-export const STATUS_TEXT = { red: 'Протерміновано', yellow: 'Скоро', ok: 'Гаразд', unknown: 'Невідомо' };
+export const STATUS_TEXT = lazyMap([
+    lazyPair('red', () => tr('kpa.maint.st_red', 'Протерміновано')),
+    lazyPair('yellow', () => tr('kpa.gps.soon', 'Скоро')),
+    lazyPair('ok', () => tr('kpa.maint.st_ok', 'Гаразд')),
+    lazyPair('unknown', () => tr('kpa.gps.unknown_status', 'Невідомо')),
+]);
 
 // Проблемні зверху: red, потім yellow, потім ok / unknown; усередині — що ближче до терміну.
 const ORDER = { red: 0, yellow: 1, ok: 2, unknown: 2 };
@@ -42,8 +48,8 @@ function urgency(row) {
 export function sortMaintenance(rows) {
     return (rows || []).slice().sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3)
         || urgency(a) - urgency(b)
-        || String(a.vehicle_label || '').localeCompare(String(b.vehicle_label || ''), 'uk')
-        || String(a.type_name || '').localeCompare(String(b.type_name || ''), 'uk'));
+        || String(a.vehicle_label || '').localeCompare(String(b.vehicle_label || ''), locale())
+        || String(a.type_name || '').localeCompare(String(b.type_name || ''), locale()));
 }
 
 // Бейдж вкладки «Ремонти»: кількість red, а без red — yellow; нуль — без бейджа.
@@ -57,41 +63,41 @@ export function maintenanceBadge(rows) {
 
 export function badgeTitle(badge) {
     if (!badge) return '';
-    return badge.kind === 'red' ? 'Протерміноване ТО: ' + badge.count : 'Скоро ТО: ' + badge.count;
+    return badge.kind === 'red' ? tr('kpa.maint.badge_red', 'Протерміноване ТО: {n}', { n: badge.count }) : tr('kpa.maint.badge_yellow', 'Скоро ТО: {n}', { n: badge.count });
 }
 
 export function intervalText(km, months) {
     const parts = [];
-    if (num(km) !== null) parts.push(fmtNumber(km) + ' км');
-    if (num(months) !== null) parts.push(num(months) + ' міс');
+    if (num(km) !== null) parts.push(tr('kpa.common.km_value', '{n} км', { n: fmtNumber(km) }));
+    if (num(months) !== null) parts.push(tr('kpa.maint.months_value', '{n} міс', { n: num(months) }));
     return parts.join(' / ') || '—';
 }
 
 export function leftKmText(row) {
     const left = num(row.left_km);
-    if (left === null) return num(row.interval_km) === null ? '—' : 'Вкажіть показник одометра';
-    return left < 0 ? 'прострочено на ' + fmtNumber(-left) + ' км' : fmtNumber(left) + ' км';
+    if (left === null) return num(row.interval_km) === null ? '—' : tr('kpa.maint.enter_odometer', 'Вкажіть показник одометра');
+    return left < 0 ? tr('kpa.maint.overdue_km', 'прострочено на {n} км', { n: fmtNumber(-left) }) : tr('kpa.common.km_value', '{n} км', { n: fmtNumber(left) });
 }
 
 export function leftDaysText(row) {
     const left = num(row.left_days);
     if (left === null) return '—';
-    if (left < 0) return 'прострочено на ' + -left + ' дн';
-    return left === 0 ? 'сьогодні' : left + ' дн';
+    if (left < 0) return tr('kpa.maint.overdue_days', 'прострочено на {n} дн', { n: -left });
+    return left === 0 ? tr('kpa.maint.today', 'сьогодні') : tr('kpa.maint.days_value', '{n} дн', { n: left });
 }
 
 export function lastText(row) {
-    if (!row.last_on) return 'Вкажіть показник одометра';
-    const km = num(row.last_km) === null ? '—' : fmtNumber(row.last_km) + ' км';
-    return (row.last_source === 'start' ? 'Старт: ' : '') + fmtDate(row.last_on) + ' / ' + km;
+    if (!row.last_on) return tr('kpa.maint.enter_odometer', 'Вкажіть показник одометра');
+    const km = num(row.last_km) === null ? '—' : tr('kpa.common.km_value', '{n} км', { n: fmtNumber(row.last_km) });
+    return (row.last_source === 'start' ? tr('kpa.maint.start_prefix', 'Старт: ') : '') + fmtUiDate(row.last_on) + ' / ' + km;
 }
 
 // Періоди вартості на км (Київ). custom — { from, to } з полів «Свій період».
 export const PERIODS = [
-    { value: 'month', label: 'Місяць' },
-    { value: 'quarter', label: 'Квартал' },
-    { value: 'year', label: 'Рік' },
-    { value: 'custom', label: 'Свій період' },
+    { value: 'month', get label() { return tr('kpa.dash.month', 'Місяць'); } },
+    { value: 'quarter', get label() { return tr('kpa.maint.p_quarter', 'Квартал'); } },
+    { value: 'year', get label() { return tr('kpa.maint.p_year', 'Рік'); } },
+    { value: 'custom', get label() { return tr('kpa.maint.p_custom', 'Свій період'); } },
 ];
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -111,11 +117,11 @@ export function periodRange(kind, today = kyivDate(), custom = null) {
 // Помилка періоду або '' (сервер перевіряє так само: from ≤ to, менше 3 років).
 export function periodError(range) {
     const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
-    if (!range || !ok(range.from) || !ok(range.to)) return 'Вкажіть обидві дати.';
-    if (range.from > range.to) return '«З» має бути не пізніше «по».';
+    if (!range || !ok(range.from) || !ok(range.to)) return tr('kpa.maint.e_both_dates', 'Вкажіть обидві дати.');
+    if (range.from > range.to) return tr('kpa.maint.e_from_to', '«З» має бути не пізніше «по».');
     const [y, m, d] = range.from.split('-').map(Number);
     const limit = new Date(Date.UTC(y + 3, m - 1, d)).toISOString().slice(0, 10);
-    if (range.to >= limit) return 'Період — менше 3 років.';
+    if (range.to >= limit) return tr('kpa.maint.e_3y', 'Період — менше 3 років.');
     return '';
 }
 
@@ -128,16 +134,16 @@ export function costTotals(rows) {
 
 export function perKmText(value) {
     const n = num(value);
-    return n === null ? 'немає пробігу' : n.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₴/км';
+    return n === null ? tr('kpa.cost.no_km', 'немає пробігу') : tr('kpa.cost.per_km_value', '{n} ₴/км', { n: n.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
 }
 
-export const COST_CSV_HEADER = ['Авто', 'Ремонтів', 'Запчастини, грн', 'СТО, грн', 'Витрати, грн', 'Км', 'Грн/км'];
+export const COST_CSV_HEADER = ['Авто', 'Ремонтів', 'Запчастини, грн', 'СТО, грн', 'Витрати, грн', 'Км', 'Грн/км']; // i18n-keep: експорт CSV вартості — завжди українською
 
 export function costCsvRows(rows) {
     const t = costTotals(rows);
     return [
         ...(rows || []).map((r) => [r.vehicle_label, num(r.repairs_count), num(r.parts_cost), num(r.service_cost), num(r.cost), num(r.km), num(r.cost_per_km)]),
-        ['Разом', (rows || []).reduce((s, r) => s + (num(r.repairs_count) || 0), 0), t.parts, t.service, t.cost, t.km, t.perKm],
+        ['Разом', (rows || []).reduce((s, r) => s + (num(r.repairs_count) || 0), 0), t.parts, t.service, t.cost, t.km, t.perKm], // i18n-keep: експорт CSV вартості — завжди українською
     ];
 }
 
@@ -145,12 +151,12 @@ export function costCsvRows(rows) {
 export function validateTypeForm(form) {
     const errors = [];
     const name = String(form.name || '').trim();
-    if (!name || name.length > 80) errors.push('Назва — від 1 до 80 символів.');
+    if (!name || name.length > 80) errors.push(tr('kpa.maint.e_type_name_len', 'Назва — від 1 до 80 символів.'));
     const km = form.interval_km === '' || form.interval_km == null ? null : Number(form.interval_km);
     const months = form.interval_months === '' || form.interval_months == null ? null : Number(form.interval_months);
-    if (km === null && months === null) errors.push('Вкажіть інтервал у км або в місяцях.');
-    if (km !== null && !(Number.isInteger(km) && km >= 1 && km <= 1000000)) errors.push('Інтервал км — ціле число від 1 до 1 000 000.');
-    if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 120)) errors.push('Інтервал місяців — від 1 до 120.');
+    if (km === null && months === null) errors.push(tr('kpa.maint.e_type_need_interval', 'Вкажіть інтервал у км або в місяцях.'));
+    if (km !== null && !(Number.isInteger(km) && km >= 1 && km <= 1000000)) errors.push(tr('kpa.maint.e_type_km', 'Інтервал км — ціле число від 1 до 1 000 000.'));
+    if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 120)) errors.push(tr('kpa.maint.e_type_months', 'Інтервал місяців — від 1 до 120.'));
     return errors;
 }
 
@@ -170,14 +176,18 @@ export function odometerConflict(history, date, km) {
     return null;
 }
 
-export const ODOMETER_SOURCE_TEXT = { manual: 'Вручну', gps: 'GPS', repair: 'Ремонт' };
+export const ODOMETER_SOURCE_TEXT = lazyMap([
+    lazyPair('manual', () => tr('kpa.maint.src_manual', 'Вручну')),
+    lazyPair('gps', () => 'GPS'),
+    lazyPair('repair', () => tr('kpa.term.repair', 'Ремонт')),
+]);
 
 // Показник одометра: ціле 0–10 000 000, дата не пізніше сьогодні (Київ).
 export function validateOdometerForm(form, today = kyivDate()) {
     const errors = [];
-    if (!form.vehicle_id) errors.push('Оберіть авто.');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date || '') || form.date > today) errors.push('Дата — не пізніше сьогодні.');
+    if (!form.vehicle_id) errors.push(tr('kpa.repair.err_vehicle', 'Оберіть авто.'));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date || '') || form.date > today) errors.push(tr('kpa.maint.e_od_date', 'Дата — не пізніше сьогодні.'));
     const km = form.km === '' || form.km == null ? NaN : Number(form.km);
-    if (!(Number.isInteger(km) && km >= 0 && km <= 10000000)) errors.push('Показник — ціле число км.');
+    if (!(Number.isInteger(km) && km >= 0 && km <= 10000000)) errors.push(tr('kpa.maint.e_od_value', 'Показник — ціле число км.'));
     return errors;
 }

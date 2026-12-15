@@ -15,6 +15,9 @@ export const GROUPS = [
 
 // Назви рядків «без …» сервер (report_plan_fact) віддає українською.
 function rowLabel(r) {
+    // Підписи без ключа none (логіст без профілю, авто без картки) приходять із group_key = id.
+    if (r.group_label === 'Користувач без профілю') return tr('kpa.report.none_profile', 'Користувач без профілю'); // i18n-keep: значення з сервера
+    if (r.group_label === 'Авто без картки') return tr('kpa.report.none_card', 'Авто без картки'); // i18n-keep: значення з сервера
     if (r.group_key !== 'none') return r.group_label;
     if (r.group_label === 'Без авто') return tr('kpa.report.none_vehicle', 'Без авто'); // i18n-keep: значення з сервера
     if (r.group_label === 'Без клієнта') return tr('kpa.report.none_client', 'Без клієнта'); // i18n-keep: значення з сервера

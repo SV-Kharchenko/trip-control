@@ -9,7 +9,7 @@ export const FLEET_DOCS = [
     lazyPair('green_card_on', () => tr('kpa.fleet.doc_green', 'Зелена карта')),
     lazyPair('inspection_on', () => tr('kpa.fleet.doc_inspection', 'Техогляд')),
     lazyPair('tachograph_on', () => tr('kpa.fleet.doc_tachograph', 'Тахограф')),
-    lazyPair('service_on', () => tr('kpa.fleet.doc_service', 'ТО')),
+    lazyPair('service_on', () => tr('kpa.term.maintenance', 'ТО')),
 ];
 export const FLEET_WARN_DAYS = 30;
 
