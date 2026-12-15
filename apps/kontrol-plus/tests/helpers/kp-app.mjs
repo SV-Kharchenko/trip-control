@@ -58,9 +58,17 @@ import * as fleetLib from './src/lib/fleet.js';
 import * as statsLib from './src/lib/stats.js';
 import * as reportLib from './src/lib/report.js';
 import * as gpsCatalogLib from './src/lib/gps-catalog.js';
+import { renderRepairs, repairsTabs, partsSummary, maintenanceByRepair } from './src/views/repairs.js';
+import { setRepairCopy, partOptionLabel } from './src/views/repairs-form.js';
+import { importCanCommit } from './src/views/repairs-import.js';
+import { maintenanceTable, paintRepairsBadge } from './src/views/repairs-maintenance.js';
+import { costTable } from './src/views/repairs-cost.js';
+import * as repairsLib from './src/lib/repairs.js';
+import * as maintenanceLib from './src/lib/maintenance.js';
 const views = { renderClients, renderClientCard, renderClientForm, renderCabinetRequisites, renderContracts, renderContractsTab, renderRegistry, cardField, cardLayout, drawRequest, linkClientPanel,
     renderDocs, renderDebts, requestDocsNotice,
     renderDashboard, renderFleetPage, renderDrivers, renderGps: gpsViewLib.renderGps, renderStats, renderReport,
+    renderRepairs, repairsTabs, partsSummary, maintenanceByRepair, setRepairCopy, partOptionLabel, importCanCommit, maintenanceTable, paintRepairsBadge, costTable,
     VEHICLE_FIELDS, TRAILER_FIELDS, DRIVER_FIELDS, sectionTitle: (text) => h('h3', { class: 'kpc-section' }, text) };
 // Тексти, що не потрапляють у знімки екранів.
 async function messages() {
@@ -84,7 +92,7 @@ async function messages() {
         JSON.stringify([validateClient({ name: 'a', legal_form: 'tov' }).warnings, validateClient({ name: 'a', legal_form: 'fop', vat_payer: true, edrpou: '12345678' }).warnings]),
     ];
 }
-const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib, dashboardLib, fleetLib, statsLib, reportLib, gpsViewLib, gpsMapLib, gpsCatalogLib };
+const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib, dashboardLib, fleetLib, statsLib, reportLib, gpsViewLib, gpsMapLib, gpsCatalogLib, repairsLib, maintenanceLib };
 window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner, views, messages, libs };
 startBridge().then((ok) => { window.__kpReady = ok; });
 `;
