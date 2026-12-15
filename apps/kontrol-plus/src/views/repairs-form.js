@@ -2,13 +2,14 @@
 // Підсумок «Запчастини / СТО / Разом» — за поточною середньою собівартістю, як спише сервер (усе або нічого).
 // Ремонт, списання і «Виконане ТО» — один виклик kp_repair_save_with_maintenance (одна транзакція).
 import { h, clear, notice, toast } from '../ui.js';
-import { fmtDate, fmtMoney, fmtMoneyCents, fmtNumber, kyivDate } from '../lib/format.js';
+import { fmtUiDate, fmtMoney, fmtMoneyCents, fmtNumber, kyivDate } from '../lib/format.js';
+import { tr } from '../lib/i18n.js';
 import { labelHint } from '../lib/field-hint.js';
 import { REPAIR_HINTS } from '../lib/form-hints.js';
-import { repairTotals, validateRepairForm, repairPartsPayload, repairErrorText } from '../lib/repairs.js';
+import { repairTotals, validateRepairForm, repairPartsPayload, repairErrorText, unitText } from '../lib/repairs.js';
 
 export function partOptionLabel(part) {
-    return part.name + (part.article ? ' (' + part.article + ')' : '') + ' — залишок ' + fmtNumber(part.qty) + ' ' + (part.unit || '');
+    return part.name + (part.article ? ' (' + part.article + ')' : '') + tr('kpa.repair.part_option', ' — залишок {qty} {unit}', { qty: fmtNumber(part.qty), unit: unitText(part.unit || '') });
 }
 
 // «Виконане ТО» (етап 3b): активні типи — лише коли обрано авто.
@@ -57,43 +58,43 @@ export function renderRepairForm(app) {
     pendingCopy = null;
     const state = { parts: [], partsById: new Map(), lines: [], types: [], checked: new Set() };
     const maintenanceBox = h('div', { class: 'field kpr-wide', hidden: true });
-    const vehicle = h('select', { id: 'kpr-vehicle', required: true }, h('option', { value: '' }, '— оберіть авто —'));
+    const vehicle = h('select', { id: 'kpr-vehicle', required: true }, h('option', { value: '' }, tr('kpa.repair.pick_vehicle', '— оберіть авто —')));
     const date = h('input', { id: 'kpr-date', type: 'date', value: kyivDate(), max: kyivDate() });
-    const odometer = h('input', { id: 'kpr-odometer', type: 'number', inputmode: 'numeric', min: '0', step: '1', placeholder: 'км' });
-    const works = h('textarea', { id: 'kpr-works', rows: '3', maxlength: '2000', placeholder: 'Що зроблено' });
-    const provider = h('input', { id: 'kpr-provider', type: 'text', maxlength: '200', placeholder: 'Назва СТО (якщо ремонт на стороні)' });
+    const odometer = h('input', { id: 'kpr-odometer', type: 'number', inputmode: 'numeric', min: '0', step: '1', placeholder: tr('kpa.unit.km', 'км') });
+    const works = h('textarea', { id: 'kpr-works', rows: '3', maxlength: '2000', placeholder: tr('kpa.repair.ph_works', 'Що зроблено') });
+    const provider = h('input', { id: 'kpr-provider', type: 'text', maxlength: '200', placeholder: tr('kpa.repair.ph_provider', 'Назва СТО (якщо ремонт на стороні)') });
     const service = h('input', { id: 'kpr-service', type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '0' });
     const linesBox = h('div', { class: 'kpr-lines' });
     const totals = h('div', { class: 'kpr-totals', 'aria-live': 'polite' });
     const message = h('div', { 'aria-live': 'polite' });
-    const save = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Зберегти ремонт');
+    const save = h('button', { type: 'submit', class: 'btn btn-primary' }, tr('kpa.repair.save', 'Зберегти ремонт'));
 
     function drawTotals() {
         const t = repairTotals(state.lines, state.partsById, service.value);
         clear(totals,
-            h('span', null, 'Запчастини: ', h('b', null, fmtMoney(t.parts))),
-            h('span', null, 'СТО: ', h('b', null, fmtMoney(t.service))),
-            h('span', null, 'Разом: ', h('b', null, fmtMoney(t.total))));
+            h('span', null, tr('kpa.repair.sum_parts', 'Запчастини: '), h('b', null, fmtMoney(t.parts))),
+            h('span', null, tr('kpa.repair.sum_service', 'СТО: '), h('b', null, fmtMoney(t.service))),
+            h('span', null, tr('kpa.repair.sum_total', 'Разом: '), h('b', null, fmtMoney(t.total))));
     }
 
     function lineRow(line, index) {
-        const search = h('input', { type: 'search', placeholder: 'Пошук запчастини', 'aria-label': 'Пошук запчастини, рядок ' + (index + 1) });
-        const select = h('select', { 'aria-label': 'Запчастина, рядок ' + (index + 1) });
-        const qty = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.001', value: line.qty, 'aria-label': 'Кількість, рядок ' + (index + 1) });
+        const search = h('input', { type: 'search', placeholder: tr('kpa.repair.line_search', 'Пошук запчастини'), 'aria-label': tr('kpa.repair.line_search_aria', 'Пошук запчастини, рядок {n}', { n: index + 1 }) });
+        const select = h('select', { 'aria-label': tr('kpa.repair.line_part_aria', 'Запчастина, рядок {n}', { n: index + 1 }) });
+        const qty = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.001', value: line.qty, 'aria-label': tr('kpa.repair.line_qty_aria', 'Кількість, рядок {n}', { n: index + 1 }) });
         const info = h('span', { class: 'hint' });
         function fill() {
             const q = search.value.trim().toLowerCase();
             const options = state.parts.filter((p) => !p.archived_at && (Number(p.qty) > 0 || p.id === line.part_id))
                 .filter((p) => !q || (p.name + ' ' + (p.article || '')).toLowerCase().includes(q)).slice(0, 200);
-            clear(select, h('option', { value: '' }, '— запчастина —'),
+            clear(select, h('option', { value: '' }, tr('kpa.repair.pick_part', '— запчастина —')),
                 options.map((p) => h('option', { value: p.id, selected: p.id === line.part_id }, partOptionLabel(p))));
         }
         function sync() {
             const part = state.partsById.get(line.part_id);
             const need = Number(line.qty);
             info.className = 'hint' + (part && need > Number(part.qty) ? ' hint-error' : '');
-            info.textContent = part ? 'Залишок ' + fmtNumber(part.qty) + ' ' + (part.unit || '') + ' · ' + fmtMoneyCents(part.avg_cost) + ' за од.'
-                + (need > Number(part.qty) ? ' — не вистачає' : '') : '';
+            info.textContent = part ? tr('kpa.repair.line_stock', 'Залишок {qty} {unit} · {price} за од.', { qty: fmtNumber(part.qty), unit: unitText(part.unit || ''), price: fmtMoneyCents(part.avg_cost) })
+                + (need > Number(part.qty) ? tr('kpa.repair.line_short', ' — не вистачає') : '') : '';
             drawTotals();
         }
         search.addEventListener('input', fill);
@@ -102,7 +103,7 @@ export function renderRepairForm(app) {
         fill();
         sync();
         return h('div', { class: 'kpr-line' }, search, select, qty,
-            h('button', { type: 'button', class: 'btn btn-sm btn-ghost', 'aria-label': 'Прибрати рядок ' + (index + 1), onclick: () => {
+            h('button', { type: 'button', class: 'btn btn-sm btn-ghost', 'aria-label': tr('kpa.repair.line_remove', 'Прибрати рядок {n}', { n: index + 1 }), onclick: () => {
                 state.lines.splice(index, 1);
                 drawLines();
             } }, '×'), info);
@@ -111,17 +112,17 @@ export function renderRepairForm(app) {
     function drawMaintenance() {
         const choices = maintenanceChoices(state.types, vehicle.value);
         maintenanceBox.hidden = !choices.length;
-        clear(maintenanceBox, h('span', { class: 'kpr-label', id: 'kpr-to-label' }, 'Виконане ТО'),
+        clear(maintenanceBox, h('span', { class: 'kpr-label', id: 'kpr-to-label' }, tr('kpa.repair.done_maint', 'Виконане ТО')),
             h('div', { class: 'kpr-to', role: 'group', 'aria-labelledby': 'kpr-to-label' }, choices.map((t) => h('label', { class: 'check' },
                 h('input', { type: 'checkbox', value: t.id, checked: state.checked.has(t.id),
                     onchange: (e) => { if (e.target.checked) state.checked.add(t.id); else state.checked.delete(t.id); } }),
                 ' ' + t.name))),
-            h('p', { class: 'hint' }, 'Відлік цих ТО почнеться з дати й одометра ремонту (без одометра — з розрахункового пробігу).'));
+            h('p', { class: 'hint' }, tr('kpa.repair.done_maint_hint', 'Відлік цих ТО почнеться з дати й одометра ремонту (без одометра — з розрахункового пробігу).')));
     }
 
     function drawLines() {
         clear(linesBox, state.lines.map(lineRow),
-            h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { state.lines.push({ part_id: '', qty: '1' }); drawLines(); } }, '+ Запчастина зі складу'));
+            h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { state.lines.push({ part_id: '', qty: '1' }); drawLines(); } }, tr('kpa.repair.add_part', '+ Запчастина зі складу')));
         drawTotals();
     }
 
@@ -143,7 +144,7 @@ export function renderRepairForm(app) {
             provider.value = copy.provider;
             service.value = copy.service_cost;
             state.lines = copy.lines.filter((l) => state.partsById.has(l.part_id));
-            clear(message, notice('Копія сторнованого ремонту' + (copy.from ? ' від ' + fmtDate(copy.from) : '') + ': дата — сьогодні, одометр внесіть заново. Перевірте дані перед збереженням.', 'info'));
+            clear(message, notice(tr('kpa.repair.copy_note', 'Копія сторнованого ремонту{from}: дата — сьогодні, одометр внесіть заново. Перевірте дані перед збереженням.', { from: copy.from ? tr('kpa.repair.copy_from', ' від {date}', { date: fmtUiDate(copy.from) }) : '' }), 'info'));
         }
         drawLines();
         // Без міграції 3b (або без типів ТО) блок «Виконане ТО» просто не показується.
@@ -176,22 +177,22 @@ export function renderRepairForm(app) {
             return;
         }
         if (typeIds.length && app.refreshMaintenance) app.refreshMaintenance();
-        toast(typeIds.length ? 'Ремонт і виконане ТО збережено' : 'Ремонт збережено');
+        toast(typeIds.length ? tr('kpa.repair.saved_with_to', 'Ремонт і виконане ТО збережено') : tr('kpa.repair.saved', 'Ремонт збережено'));
         app.go('#/repairs');
     } },
-    h('h2', null, 'Новий ремонт'),
+    h('h2', null, tr('kpa.repair.new_btn', 'Новий ремонт')),
     h('div', { class: 'form' },
-        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-vehicle' }, 'Авто'), REPAIR_HINTS.vehicle), vehicle),
-        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-date' }, 'Дата'), REPAIR_HINTS.date), date),
-        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-odometer' }, 'Одометр, км'), REPAIR_HINTS.odometer), odometer),
-        h('div', { class: 'field kpr-wide' }, labelHint(h('label', { for: 'kpr-works' }, 'Роботи'), REPAIR_HINTS.works), works),
-        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-provider' }, 'СТО'), REPAIR_HINTS.provider), provider),
-        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-service' }, 'Вартість СТО, ₴'), REPAIR_HINTS.service), service),
+        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-vehicle' }, tr('kpa.term.vehicle', 'Авто')), REPAIR_HINTS.vehicle), vehicle),
+        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-date' }, tr('kpa.common.date', 'Дата')), REPAIR_HINTS.date), date),
+        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-odometer' }, tr('kpa.repair.f_odometer', 'Одометр, км')), REPAIR_HINTS.odometer), odometer),
+        h('div', { class: 'field kpr-wide' }, labelHint(h('label', { for: 'kpr-works' }, tr('kpa.repair.col_works', 'Роботи')), REPAIR_HINTS.works), works),
+        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-provider' }, tr('kpa.term.sto', 'СТО')), REPAIR_HINTS.provider), provider),
+        h('div', { class: 'field' }, labelHint(h('label', { for: 'kpr-service' }, tr('kpa.repair.f_service_cost', 'Вартість СТО, ₴')), REPAIR_HINTS.service), service),
         maintenanceBox,
-        h('div', { class: 'field kpr-wide' }, h('span', { class: 'kpr-label' }, 'Запчастини зі складу'), linesBox)),
+        h('div', { class: 'field kpr-wide' }, h('span', { class: 'kpr-label' }, tr('kpa.repair.f_parts_stock', 'Запчастини зі складу')), linesBox)),
     totals,
     message,
-    h('div', { class: 'actions kpr-sticky' }, save, h('a', { class: 'btn btn-ghost', href: '#/repairs' }, 'Скасувати')));
+    h('div', { class: 'actions kpr-sticky' }, save, h('a', { class: 'btn btn-ghost', href: '#/repairs' }, tr('kpa.common.cancel', 'Скасувати'))));
     service.addEventListener('input', drawTotals);
     vehicle.addEventListener('change', drawMaintenance);
     load();

@@ -44,7 +44,7 @@ export function renderStats(app) {
                 tile(tr('kpa.stats.trips', 'Рейси'), String(sum.trips)),
                 tile(tr('kpa.stats.revenue', 'Дохід'), fmtMoney(sum.revenue)),
                 tile(tr('kpa.stats.profit', 'Прибуток'), fmtMoney(sum.profit)),
-                tile(tr('kpa.stats.km', 'Кілометри'), sum.km ? tr('kpa.stats.km_value', '{n} км', { n: Math.round(sum.km).toLocaleString(locale()) }) : '—'),
+                tile(tr('kpa.stats.km', 'Кілометри'), sum.km ? tr('kpa.common.km_value', '{n} км', { n: Math.round(sum.km).toLocaleString(locale()) }) : '—'),
                 tile(tr('kpa.stats.per_km', 'Дохід на км'), sum.revenuePerKm === null ? '—' : tr('kpa.stats.per_km_value', '{n} грн/км', { n: uiDecimal(sum.revenuePerKm) }))),
             h('div', { class: 'card kps-card' },
                 h('h3', null, tr('kpa.stats.chart_aria', 'Дохід і прибуток по місяцях')),
