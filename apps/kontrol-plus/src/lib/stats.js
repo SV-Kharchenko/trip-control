@@ -1,5 +1,7 @@
 // «Статистика»: підсумки за період і по місяцях з розрахунків, що вже збережені в базі (accepted / done).
 // Рядок: { trip_date, created_at, distance_km, revenue, profit, status }.
+import { locale, tr, uiDecimal } from './i18n.js';
+
 export const COUNTED_STATUSES = ['accepted', 'done'];
 
 const num = (value) => {
@@ -51,10 +53,12 @@ export function byMonth(rows, end, count = 6) {
     return months;
 }
 
-const MONTHS = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+const MONTHS = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру']; // i18n-keep: українські скорочення місяців (інші мови — Intl)
 export function monthLabel(key) {
     const month = Number(String(key).slice(5, 7));
-    return MONTHS[month - 1] || key;
+    if (!(month >= 1 && month <= 12)) return key;
+    if (locale().startsWith('uk')) return MONTHS[month - 1];
+    return new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month - 1, 1)));
 }
 
 // Графік у реальних пікселях: ширина = ширина контейнера, висота фіксована ~240, шрифти 12px не масштабуються (viewBox = розмір SVG).
@@ -64,8 +68,8 @@ export const CHART = { w: 640, h: 240, font: 12 };
 export function compactMoney(value) {
     const n = Math.round(Number(value) || 0);
     const abs = Math.abs(n);
-    if (abs >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' млн';
-    if (abs >= 1000) return Math.round(n / 1000) + ' тис';
+    if (abs >= 1000000) return tr('kpa.common.million', '{n} млн', { n: uiDecimal((n / 1000000).toFixed(1)) });
+    if (abs >= 1000) return tr('kpa.common.thousand', '{n} тис', { n: Math.round(n / 1000) });
     return String(n);
 }
 

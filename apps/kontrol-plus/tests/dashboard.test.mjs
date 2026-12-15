@@ -253,7 +253,7 @@ test('швидкі дії й рядки списків відкривають в
     assert.doesNotMatch(src, /fmtMoney|fmtAmount/, 'суми лише через fmtSum');
     assert.match(src, /id: 'kpd-registry', onclick: openSite\('registry'\)/);
     assert.match(src, /fin && canWrite \? h\('a'/, '«Новий рахунок» лише тим, хто може створювати');
-    assert.match(src, /disabled: true, title: READ_ONLY_HINT/, 'без прав кнопки disabled з підказкою');
+    assert.match(src, /disabled: true, title: readOnlyHint\(isAndroidApp\(\)\)/, 'без прав кнопки disabled з підказкою');
 });
 
 test('лише наявні RPC під RLS: список викликів дашборда = DASHBOARD_RPCS; жодних таблиць, innerHTML, нових функцій', () => {

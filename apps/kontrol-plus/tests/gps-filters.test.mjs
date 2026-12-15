@@ -1,5 +1,6 @@
 // GPS #/gps: фільтри таблиці «Юніти й авто», пошук з латиниця/кирилиця-двійниками, збереження в localStorage окремо від карти,
 // випадні списки над картою (z-index, без обрізання), одна висота керування в рядку, ліміт api/ = 12. Без браузера.
+import { unwrapTr } from './helpers/unwrap-tr.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ import {
 } from '../src/lib/gps-catalog.js';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (p) => fs.readFileSync(path.join(APP, p), 'utf8').replace(/\r\n/g, '\n');
+const read = (p) => unwrapTr(p, fs.readFileSync(path.join(APP, p), 'utf8').replace(/\r\n/g, '\n'));
 
 const UNITS = [
     { id: 'u1', name: 'AA 2008 EA_DAF', vehicle_id: 'v1', vehicle_label: 'AA2008EA DAF', kind: 'truck' },

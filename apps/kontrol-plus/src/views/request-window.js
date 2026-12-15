@@ -32,7 +32,7 @@ export function drawRequest(info, ctl, redraw) {
             h('h2', null, tr('kpa.request.title', 'Заявка {no}', { no: info.registry_no || '' })),
             h('p', { class: 'muted' }, info.route))),
         h('div', { class: 'kp-req-grid' },
-            fact(tr('kpa.common.status', 'Статус'), info.statusLabel), fact(tr('kpa.request.trip_date', 'Дата рейсу'), info.date, true), fact(tr('kpa.common.client', 'Клієнт'), info.client), fact(tr('kpa.request.vehicle', 'Авто'), info.vehicles, true),
+            fact(tr('kpa.common.status', 'Статус'), info.statusLabel), fact(tr('kpa.request.trip_date', 'Дата рейсу'), info.date, true), fact(tr('kpa.common.client', 'Клієнт'), info.client), fact(tr('kpa.term.vehicle', 'Авто'), info.vehicles, true),
             info.user ? fact(tr('kpa.request.dispatcher', 'Логіст'), info.user) : null,
             fact(tr('kpa.common.km', 'Км'), info.km, true), fact(tr('kpa.request.revenue', 'Виручка'), info.revenue, true), fact(tr('kpa.request.profit_plan', 'Прибуток план'), info.profit, true),
             h('div', { class: 'kp-req-fact' }, h('small', null, tr('kpa.request.profit_fact', 'Прибуток факт')),

@@ -76,7 +76,7 @@ test('статистика: значення KPI не переносяться',
     assert.match(css, /\.kps-tile b \{ white-space: nowrap; font-size: clamp\(0.9375rem, 0\.9vw \+ 0.5rem, 1.375rem\); \}/);
     assert.match(css, /\.kps-tiles \{ grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 9.375rem\), 1fr\)\); \}/);
     assert.match(read('src/views/stats.js'), /'Дохід на км'/);
-    assert.match(read('src/views/stats.js'), /' грн\/км'/);
+    assert.match(read('src/views/stats.js'), /'\{n\} грн\/км'/);
 });
 
 test('вкладки «Розрахунок / Заявки» вставляються одразу після шапки, над розрахунком рейсу', async () => {

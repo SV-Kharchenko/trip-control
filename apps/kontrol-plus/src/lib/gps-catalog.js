@@ -1,10 +1,69 @@
 // Каталог GPS для екрана карти: юніти (з типом і номером авто), групи та їх склад; вибір карти в localStorage.
 // Дані — через RLS (gps_units(), gps_vehicles, gps_groups, gps_group_members): читають усі учасники організації.
 // Чисті функції (пошук, нормалізація вибору, тіло запиту) тестуються без DOM.
-import { KINDS, KIND_LABELS } from '../../lib/gps/kind.js';
+import { KINDS } from '../../lib/gps/kind.js';
+import { locale, tr } from './i18n.js';
 
 export const SELECTION_KEY = 'kp.gps.selection.v1';
-export const KIND_OPTIONS = [...KINDS.map((value) => ({ value, label: KIND_LABELS[value] })), { value: 'none', label: 'Не визначено' }];
+// Назви типів юнітів мовою інтерфейсу; українською — ті самі, що KIND_LABELS у lib/gps/kind.js (тест порівнює).
+export function kindName(kind) {
+    if (kind === 'truck') return tr('kpa.gps.kind_truck', 'Вантажівка / тягач');
+    if (kind === 'tractor') return tr('kpa.gps.kind_tractor', 'Трактор');
+    if (kind === 'special') return tr('kpa.gps.kind_special', 'Спецтехніка / комбайн');
+    if (kind === 'van') return tr('kpa.gps.kind_van', 'Бус / фургон');
+    return kind === 'other' ? tr('kpa.gps.kind_other', 'Інше') : null;
+}
+const kindOption = (value, text) => Object.defineProperty({ value }, 'label', { get: text, enumerable: true });
+export const KIND_OPTIONS = [...KINDS.map((value) => kindOption(value, () => kindName(value))), kindOption('none', () => tr('kpa.gps.kind_none', 'Не визначено'))];
+
+// Коди помилок провайдера → текст мовою інтерфейсу; українською — ті самі тексти, що GPS_MESSAGES у lib/gps/errors.js (тест порівнює).
+const PROVIDER_TEXTS = {
+    invalid_session: () => tr('kpa.gps.err_invalid_session', 'Сесія Wialon завершилась. Спробуйте ще раз.'),
+    bad_params: () => tr('kpa.gps.err_bad_params', 'Wialon не прийняв запит. Спробуйте пізніше або напишіть у підтримку.'),
+    access_denied: () => tr('kpa.gps.err_access_denied', 'У користувача Wialon немає прав на перегляд обʼєктів.'),
+    invalid_token: () => tr('kpa.gps.err_invalid_token', 'Токен Wialon недійсний або відкликаний. Створіть новий токен.'),
+    auth_unavailable: () => tr('kpa.gps.err_auth_unavailable', 'Сервер авторизації Wialon зараз недоступний. Спробуйте пізніше.'),
+    rate_limited: () => tr('kpa.gps.err_rate_limited', 'Wialon тимчасово обмежив запити. Спробуйте за хвилину.'),
+    network: () => tr('kpa.gps.err_network', 'Не вдалося зʼєднатися із сервером Wialon. Перевірте адресу й доступність сервера з інтернету.'),
+    tls: () => tr('kpa.gps.err_tls', 'Сертифікат сервера Wialon недійсний. Потрібен дійсний сертифікат (самопідписаний не підтримується).'),
+    unsafe_host: () => tr('kpa.gps.err_unsafe_host', 'Цю адресу сервера не можна використати. Потрібна публічна адреса https:// з доменним імʼям.'),
+    provider_error: () => tr('kpa.gps.err_provider', 'Wialon повернув помилку. Спробуйте пізніше.'),
+    groups_store: () => tr('kpa.gps.err_groups_store', 'Не вдалося зберегти групи Wialon. Юніти оновлено, групи — без змін.'),
+    timeout: () => tr('kpa.gps.err_timeout', 'Wialon не відповів вчасно (ліміт 8 с). Показано останні відомі дані.'),
+    not_configured: () => tr('kpa.gps.err_not_configured', 'Інтеграцію з Агроконтролем ще не налаштовано. Доступ збережено, підключення з’явиться пізніше.'),
+};
+export function gpsProblemText(code) {
+    return (PROVIDER_TEXTS[code] || PROVIDER_TEXTS.provider_error)();
+}
+
+// Відмови /api/gps за кодом (сервер відповідає українською).
+const API_TEXTS = {
+    AUTH_REQUIRED: () => tr('kpa.err.session', 'Сесія завершилась — увійдіть ще раз.'),
+    BAD_TOKEN: () => tr('kpa.err.session', 'Сесія завершилась — увійдіть ще раз.'),
+    USER_BLOCKED: () => tr('kpa.gps.api_user_blocked', 'Акаунт заблоковано.'),
+    ORG_BLOCKED: () => tr('kpa.gps.api_org_blocked', 'Доступ компанії заблоковано.'),
+    MEMBER_DISABLED: () => tr('kpa.gps.api_member_disabled', 'Доступ до компанії відключено.'),
+    NO_PROFILE: () => tr('kpa.gps.api_no_profile', 'Профіль користувача не знайдено.'),
+    CONTROL_PLUS_REQUIRED: () => tr('kpa.gps.api_plan', 'GPS доступний у тарифі Контроль+.'),
+    OWNER_ONLY: () => tr('kpa.gps.api_owner', 'Підключенням GPS керує директор компанії.'),
+    RATE_LIMITED: () => tr('kpa.gps.api_wait', 'Зачекайте 10 секунд перед наступним запитом до Wialon.'),
+    NOT_CONNECTED: () => tr('kpa.gps.api_not_connected', 'GPS ще не підключено.'),
+    NO_TOKEN: () => tr('kpa.gps.api_no_token', 'Токен не знайдено. Підключіть GPS ще раз.'),
+    BAD_TOKEN_FORMAT: () => tr('kpa.gps.api_token_format', 'Перевірте формат токена.'),
+    TOKEN_STORE: () => tr('kpa.gps.api_token_store', 'Не вдалося безпечно зберегти токен. Спробуйте ще раз.'),
+    BAD_REGION: () => tr('kpa.gps.api_region', 'Невідомий регіон Wialon Hosting.'),
+    NOT_CONFIGURED: () => tr('kpa.gps.api_not_configured', 'GPS ще не налаштовано на сервері.'),
+};
+// Текст відмови або невдалої дії: українською — як відповів сервер, інакше — за кодом.
+export function gpsApiError(out) {
+    const own = out.error || out.message;
+    if (locale().startsWith('uk')) return own;
+    if (API_TEXTS[out.code]) return API_TEXTS[out.code]();
+    const provider = [out.code, out.last_error_code].find((c) => PROVIDER_TEXTS[c]);
+    if (provider) return gpsProblemText(provider);
+    // Без коду — текст клієнта (мережа, сесія), уже мовою інтерфейсу.
+    return out.code ? tr('kpa.err.generic', 'Не вдалося виконати дію. Спробуйте ще раз.') : own;
+}
 const PAGE = 1000;
 const MAX_IDS = 300;
 
@@ -72,9 +131,9 @@ export function selectionBody(selection, refresh) {
 }
 
 // Ключ для пошуку: без регістру, пробілів, «_», «.», «-» і з латинськими двійниками кириличних літер (А/A, В/B, Е/E, І/I, К/K, М/M, Н/H, О/O, Р/P, С/C, Т/T, У/Y, Х/X).
-const TWINS = { 'а': 'a', 'в': 'b', 'е': 'e', 'і': 'i', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x' };
+const TWINS = { 'а': 'a', 'в': 'b', 'е': 'e', 'і': 'i', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x' }; // i18n-keep: двійники літер для пошуку номерів
 export function normKey(s) {
-    return String(s || '').toLowerCase().replace(/[\s_.\-–—]+/g, '').replace(/[авеікмнорстух]/g, (ch) => TWINS[ch]);
+    return String(s || '').toLowerCase().replace(/[\s_.\-–—]+/g, '').replace(/[авеікмнорстух]/g, (ch) => TWINS[ch]); // i18n-keep: двійники літер для пошуку номерів
 }
 const plateKey = normKey;
 
@@ -97,13 +156,13 @@ export function searchUnits(units, query, limit = 30) {
 
 // --- Фільтри таблиці «Юніти й авто» (окремо від вибору на карті) ---
 export const TABLE_FILTER_KEY = 'kp.gps.table.v1';
-export const LINK_OPTIONS = [{ value: 'all', label: 'Усі' }, { value: 'linked', label: 'Прив’язані' }, { value: 'unlinked', label: 'Неприв’язані' }];
+export const LINK_OPTIONS = [{ value: 'all', get label() { return tr('kpa.docs.tab_all', 'Усі'); } }, { value: 'linked', get label() { return tr('kpa.gps.linked', 'Прив’язані'); } }, { value: 'unlinked', get label() { return tr('kpa.gps.unlinked', 'Неприв’язані'); } }];
 export const TABLE_PAGE = 200;
 
 // Лічильник таблиці: без фільтрів і коли видно всі — «Показано 721»; інакше «Знайдено 500 з 721», а якщо видно не всі рядки — «· показано 200».
 export function tableCountText(found, visible, total) {
-    if (found === total && visible === found) return 'Показано ' + total;
-    return 'Знайдено ' + found + ' з ' + total + (visible < found ? ' · показано ' + visible : '');
+    if (found === total && visible === found) return tr('kpa.gps.shown_all', 'Показано {n}', { n: total });
+    return tr('kpa.gps.found', 'Знайдено {found} з {total}', { found, total }) + (visible < found ? tr('kpa.gps.shown_part', ' · показано {n}', { n: visible }) : '');
 }
 
 export function emptyTableFilters() {

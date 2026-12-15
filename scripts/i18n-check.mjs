@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { checkServer } from './i18n-server-check.mjs';
-import { KP_LEGAL_MARKER, KP_SCOPE, KP_SRC } from './i18n-kp-scope.mjs';
+import { KP_INTERNAL_MARKER, KP_LEGAL_MARKER, KP_SCOPE, KP_SRC } from './i18n-kp-scope.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const HTML_FILES = ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html'];
@@ -177,11 +177,13 @@ export function checkKp(root = ROOT) {
         if (!files.includes(rel)) continue;
         for (const line of unmanagedLines(readFileSync(join(dir, rel), 'utf8'))) errors.push('[kp] ' + rel + ':' + line + ' — український рядок без tr() / i18n-keep');
     }
-    for (const rel of KP_SCOPE.legal) {
-        if (!files.includes(rel)) continue;
-        const src = readFileSync(join(dir, rel), 'utf8').replace(/\r\n/g, '\n');
-        if (!src.startsWith(KP_LEGAL_MARKER + '\n')) errors.push('[kp] ' + rel + ': юридичний документ без маркера «' + KP_LEGAL_MARKER + '» у першому рядку');
-        if (/i18n\.js'|(?<![.\w])tr\(|TcI18n/.test(src)) errors.push('[kp] ' + rel + ': юридичний документ не перекладається (tr / TcI18n заборонені)');
+    for (const [list, marker, what] of [['legal', KP_LEGAL_MARKER, 'юридичний документ'], ['internal', KP_INTERNAL_MARKER, 'внутрішній інструмент']]) {
+        for (const rel of KP_SCOPE[list]) {
+            if (!files.includes(rel)) continue;
+            const src = readFileSync(join(dir, rel), 'utf8').replace(/\r\n/g, '\n');
+            if (!src.startsWith(marker + '\n')) errors.push('[kp] ' + rel + ': ' + what + ' без маркера «' + marker + '» у першому рядку');
+            if (/i18n\.js'|(?<![.\w])tr\(|TcI18n/.test(src)) errors.push('[kp] ' + rel + ': ' + what + ' не перекладається (tr / TcI18n заборонені)');
+        }
     }
     return errors;
 }

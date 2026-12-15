@@ -1,15 +1,16 @@
 // Дашборд «Контроль+» (PR 4 з 5): чисті функції без DOM — період, попередній період, агрегація виручки по днях (Київ),
 // порівняння, списки «останні заявки» й «документи без акта / підпису». Малює це views/dashboard.js.
 import { daysBetween, fmtMoney, kyivDate, shiftDate } from './format.js';
+import { tr, uiDecimal } from './i18n.js';
 import { docsAccess } from './docs.js';
 import { crmPermissions } from './gate.js';
 
 export const PERIOD_KEY = 'kp.dashboard.period';
 export const PERIODS = [
-    { value: 'today', label: 'Сьогодні' },
-    { value: 'week', label: 'Тиждень' },
-    { value: 'month', label: 'Місяць' },
-    { value: 'custom', label: 'Свій' },
+    { value: 'today', get label() { return tr('kpa.dash.today', 'Сьогодні'); } },
+    { value: 'week', get label() { return tr('kpa.dash.week', 'Тиждень'); } },
+    { value: 'month', get label() { return tr('kpa.dash.month', 'Місяць'); } },
+    { value: 'custom', get label() { return tr('kpa.dash.custom', 'Свій'); } },
 ];
 export const MAX_CUSTOM_DAYS = 366;
 export const PAGE_SIZE = 200;       // ліміт registry_list на сервері
@@ -137,7 +138,7 @@ export function delta(current, previous) {
 export function fmtDelta(d) {
     if (!d) return '';
     const sign = d.dir === 'up' ? '▲ +' : d.dir === 'down' ? '▼ −' : '● ';
-    return sign + String(Math.abs(d.pct)).replace('.', ',') + '%';
+    return sign + uiDecimal(Math.abs(d.pct)) + '%';
 }
 
 // Фільтри registry_*: період; директор Контроль+ (org_directors) читає свою компанію явним org_id — так само, як реєстр сайту.
@@ -192,8 +193,8 @@ export function docGaps(requests, docRows, limit = LIST_ROWS) {
         const docs = Array.isArray(info.docs) ? info.docs : [];
         const hasAct = docs.some((d) => d.kind === 'act' && d.status !== 'cancelled');
         const problems = [];
-        if (!hasAct && req.status === 'done') problems.push('немає акта');
-        if (info.contract_id && info.contract_status !== 'signed') problems.push('договір не підписано');
+        if (!hasAct && req.status === 'done') problems.push(tr('kpa.dash.no_act', 'немає акта'));
+        if (info.contract_id && info.contract_status !== 'signed') problems.push(tr('kpa.dash.contract_unsigned', 'договір не підписано'));
         if (problems.length) out.push({ request: req, problems });
         if (out.length >= limit) break;
     }
@@ -236,8 +237,8 @@ export function fmtShort(value) {
     const n = Number(value);
     if (!Number.isFinite(n)) return '—';
     const a = Math.abs(n);
-    const f = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
-    if (a >= 1e6) return f(n / 1e6) + ' млн';
-    if (a >= 1e3) return f(n / 1e3) + ' тис';
+    const f = (x) => uiDecimal(Math.round(x * 10) / 10);
+    if (a >= 1e6) return tr('kpa.common.million', '{n} млн', { n: f(n / 1e6) });
+    if (a >= 1e3) return tr('kpa.common.thousand', '{n} тис', { n: f(n / 1e3) });
     return String(Math.round(n));
 }
