@@ -18,6 +18,7 @@ export const SCREENS = [
 // Увесь код нижче виконується в сторінці (функція Playwright): мережі й входу немає.
 export async function mount2c2([name]) {
     const V = window.__kp.views;
+    window.__rpcCalls = [];
     for (const key of Object.keys(localStorage)) if (/^kp[.-]/.test(key)) localStorage.removeItem(key);
 
     const empty = ['repairsEmpty', 'stockEmpty', 'maintenanceEmpty', 'costEmpty', 'handlersEmpty'].includes(name);
@@ -102,6 +103,7 @@ export async function mount2c2([name]) {
     const supabase = {
         from: (table) => builder(tables[table]),
         rpc: async (fn, args) => {
+            (window.__rpcCalls ||= []).push([fn, args]);
             if (name === 'repairsError' && fn === 'kp_repairs_list') return { data: null, error: { message: 'REPAIRS_FORBIDDEN' } };
             if (name === 'costError' && fn === 'kp_repair_cost_per_km') return { data: null, error: { message: 'PERIOD_TOO_LONG' } };
             if (name === 'repairShort' && fn === 'kp_repair_save_with_maintenance') return { data: null, error: { message: 'STOCK_INSUFFICIENT', details: 'Oil filter' } };

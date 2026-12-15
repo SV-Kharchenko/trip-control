@@ -159,6 +159,19 @@ export function importStatusLabel(status) {
     return status === 'new_part' ? tr('kpa.repair.status_new_part', 'Нова запчастина') : status === 'receipt_existing' ? tr('kpa.repair.status_receipt', 'Прихід до наявної') : tr('kpa.repair.status_error', 'Помилка');
 }
 
+// Одиниця для БД: зберігаються лише українські коди (шт, л, кг, м, компл) незалежно від мови інтерфейсу; англійські позначення з екрана повертаємо назад.
+export function unitCode(value) {
+    const u = String(value ?? '').trim();
+    switch (u.toLowerCase()) {
+        case 'pcs': case 'pc': return 'шт'; // i18n-keep: український код одиниці для БД
+        case 'l': return 'л'; // i18n-keep: український код одиниці для БД
+        case 'kg': return 'кг'; // i18n-keep: український код одиниці для БД
+        case 'm': return 'м'; // i18n-keep: український код одиниці для БД
+        case 'set': return 'компл'; // i18n-keep: український код одиниці для БД
+        default: return u;
+    }
+}
+
 // Текст помилки рядка з kp_parts_import: сервер пише українською «Колонка: правило»; назви колонок лишаються як у файлі, правило перекладається.
 const RULE_MAX = /^до (\d+) символів$/; // i18n-keep: текст правила сервера (порівняння)
 export function importErrorText(text) {

@@ -3,7 +3,7 @@
 import { h, clear, spinner, notice, toast, download } from '../ui.js';
 import { fmtMoney, fmtMoneyCents, fmtNumber, fmtUiDate, kyivDate } from '../lib/format.js';
 import { tr } from '../lib/i18n.js';
-import { repairErrorText, stockValue, unitText } from '../lib/repairs.js';
+import { repairErrorText, stockValue, unitText, unitCode } from '../lib/repairs.js';
 import { importTemplateCsv } from '../lib/csv.js';
 import { renderImport } from './repairs-import.js';
 
@@ -44,7 +44,7 @@ export function renderStock(app, access) {
         const unit = h('input', { id: 'kpr-p-unit', maxlength: '16', value: tr('kpa.unit.pcs', 'шт') });
         clear(panel, h('form', { class: 'card', onsubmit: async (e) => {
             e.preventDefault();
-            const { error } = await app.supabase.rpc('kp_part_upsert', { p_id: null, p_name: name.value, p_article: article.value, p_unit: unit.value,
+            const { error } = await app.supabase.rpc('kp_part_upsert', { p_id: null, p_name: name.value, p_article: article.value, p_unit: unitCode(unit.value),
                 p_min_qty: null, p_notes: null, p_archived: false });
             if (error) fail(error); else done(tr('kpa.stock.part_added', 'Запчастину додано'));
         } }, h('h3', null, tr('kpa.repair.status_new_part', 'Нова запчастина')),

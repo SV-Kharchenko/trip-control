@@ -2,10 +2,10 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import { kpOpen } from './helpers/kp-app.mjs';
-import { snapshot2c2 } from './helpers/kp-2c2-screens.mjs';
+import { mount2c2, snapshot2c2 } from './helpers/kp-2c2-screens.mjs';
 import { KP_SCOPE } from '../../../scripts/i18n-kp-scope.mjs';
 import { COST_CSV_HEADER, costCsvRows } from '../src/lib/maintenance.js';
-import { importErrorText, unitText } from '../src/lib/repairs.js';
+import { importErrorText, unitText, unitCode } from '../src/lib/repairs.js';
 import { importTemplateCsv, buildImportRows } from '../src/lib/csv.js';
 
 const fixture = createBrowserFixture({ bundled: true });
@@ -79,3 +79,41 @@ test('імпорт: шаблон залишається українським, 
     assert.ok(rows.length >= 2);
     assert.equal(rows[0].name, 'Фільтр масляний');
 });
+
+test('unitCode: у БД лише українські коди одиниць', () => {
+    assert.deepEqual(['pcs', 'PCS', 'L', 'kg', 'm', 'set', 'шт', 'л', 'упак', ' pcs ', ''].map(unitCode), ['шт', 'шт', 'л', 'кг', 'м', 'компл', 'шт', 'л', 'упак', 'шт', '']);
+});
+
+// Нова запчастина з дефолтною одиницею: у kp_part_upsert іде p_unit = «шт» і в uk, і в en; вільний ввід en-позначення нормалізується.
+for (const lang of ['uk', 'en']) {
+    test('нова запчастина (' + lang + '): p_unit — український код, дефолт на екрані мовою інтерфейсу', async (t) => {
+        const page = await kpOpen(fixture, lang === 'en' ? { lang: 'en', timezone: 'Europe/Kyiv' } : { timezone: 'Europe/Kyiv' });
+        if (!page) { t.skip('no playwright-core / Chromium'); return; }
+        try {
+            await page.clock.setFixedTime(new Date('2026-11-18T10:00:00Z'));
+            const save = async (typed) => page.evaluate(async (typedUnit) => {
+                const box = document.getElementById('t-2c2');
+                const input = box.querySelector('#kpr-p-unit');
+                const shown = input.value;
+                if (typedUnit !== null) input.value = typedUnit;
+                box.querySelector('#kpr-p-name').value = 'Filter';
+                window.__rpcCalls.length = 0;
+                box.querySelector('.kpr-panel form').requestSubmit();
+                await new Promise((r) => setTimeout(r, 300));
+                return { shown, unit: window.__rpcCalls.filter(([fn]) => fn === 'kp_part_upsert').map(([, args]) => args.p_unit) };
+            }, typed);
+            const fresh = () => page.evaluate(mount2c2, ['stockNew']);
+            await fresh();
+            const byDefault = await save(null);
+            assert.deepEqual(byDefault.unit, ['шт']);
+            assert.equal(byDefault.shown, lang === 'en' ? 'pcs' : 'шт');
+            await fresh();
+            assert.deepEqual((await save('kg')).unit, ['кг']);
+            await fresh();
+            assert.deepEqual((await save('упак')).unit, ['упак']);
+            assert.deepEqual(page.errors, []);
+        } finally {
+            await page.close();
+        }
+    });
+}
