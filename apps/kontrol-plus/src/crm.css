@@ -207,7 +207,7 @@ body[data-theme="dark"] #kp-crm, body[data-theme="dark"] #kp-toast, body[data-th
 #kp-crm .gps-units select { min-width: 11.25rem; max-width: 100%; }
 #kp-crm .tag-suggest { color: var(--positive); border-color: currentColor; }
 @media (max-width: 760px) {
-    #kp-crm .gps-units select { min-width: 0; width: 100%; }
+    #kp-crm .gps-units select { min-width: 9.5rem; width: 100%; } /* щоб номер і тип не обрізались; таблиця прокручується */
     #kp-crm .gps-units td { white-space: normal; }
 }
 

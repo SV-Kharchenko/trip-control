@@ -1,3 +1,4 @@
+// i18n-keep: внутрішній інструмент власника, тільки uk
 // Кабінет суперадміна платформи (#/superadmin), lazy-чанк: глобальні функції (app_settings), компанії (organizations.features), журнал.
 // Усі дані й зміни — через sa_* RPC (SECURITY DEFINER, перша перевірка is_platform_superadmin()); фронт лише ховає сторінку від решти.
 import '../../kp-superadmin.css';

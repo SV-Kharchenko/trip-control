@@ -159,7 +159,7 @@ function build(app, route, pre, today, vehicles, trailers, drivers, access) {
             drawBody();
         });
         const row = (label, control) => h('div', { class: 'field kpc-row' }, h('label', null, label), h('span', { class: 'kpc-box kpc-w-xl' }, control));
-        return h('div', { class: 'kpts-pick' }, row(tr('kpa.common.vehicle_short', 'Авто'), vehicleSel), row(tr('kpa.common.trailer', 'Причіп'), trailerSel), row(tr('kpa.common.driver', 'Водій'), driverSel));
+        return h('div', { class: 'kpts-pick' }, row(tr('kpa.term.vehicle', 'Авто'), vehicleSel), row(tr('kpa.term.trailer', 'Причіп'), trailerSel), row(tr('kpa.term.driver', 'Водій'), driverSel));
     }
 
     // Галочки допуску: «допущений до рейсу» (медогляд) і «автомобіль справний, виїзд дозволено» (механік).

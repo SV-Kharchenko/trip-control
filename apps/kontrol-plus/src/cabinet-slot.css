@@ -173,7 +173,7 @@ body[data-theme="dark"] #cabinet-screen .cab-slot {
 #cabinet-screen .cab-slot .gps-units select { min-width: 11.25rem; max-width: 100%; }
 #cabinet-screen .cab-slot .tag-suggest { color: var(--positive); border-color: currentColor; }
 @media (max-width: 760px) {
-  #cabinet-screen .cab-slot .gps-units select { min-width: 0; width: 100%; }
+  #cabinet-screen .cab-slot .gps-units select { min-width: 9.5rem; width: 100%; }
   #cabinet-screen .cab-slot .gps-units td { white-space: normal; }
 }
 #cabinet-screen .cab-slot .gps-map-section { margin-bottom: 0.5rem; }

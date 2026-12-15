@@ -2,11 +2,11 @@
 // оновлює їх з Wialon не частіше разу на хвилину). Leaflet вантажиться лише тут (динамічний import) і знищується
 // при виході з розділу; тайли OpenStreetMap — без префетчу й офлайн-кешу. Маркери — L.divIcon (HTML), без PNG.
 import { h, clear, notice } from '../ui.js';
+import { locale, tr } from '../lib/i18n.js';
 import { callGpsApi } from '../lib/gps-client.js';
 import { gpsAccess } from '../lib/gate.js';
 import { errorText } from '../lib/errors.js';
-import { KIND_LABELS } from '../../lib/gps/kind.js';
-import { KIND_OPTIONS, emptySelection, fetchCatalog, loadSelection, pruneSelection, saveSelection, searchUnits, selectionBody, unitTitle } from '../lib/gps-catalog.js';
+import { KIND_OPTIONS, emptySelection, fetchCatalog, gpsApiError, gpsProblemText, kindName, loadSelection, pruneSelection, saveSelection, searchUnits, selectionBody, unitTitle } from '../lib/gps-catalog.js';
 
 export const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
@@ -26,7 +26,7 @@ function kyivParts(iso) {
 // «HH:MM DD.MM» за Києвом.
 export function formatKyivDateTime(iso) {
     const p = kyivParts(iso);
-    return p ? `${p.hour}:${p.minute} ${p.day}.${p.month}` : '—';
+    return p ? `${p.hour}:${p.minute} ${p.day}${locale().startsWith('uk') ? '.' : '/'}${p.month}` : '—';
 }
 
 export function formatKyivTime(iso) {
@@ -38,14 +38,14 @@ export function minutesAgoText(iso, now = Date.now()) {
     const t = Date.parse(iso || '');
     if (!Number.isFinite(t)) return '';
     const min = Math.max(0, Math.floor((now - t) / 60000));
-    if (min < 1) return 'щойно';
-    if (min < 60) return min + ' хв тому';
+    if (min < 1) return tr('kpa.gps.just_now', 'щойно');
+    if (min < 60) return tr('kpa.common.min_ago', '{n} хв тому', { n: min });
     const hours = Math.floor(min / 60);
-    return hours < 48 ? hours + ' год тому' : Math.floor(hours / 24) + ' дн тому';
+    return hours < 48 ? tr('kpa.common.hours_ago', '{n} год тому', { n: hours }) : tr('kpa.common.days_ago', '{n} дн тому', { n: Math.floor(hours / 24) });
 }
 
 export function speedText(speed) {
-    return speed === null || speed === undefined || !Number.isFinite(Number(speed)) ? '—' : Math.round(Number(speed)) + ' км/год';
+    return speed === null || speed === undefined || !Number.isFinite(Number(speed)) ? '—' : tr('kpa.gps.speed', '{n} км/год', { n: Math.round(Number(speed)) });
 }
 
 export function hasCoords(v) {
@@ -58,45 +58,52 @@ export function sortMapVehicles(vehicles) {
     return [...(vehicles || [])].sort((a, b) => {
         if (Boolean(a.no_signal) !== Boolean(b.no_signal)) return a.no_signal ? 1 : -1;
         if (hasCoords(a) !== hasCoords(b)) return hasCoords(a) ? -1 : 1;
-        return label(a).localeCompare(label(b), 'uk', { numeric: true, sensitivity: 'base' });
+        return label(a).localeCompare(label(b), locale(), { numeric: true, sensitivity: 'base' });
     });
 }
 
 export function orderText(order) {
-    if (!order) return 'без активної заявки';
-    const route = [order.route_from, order.route_to].filter(Boolean).join(' → ') || 'маршрут не вказано';
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(order.trip_date || '') ? order.trip_date.slice(8, 10) + '.' + order.trip_date.slice(5, 7) : '';
+    if (!order) return tr('kpa.gps.no_order', 'без активної заявки');
+    const route = [order.route_from, order.route_to].filter(Boolean).join(' → ') || tr('kpa.gps.no_route', 'маршрут не вказано');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(order.trip_date || '') ? order.trip_date.slice(8, 10) + (locale().startsWith('uk') ? '.' : '/') + order.trip_date.slice(5, 7) : '';
     return [date, route, order.client_name].filter(Boolean).join(' · ');
+}
+
+// Помилка оновлення з Wialon: сервер віддає український текст і код.
+function refreshText(error, code) {
+    const text = locale().startsWith('uk') ? error : gpsProblemText(code);
+    return code ? tr('kpa.gps.with_code', '{text} (код: {code})', { text, code }) : text;
 }
 
 // Повідомлення над картою за станом відповіді. kind: 'info' | 'error'; action: 'connect' — кнопка до форми (owner).
 export function mapStateNotice({ status, vehicles, networkError, refreshError, refreshErrorCode, canManage, customSelection }) {
-    if (networkError) return { kind: 'error', text: 'Не вдалося завантажити карту. Перевірте інтернет і спробуйте ще раз.' };
+    if (networkError) return { kind: 'error', text: tr('kpa.gps.map_network', 'Не вдалося завантажити карту. Перевірте інтернет і спробуйте ще раз.') };
     if (status === 'not_connected' || status === 'pending' || !status) {
         return canManage
-            ? { kind: 'info', text: 'GPS ще не підключено. Підключіть Wialon у формі нижче.', action: 'connect' }
-            : { kind: 'info', text: 'GPS ще не підключено. Попросіть директора підключити GPS.' };
+            ? { kind: 'info', text: tr('kpa.gps.map_connect', 'GPS ще не підключено. Підключіть Wialon у формі нижче.'), action: 'connect' }
+            : { kind: 'info', text: tr('kpa.gps.map_ask_owner', 'GPS ще не підключено. Попросіть директора підключити GPS.') };
     }
     if (status === 'error_auth') {
-        return { kind: 'error', text: 'Немає доступу до Wialon: токен недійсний або відкликаний. '
-            + (canManage ? 'Перевірте підключення нижче.' : 'Попросіть директора оновити токен.') + ' Показано останні відомі дані.' };
+        return { kind: 'error', text: canManage
+            ? tr('kpa.gps.map_auth_owner', 'Немає доступу до Wialon: токен недійсний або відкликаний. Перевірте підключення нижче. Показано останні відомі дані.')
+            : tr('kpa.gps.map_auth', 'Немає доступу до Wialon: токен недійсний або відкликаний. Попросіть директора оновити токен. Показано останні відомі дані.') };
     }
     if (!vehicles || !vehicles.length) {
-        if (refreshError) return { kind: 'error', text: refreshError + (refreshErrorCode ? ' (код: ' + refreshErrorCode + ')' : '') };
-        if (customSelection) return { kind: 'info', text: 'За вибраними умовами юнітів немає. Змініть групи, юніти або тип.' };
-        return { kind: 'info', text: canManage ? 'Немає привʼязаних авто. Привʼяжіть юніти Wialon до авто в таблиці нижче.' : 'Немає привʼязаних авто.' };
+        if (refreshError) return { kind: 'error', text: refreshText(refreshError, refreshErrorCode) };
+        if (customSelection) return { kind: 'info', text: tr('kpa.gps.map_custom_empty', 'За вибраними умовами юнітів немає. Змініть групи, юніти або тип.') };
+        return { kind: 'info', text: canManage ? tr('kpa.gps.map_no_linked_owner', 'Немає привʼязаних авто. Привʼяжіть юніти Wialon до авто в таблиці нижче.') : tr('kpa.gps.map_no_linked', 'Немає привʼязаних авто.') };
     }
-    if (refreshError) return { kind: 'error', text: refreshError + (refreshErrorCode ? ' (код: ' + refreshErrorCode + ')' : '') + ' Показано останні відомі дані.' };
-    if (!vehicles.some(hasCoords)) return { kind: 'info', text: 'Ще немає даних про позиції авто. Натисніть «Оновити».' };
+    if (refreshError) return { kind: 'error', text: tr('kpa.gps.map_stale', '{error} Показано останні відомі дані.', { error: refreshText(refreshError, refreshErrorCode) }) };
+    if (!vehicles.some(hasCoords)) return { kind: 'info', text: tr('kpa.gps.map_no_positions', 'Ще немає даних про позиції авто. Натисніть «Оновити».') };
     return null;
 }
 
 // Текст біля кнопки «Оновити».
 export function refreshStatusText(result, now = Date.now()) {
     if (!result) return '';
-    if (result.refreshed) return 'Оновлено ' + formatKyivTime(new Date(now).toISOString());
+    if (result.refreshed) return tr('kpa.gps.updated_at', 'Оновлено {time}', { time: formatKyivTime(new Date(now).toISOString()) });
     const next = Date.parse(result.next_refresh_at || '');
-    if (Number.isFinite(next) && next > now) return 'Наступне оновлення через ' + Math.ceil((next - now) / 1000) + ' с';
+    if (Number.isFinite(next) && next > now) return tr('kpa.gps.next_in', 'Наступне оновлення через {n} с', { n: Math.ceil((next - now) / 1000) });
     return '';
 }
 
@@ -105,7 +112,7 @@ export function mapSectionVisible(context) {
 }
 
 export function kindText(kind) {
-    return kind && KIND_LABELS[kind] ? KIND_LABELS[kind] : 'Тип не визначено';
+    return kindName(kind) || tr('kpa.gps.kind_unknown', 'Тип не визначено');
 }
 
 // Мітка на карті: привʼязаний юніт — номер з Автопарку, непривʼязаний — назва з Wialon.
@@ -116,13 +123,13 @@ export function markerLabel(v) {
 // Коротко для мітки: «Київ → Одеса» (клієнт — у попапі).
 export function orderShort(order) {
     if (!order) return '';
-    return [order.route_from, order.route_to].filter(Boolean).join(' → ') || 'заявка без маршруту';
+    return [order.route_from, order.route_to].filter(Boolean).join(' → ') || tr('kpa.gps.order_no_route', 'заявка без маршруту');
 }
 
 function markerElement(v) {
     return h('div', { class: 'kp-marker ' + (v.no_signal ? 'is-nosignal' : 'is-ok') + (v.linked === false ? ' is-unlinked' : '') },
         h('b', null, markerLabel(v)),
-        h('span', null, v.no_signal ? 'немає сигналу' : speedText(v.speed)),
+        h('span', null, v.no_signal ? tr('kpa.gps.no_signal', 'немає сигналу') : speedText(v.speed)),
         v.order ? h('span', { class: 'kp-marker-order' }, orderShort(v.order)) : null);
 }
 
@@ -130,12 +137,12 @@ function popupElement(v, now) {
     return h('div', { class: 'kp-popup' },
         h('b', null, markerLabel(v)),
         v.linked !== false && v.unit_name ? h('div', { class: 'muted' }, v.unit_name) : null,
-        v.linked === false ? h('div', { class: 'muted' }, 'Не привʼязано до Автопарку') : null,
-        h('div', { class: 'muted' }, kindText(v.kind) + (v.kind_manual ? ' (вручну)' : '')),
-        h('div', null, 'Швидкість: ' + speedText(v.speed)),
-        h('div', null, 'Востаннє: ' + formatKyivDateTime(v.last_pos_at) + (v.last_pos_at ? ' (' + minutesAgoText(v.last_pos_at, now) + ')' : '')),
-        v.no_signal ? h('div', { class: 'kp-nosignal' }, 'Немає сигналу понад 30 хв') : null,
-        v.linked === false ? null : h('div', { class: 'kp-popup-order' }, h('span', { class: 'muted' }, 'Заявка: '), orderText(v.order),
+        v.linked === false ? h('div', { class: 'muted' }, tr('kpa.gps.not_in_fleet', 'Не привʼязано до Автопарку')) : null,
+        h('div', { class: 'muted' }, v.kind_manual ? tr('kpa.gps.kind_manual_text', '{kind} (вручну)', { kind: kindText(v.kind) }) : kindText(v.kind)),
+        h('div', null, tr('kpa.gps.speed_line', 'Швидкість: {value}', { value: speedText(v.speed) })),
+        h('div', null, tr('kpa.gps.last_seen', 'Востаннє: {value}', { value: formatKyivDateTime(v.last_pos_at) + (v.last_pos_at ? ' (' + minutesAgoText(v.last_pos_at, now) + ')' : '') })),
+        v.no_signal ? h('div', { class: 'kp-nosignal' }, tr('kpa.gps.no_signal_30', 'Немає сигналу понад 30 хв')) : null,
+        v.linked === false ? null : h('div', { class: 'kp-popup-order' }, h('span', { class: 'muted' }, tr('kpa.gps.order_prefix', 'Заявка: ')), orderText(v.order),
             v.more_orders ? h('span', { class: 'tag' }, '+' + v.more_orders) : null));
 }
 
@@ -144,12 +151,13 @@ export function syncStatusText(out, now = Date.now()) {
     if (!out) return '';
     const parts = [];
     const status = out.integration_status;
-    parts.push('Wialon: ' + (status === 'active' ? 'підключено' : status === 'error_auth' ? 'немає доступу' : status === 'error' ? 'помилка зʼєднання'
-        : status === 'pending' ? 'очікує перевірки' : 'не підключено'));
+    const state = status === 'active' ? tr('kpa.gps.sync_active', 'підключено') : status === 'error_auth' ? tr('kpa.gps.sync_auth', 'немає доступу') : status === 'error' ? tr('kpa.gps.sync_error', 'помилка зʼєднання')
+        : status === 'pending' ? tr('kpa.gps.sync_pending', 'очікує перевірки') : tr('kpa.gps.sync_off', 'не підключено');
+    parts.push('Wialon: ' + state);
     const sync = out.sync || {};
-    if (sync.last_ok_at) parts.push('дані з Wialon ' + formatKyivTime(sync.last_ok_at) + ' (' + minutesAgoText(sync.last_ok_at, now) + ')');
+    if (sync.last_ok_at) parts.push(tr('kpa.gps.data_from', 'дані з Wialon {time} ({ago})', { time: formatKyivTime(sync.last_ok_at), ago: minutesAgoText(sync.last_ok_at, now) }));
     const code = out.refresh_error_code || (status !== 'active' ? sync.last_error_code : null);
-    if (code) parts.push('код помилки: ' + code);
+    if (code) parts.push(tr('kpa.gps.code_lower', 'код помилки: {code}', { code }));
     return parts.join(' · ');
 }
 
@@ -191,7 +199,7 @@ export function multiPick({ label, onChange }) {
         const chosen = new Set(selected);
         summary.textContent = label + (chosen.size ? ': ' + chosen.size : '');
         if (!options.length) {
-            clear(box, h('span', { class: 'muted small' }, 'Немає варіантів'));
+            clear(box, h('span', { class: 'muted small' }, tr('kpa.gps.no_options', 'Немає варіантів')));
             return;
         }
         clear(box, options.map((o) => h('label', { class: 'check' },
@@ -212,26 +220,26 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
     const banner = h('div', { 'aria-live': 'polite' });
     const status = h('span', { class: 'muted small', 'aria-live': 'polite' });
     const syncLine = h('div', { class: 'gps-sync small', 'aria-live': 'polite' });
-    const mapEl = h('div', { class: 'gps-map', role: 'region', 'aria-label': 'Карта авто' });
-    const list = h('ul', { class: 'gps-map-list', 'aria-label': 'Авто на карті' });
-    const refreshBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => load(true) }, 'Оновити');
+    const mapEl = h('div', { class: 'gps-map', role: 'region', 'aria-label': tr('kpa.gps.map_aria', 'Карта авто') });
+    const list = h('ul', { class: 'gps-map-list', 'aria-label': tr('kpa.gps.list_aria', 'Авто на карті') });
+    const refreshBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => load(true) }, tr('kpa.common.refresh', 'Оновити'));
     const wrap = h('div', { class: 'gps-map-wrap' }, mapEl, list);
     const state = { map: null, L: null, layer: null, markers: new Map(), disposed: false, fitted: false, seq: 0,
         catalog: { units: [], groups: [] }, selection: loadSelection(orgId), catalogError: null };
 
     // --- Вибір: групи (мультиселект), окремі юніти (пошук), тип, «Усі юніти» ---
-    const groupPick = multiPick({ label: 'Групи', onChange: (ids) => change({ groupIds: ids, all: false }) });
-    const kindPick = multiPick({ label: 'Тип', onChange: (kinds) => change({ kinds }) });
-    const search = h('input', { type: 'search', class: 'gps-unit-search', placeholder: 'Юніт: назва або номер', 'aria-label': 'Пошук юніта за назвою або номером',
+    const groupPick = multiPick({ label: tr('kpa.gps.groups', 'Групи'), onChange: (ids) => change({ groupIds: ids, all: false }) });
+    const kindPick = multiPick({ label: tr('kpa.client.col_type', 'Тип'), onChange: (kinds) => change({ kinds }) });
+    const search = h('input', { type: 'search', class: 'gps-unit-search', placeholder: tr('kpa.gps.search_ph', 'Юніт: назва або номер'), 'aria-label': tr('kpa.gps.search_aria', 'Пошук юніта за назвою або номером'),
         autocomplete: 'off', maxlength: '60', oninput: () => drawResults() });
-    const results = h('ul', { class: 'gps-unit-results', 'aria-label': 'Знайдені юніти' });
+    const results = h('ul', { class: 'gps-unit-results', 'aria-label': tr('kpa.gps.results_aria', 'Знайдені юніти') });
     const unitPick = h('div', { class: 'gps-unit-pick' }, search, results);
     const chips = h('div', { class: 'gps-chips' });
-    const allBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => change({ all: !state.selection.all }) }, 'Усі юніти');
+    const allBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => change({ all: !state.selection.all }) }, tr('kpa.gps.all_units', 'Усі юніти'));
     const resetBtn = h('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: () => {
         state.selection = emptySelection();
         persist();
-    } }, 'Скинути вибір');
+    } }, tr('kpa.gps.reset_selection', 'Скинути вибір'));
     const hint = h('div', { class: 'muted small gps-filter-hint' });
     const filters = h('div', { class: 'gps-filter card' },
         h('div', { class: 'gps-filter-row' }, groupPick.element,
@@ -273,14 +281,14 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
         allBtn.setAttribute('aria-pressed', sel.all ? 'true' : 'false');
         allBtn.classList.toggle('btn-primary', sel.all);
         const byId = new Map(state.catalog.units.map((u) => [u.id, u]));
-        clear(chips, sel.unitIds.map((id) => h('span', { class: 'tag gps-chip' }, byId.has(id) ? unitTitle(byId.get(id)) : 'юніт',
-            h('button', { type: 'button', class: 'gps-chip-x', 'aria-label': 'Прибрати юніт з вибору', onclick: () => change({ unitIds: sel.unitIds.filter((x) => x !== id) }) }, '×'))));
+        clear(chips, sel.unitIds.map((id) => h('span', { class: 'tag gps-chip' }, byId.has(id) ? unitTitle(byId.get(id)) : tr('kpa.gps.unit', 'юніт'),
+            h('button', { type: 'button', class: 'gps-chip-x', 'aria-label': tr('kpa.gps.chip_remove', 'Прибрати юніт з вибору'), onclick: () => change({ unitIds: sel.unitIds.filter((x) => x !== id) }) }, '×'))));
         const custom = sel.all || sel.groupIds.length || sel.unitIds.length;
         hint.textContent = custom
-            ? 'Вибір зберігається в цьому браузері.'
+            ? tr('kpa.gps.sel_saved', 'Вибір зберігається в цьому браузері.')
             : sel.kinds.length
-                ? 'Групи й юніти не вибрано — показано всі активні юніти вибраного типу, привʼязані чи ні.'
-                : 'Нічого не вибрано — показано лише привʼязані до Автопарку авто. Виберіть групу, юніти, тип або «Усі юніти».';
+                ? tr('kpa.gps.sel_kinds', 'Групи й юніти не вибрано — показано всі активні юніти вибраного типу, привʼязані чи ні.')
+                : tr('kpa.gps.sel_none', 'Нічого не вибрано — показано лише привʼязані до Автопарку авто. Виберіть групу, юніти, тип або «Усі юніти».');
     }
 
     async function loadCatalog() {
@@ -288,7 +296,7 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
         if (state.disposed) return;
         if (catalog.error) {
             // Помилку не ховаємо: текст над картою, вибір лишається як є.
-            clear(banner, notice('Не вдалося завантажити групи й юніти: ' + errorText(catalog.error)));
+            clear(banner, notice(tr('kpa.gps.catalog_failed', 'Не вдалося завантажити групи й юніти: {error}', { error: errorText(catalog.error) })));
             if (onCatalogError) onCatalogError(catalog.error);
             return;
         }
@@ -338,10 +346,10 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
             h('span', { class: 'dot', 'aria-hidden': 'true' }),
             h('span', { class: 'gps-map-main' },
                 h('b', null, markerLabel(v)),
-                h('span', { class: 'muted small' }, kindText(v.kind) + (v.linked === false ? ' · не привʼязано' : '')),
+                h('span', { class: 'muted small' }, kindText(v.kind) + (v.linked === false ? tr('kpa.gps.not_linked_mark', ' · не привʼязано') : '')),
                 h('span', { class: 'muted small' }, hasCoords(v)
-                    ? (v.no_signal ? 'немає сигналу · ' : speedText(v.speed) + ' · ') + formatKyivDateTime(v.last_pos_at) + ' (' + minutesAgoText(v.last_pos_at, now) + ')'
-                    : 'немає даних'),
+                    ? (v.no_signal ? tr('kpa.gps.no_signal_prefix', 'немає сигналу · ') : speedText(v.speed) + ' · ') + formatKyivDateTime(v.last_pos_at) + ' (' + minutesAgoText(v.last_pos_at, now) + ')'
+                    : tr('kpa.gps.no_data', 'немає даних')),
                 v.linked === false ? null : h('span', { class: 'small' }, orderText(v.order), v.more_orders ? ' +' + v.more_orders : ''))))));
     }
 
@@ -374,15 +382,15 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
     async function load(refresh) {
         const seq = ++state.seq;
         refreshBtn.disabled = true;
-        status.textContent = refresh ? 'Оновлюю…' : 'Завантажую…';
+        status.textContent = refresh ? tr('kpa.gps.updating', 'Оновлюю…') : tr('kpa.gps.loading', 'Завантажую…');
         const out = await callGpsApi(app, 'positions', selectionBody(state.selection, refresh));
         if (state.disposed || seq !== state.seq) return;
         refreshBtn.disabled = false;
         if (!out.ok && out.status !== 429) {
             if (out.code === 'CONTROL_PLUS_REQUIRED' && app.onPlanLost) return app.onPlanLost();
             status.textContent = '';
-            syncLine.textContent = out.code ? 'Код помилки: ' + out.code : '';
-            clear(banner, notice(out.network ? mapStateNotice({ networkError: true }).text : out.error));
+            syncLine.textContent = out.code ? tr('kpa.gps.code_upper', 'Код помилки: {code}', { code: out.code }) : '';
+            clear(banner, notice(out.network ? mapStateNotice({ networkError: true }).text : gpsApiError(out)));
             return;
         }
         const vehicles = out.vehicles || [];
@@ -391,9 +399,9 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
         const msg = mapStateNotice({ status: out.integration_status, vehicles, refreshError: out.refresh_error, refreshErrorCode: out.refresh_error_code,
             canManage: access.canManage, customSelection: custom });
         clear(banner, msg ? h('div', { class: 'notice notice-' + msg.kind, role: msg.kind === 'error' ? 'alert' : 'status' }, msg.text,
-            msg.action === 'connect' && onConnect ? h('button', { type: 'button', class: 'btn btn-sm gps-to-form', onclick: onConnect }, 'До форми підключення') : null) : null);
+            msg.action === 'connect' && onConnect ? h('button', { type: 'button', class: 'btn btn-sm gps-to-form', onclick: onConnect }, tr('kpa.gps.to_form', 'До форми підключення')) : null) : null);
         status.textContent = refreshStatusText(out);
-        syncLine.textContent = syncStatusText(out) + (vehicles.length ? ' · на карті: ' + vehicles.filter(hasCoords).length + ' з ' + vehicles.length : '');
+        syncLine.textContent = syncStatusText(out) + (vehicles.length ? tr('kpa.gps.on_map', ' · на карті: {n} з {total}', { n: vehicles.filter(hasCoords).length, total: vehicles.length }) : '');
         drawList(vehicles);
         // GPS не підключено і даних немає — без порожньої карти, фільтрів і кнопки «Оновити».
         const nothing = out.integration_status === 'not_connected' && !vehicles.length;
@@ -404,7 +412,7 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
             try {
                 await ensureMap();
             } catch {
-                clear(banner, notice('Не вдалося завантажити карту. Оновіть сторінку.'));
+                clear(banner, notice(tr('kpa.gps.map_failed', 'Не вдалося завантажити карту. Оновіть сторінку.')));
                 return;
             }
             if (seq === state.seq) drawMarkers(vehicles);
@@ -415,8 +423,8 @@ export function renderGpsMap(app, { onConnect, onCatalog, onCatalogError } = {})
     loadCatalog();
     load(false);
 
-    const section = h('section', { class: 'gps-map-section', 'aria-label': 'Карта' },
-        h('div', { class: 'page-head' }, h('h2', null, 'Карта'), h('div', { class: 'actions' }, status, refreshBtn)),
+    const section = h('section', { class: 'gps-map-section', 'aria-label': tr('kpa.gps.map_title', 'Карта') },
+        h('div', { class: 'page-head' }, h('h2', null, tr('kpa.gps.map_title', 'Карта')), h('div', { class: 'actions' }, status, refreshBtn)),
         filters,
         banner,
         syncLine,

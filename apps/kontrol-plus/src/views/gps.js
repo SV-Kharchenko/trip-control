@@ -2,29 +2,28 @@
 // owner — усі дії; director — картка статусу й таблиця (перегляд); логіст та інші — лише таблиця (перегляд).
 // Токен живе лише в полі форми до відправки: після відправки поле й змінна очищаються, у сховище браузера не йде.
 import { h, clear, spinner, notice, toast, confirmButton } from '../ui.js';
+import { locale, tr, ukTr } from '../lib/i18n.js';
 import { errorText, isPlanError } from '../lib/errors.js';
 import { gpsAccess, gpsCanEditKinds } from '../lib/gate.js';
 import {
-    KIND_OPTIONS, LINK_OPTIONS, TABLE_PAGE, tableCountText, emptyTableFilters, filterUnitRows, loadTableFilters, pruneTableFilters, saveTableFilters, tableFiltersActive,
+    KIND_OPTIONS, LINK_OPTIONS, TABLE_PAGE, gpsApiError, gpsProblemText, kindName, tableCountText, emptyTableFilters, filterUnitRows, loadTableFilters, pruneTableFilters, saveTableFilters, tableFiltersActive,
 } from '../lib/gps-catalog.js';
-import { KIND_LABELS } from '../../lib/gps/kind.js';
-import { gpsMessage } from '../../lib/gps/errors.js';
 import { callGpsApi } from '../lib/gps-client.js';
 import { multiPick, renderGpsMap } from './gps-map.js';
 
 export const GPS_REGIONS = [
-    { value: 'com', label: 'hst-api.wialon.com (основний)' },
+    { value: 'com', get label() { return tr('kpa.gps.region_main', 'hst-api.wialon.com (основний)'); } },
     { value: 'eu', label: 'hst-api.wialon.eu' },
     { value: 'us', label: 'hst-api.wialon.us' },
     { value: 'org', label: 'hst-api.wialon.org' },
 ];
 
 const STATUS_LABELS = {
-    active: 'Підключено',
-    pending: 'Очікує перевірки',
-    error_auth: 'Немає доступу (токен)',
-    error: 'Помилка зʼєднання',
-    disabled: 'Відключено',
+    get active() { return tr('kpa.gps.st_active', 'Підключено'); },
+    get pending() { return tr('kpa.gps.st_pending', 'Очікує перевірки'); },
+    get error_auth() { return tr('kpa.gps.st_error_auth', 'Немає доступу (токен)'); },
+    get error() { return tr('kpa.gps.st_error', 'Помилка зʼєднання'); },
+    get disabled() { return tr('kpa.gps.st_disabled', 'Відключено'); },
 };
 
 const INTEGRATION_COLUMNS = 'id, provider, status, host_kind, api_host, provider_account, units_total, token_hint, last_checked_at, last_ok_at, last_error_code';
@@ -32,26 +31,26 @@ const INTEGRATION_COLUMNS = 'id, provider, status, host_kind, api_host, provider
 // Провайдери GPS у списку вибору. Агроконтроль — лише збереження доступу: інтеграції ще немає.
 export const GPS_PROVIDERS = [
     { value: 'wialon', label: 'Wialon' },
-    { value: 'agrocontrol', label: 'Агроконтроль (скоро)' },
+    { value: 'agrocontrol', get label() { return tr('kpa.gps.agro_soon', 'Агроконтроль (скоро)'); } },
 ];
 
 export function kindLabel(kind) {
-    return KIND_LABELS[kind] || '—';
+    return kindName(kind) || '—';
 }
 
 export function gpsStatusLabel(status) {
-    return STATUS_LABELS[status] || 'Невідомо';
+    return STATUS_LABELS[status] || tr('kpa.gps.unknown_status', 'Невідомо');
 }
 
 export function minutesAgo(iso, now = Date.now()) {
     const t = Date.parse(iso || '');
     if (!Number.isFinite(t)) return '—';
     const min = Math.max(0, Math.floor((now - t) / 60000));
-    if (min < 1) return 'щойно';
-    if (min < 60) return min + ' хв тому';
+    if (min < 1) return tr('kpa.gps.just_now', 'щойно');
+    if (min < 60) return tr('kpa.common.min_ago', '{n} хв тому', { n: min });
     const hours = Math.floor(min / 60);
-    if (hours < 24) return hours + ' год тому';
-    return new Date(t).toLocaleDateString('uk-UA');
+    if (hours < 24) return tr('kpa.common.hours_ago', '{n} год тому', { n: hours });
+    return new Date(t).toLocaleDateString(locale());
 }
 
 // Варіанти «Авто» для юніта: поточне авто юніта + вільні авто (не привʼязані до інших юнітів).
@@ -65,21 +64,20 @@ export function vehicleOptions(units, fleet, unitId) {
 // (help.wialon.com → API → Getting an access token) форма — це <host>/login.html на адресі вебінтерфейсу Wialon;
 // окремих адрес форми для серверів API .com / .eu / .us / .org документація не наводить, тож для Hosting беремо
 // hosting.wialon.com і прямо пишемо в підказці, що форма одна, а сервер API обирається окремо.
-export const TOKEN_FORM_HINT = 'Форма видачі токена — сторінка login.html на адресі, через яку ви входите у Wialon. '
-    + 'Для Wialon Hosting це hosting.wialon.com для всіх серверів API (.com / .eu / .us / .org обирається нижче окремо). '
-    + 'Якщо ви входите у Wialon через іншу адресу (наприклад, домен партнера), відкрийте login.html на ній із тими самими параметрами.';
+export const tokenFormHint = (tr) => tr('kpa.gps.token_form', 'Форма видачі токена — сторінка login.html на адресі, через яку ви входите у Wialon. Для Wialon Hosting це hosting.wialon.com для всіх серверів API (.com / .eu / .us / .org обирається нижче окремо). Якщо ви входите у Wialon через іншу адресу (наприклад, домен партнера), відкрийте login.html на ній із тими самими параметрами.');
+export const TOKEN_FORM_HINT = tokenFormHint(ukTr);
 
 export function tokenLink({ kind, localUrl, login }) {
     const params = new URLSearchParams({
-        client_id: 'TripControl', access_type: '256', activation_time: '0', duration: '0', lang: 'uk', flags: '0', user: login || '<логін>',
+        client_id: 'TripControl', access_type: '256', activation_time: '0', duration: '0', lang: locale().startsWith('uk') ? 'uk' : 'en', flags: '0', user: login || '<' + tr('kpa.gps.login_ph', 'логін') + '>',
     });
     let base = 'https://hosting.wialon.com';
     if (kind === 'local') {
         try {
             const url = new URL(localUrl);
-            base = url.protocol === 'https:' ? url.origin : 'https://<ваш-сервер-wialon>';
+            base = url.protocol === 'https:' ? url.origin : 'https://<' + tr('kpa.gps.server_ph', 'ваш-сервер-wialon') + '>';
         } catch {
-            base = 'https://<ваш-сервер-wialon>';
+            base = 'https://<' + tr('kpa.gps.server_ph', 'ваш-сервер-wialon') + '>';
         }
     }
     return base + '/login.html?' + params.toString().replace(/%3C/g, '<').replace(/%3E/g, '>');
@@ -102,15 +100,15 @@ export function renderGps(app) {
         const kindHosting = h('input', { type: 'radio', name: 'gps-kind', value: 'hosting', id: 'gps-kind-hosting', checked: true });
         const kindLocal = h('input', { type: 'radio', name: 'gps-kind', value: 'local', id: 'gps-kind-local' });
         const region = h('select', { id: 'gps-region' }, GPS_REGIONS.map((r) => h('option', { value: r.value }, r.label)));
-        const localUrl = h('input', { id: 'gps-local-url', type: 'url', inputmode: 'url', placeholder: 'https://gps.ваша-компанія.ua', autocomplete: 'off', spellcheck: 'false', maxlength: '300' });
-        const login = h('input', { id: 'gps-login', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'логін користувача Wialon', maxlength: '80' });
+        const localUrl = h('input', { id: 'gps-local-url', type: 'url', inputmode: 'url', placeholder: tr('kpa.gps.url_ph', 'https://gps.ваша-компанія.ua'), autocomplete: 'off', spellcheck: 'false', maxlength: '300' });
+        const login = h('input', { id: 'gps-login', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: tr('kpa.gps.login_placeholder', 'логін користувача Wialon'), maxlength: '80' });
         const token = h('input', { id: 'gps-token', type: 'password', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'gps-token-hint', maxlength: '128' });
         const link = h('code', { class: 'mono gps-link' });
-        const regionField = h('div', { class: 'field' }, h('label', { for: 'gps-region' }, 'Сервер Wialon Hosting'), region);
-        const localField = h('div', { class: 'field' }, h('label', { for: 'gps-local-url' }, 'Адреса вашого сервера Wialon Local'), localUrl,
-            h('span', { class: 'hint' }, 'Лише https:// з доменним імʼям, порт 443 або 8443. Потрібен дійсний сертифікат (самопідписаний не підтримується) і доступ до сервера з інтернету.'));
+        const regionField = h('div', { class: 'field' }, h('label', { for: 'gps-region' }, tr('kpa.gps.server_hosting', 'Сервер Wialon Hosting')), region);
+        const localField = h('div', { class: 'field' }, h('label', { for: 'gps-local-url' }, tr('kpa.gps.server_local', 'Адреса вашого сервера Wialon Local')), localUrl,
+            h('span', { class: 'hint' }, tr('kpa.gps.local_hint', 'Лише https:// з доменним імʼям, порт 443 або 8443. Потрібен дійсний сертифікат (самопідписаний не підтримується) і доступ до сервера з інтернету.')));
         const message = h('div', { 'aria-live': 'polite' });
-        const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Підключити');
+        const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, tr('kpa.gps.connect', 'Підключити'));
 
         function sync() {
             const local = kindLocal.checked;
@@ -128,38 +126,38 @@ export function renderGps(app) {
             token.value = '';
             if (!/^[0-9A-Za-z]{32,128}$/.test(value)) {
                 value = null;
-                clear(message, notice('Токен має містити 32–128 латинських літер і цифр. Скопіюйте його з адреси після access_token=.'));
+                clear(message, notice(tr('kpa.gps.token_bad', 'Токен має містити 32–128 латинських літер і цифр. Скопіюйте його з адреси після access_token=.')));
                 return;
             }
             const body = kindLocal.checked ? { localUrl: localUrl.value.trim(), token: value } : { region: region.value, token: value };
             value = null;
             submit.disabled = true;
-            clear(message, spinner('Перевіряємо підключення до Wialon…'));
+            clear(message, spinner(tr('kpa.gps.checking_wialon', 'Перевіряємо підключення до Wialon…')));
             const out = await callApi(app, 'connect', body);
             body.token = null;
             submit.disabled = false;
             if (!out.ok) {
-                clear(message, notice(out.error));
+                clear(message, notice(gpsApiError(out)));
                 return;
             }
             clear(message);
-            toast('GPS підключено');
+            toast(tr('kpa.gps.connected_toast', 'GPS підключено'));
             await load();
         } },
-        h('h2', null, 'Підключити Wialon'),
-        h('div', { class: 'gps-kind', role: 'radiogroup', 'aria-label': 'Тип Wialon' },
+        h('h2', null, tr('kpa.gps.connect_title', 'Підключити Wialon')),
+        h('div', { class: 'gps-kind', role: 'radiogroup', 'aria-label': tr('kpa.gps.wialon_type', 'Тип Wialon') },
             h('label', { class: 'check', for: 'gps-kind-hosting' }, kindHosting, ' Wialon Hosting'),
-            h('label', { class: 'check', for: 'gps-kind-local' }, kindLocal, ' Wialon Local (власний сервер)')),
+            h('label', { class: 'check', for: 'gps-kind-local' }, kindLocal, tr('kpa.gps.local_radio', ' Wialon Local (власний сервер)'))),
         h('ol', { class: 'gps-steps small' },
-            h('li', null, 'Створіть у Wialon окремого користувача лише з правом ', h('b', null, 'перегляду'), ' потрібних обʼєктів (авто).'),
-            h('li', null, 'Увійдіть цим користувачем за посиланням нижче (підставте логін) і підтвердьте доступ.',
-                h('div', { class: 'field' }, h('label', { for: 'gps-login' }, 'Логін користувача Wialon (для посилання)'), login), link,
-                h('span', { class: 'hint gps-form-hint' }, TOKEN_FORM_HINT)),
-            h('li', null, 'Після входу токен буде в адресному рядку після ', h('code', null, 'access_token='), '. Скопіюйте лише його.'),
-            h('li', null, 'Ніколи не надсилайте токен у чат чи пошту — лише в це поле.')),
+            h('li', null, tr('kpa.gps.step1_a', 'Створіть у Wialon окремого користувача лише з правом '), h('b', null, tr('kpa.gps.step1_b', 'перегляду')), tr('kpa.gps.step1_c', ' потрібних обʼєктів (авто).')),
+            h('li', null, tr('kpa.gps.step2', 'Увійдіть цим користувачем за посиланням нижче (підставте логін) і підтвердьте доступ.'),
+                h('div', { class: 'field' }, h('label', { for: 'gps-login' }, tr('kpa.gps.login_label', 'Логін користувача Wialon (для посилання)')), login), link,
+                h('span', { class: 'hint gps-form-hint' }, tokenFormHint(tr))),
+            h('li', null, tr('kpa.gps.step3_a', 'Після входу токен буде в адресному рядку після '), h('code', null, 'access_token='), tr('kpa.gps.step3_b', '. Скопіюйте лише його.')),
+            h('li', null, tr('kpa.gps.step4', 'Ніколи не надсилайте токен у чат чи пошту — лише в це поле.'))),
         h('div', { class: 'form' }, regionField, localField,
-            h('div', { class: 'field' }, h('label', { for: 'gps-token' }, 'Токен Wialon'), token,
-                h('span', { class: 'hint', id: 'gps-token-hint' }, 'Зберігається зашифровано у сховищі секретів; тут показуємо лише останні 4 символи.')),
+            h('div', { class: 'field' }, h('label', { for: 'gps-token' }, tr('kpa.gps.token_label', 'Токен Wialon')), token,
+                h('span', { class: 'hint', id: 'gps-token-hint' }, tr('kpa.gps.token_stored', 'Зберігається зашифровано у сховищі секретів; тут показуємо лише останні 4 символи.'))),
             message,
             h('div', { class: 'actions' }, submit)));
         return form;
@@ -176,31 +174,31 @@ export function renderGps(app) {
             const out = await callApi(app, route, { provider: state.provider });
             button.disabled = false;
             if (!out.ok) {
-                clear(message, notice(out.error || out.message || 'Не вдалося виконати дію.'));
+                clear(message, notice(gpsApiError(out) || tr('kpa.gps.e_action', 'Не вдалося виконати дію.')));
                 return;
             }
-            clear(message, out.message ? notice(out.message) : null);
+            clear(message, out.message ? notice(gpsApiError(out)) : null);
             await after(out);
         } }, label);
         if (access.canManage) {
             actions.append(
-                run('Перевірити підключення', 'test', async (out) => { if (out.ok !== false) toast('Підключення працює'); await load(); }),
-                run('Оновити список юнітів', 'sync-units', async (out) => {
+                run(tr('kpa.gps.test', 'Перевірити підключення'), 'test', async (out) => { if (out.ok !== false) toast(tr('kpa.gps.works', 'Підключення працює')); await load(); }),
+                run(tr('kpa.gps.sync_units', 'Оновити список юнітів'), 'sync-units', async (out) => {
                     if (out.ok === false) return load();
                     state.suggestions = new Map((out.units || []).filter((u) => u.suggested_vehicle_id).map((u) => [u.id, u.suggested_vehicle_id]));
-                    toast('Юнітів: ' + out.counts.total + ' (нових ' + out.counts.added + ', неактивних ' + out.counts.deactivated + ')'
-                        + (out.groups && out.groups.synced ? ', груп ' + out.groups.total : ''));
+                    toast(tr('kpa.gps.synced', 'Юнітів: {total} (нових {added}, неактивних {off})', { total: out.counts.total, added: out.counts.added, off: out.counts.deactivated })
+                        + (out.groups && out.groups.synced ? tr('kpa.gps.synced_groups', ', груп {n}', { n: out.groups.total }) : ''));
                     // Помилку груп не ховаємо: код і текст лишаються на екрані.
-                    if (out.groups && out.groups.error) clear(message, notice(out.groups.message + ' (код: ' + out.groups.error + ')'));
+                    if (out.groups && out.groups.error) clear(message, notice(tr('kpa.gps.with_code', '{text} (код: {code})', { text: locale().startsWith('uk') ? out.groups.message : gpsProblemText(out.groups.error), code: out.groups.error })));
                     await load(true);
                     // Групи, типи й юніти над картою й у фільтрах таблиці оновлюються без F5.
                     if (mapSection && mapSection.reloadCatalog) await mapSection.reloadCatalog();
                 }),
-                confirmButton('Відключити', 'Точно відключити? Токен буде видалено', async () => {
+                confirmButton(tr('kpa.gps.disconnect', 'Відключити'), tr('kpa.gps.disconnect_confirm', 'Точно відключити? Токен буде видалено'), async () => {
                     const out = await callApi(app, 'disconnect', { provider: state.provider });
-                    if (!out.ok) clear(message, notice(out.error));
+                    if (!out.ok) clear(message, notice(gpsApiError(out)));
                     else {
-                        toast('GPS відключено');
+                        toast(tr('kpa.gps.disconnected', 'GPS відключено'));
                         await load();
                     }
                 }));
@@ -211,12 +209,12 @@ export function renderGps(app) {
                 h('h2', null, 'Wialon ' + (it.host_kind === 'local' ? 'Local' : 'Hosting')),
                 h('span', { class: 'badge gps-badge gps-' + it.status }, gpsStatusLabel(it.status))),
             h('div', { class: 'gps-rows' },
-                row('Сервер', it.api_host),
-                row('Акаунт Wialon', it.provider_account || '—'),
-                row('Юнітів', it.units_total == null ? '—' : String(it.units_total)),
-                row('Перевірено', minutesAgo(it.last_checked_at)),
-                row('Токен', it.token_hint || '—')),
-            it.last_error_code && it.status !== 'active' ? notice(gpsMessage(it.last_error_code)) : null,
+                row(tr('kpa.gps.row_server', 'Сервер'), it.api_host),
+                row(tr('kpa.gps.row_account', 'Акаунт Wialon'), it.provider_account || '—'),
+                row(tr('kpa.gps.row_units', 'Юнітів'), it.units_total == null ? '—' : String(it.units_total)),
+                row(tr('kpa.gps.row_checked', 'Перевірено'), minutesAgo(it.last_checked_at)),
+                row(tr('kpa.gps.row_token', 'Токен'), it.token_hint || '—')),
+            it.last_error_code && it.status !== 'active' ? notice(gpsProblemText(it.last_error_code)) : null,
             message,
             actions);
     }
@@ -229,7 +227,7 @@ export function renderGps(app) {
             state.integration = state.integrations[state.provider] || null;
             drawStatus();
         } }, GPS_PROVIDERS.map((o) => h('option', { value: o.value, selected: o.value === state.provider }, o.label)));
-        clear(providerBox, h('div', { class: 'field' }, h('label', { for: 'gps-provider' }, 'Провайдер GPS'), select));
+        clear(providerBox, h('div', { class: 'field' }, h('label', { for: 'gps-provider' }, tr('kpa.gps.provider', 'Провайдер GPS')), select));
     }
 
     // Агроконтроль: можна зберегти доступ, але підключення ще не налаштовано — тест чесно повертає «не налаштовано».
@@ -238,33 +236,33 @@ export function renderGps(app) {
         const stored = it && it.token_hint;
         const row = (label, value) => h('div', { class: 'gps-row' }, h('span', { class: 'muted' }, label), h('b', null, value));
         const token = h('input', { id: 'gps-agro-token', type: 'password', autocomplete: 'off', spellcheck: 'false', maxlength: '512' });
-        const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, stored ? 'Замінити токен' : 'Зберегти доступ');
+        const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, stored ? tr('kpa.gps.agro_replace', 'Замінити токен') : tr('kpa.gps.agro_save', 'Зберегти доступ'));
         const form = access.canManage ? h('form', { class: 'form gps-agro-form', novalidate: true, onsubmit: async (event) => {
             event.preventDefault();
             let value = token.value.trim();
             token.value = '';
             if (value.length < 8 || /\s/.test(value)) {
                 value = null;
-                clear(message, notice('Токен має містити від 8 символів без пробілів.'));
+                clear(message, notice(tr('kpa.gps.agro_token_bad', 'Токен має містити від 8 символів без пробілів.')));
                 return;
             }
             submit.disabled = true;
-            clear(message, spinner('Зберігаємо доступ…'));
+            clear(message, spinner(tr('kpa.gps.agro_saving', 'Зберігаємо доступ…')));
             const body = { provider: 'agrocontrol', token: value };
             value = null;
             const out = await callApi(app, 'connect', body);
             body.token = null;
             submit.disabled = false;
             if (!out.ok) {
-                clear(message, notice(out.error || out.message || 'Не вдалося зберегти доступ.'));
+                clear(message, notice(gpsApiError(out) || tr('kpa.gps.agro_e_save', 'Не вдалося зберегти доступ.')));
                 return;
             }
             clear(message);
-            toast('Доступ до Агроконтролю збережено');
+            toast(tr('kpa.gps.agro_saved', 'Доступ до Агроконтролю збережено'));
             await load();
         } },
-        h('div', { class: 'field' }, h('label', { for: 'gps-agro-token' }, 'Токен доступу Агроконтролю'), token,
-            h('span', { class: 'hint' }, 'Зберігається зашифровано у сховищі секретів; тут показуємо лише останні 4 символи.')),
+        h('div', { class: 'field' }, h('label', { for: 'gps-agro-token' }, tr('kpa.gps.agro_token_label', 'Токен доступу Агроконтролю')), token,
+            h('span', { class: 'hint' }, tr('kpa.gps.token_stored', 'Зберігається зашифровано у сховищі секретів; тут показуємо лише останні 4 символи.'))),
         h('div', { class: 'actions' }, submit)) : null;
         const actions = h('div', { class: 'actions' });
         if (stored && access.canManage) {
@@ -272,26 +270,26 @@ export function renderGps(app) {
                 h('button', { type: 'button', class: 'btn', onclick: async (event) => {
                     const button = event.currentTarget;
                     button.disabled = true;
-                    clear(message, spinner('Перевіряємо…'));
+                    clear(message, spinner(tr('kpa.gps.checking', 'Перевіряємо…')));
                     const out = await callApi(app, 'test', { provider: 'agrocontrol' });
                     button.disabled = false;
-                    clear(message, notice(out.message || out.error || 'Не налаштовано.', out.ok === false || !out.ok ? 'info' : undefined));
+                    clear(message, notice(gpsApiError(out) || tr('kpa.gps.not_set_up', 'Не налаштовано.'), out.ok === false || !out.ok ? 'info' : undefined));
                     await load();
-                } }, 'Перевірити підключення'),
-                confirmButton('Відключити', 'Точно відключити? Токен буде видалено', async () => {
+                } }, tr('kpa.gps.test', 'Перевірити підключення')),
+                confirmButton(tr('kpa.gps.disconnect', 'Відключити'), tr('kpa.gps.disconnect_confirm', 'Точно відключити? Токен буде видалено'), async () => {
                     const out = await callApi(app, 'disconnect', { provider: 'agrocontrol' });
-                    if (!out.ok) clear(message, notice(out.error || 'Не вдалося відключити.'));
+                    if (!out.ok) clear(message, notice(gpsApiError(out) || tr('kpa.gps.agro_e_disconnect', 'Не вдалося відключити.')));
                     else {
-                        toast('Доступ видалено');
+                        toast(tr('kpa.gps.agro_removed', 'Доступ видалено'));
                         await load();
                     }
                 }));
         }
         return h('div', { class: 'card gps-card' },
-            h('div', { class: 'page-head' }, h('h2', null, 'Агроконтроль'), h('span', { class: 'badge gps-badge gps-pending' }, 'Скоро')),
-            notice('Інтеграцію з Агроконтролем ще не налаштовано: токен можна зберегти заздалегідь, перевірка поки поверне «не налаштовано». Карта й юніти Агроконтролю зʼявляться пізніше.', 'info'),
-            stored ? h('div', { class: 'gps-rows' }, row('Токен', it.token_hint), row('Перевірено', minutesAgo(it.last_checked_at))) : null,
-            it && it.last_error_code ? notice(gpsMessage(it.last_error_code) + ' (код: ' + it.last_error_code + ')', 'info') : null,
+            h('div', { class: 'page-head' }, h('h2', null, tr('kpa.gps.agro_name', 'Агроконтроль')), h('span', { class: 'badge gps-badge gps-pending' }, tr('kpa.gps.soon', 'Скоро'))),
+            notice(tr('kpa.gps.agro_note', 'Інтеграцію з Агроконтролем ще не налаштовано: токен можна зберегти заздалегідь, перевірка поки поверне «не налаштовано». Карта й юніти Агроконтролю зʼявляться пізніше.'), 'info'),
+            stored ? h('div', { class: 'gps-rows' }, row(tr('kpa.gps.row_token', 'Токен'), it.token_hint), row(tr('kpa.gps.row_checked', 'Перевірено'), minutesAgo(it.last_checked_at))) : null,
+            it && it.last_error_code ? notice(tr('kpa.gps.with_code', '{text} (код: {code})', { text: gpsProblemText(it.last_error_code), code: it.last_error_code }), 'info') : null,
             message, actions, form);
     }
 
@@ -309,7 +307,7 @@ export function renderGps(app) {
         // 'pending' без токена — лише слід невдалої спроби (ліміт перебору): показуємо форму, а не картку.
         if (!it || it.status === 'disabled' || (it.status === 'pending' && !it.token_hint)) {
             if (access.canManage) clear(statusBox, connectForm());
-            else clear(statusBox, notice('GPS ще не підключено. Підключає директор компанії.', 'info'));
+            else clear(statusBox, notice(tr('kpa.gps.not_connected_view', 'GPS ще не підключено. Підключає директор компанії.'), 'info'));
             return;
         }
         clear(statusBox, statusCard());
@@ -336,40 +334,40 @@ export function renderGps(app) {
     }
 
     function kindCell(u) {
-        if (!canEditKinds) return h('span', null, kindLabel(u.kind), u.kind_manual ? h('span', { class: 'tag' }, 'вручну') : null);
+        if (!canEditKinds) return h('span', null, kindLabel(u.kind), u.kind_manual ? h('span', { class: 'tag' }, tr('kpa.gps.manual', 'вручну')) : null);
         const inline = h('div', { 'aria-live': 'polite' });
-        const select = h('select', { 'aria-label': 'Тип юніта ' + u.name, onchange: async (event) => {
+        const select = h('select', { 'aria-label': tr('kpa.gps.kind_aria', 'Тип юніта {name}', { name: u.name }), onchange: async (event) => {
             clear(inline);
             event.currentTarget.disabled = true;
             if (await setKind(u.id, event.currentTarget.value, inline)) {
-                toast(event.currentTarget.value ? 'Тип збережено вручну' : 'Ручний тип знято');
+                toast(event.currentTarget.value ? tr('kpa.gps.manual_saved', 'Тип збережено вручну') : tr('kpa.gps.manual_cleared', 'Ручний тип знято'));
                 await load(true);
                 if (mapSection && mapSection.reloadCatalog) mapSection.reloadCatalog();
             } else event.currentTarget.disabled = false;
         } },
-        h('option', { value: '' }, u.kind_manual ? '— зняти ручний тип —' : (u.kind ? kindLabel(u.kind) + ' (за назвою)' : 'Не визначено')),
+        h('option', { value: '' }, u.kind_manual ? tr('kpa.gps.manual_clear', '— зняти ручний тип —') : (u.kind ? tr('kpa.gps.by_name', '{kind} (за назвою)', { kind: kindLabel(u.kind) }) : tr('kpa.gps.kind_none', 'Не визначено'))),
         KIND_OPTIONS.filter((o) => o.value !== 'none').map((o) => h('option', { value: o.value, selected: u.kind_manual && o.value === u.kind }, o.label)));
-        return h('div', null, select, u.kind_manual ? h('span', { class: 'tag' }, 'вручну') : null, inline);
+        return h('div', null, select, u.kind_manual ? h('span', { class: 'tag' }, tr('kpa.gps.manual', 'вручну')) : null, inline);
     }
 
     // ---------- Фільтри таблиці «Юніти й авто» ----------
-    const tGroupPick = multiPick({ label: 'Групи', onChange: (groupIds) => setTableFilters({ groupIds }) });
-    const tKindPick = multiPick({ label: 'Тип', onChange: (kinds) => setTableFilters({ kinds }) });
+    const tGroupPick = multiPick({ label: tr('kpa.gps.groups', 'Групи'), onChange: (groupIds) => setTableFilters({ groupIds }) });
+    const tKindPick = multiPick({ label: tr('kpa.client.col_type', 'Тип'), onChange: (kinds) => setTableFilters({ kinds }) });
     let searchTimer = null;
-    const tSearch = h('input', { type: 'search', class: 'gps-unit-search gps-tsearch', placeholder: 'Юніт: назва або номер', 'aria-label': 'Пошук у таблиці за назвою юніта або номером авто',
+    const tSearch = h('input', { type: 'search', class: 'gps-unit-search gps-tsearch', placeholder: tr('kpa.gps.search_ph', 'Юніт: назва або номер'), 'aria-label': tr('kpa.gps.search_table_aria', 'Пошук у таблиці за назвою юніта або номером авто'),
         autocomplete: 'off', maxlength: '60', value: tstate.filters.q, oninput: () => {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => setTableFilters({ q: tSearch.value }), 200);
         } });
-    const tLink = h('select', { class: 'gps-tlink', 'aria-label': 'Прив’язка до авто', onchange: () => setTableFilters({ link: tLink.value }) },
-        LINK_OPTIONS.map((o) => h('option', { value: o.value }, o.value === 'all' ? 'Прив’язка: усі' : o.label)));
+    const tLink = h('select', { class: 'gps-tlink', 'aria-label': tr('kpa.gps.link_aria', 'Прив’язка до авто'), onchange: () => setTableFilters({ link: tLink.value }) },
+        LINK_OPTIONS.map((o) => h('option', { value: o.value }, o.value === 'all' ? tr('kpa.gps.link_all', 'Прив’язка: усі') : o.label)));
     const tCount = h('span', { class: 'muted small gps-tcount', 'aria-live': 'polite' });
     const tReset = h('button', { type: 'button', class: 'btn btn-sm btn-ghost', 'data-act': 'treset', onclick: () => {
         clearTimeout(searchTimer);
         tstate.filters = emptyTableFilters();
         tSearch.value = '';
         persistTableFilters();
-    } }, 'Скинути');
+    } }, tr('kpa.common.reset', 'Скинути'));
     const tBar = h('div', { class: 'gps-tfilter card', hidden: true },
         h('div', { class: 'gps-filter-row' }, tGroupPick.element, tSearch, tKindPick.element, tLink, h('div', { class: 'actions' }, tReset, tCount)));
 
@@ -414,8 +412,8 @@ export function renderGps(app) {
         tBar.hidden = !units.length;
         if (!units.length) {
             clear(unitsBox, h('p', { class: 'muted empty' }, access.canManage && state.integration && state.integration.status !== 'disabled'
-                ? 'Юнітів ще немає — натисніть «Оновити список юнітів».'
-                : 'Юнітів ще немає.'));
+                ? tr('kpa.gps.empty_owner', 'Юнітів ще немає — натисніть «Оновити список юнітів».')
+                : tr('kpa.gps.empty', 'Юнітів ще немає.')));
             return;
         }
         const label = (id) => (fleet.find((v) => v.id === id) || {}).label;
@@ -423,54 +421,54 @@ export function renderGps(app) {
             ? h('button', { type: 'button', class: 'btn btn-sm', onclick: async (event) => {
                 event.currentTarget.disabled = true;
                 for (const [unitId, vehicleId] of [...suggestions]) await mapUnit(unitId, vehicleId, null);
-                toast('Підказки застосовано');
+                toast(tr('kpa.gps.suggestions_done', 'Підказки застосовано'));
                 await load(true);
                 if (mapSection && mapSection.reloadCatalog) mapSection.reloadCatalog();
-            } }, 'Прийняти всі підказки (' + suggestions.size + ')')
+            } }, tr('kpa.gps.accept_all', 'Прийняти всі підказки ({n})', { n: suggestions.size }))
             : null;
         // Вибрано групу, а каталог карти ще не прийшов (або не завантажився): не показуємо всі рядки й не мовчимо.
         const groupsPending = !tstate.ready && tstate.filters.groupIds.length > 0;
-        const pendingText = tstate.failed ? 'Не вдалося завантажити групи. Оновіть сторінку.' : 'Завантаження груп…';
+        const pendingText = tstate.failed ? tr('kpa.gps.groups_failed', 'Не вдалося завантажити групи. Оновіть сторінку.') : tr('kpa.gps.groups_loading', 'Завантаження груп…');
         const filtered = groupsPending ? [] : filterUnitRows(units, tstate.filters, tstate.catalog.memberships);
         const visible = filtered.slice(0, tstate.shown);
         tCount.textContent = groupsPending ? pendingText : tableCountText(filtered.length, visible.length, units.length);
         const more = filtered.length > visible.length
             ? h('button', { type: 'button', class: 'btn btn-sm', 'data-act': 'more', onclick: () => { tstate.shown += TABLE_PAGE; drawUnits(); } },
-                'Показати ще (' + Math.min(TABLE_PAGE, filtered.length - visible.length) + ')')
+                tr('kpa.gps.more', 'Показати ще ({n})', { n: Math.min(TABLE_PAGE, filtered.length - visible.length) }))
             : null;
         const rows = visible.map((u) => {
             const inline = h('div', { 'aria-live': 'polite' });
             let cell;
             if (access.canManage) {
                 const suggested = suggestions.get(u.id);
-                const select = h('select', { 'aria-label': 'Авто для юніта ' + u.name, onchange: async (event) => {
+                const select = h('select', { 'aria-label': tr('kpa.gps.vehicle_aria', 'Авто для юніта {name}', { name: u.name }), onchange: async (event) => {
                     clear(inline);
                     event.currentTarget.disabled = true;
                     if (await mapUnit(u.id, event.currentTarget.value, inline)) {
-                        toast(event.currentTarget.value ? 'Авто привʼязано' : 'Привʼязку знято');
+                        toast(event.currentTarget.value ? tr('kpa.gps.linked_toast', 'Авто привʼязано') : tr('kpa.gps.unlinked_toast', 'Привʼязку знято'));
                         await load(true);
                         if (mapSection && mapSection.reloadCatalog) mapSection.reloadCatalog();
                     } else event.currentTarget.disabled = false;
                 } },
-                h('option', { value: '' }, '— не привʼязано —'),
+                h('option', { value: '' }, tr('kpa.gps.not_linked_opt', '— не привʼязано —')),
                 vehicleOptions(units, fleet, u.id).map((v) => h('option', { value: v.id, selected: v.id === u.vehicle_id },
-                    v.label + (v.id === suggested ? ' — запропоновано' : ''))));
+                    v.id === suggested ? tr('kpa.gps.suggested_opt', '{label} — запропоновано', { label: v.label }) : v.label)));
                 cell = h('td', null, select,
-                    suggested ? h('span', { class: 'tag tag-suggest' }, 'Запропоновано: ' + (label(suggested) || '')) : null, inline);
+                    suggested ? h('span', { class: 'tag tag-suggest' }, tr('kpa.gps.suggested', 'Запропоновано: {label}', { label: label(suggested) || '' })) : null, inline);
             } else {
                 cell = h('td', null, u.vehicle_label || '—');
             }
             return h('tr', { class: u.active ? '' : 'is-archived' },
-                h('td', null, u.name || '—', u.active ? null : h('span', { class: 'tag' }, 'немає у Wialon')),
+                h('td', null, u.name || '—', u.active ? null : h('span', { class: 'tag' }, tr('kpa.gps.gone', 'немає у Wialon'))),
                 cell,
                 h('td', null, kindCell(u)),
                 h('td', { class: 'mono small' }, u.external_id));
         });
         clear(unitsBox,
-            acceptAll ? h('div', { class: 'toolbar' }, acceptAll, h('span', { class: 'muted small' }, 'Підказки — за збігом назви юніта з номером авто. Без кнопки нічого не змінюється.')) : null,
+            acceptAll ? h('div', { class: 'toolbar' }, acceptAll, h('span', { class: 'muted small' }, tr('kpa.gps.suggestions_note', 'Підказки — за збігом назви юніта з номером авто. Без кнопки нічого не змінюється.'))) : null,
             h('div', { class: 'table-wrap' }, h('table', { class: 'table gps-units' },
-                h('thead', null, h('tr', null, h('th', null, 'Юніт Wialon'), h('th', null, 'Авто'), h('th', null, 'Тип'), h('th', null, 'ID'))),
-                h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 4, class: 'muted empty gps-tpending' }, groupsPending ? pendingText : 'За вибраними умовами юнітів немає.'))))),
+                h('thead', null, h('tr', null, h('th', null, tr('kpa.gps.col_unit', 'Юніт Wialon')), h('th', null, tr('kpa.term.vehicle', 'Авто')), h('th', null, tr('kpa.client.col_type', 'Тип')), h('th', null, 'ID'))),
+                h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 4, class: 'muted empty gps-tpending' }, groupsPending ? pendingText : tr('kpa.gps.table_empty', 'За вибраними умовами юнітів немає.')))))),
             more ? h('div', { class: 'toolbar' }, more) : null);
     }
 
@@ -514,13 +512,13 @@ export function renderGps(app) {
     return h('section', { class: 'page gps-page' },
         h('div', { class: 'page-head' }, h('h1', null, 'GPS')),
         access.canManage ? null : notice(access.seesIntegration
-            ? 'Режим перегляду: підключенням і привʼязкою авто керує директор компанії.'
-            : 'Режим перегляду: юніти GPS і привʼязка до авто вашої компанії.', 'info'),
+            ? tr('kpa.gps.view_owner_note', 'Режим перегляду: підключенням і привʼязкою авто керує директор компанії.')
+            : tr('kpa.gps.view_note', 'Режим перегляду: юніти GPS і привʼязка до авто вашої компанії.'), 'info'),
         map,
-        access.seesIntegration ? h('h2', { class: 'section-title' }, access.canManage ? 'Підключення' : 'Підключення (перегляд)') : null,
+        access.seesIntegration ? h('h2', { class: 'section-title' }, access.canManage ? tr('kpa.gps.section_connect', 'Підключення') : tr('kpa.gps.section_connect_view', 'Підключення (перегляд)')) : null,
         providerBox,
         statusBox,
-        h('h2', { class: 'section-title' }, 'Юніти й авто'),
+        h('h2', { class: 'section-title' }, tr('kpa.gps.section_units', 'Юніти й авто')),
         tBar,
         unitsBox);
 }

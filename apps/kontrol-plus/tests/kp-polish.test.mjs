@@ -324,7 +324,7 @@ test('реєстр: рядок і «Додати» відкривають вік
     assert.match(bridge, /renderFleetCardWindow\(a, type, id \|\| null\)/);
     assert.match(bridge, /renderDriverCardWindow\(a, id \|\| null\)/);
     assert.match(bridge, /closeWindow: \(changed\) => ctl\.close\(\{ force: true \}\)/);
-    for (const [type, text] of [['vehicle', 'Авто'], ['trailer', 'Причіп'], ['driver', 'Водій']]) assert.match(bridge, new RegExp(`get ${type}\\(\\) \\{ return tr\\('kpa\\.wintitle\\.${type}', '${text}'\\); \\}`));
+    for (const [type, text] of [['vehicle', 'Авто'], ['trailer', 'Причіп'], ['driver', 'Водій']]) assert.match(bridge, new RegExp(`get ${type}\\(\\) \\{ return tr\\('kpa\\.term\\.${type}', '${text}'\\); \\}`));
     // Форма компактна: поля 30px / 13px, короткі поля по два в ряд.
     const css = read('src/kp-windows.css');
     assert.match(css, /select \{ height: 1.875rem; min-height: 1.875rem;[^}]*font-size: 0.8125rem/);

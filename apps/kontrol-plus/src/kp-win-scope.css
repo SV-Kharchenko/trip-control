@@ -153,7 +153,7 @@ body.kp-shell-on .kp-win .gps-badge.gps-error_auth { color: var(--negative); bor
 body.kp-shell-on .kp-win .gps-units select { min-width: 11.25rem; max-width: 100%; }
 body.kp-shell-on .kp-win .tag-suggest { color: var(--positive); border-color: currentColor; }
 @media (max-width: 760px) {
-  body.kp-shell-on .kp-win .gps-units select { min-width: 0; width: 100%; }
+  body.kp-shell-on .kp-win .gps-units select { min-width: 9.5rem; width: 100%; }
   body.kp-shell-on .kp-win .gps-units td { white-space: normal; }
 }
 body.kp-shell-on .kp-win .gps-map-section { margin-bottom: 0.5rem; }
