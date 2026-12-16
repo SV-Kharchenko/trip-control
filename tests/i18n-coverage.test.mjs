@@ -41,7 +41,7 @@ function range(name) {
     return null;
 }
 // Рядок «перекладений»: TcI18n.t / tHtml / plural / appLabel / appDaysWord, демо-підказка, data-i18n*.
-const TRANSLATED = /TcI18n\.(?:t|tHtml|plural)\(|\bappLabel\(|\bappDaysWord\(|\bdemoHintT\(|\bT\(|\btr\(|data-i18n/;
+const TRANSLATED = /TcI18n\.(?:t|tHtml|plural|ref|bind|bindAttr)\(|\bappLabel\(|\bappDaysWord\(|\bdemoHintT\(|\bT\(|\btr\(|data-i18n/;
 
 const markupStart = html.indexOf('<div class="container" id="main-app">');
 const registryStart = html.indexOf('<section class="card" id="registry-section"');
@@ -121,7 +121,7 @@ function analyze() {
         if (inMarkup) {
             zone = lineStart < calcZoneEnd ? 'markupCalcZone' : 'markupRest';
             // демо-дані, назви брендів, значення БД у розмітці оболонки (плейсхолдери «—» у полях, які пише JS)
-            if (zone === 'markupCalcZone' && /Агросвіт|Доступ діє до —|aria-label="Реєстр|Маршрут 1|Умань|Київ|Вінниця|id="(conv-res|theme-label|res-[a-z-]+)"|Модель: після|звідти <b>/.test(l)) return;
+            if (zone === 'markupCalcZone' && /Агросвіт|Доступ діє до —|aria-label="Реєстр|Маршрут 1|Умань|Київ|Вінниця|id="(theme-label|res-[a-z-]+)"|Модель: після|звідти <b>/.test(l)) return;
         } else if (isJs) zone = fnRanges.some(([a, b]) => lineStart >= a && lineStart < b) ? 'jsZone' : 'jsRest';
         else return;
         res[zone]++;

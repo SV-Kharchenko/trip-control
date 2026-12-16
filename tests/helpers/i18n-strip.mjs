@@ -45,7 +45,11 @@ function paramsOf(objText, strip) {
     return out;
 }
 export function stripCode(src) {
-    const marker = /TcI18n\.(t|href)\(/g;
+    // bind / bindAttr (вузли, створені JS) у початковому коді були присвоєннями: el.textContent = 'укр' / el.setAttribute('атрибут', 'укр'); ref(key, def) = t(key, def)
+    src = src.replace(/TcI18n\.bind\(\s*([\w.]+)\s*,\s*'[^']*'\s*,\s*('(?:[^'\\]|\\.)*')\)/g, '$1.textContent = $2')
+        .replace(/TcI18n\.bindAttr\(\s*([\w.]+)\s*,\s*('[^']*')\s*,\s*'[^']*'\s*,\s*('(?:[^'\\]|\\.)*')\)/g, '$1.setAttribute($2, $3)')
+        .replace(/^\s*TcI18n\.apply\(\w+\);\n/gm, '');
+    const marker = /TcI18n\.(t|href|ref)\(/g;
     let out = '', last = 0, m;
     while ((m = marker.exec(src))) {
         if (m.index < last) continue;

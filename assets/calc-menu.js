@@ -5,7 +5,8 @@
   'use strict';
   var STORAGE_KEY = 'tc.calc.section';
   var DEFAULT_KEY = 'route';
-  // Переклад підписів: TcI18n (assets/i18n/i18n.js); без нього лишається українська (Контроль+, тести).
+  // Переклад підписів: TcI18n (assets/i18n/i18n.js); без нього лишається українська (тести). Усі підписи меню (заголовок, назви, aria-label, шапка секції)
+  // знову виставляє api.refresh(), тож після зміни мови достатньо викликати його: вузли меню створено один раз у mount().
   function tr(key, def) { return root.TcI18n && root.TcI18n.t ? root.TcI18n.t(key, def) : def; }
   function numLocale() { return root.TcI18n && root.TcI18n.locale ? root.TcI18n.locale() : 'uk-UA'; }
 
@@ -109,6 +110,7 @@
     function labelOf(sec) { return phone && phone.matches ? sec.short : sec.name; }
     // Підказка рейки малюється з data-text (CSS), щоб не повторювати назву й підсумок у textContent кнопки.
     function setTip(el, text) { if (el.getAttribute('data-text') !== text) el.setAttribute('data-text', text); }
+    function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
     SECTIONS.forEach(function (sec0) {
       var sec = sectionMeta(sec0.key);
       if (!opts.rows[sec.key]) return;
@@ -173,9 +175,15 @@
         active = next;
         revealActive(items[next]);
         if (!silent) writeKey(opts.storage, next);
+        if (opts.onMeta) opts.onMeta(next, sectionMeta(next));
         if (opts.onSelect) opts.onSelect(next, sectionMeta(next));
       },
       refresh: function () {
+        // Підписи, що не залежать від секції: після зміни мови вони лишились би старою мовою.
+        setText(title, tr('app.calcmenu.title', 'Розрахунок'));
+        var navLabel = tr('app.calcmenu.nav_label', 'Розрахунок рейсу');
+        if (nav.getAttribute('aria-label') !== navLabel) nav.setAttribute('aria-label', navLabel);
+        if (active && opts.onMeta) opts.onMeta(active, sectionMeta(active));
         order.forEach(function (k) {
           var text = opts.summary ? String(opts.summary(k) || '') : '';
           var item = items[k];
@@ -193,6 +201,7 @@
           var bad = !!(opts.hasError && opts.hasError(k));
           item.classList.toggle('has-error', bad);
           item.querySelector('.tc-nav-dot').hidden = !bad;
+          setText(item.querySelector('.tc-nav-dot span'), tr('app.calcmenu.has_errors', 'Є незаповнені поля'));
         });
       }
     };

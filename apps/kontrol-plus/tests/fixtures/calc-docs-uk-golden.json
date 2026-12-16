@@ -1,0 +1,17 @@
+{
+ "buttons": "<button type=\"button\" class=\"is-doc\" onclick=\"openCalcDoc('ttn', 'preview-1')\">Створити ТТН</button><button type=\"button\" class=\"is-doc\" onclick=\"openCalcDoc('trip_sheet', 'preview-1')\">Створити подорожній лист</button><button type=\"button\" class=\"is-doc\" onclick=\"showCalcDocs('preview-1')\">Документи заявки</button>",
+ "full": {
+  "toasts": [],
+  "modal": "<div class=\"tc-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"tc-modal-title\"><div class=\"tc-modal-card\"><h3 id=\"tc-modal-title\">Документи заявки: Умань → Ізмаїл</h3><p>ТТН № 000123 від 2026-11-03 — Видано\nТТН № 000124 від 2026-11-04 — Закрито\nТТН № 000125 від 2026-11-05 — Анульовано\nПодорожній лист № ПЛ-77 від 2026-11-03 — Видано\nАкт № А-15 від 2026-11-06 — Виписано\nРахунок № Р-9 від 2026-11-07 — Анульовано</p><div class=\"tc-modal-actions\"><button type=\"button\" class=\"btn\" data-act=\"cancel\">Скасувати</button><button type=\"button\" class=\"btn btn-success\" data-act=\"ok\">Закрити</button></div></div></div>"
+ },
+ "empty": {
+  "toasts": [],
+  "modal": "<div class=\"tc-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"tc-modal-title\"><div class=\"tc-modal-card\"><h3 id=\"tc-modal-title\">Документи заявки: Умань → Ізмаїл</h3><p>Документів ще немає.</p><div class=\"tc-modal-actions\"><button type=\"button\" class=\"btn\" data-act=\"cancel\">Скасувати</button><button type=\"button\" class=\"btn btn-success\" data-act=\"ok\">Закрити</button></div></div></div>"
+ },
+ "failed": {
+  "toasts": [
+   "Не вдалося завантажити документи заявки."
+  ],
+  "modal": null
+ }
+}
