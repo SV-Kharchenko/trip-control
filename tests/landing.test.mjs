@@ -290,7 +290,7 @@ test('demo path: OSM instead of Google, the paid branch unchanged, POI search st
     assert.match(access, /\} else \{\n\s+\/\/ Google Maps \(платні запити\) підвантажуємо лише для повного доступу\n\s+loadGoogleMaps\(\)\.then\(initMap\)\.catch\(e => console\.warn\('Google Maps не завантажився:', e\)\);\n\s+\}/);
     // Google code identical to main.
     const hashes = {
-        createAddressAutocomplete: 'd96431746353b97e', // тріал: гілка на OSM-поле, далі Google як було
+        createAddressAutocomplete: 'ed82240dae351587', // тріал: гілка на OSM-поле, далі Google як було; + opLabelAttr(placeholder): мова плейсхолдера міняється на сторінці
         calculateGoogleRoute: '941bc2f030701729', // правка F (відрізки) + шлюз ліміту тріалу trialGoogleRoute / trialRefund
         initMap: 'fbc9a3b9e85c38e0',
         loadGoogleMaps: 'fe25b745d23abd82',
