@@ -7,7 +7,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-27';
+    var I18N_VERSION = '2026-12-28';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
@@ -257,6 +257,27 @@
         if (scope.nodeType === 1 && (scope.hasAttribute('data-i18n') || scope.hasAttribute('data-i18n-html') || scope.hasAttribute('data-i18n-attr'))) applyEl(scope);
         var nodes = scope.querySelectorAll('[data-i18n],[data-i18n-html],[data-i18n-attr]');
         for (var i = 0; i < nodes.length; i++) applyEl(nodes[i]);
+    }
+
+    // Вузли, які JS створює один раз (поля калькулятора, меню, KPI-смуга): bind / bindAttr ставлять data-i18n* і запам'ятовують УКРАЇНСЬКИЙ дефолт,
+    // тож apply() при зміні мови перекладає їх у будь-який бік без перемальовування й без втрати введених даних.
+    // ref(key, def) — «назва + дефолт» для функцій-будівельників: String(ref) дає текст поточної мови.
+    function ref(key, def) { return { key: key, def: def, toString: function () { return t(key, def); } }; }
+    function bind(el, key, def) {
+        if (!el) return el;
+        el.setAttribute('data-i18n', key);
+        remember(el).text = def;
+        el.textContent = translating() ? t(key, def) : def;
+        return el;
+    }
+    function bindAttr(el, name, key, def) {
+        if (!el) return el;
+        var specs = parseAttrSpec(el.getAttribute('data-i18n-attr')).filter(function (pair) { return pair[0] !== name; });
+        specs.push([name, key]);
+        el.setAttribute('data-i18n-attr', specs.map(function (pair) { return pair[0] + ':' + pair[1]; }).join(';'));
+        remember(el).attrs[name] = def;
+        el.setAttribute(name, translating() ? t(key, def) : def);
+        return el;
     }
 
     // Мета-теги сторінки: <meta name="tc-i18n-page" content="index|kontrol-plus|park-control">; значення — ключі meta.<сторінка>.*
@@ -710,7 +731,7 @@
     var api = {
         version: I18N_VERSION, LANGS: LANGS, NAMESPACES: NAMESPACES, DEFAULT_LANG: DEFAULT_LANG,
         resolveLang: resolveLang, pathLang: pathLang, stripLangPath: stripLangPath, localizedPath: localizedPath, isPublicPath: isPublicPath,
-        t: t, plural: plural, tHtml: tHtml, sanitizeHtml: sanitizeHtml, interpolate: interpolate, fmt: fmt,
+        t: t, ref: ref, bind: bind, bindAttr: bindAttr, plural: plural, tHtml: tHtml, sanitizeHtml: sanitizeHtml, interpolate: interpolate, fmt: fmt,
         register: register, apply: apply, applyMeta: applyMeta, setLang: setLang, onChange: onChange, whenReady: whenReady, loadLang: loadLang,
         mountSwitcher: mountSwitcher, mountAll: mountAll, locale: locale, href: href, readStored: readStored,
         getLang: function () { return state.lang; },

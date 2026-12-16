@@ -103,9 +103,14 @@ function scanCode(src, file, uses) {
     const str = "'((?:[^'\\\\\\n]|\\\\.)*)'";
     // у рантаймі функція зветься t(), у calc-menu.js і модулях Контроль+ — tr()
     const own = file.endsWith('i18n/i18n.js') && !file.startsWith(KP_SRC) ? '|(?<![.\\w])t' : file.endsWith('calc-menu.js') || file.startsWith(KP_SRC) ? '|(?<![.\\w])tr' : '';
-    const tRe = new RegExp('(?:TcI18n\\.t|\\bT|\\bdemoHintT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
+    const tRe = new RegExp('(?:TcI18n\\.t|TcI18n\\.ref|\\bT|\\bdemoHintT' + own + ')\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
     let m;
     while ((m = tRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
+    // bind(el, key, def) і bindAttr(el, 'атрибут', key, def): вузол, створений JS, який рантайм перекладає за data-i18n* (перемальовування при зміні мови)
+    const bRe = new RegExp('TcI18n\\.bind\\(\\s*[^,()]+(?:\\([^()]*\\))?\\s*,\\s*' + str + '\\s*,\\s*' + str, 'g');
+    while ((m = bRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
+    const aRe = new RegExp('TcI18n\\.bindAttr\\(\\s*[^,()]+(?:\\([^()]*\\))?\\s*,\\s*\'[\\w-]+\'\\s*,\\s*' + str + '\\s*,\\s*' + str, 'g');
+    while ((m = aRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'js', file });
     // tHtml: словниковий текст довірений і проходить whitelist (b, i, br, a[href]) у рантаймі, тому тут дозволені ці теги (kind 'h')
     const hRe = new RegExp('TcI18n\\.tHtml\\(\\s*' + str + '\\s*,\\s*' + str, 'g');
     while ((m = hRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: unescapeJs(m[2]), kind: 'h', file });

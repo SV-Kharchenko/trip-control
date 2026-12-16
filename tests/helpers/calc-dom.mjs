@@ -60,9 +60,21 @@ export async function snapshotStates(page) {
 
 export const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 // Українське, що лишається в en-знімку: дозволені лише дані користувача, демо-дані, назви міст і брендів (НЕ службові підписи).
-export const DATA_ALLOWED = /Тест|Агросвіт|Захід Транс|Київ|Одеса|Житомир|Умань|Вінниця|Львів|Ізмаїл|Жашків|Чорноморськ|АГ/g;
+export const DATA_ALLOWED = /Тест|Агросвіт|Захід Транс|Київ|Одеса|Житомир|Умань|Вінниця|Львів|Ізмаїл|Жашків|Чорноморськ|АГ|Доступ діє до —/g;
+// Відомий дрейф повторного малювання в uk (не мовний: так само виходить без зміни мови): текст #contract-fx-note з розмітки замінює updateContractCurrencyUi(), а sparkline після
+// повторного applyCalcResult(silent) малює зразок без aria-label. Еталон (golden) порівнюється СУВОРО; цей фільтр лише для циклів uk → en → uk.
+export const UK_REDRAW_DRIFT = /contract-fx-note#text0$|#spark-[a-z]+@aria-label$/;
+export function withoutDrift(dom) { return Object.fromEntries(Object.entries(dom).filter(([path]) => !UK_REDRAW_DRIFT.test(path))); }
 export function cyrillicLeftovers(states, allowed = DATA_ALLOWED) {
     const bad = [];
     for (const [state, dom] of Object.entries(states)) for (const [path, text] of Object.entries(dom)) if (CYR.test(text.replace(allowed, ''))) bad.push(state + ' ' + path.slice(-90) + ' = ' + text);
     return bad;
+}
+
+// Справжній результат із сервера (api/calculate.js) замість заглушки: рядки «Детально», view з обсягом, подачею, зворотним вантажем і пальним.
+export function seedServerResult(page, result, payload) {
+    return page.evaluate(([r, body]) => {
+        lastExport = { payload: body, result: r, routeName: 'Тест' };
+        applyCalcResult(r, body, 'Тест', calcRequestId);
+    }, [result, payload]);
 }

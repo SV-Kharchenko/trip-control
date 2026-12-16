@@ -13,10 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tc-i18n-page" content="index">
     <meta name="tc-i18n-static" content="en">
-    <script src="/assets/i18n/i18n.js?v=2026-12-27"></script>
-    <script src="/assets/i18n/en/common.js?v=2026-12-27"></script>
-    <script src="/assets/i18n/en/site.js?v=2026-12-27"></script>
-    <script src="/assets/i18n/en/app.js?v=2026-12-27"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-28"></script>
+    <script src="/assets/i18n/en/common.js?v=2026-12-28"></script>
+    <script src="/assets/i18n/en/site.js?v=2026-12-28"></script>
+    <script src="/assets/i18n/en/app.js?v=2026-12-28"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -24,6 +24,9 @@
             tHtml: function (key, def, params) { var esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }; return String(def).replace(/\{(\w+)\}/g, function (all, name) { return params && params[name] != null ? esc(params[name]) : all; }); },
             plural: function (key, n, def, params) { var f = typeof def === 'string' ? def : (function () { var a = Math.abs(Number(n)); var m10 = a % 10, m100 = a % 100; var c = !Number.isInteger(a) ? 'other' : (m10 === 1 && m100 !== 11 ? 'one' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'few' : 'many')); return def[c] || def.other || def.many || ''; })(); return String(f).replace(/\{(\w+)\}/g, function (all, name) { return name === 'n' ? n : (params && params[name] != null ? params[name] : all); }); },
             getLang: function () { return 'uk'; },
+            ref: function (key, def) { return { key: key, def: def, toString: function () { return String(def); } }; },
+            bind: function (el, key, def) { if (el) el.textContent = def; return el; },
+            bindAttr: function (el, name, key, def) { if (el) el.setAttribute(name, def); return el; },
             onChange: function () {},
             locale: function () { return 'uk-' + 'UA'; },
             href: function (path) { return path; },
@@ -66,7 +69,7 @@
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-12-15" defer></script>
-    <script src="/assets/calc-menu.js?v=2026-12-11"></script>
+    <script src="/assets/calc-menu.js?v=2026-12-28"></script>
     <script src="/assets/api-session.js?v=2026-12-11"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
     <script src="/assets/landing.js?v=2026-12-08" defer></script>
@@ -5647,7 +5650,7 @@
                             <option value="USD">USD</option>
                             <option value="EUR">EUR</option>
                         </select>
-                        <b id="conv-res">0 грн</b>
+                        <b id="conv-res" data-i18n="app.shell.conv_zero">0 UAH</b>
                     </div>
                 </div>
             </div>
@@ -6431,7 +6434,7 @@
                     <input type="number" id="fact-paid-idle" min="0" step="0.5" inputmode="decimal" oninput="queueFactPreview()">
                     <small id="fact-paid-idle-hint" data-i18n="app.fact.paid_idle_hint">empty means as planned; 0 means no compensation</small>
                 </label>
-                <label for="fact-idle-rate"><span><span data-i18n="app.fact.idle_rate_label" data-i18n-w>Idle rate,</span> <span id="fact-idle-unit">грн/доба</span></span>
+                <label for="fact-idle-rate"><span><span data-i18n="app.fact.idle_rate_label" data-i18n-w>Idle rate,</span> <span id="fact-idle-unit" data-i18n="units.uah_day">UAH/day</span></span>
                     <input type="number" id="fact-idle-rate" min="0" step="0.01" inputmode="decimal" oninput="queueFactPreview()">
                     <small id="fact-idle-hint"></small>
                 </label>
@@ -7646,14 +7649,23 @@
             kids.forEach(function (el) { box.appendChild(el); });
         });
     }
+    // Вузли калькулятора створює JS один раз: підпис, заданий через TcI18n.ref(key, def), прив'язується (data-i18n*) і далі перекладається рантаймом при зміні мови.
+    function opLabelText(el, label) {
+        if (label && label.key) TcI18n.bind(el, label.key, label.def);
+        else el.textContent = label;
+    }
+    function opLabelAttr(el, name, label) {
+        if (label && label.key) TcI18n.bindAttr(el, name, label.key, label.def);
+        else el.setAttribute(name, label);
+    }
     // Клітинка сітки: коротка підпис замість довгого "Відстань перевезення (км):".
     function opCell(cls, label, nodes) {
         const cell = document.createElement('div');
         cell.className = 'tc-f ' + cls;
         nodes.forEach(function (node) { if (node) cell.appendChild(node); });
-        cell.querySelectorAll('.form-row > label').forEach(function (lab) { lab.textContent = label; });
+        cell.querySelectorAll('.form-row > label').forEach(function (lab) { opLabelText(lab, label); });
         cell.querySelectorAll('input:not([type="hidden"]), select').forEach(function (el) {
-            if (!el.getAttribute('aria-label') && !el.closest('.tc-vehicle-panel')) el.setAttribute('aria-label', label);
+            if (!el.getAttribute('aria-label') && !el.closest('.tc-vehicle-panel')) opLabelAttr(el, 'aria-label', label);
         });
         return cell;
     }
@@ -7671,13 +7683,13 @@
         row.className = 'form-row';
         const lab = document.createElement('label');
         lab.setAttribute('for', id);
-        lab.textContent = label;
+        opLabelText(lab, label);
         row.appendChild(lab);
         row.appendChild(input);
         if (unit) {
             const u = document.createElement('span');
             u.className = 'unit';
-            u.textContent = unit;
+            opLabelText(u, unit);
             row.appendChild(u);
         }
         return row;
@@ -7695,6 +7707,9 @@
             + '<b class="tc-acc-name">' + name + '</b>'
             + '<span class="tc-acc-sum" id="tc-acc-sum-' + key + '"></span>'
             + '<span class="tc-acc-chev" aria-hidden="true">▾</span>';
+        // назва й значок — TcI18n.ref(key, def): перекладаються рантаймом при зміні мови
+        if (name && name.key) TcI18n.bind(head.querySelector('.tc-acc-name'), name.key, name.def);
+        if (badge && badge.key) TcI18n.bind(head.querySelector('.tc-acc-n'), badge.key, badge.def);
         head.addEventListener('click', function () { setAccOpen(key, head.getAttribute('aria-expanded') !== 'true'); });
         body.classList.add('tc-acc-body');
         body.id = body.id || ('tc-acc-body-' + key);
@@ -7730,6 +7745,18 @@
     // Ліве меню (assets/calc-menu.js): замість стосу згортаних блоків показуємо одну секцію; поля й обробники ті самі.
     let calcMenu = null;
     let opRecentCount = 0;
+    // Тексти калькулятора, які не можна прив'язати через data-i18n (у вузлі є дочірні елементи): перемальовуються при зміні мови.
+    const opLangHooks = [];
+    // Зміна мови на сторінці: runtime уже переклав вузли з data-i18n*; тут — те, що він не бачить (меню, підписи з дочірніми вузлами, веб-компонент Google, конвертер).
+    function opRerenderLang() {
+        opLangHooks.forEach(function (fn) { try { fn(); } catch (e) { /* підпис оновиться при наступній дії */ } });
+        if (calcMenu) calcMenu.refresh();
+        document.querySelectorAll('[data-i18n-attr*="placeholder:"]').forEach(function (el) {
+            if (el.tagName.indexOf('-') > 0 && el.getAttribute('placeholder')) el.placeholder = el.getAttribute('placeholder'); // PlaceAutocompleteElement: властивість, не атрибут
+        });
+        const conv = document.getElementById('conv-res');
+        if (conv && conv.dataset.converted === '1') convertCurrency();
+    }
     function calcMenuSummary(key) {
         const M = window.TCCalcMenu;
         if (key === 'route') {
@@ -7771,8 +7798,8 @@
         costsBody.className = 'tc-sec-body';
         if (costsLine) costsBody.appendChild(costsLine);
         const recentRow = opById('tc-acc-recent');
-        acc.insertBefore(opAccRow('costs', '$', TcI18n.t('app.fact.row_costs', 'Витрати'), costsBody, false), recentRow);
-        acc.appendChild(opAccRow('vehicle', TcI18n.t('app.calcstep.vehicle_badge', 'ТЗ'), TcI18n.t('app.calcstep.vehicle', 'ТЗ'), vehicleBody, false));
+        acc.insertBefore(opAccRow('costs', '$', TcI18n.ref('app.fact.row_costs', 'Витрати'), costsBody, false), recentRow);
+        acc.appendChild(opAccRow('vehicle', TcI18n.ref('app.calcstep.vehicle_badge', 'ТЗ'), TcI18n.ref('app.calcstep.vehicle', 'ТЗ'), vehicleBody, false));
 
         // Шапка панелі: назва секції + підзаголовок; «Очистити» переїжджає вниз меню.
         const clearBtn = opById('tc-clear');
@@ -7800,9 +7827,11 @@
                 if (headBtn) headBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
                 if (body) body.hidden = !on;
             },
-            onSelect: function (key, meta) {
+            onMeta: function (key, meta) {
                 opSetText('tc-sec-title', meta.name);
                 opSetText('tc-sec-sub', meta.sub);
+            },
+            onSelect: function (key, meta) {
                 const panel = opById('studio-left');
                 if (panel) panel.scrollTop = 0;
             },
@@ -7861,20 +7890,22 @@
 
         const head = document.createElement('div');
         head.className = 'tc-panel-head';
-        head.innerHTML = '<div><div class="tc-panel-eyebrow">' + TcI18n.t('app.calc.trip_calculator', 'Розрахунок рейсу') + '</div><h2 class="tc-panel-title">' + TcI18n.t('app.calc.request_parameters', 'Параметри заявки') + '</h2></div>'
-            + '<button type="button" class="btn tc-panel-clear" id="tc-clear" onclick="clearCalcForm()">' + TcI18n.t('app.calc.clear', 'Очистити') + '</button>';
+        head.innerHTML = '<div><div class="tc-panel-eyebrow" data-i18n="app.calc.trip_calculator">Розрахунок рейсу</div><h2 class="tc-panel-title" data-i18n="app.calc.request_parameters">Параметри заявки</h2></div>'
+            + '<button type="button" class="btn tc-panel-clear" id="tc-clear" onclick="clearCalcForm()" data-i18n="app.calc.clear">Очистити</button>';
+        TcI18n.apply(head);
 
         const bar = document.createElement('div');
         bar.id = 'tc-kpi-bar';
         bar.className = 'tc-kpi-bar is-empty';
         bar.setAttribute('role', 'group');
-        bar.setAttribute('aria-label', TcI18n.t('app.calc.trip_summary', 'Підсумок рейсу'));
+        TcI18n.bindAttr(bar, 'aria-label', 'app.calc.trip_summary', 'Підсумок рейсу');
         bar.innerHTML = ''
-            + '<div class="tc-kb-m tc-kb-main"><small id="kb-profit-lab">' + TcI18n.t('app.calc.net_profit', 'Чистий прибуток') + '</small><b class="tc-kb-profit" id="kb-profit">—</b></div>'
-            + '<div class="tc-kb-m"><small>' + TcI18n.t('units.uah_km', 'грн/км') + '</small><b id="kb-km">—</b></div>'
-            + '<div class="tc-kb-m"><small>' + TcI18n.t('app.calc.break_even', 'Беззбитковість') + '</small><b id="kb-be">—</b></div>'
-            + '<div class="tc-kb-m"><small>' + TcI18n.t('app.calc.margin', 'Маржа') + '</small><b id="kb-margin">—</b></div>'
-            + '<button type="button" class="btn tc-kb-detail" id="kb-detail" onclick="setCalcDetail(true)">' + TcI18n.t('app.calc.details', 'Детально →') + '</button>';
+            + '<div class="tc-kb-m tc-kb-main"><small id="kb-profit-lab" data-i18n="app.calc.net_profit">Чистий прибуток</small><b class="tc-kb-profit" id="kb-profit">—</b></div>'
+            + '<div class="tc-kb-m"><small data-i18n="units.uah_km">грн/км</small><b id="kb-km">—</b></div>'
+            + '<div class="tc-kb-m"><small data-i18n="app.calc.break_even">Беззбитковість</small><b id="kb-be">—</b></div>'
+            + '<div class="tc-kb-m"><small data-i18n="app.calc.margin">Маржа</small><b id="kb-margin">—</b></div>'
+            + '<button type="button" class="btn tc-kb-detail" id="kb-detail" onclick="setCalcDetail(true)" data-i18n="app.calc.details">Детально →</button>';
+        TcI18n.apply(bar);
 
         // Рядок 1: назва, адреси, числа, повернення і фура (вузли ті самі, що були на кроках 1–2).
         const fromFull = opRowOf('osm-from-wrap');
@@ -7893,16 +7924,16 @@
         const demoNote = opById('tc-demo-fields-note');
         const truckRow = opById('vehicle-norm-row');
 
-        const truck = opCell('tc-f-truck', TcI18n.t('app.calc.vehicle', 'ТЗ (транспортний засіб)'), [truckRow]);
+        const truck = opCell('tc-f-truck', TcI18n.ref('app.calc.vehicle', 'ТЗ (транспортний засіб)'), [truckRow]);
         const truckLab = document.createElement('label');
         truckLab.className = 'tc-f-lab';
-        truckLab.textContent = TcI18n.t('app.calc.vehicle', 'ТЗ (транспортний засіб)');
+        TcI18n.bind(truckLab, 'app.calc.vehicle', 'ТЗ (транспортний засіб)');
         truck.insertBefore(truckLab, truck.firstChild);
         const noTruck = document.createElement('span');
         noTruck.className = 'tc-f-notruck';
-        noTruck.textContent = TcI18n.t('app.calc.the_fleet_is_empty_add', 'Автопарк порожній — додайте авто в кабінеті');
+        TcI18n.bind(noTruck, 'app.calc.the_fleet_is_empty_add', 'Автопарк порожній — додайте авто в кабінеті');
         truck.appendChild(noTruck);
-        const rate = opCell('tc-f-rate', TcI18n.t('app.params.rate_short', 'Тариф'), [rateRow, opById('rate-mode-box')]);
+        const rate = opCell('tc-f-rate', TcI18n.ref('app.params.rate_short', 'Тариф'), [rateRow, opById('rate-mode-box')]);
         const rateLab = rate.querySelector('#rate-field-label');
         if (rateLab) rateLab.dataset.base = 'Тариф'; // i18n-keep: канон: dataset.base — незмінне українське значення, не залежить від мови
         const vehicleMore = document.createElement('div');
@@ -7930,35 +7961,41 @@
         panel1.classList.add('tc-sec-body');
         if (nameRow) {
             nameRow.classList.add('tc-name-row'); // підпис ліворуч, поле праворуч в одному рядку (≤480px — підпис над полем)
-            nameRow.querySelectorAll('label').forEach(function (lab) { lab.textContent = TcI18n.t('app.calc.request_name', 'Назва заявки'); });
+            nameRow.querySelectorAll('label').forEach(function (lab) { TcI18n.bind(lab, 'app.calc.request_name', 'Назва заявки'); });
             panel1.appendChild(nameRow);
         }
-        panel1.appendChild(opGroup('two', [opCell('tc-f-a', TcI18n.t('app.calc.from', 'Звідки'), [fromFull, fromDemo]), opCell('tc-f-b', TcI18n.t('app.calc.to', 'Куди'), [toFull, toDemo])]));
+        panel1.appendChild(opGroup('two', [opCell('tc-f-a', TcI18n.ref('app.calc.from', 'Звідки'), [fromFull, fromDemo]), opCell('tc-f-b', TcI18n.ref('app.calc.to', 'Куди'), [toFull, toDemo])]));
         // Порядок: назва → Звідки → Куди → Подача (стоянка) → «+ Проміжна зупинка», A↔B, «Розрахувати відстань» → Відстань | Подача, км → решта.
         // Поле «Подача, км» (його читає calculate(); після «Розрахувати відстань» його заповнює код) стоїть поруч із «Відстань» у сітці «trip».
         const podachaHint = document.createElement('small');
         podachaHint.className = 'tc-f-hint';
         podachaHint.id = 'podacha-hint';
-        podachaHint.textContent = TcI18n.t('app.calc.calculated_from_the_base_you', 'рахується від стоянки, можна виправити');
-        panel1.appendChild(opGroup('one pod', [opCell('tc-f-base', TcI18n.t('app.calc.positioning_base_parking_optiona', 'Подача (стоянка, за бажанням)'), [baseDemoRow, baseFullRow])]));
+        TcI18n.bind(podachaHint, 'app.calc.calculated_from_the_base_you', 'рахується від стоянки, можна виправити');
+        panel1.appendChild(opGroup('one pod', [opCell('tc-f-base', TcI18n.ref('app.calc.positioning_base_parking_optiona', 'Подача (стоянка, за бажанням)'), [baseDemoRow, baseFullRow])]));
         if (routeTools) panel1.appendChild(routeTools);
         // Числа «Маршруту» парами: Відстань | Подача, км; Об'єм | Норма на авто; Авто | Діб на ходу; Тариф (разом із селектом «Вартість за тонну»).
         const normBtn = opById('norm-weight-info-btn'); // opCell переписує підпис разом із ⓘ: беремо кнопку до нього
-        const normCell = opCell('tc-f-norm', TcI18n.t('app.calc.norm_per_truck', 'Норма на авто'), [normRow]);
+        const normCell = opCell('tc-f-norm', TcI18n.ref('app.calc.norm_per_truck', 'Норма на авто'), [normRow]);
         const normLab = normRow ? normRow.querySelector(':scope > label') : null;
-        if (normLab && normBtn) { normLab.appendChild(document.createTextNode(' ')); normLab.appendChild(normBtn); }
+        if (normLab && normBtn) {
+            // Підпис із кнопкою ⓘ всередині: textContent стер би кнопку, тому текст — окремий вузол, а переклад — у opLangHooks.
+            normLab.removeAttribute('data-i18n');
+            normLab.appendChild(document.createTextNode(' '));
+            normLab.appendChild(normBtn);
+            opLangHooks.push(function () { normLab.firstChild.nodeValue = TcI18n.t('app.calc.norm_per_truck', 'Норма на авто'); });
+        }
         const normInput = opById('norm-weight');
-        if (normInput) normInput.setAttribute('aria-label', TcI18n.t('app.calc.standard_load_per_truck', 'Нормативна вага на авто'));
-        const carsCell = opCell('tc-f-cars', TcI18n.t('app.calc.trucks', 'Авто'), [carsRow]);
+        if (normInput) TcI18n.bindAttr(normInput, 'aria-label', 'app.calc.standard_load_per_truck', 'Нормативна вага на авто');
+        const carsCell = opCell('tc-f-cars', TcI18n.ref('app.calc.trucks', 'Авто'), [carsRow]);
         const carsInput = opById('cars-count');
-        if (carsInput) carsInput.setAttribute('aria-label', TcI18n.t('app.calc.number_of_trucks', 'Кількість залучених авто'));
-        const daysCell = opCell('tc-f-days', TcI18n.t('app.calc.days_per_trip', 'Діб на ходу'), [daysRow]);
+        if (carsInput) TcI18n.bindAttr(carsInput, 'aria-label', 'app.calc.number_of_trucks', 'Кількість залучених авто');
+        const daysCell = opCell('tc-f-days', TcI18n.ref('app.calc.days_per_trip', 'Діб на ходу'), [daysRow]);
         const daysInput = opById('days-per-trip');
-        if (daysInput) daysInput.setAttribute('aria-label', TcI18n.t('app.calc.days_per_trip_2', 'Кількість діб на ходу'));
+        if (daysInput) TcI18n.bindAttr(daysInput, 'aria-label', 'app.calc.days_per_trip_2', 'Кількість діб на ходу');
         const tripGrid = opGroup('trip', [
-            opCell('tc-f-dist', TcI18n.t('app.calc.distance', 'Відстань'), [distRow]),
-            opCell('tc-f-podacha', TcI18n.t('app.calc.positioning_km', 'Подача, км'), [podachaRow, podachaInfo, podachaHint]),
-            opCell('tc-f-weight', TcI18n.t('app.calc.volume_total_weight_per_request', 'Об\'єм (загальна вага) по заявці'), [opRowOf('volume')]),
+            opCell('tc-f-dist', TcI18n.ref('app.calc.distance', 'Відстань'), [distRow]),
+            opCell('tc-f-podacha', TcI18n.ref('app.calc.positioning_km', 'Подача, км'), [podachaRow, podachaInfo, podachaHint]),
+            opCell('tc-f-weight', TcI18n.ref('app.calc.volume_total_weight_per_request', 'Об\'єм (загальна вага) по заявці'), [opRowOf('volume')]),
             normCell,
             carsCell,
             daysCell,
@@ -7968,7 +8005,7 @@
         if (volumeInfo) tripGrid.insertBefore(volumeInfo, rate);
         panel1.appendChild(tripGrid);
         syncRateMode(); // opCell щойно поставив «Тариф»: відновлена заявка «за ходку» одразу показує свій лейбл і суфікс
-        panel1.appendChild(opGroup('two', [opCell('tc-f-return', TcI18n.t('app.calc.return', 'Повернення'), [opRowOf('return-mode')]), truck]));
+        panel1.appendChild(opGroup('two', [opCell('tc-f-return', TcI18n.ref('app.calc.return', 'Повернення'), [opRowOf('return-mode')]), truck]));
         panel1.appendChild(vehicleMore);
         if (demoNote) panel1.appendChild(demoNote);
 
@@ -7996,7 +8033,7 @@
         const currency = opById('contract-currency');
         if (rateBox && currency) {
             currency.classList.add('cur');
-            currency.setAttribute('aria-label', TcI18n.t('app.calc.rate_currency', 'Валюта тарифу'));
+            TcI18n.bindAttr(currency, 'aria-label', 'app.calc.rate_currency', 'Валюта тарифу');
             rateBox.appendChild(currency);
             if (currencyRow) currencyRow.remove();
         }
@@ -8007,10 +8044,11 @@
         fuelMiss.className = 'tc-acc-hint';
         fuelMiss.id = 'tc-fuel-miss';
         fuelMiss.hidden = true;
-        fuelMiss.innerHTML = '<b>' + TcI18n.t('app.calc.enter_the_consumption_fuel_canno', 'Вкажіть витрату — без неї пальне не рахується') + '</b><span>' + TcI18n.t('app.calc.or_fill_it_in_on', 'Або заповніть у картці авто') + '</span>';
+        fuelMiss.innerHTML = '<b data-i18n="app.calc.enter_the_consumption_fuel_canno">Вкажіть витрату — без неї пальне не рахується</b><span data-i18n="app.calc.or_fill_it_in_on">Або заповніть у картці авто</span>';
+        TcI18n.apply(fuelMiss);
         const fuelNorms = document.createElement('div');
         fuelNorms.className = 'tc-sg';
-        [opMoveField('fuel-empty', TcI18n.t('app.calc.empty_consumption', 'Витрата порожнім'), TcI18n.t('units.l100', 'л/100')), opMoveField('fuel-load', TcI18n.t('app.calc.loaded_consumption', 'Витрата з вантажем'), TcI18n.t('units.l100', 'л/100'))]
+        [opMoveField('fuel-empty', TcI18n.ref('app.calc.empty_consumption', 'Витрата порожнім'), TcI18n.ref('units.l100', 'л/100')), opMoveField('fuel-load', TcI18n.ref('app.calc.loaded_consumption', 'Витрата з вантажем'), TcI18n.ref('units.l100', 'л/100'))]
             .forEach(function (row) { if (row) fuelNorms.appendChild(row); });
         const fuelBadge = document.createElement('span');
         fuelBadge.className = 'tc-op-badge';
@@ -8019,7 +8057,7 @@
         // AdBlue: поле витрати (л/100км) поруч із перемикачем; сховане поле з кабінету більше не єдине джерело.
         const adblueSel = opById('adblue-enable');
         const adblueRow = adblueSel ? adblueSel.closest('.form-row') : null;
-        const adblueRate = opMoveField('adblue-consumption', TcI18n.t('app.calc.adblue_consumption', 'Витрата AdBlue'), TcI18n.t('units.l100km', 'л/100км'));
+        const adblueRate = opMoveField('adblue-consumption', TcI18n.ref('app.calc.adblue_consumption', 'Витрата AdBlue'), TcI18n.ref('units.l100km', 'л/100км'));
         if (adblueRate) adblueRate.id = 'tc-adblue-rate-row';
         if (adblueRow && adblueRate) adblueRow.after(adblueRate);
         if (fuelPanel) {
@@ -8030,7 +8068,7 @@
         }
 
         // Ціна AdBlue: поруч із витратою, видима лише коли AdBlue увімкнено (як і витрата).
-        const adbluePriceRow = opMoveField('adblue-price', TcI18n.t('app.calc.adblue_price', 'Ціна AdBlue'), TcI18n.t('units.uah_l', 'грн/л'));
+        const adbluePriceRow = opMoveField('adblue-price', TcI18n.ref('app.calc.adblue_price', 'Ціна AdBlue'), TcI18n.ref('units.uah_l', 'грн/л'));
         if (adbluePriceRow) {
             adbluePriceRow.id = 'tc-adblue-price-row';
             if (adblueRate) adblueRate.after(adbluePriceRow);
@@ -8042,12 +8080,12 @@
         costsLine.id = 'tc-costs-line';
         costsLine.className = 'tc-costs-line';
         const costsText = document.createElement('span');
-        costsText.textContent = TcI18n.t('app.calc.costs_from_the_company_cost', 'Витрати: з витратної частини компанії');
+        TcI18n.bind(costsText, 'app.calc.costs_from_the_company_cost', 'Витрати: з витратної частини компанії');
         const costsEdit = document.createElement('button');
         costsEdit.type = 'button';
         costsEdit.id = 'tc-costs-edit';
         costsEdit.className = 'tc-link-btn';
-        costsEdit.textContent = TcI18n.t('app.calc.change', 'Змінити');
+        TcI18n.bind(costsEdit, 'app.calc.change', 'Змінити');
         costsEdit.hidden = currentOrgRole !== 'owner';
         costsEdit.addEventListener('click', function () { openCabinetTab('costs'); });
         costsLine.appendChild(costsText);
@@ -8076,11 +8114,11 @@
         const acc = document.createElement('div');
         acc.id = 'tc-acc';
         acc.className = 'tc-acc';
-        acc.appendChild(opAccRow('route', '1', TcI18n.t('app.calc.request_route_name', 'Назва / маршрут заявки'), panel1, true));
-        if (fuelPanel) acc.appendChild(opAccRow('fuel', '2', TcI18n.t('app.calc.fuel', 'Пальне'), fuelPanel, false));
-        if (extrasPanel) acc.appendChild(opAccRow('extras', '3', TcI18n.t('app.calc.additional_parameters', 'Додаткові параметри'), extrasPanel, false));
+        acc.appendChild(opAccRow('route', '1', TcI18n.ref('app.calc.request_route_name', 'Назва / маршрут заявки'), panel1, true));
+        if (fuelPanel) acc.appendChild(opAccRow('fuel', '2', TcI18n.ref('app.calc.fuel', 'Пальне'), fuelPanel, false));
+        if (extrasPanel) acc.appendChild(opAccRow('extras', '3', TcI18n.ref('app.calc.additional_parameters', 'Додаткові параметри'), extrasPanel, false));
         acc.appendChild(costsLine);
-        acc.appendChild(opAccRow('recent', '↺', TcI18n.t('app.calc.recent_routes', 'Останні маршрути'), recentBody, true));
+        acc.appendChild(opAccRow('recent', '↺', TcI18n.ref('app.calc.recent_routes', 'Останні маршрути'), recentBody, true));
         opWrapFields(acc);
         // Використання AdBlue: перемикач замість select (select лишається джерелом значення для коду).
         const adblueBox = adblueRow ? adblueRow.querySelector('.tc-in') : null;
@@ -8090,7 +8128,7 @@
             sw.id = 'tc-adblue-switch';
             sw.className = 'tc-switch';
             sw.setAttribute('role', 'switch');
-            sw.setAttribute('aria-label', TcI18n.t('app.calc.use_adblue', 'Використання AdBlue'));
+            TcI18n.bindAttr(sw, 'aria-label', 'app.calc.use_adblue', 'Використання AdBlue');
             sw.innerHTML = '<i class="knob" aria-hidden="true"></i><span></span>';
             sw.addEventListener('click', function () {
                 adblueSel.value = adblueSel.value === 'on' ? 'off' : 'on';
@@ -8105,7 +8143,7 @@
         back.type = 'button';
         back.className = 'btn tc-det-back';
         back.id = 'tc-det-back';
-        back.textContent = TcI18n.t('app.calc.back_to_calculation', '← До розрахунку');
+        TcI18n.bind(back, 'app.calc.back_to_calculation', '← До розрахунку');
         back.addEventListener('click', function () { setCalcDetail(false); });
         opBackBtn = back;
 
@@ -8126,8 +8164,7 @@
         showBtn.id = 'tc-show-result-btn';
         showBtn.disabled = true;
         showBtn.setAttribute('aria-describedby', 'tc-show-result-hint');
-        showBtn.setAttribute('data-i18n', 'app.calc.show_result');
-        showBtn.textContent = TcI18n.t('app.calc.show_result', 'Показати результат');
+        TcI18n.bind(showBtn, 'app.calc.show_result', 'Показати результат');
         showBtn.addEventListener('click', showCalcResult);
         const showHint = document.createElement('small');
         showHint.id = 'tc-show-result-hint';
@@ -9810,11 +9847,11 @@
                 initDemoOsmRoute();
             } else if (trialOnly()) {
                 // Тріал: адреси — OpenStreetMap, Google — лише після дозволу сервера на маршрут (ліміт 20 на добу).
-                createOsmAddressField('osm-base-wrap', 'osm-base', TcI18n.t('app.cabinet.e_g_kyiv', 'напр. Київ'));
-                createOsmAddressField('osm-from-wrap', 'osm-from', TcI18n.t('app.cabinet.e_g_zhytomyr', 'напр. Житомир'));
-                createOsmAddressField('osm-to-wrap', 'osm-to', TcI18n.t('app.cabinet.e_g_odesa', 'напр. Одеса'));
-                createOsmAddressField('rt-point-c-wrap', 'rt-point-c', TcI18n.t('app.cabinet.e_g_zhashkiv', 'напр. Жашків'));
-                createOsmAddressField('rt-point-d-wrap', 'rt-point-d', TcI18n.t('app.cabinet.e_g_chornomorsk', 'напр. Чорноморськ'));
+                createOsmAddressField('osm-base-wrap', 'osm-base', TcI18n.ref('app.cabinet.e_g_kyiv', 'напр. Київ'));
+                createOsmAddressField('osm-from-wrap', 'osm-from', TcI18n.ref('app.cabinet.e_g_zhytomyr', 'напр. Житомир'));
+                createOsmAddressField('osm-to-wrap', 'osm-to', TcI18n.ref('app.cabinet.e_g_odesa', 'напр. Одеса'));
+                createOsmAddressField('rt-point-c-wrap', 'rt-point-c', TcI18n.ref('app.cabinet.e_g_zhashkiv', 'напр. Жашків'));
+                createOsmAddressField('rt-point-d-wrap', 'rt-point-d', TcI18n.ref('app.cabinet.e_g_chornomorsk', 'напр. Чорноморськ'));
                 trialMapsStatus();
             } else {
                 // Google Maps (платні запити) підвантажуємо лише для повного доступу
@@ -9913,13 +9950,13 @@
         input.setAttribute('autocomplete', 'off');
         input.setAttribute('spellcheck', 'false');
         input.maxLength = 160;
-        input.placeholder = placeholderText;
+        opLabelAttr(input, 'placeholder', placeholderText); // перекладається при зміні мови (data-i18n-attr)
         input.value = hidden.value || '';
         const list = document.createElement('ul');
         list.className = 'tc-ac-list';
         list.id = hiddenId + '-osm-list';
         list.setAttribute('role', 'listbox');
-        list.setAttribute('aria-label', TcI18n.t('app.cabinet.address_suggestions', 'Підказки адрес'));
+        TcI18n.bindAttr(list, 'aria-label', 'app.cabinet.address_suggestions', 'Підказки адрес');
         list.hidden = true;
         box.append(input, list);
         wrap.appendChild(box);
@@ -10493,8 +10530,7 @@
             btn.type = 'button';
             btn.className = 'btn btn-success';
             btn.id = 'demo-lead-btn';
-            btn.setAttribute('data-i18n', 'app.play.leave_request');
-            btn.textContent = TcI18n.t('app.play.leave_request', 'Залишити заявку');
+            TcI18n.bind(btn, 'app.play.leave_request', 'Залишити заявку');
             btn.onclick = function () { openLeadForm(); };
             demo.insertBefore(btn, demo.children[1] || null);
         }
@@ -11264,12 +11300,14 @@
         rerenderBillingLang();
         rerenderAppListsLang();
         ['syncHeaderChrome', 'syncTrialBanner', 'syncBillingBanner', 'updateOnePage', 'updateStepSummaries', 'updateRouteBar', 'updateContractCurrencyUi', 'syncRateMode',
-            'renderTemplateList', 'renderMergedRecent', 'updateVehicleSplitNote', 'renderCostWarnings', 'refreshSetupChecklist'].forEach(function (name) {
-            try { if (typeof window[name] === 'function') window[name](); } catch (e) { /* блок оновиться при наступній дії */ }
+            'renderTemplateList', 'renderMergedRecent', 'updateVehicleSplitNote', 'renderCostWarnings', 'refreshSetupChecklist',
+            'renderVehicleFace', 'renderVehicleMenuList', 'populateAuthorFilter', 'paintPreviewRouteAlts', 'syncShowResult'].forEach(function (name) {
+            // renderCostWarnings без результату ховає блок: попередження порахованого результату лишаються й міняють мову
+            try { if (typeof window[name] === 'function') window[name](name === 'renderCostWarnings' && lastExport ? lastExport.result : undefined); } catch (e) { /* блок оновиться при наступній дії */ }
         });
     }
     applyPlayTexts();
-    if (window.TcI18n) TcI18n.onChange(function () { paintResend(); appRerender(); try { if (typeof calcMenu !== 'undefined' && calcMenu && calcMenu.refresh) calcMenu.refresh(); } catch (e) { /* меню оновиться при наступній дії */ } });
+    if (window.TcI18n) TcI18n.onChange(function () { paintResend(); appRerender(); try { opRerenderLang(); } catch (e) { /* калькулятор оновиться при наступній дії */ } });
     if (window.TcI18n) TcI18n.onChange(function (lang, info) {
         if (!info || !info.explicit || !currentUserId) return;
         if (lang !== 'uk' && lang !== 'en') return;
@@ -11998,7 +12036,9 @@
         const val = parseFloat(document.getElementById('conv-amount').value) || 0;
         const curr = document.getElementById('conv-curr').value;
         const rate = nbuRates[curr] || 1;
-        document.getElementById('conv-res').innerText = formatMoney(val * rate);
+        const res = document.getElementById('conv-res');
+        res.innerText = formatMoney(val * rate);
+        res.dataset.converted = '1'; // до першого розрахунку підпис «0 грн» веде data-i18n, після — перемальовує opRerenderLang()
     }
 
     function syncTrailerExtras() {
@@ -18027,9 +18067,9 @@
         const status = historyFields(row).status;
         if ((status !== 'accepted' && status !== 'done') || (currentOrgRole !== 'owner' && currentOrgRole !== 'logist')) return '';
         const id = escHtml(row.id);
-        return '<button type="button" class="is-doc" onclick="openCalcDoc(\'ttn\', \'' + id + '\')">Створити ТТН</button>'
-            + '<button type="button" class="is-doc" onclick="openCalcDoc(\'trip_sheet\', \'' + id + '\')">Створити подорожній лист</button>'
-            + '<button type="button" class="is-doc" onclick="showCalcDocs(\'' + id + '\')">Документи заявки</button>';
+        return '<button type="button" class="is-doc" onclick="openCalcDoc(\'ttn\', \'' + id + '\')">' + TcI18n.t('app.history.doc_ttn', 'Створити ТТН') + '</button>'
+            + '<button type="button" class="is-doc" onclick="openCalcDoc(\'trip_sheet\', \'' + id + '\')">' + TcI18n.t('app.history.doc_trip_sheet', 'Створити подорожній лист') + '</button>'
+            + '<button type="button" class="is-doc" onclick="showCalcDocs(\'' + id + '\')">' + TcI18n.t('app.history.doc_list', 'Документи заявки') + '</button>';
     }
     function openCalcDoc(kind, id) {
         const target = ['ttn', 'trip_sheet', 'act', 'invoice'].indexOf(kind) >= 0 ? kind : 'ttn';
@@ -19272,11 +19312,11 @@
         // Автопідказки адрес (Places API New, PlaceAutocompleteElement) — легасі-версія була
         // заблокована для цього проєкту, ця нова версія працює через ту саму бібліотеку "places".
         try {
-            await createAddressAutocomplete('osm-base-wrap', 'osm-base', TcI18n.t('app.map.e_g_kyiv', 'напр. Київ'));
-            await createAddressAutocomplete('osm-from-wrap', 'osm-from', TcI18n.t('app.map.e_g_zhytomyr', 'напр. Житомир'));
-            await createAddressAutocomplete('osm-to-wrap', 'osm-to', TcI18n.t('app.map.e_g_odesa', 'напр. Одеса'));
-            await createAddressAutocomplete('rt-point-c-wrap', 'rt-point-c', TcI18n.t('app.map.e_g_zhashkiv', 'напр. Жашків'));
-            await createAddressAutocomplete('rt-point-d-wrap', 'rt-point-d', TcI18n.t('app.map.e_g_chornomorsk', 'напр. Чорноморськ'));
+            await createAddressAutocomplete('osm-base-wrap', 'osm-base', TcI18n.ref('app.map.e_g_kyiv', 'напр. Київ'));
+            await createAddressAutocomplete('osm-from-wrap', 'osm-from', TcI18n.ref('app.map.e_g_zhytomyr', 'напр. Житомир'));
+            await createAddressAutocomplete('osm-to-wrap', 'osm-to', TcI18n.ref('app.map.e_g_odesa', 'напр. Одеса'));
+            await createAddressAutocomplete('rt-point-c-wrap', 'rt-point-c', TcI18n.ref('app.map.e_g_zhashkiv', 'напр. Жашків'));
+            await createAddressAutocomplete('rt-point-d-wrap', 'rt-point-d', TcI18n.ref('app.map.e_g_chornomorsk', 'напр. Чорноморськ'));
         } catch (e) {
             console.warn(TcI18n.t('app.map.could_not_initialise_address_aut', 'Не вдалося ініціалізувати автопідказки адрес:'), e);
         }
@@ -19293,7 +19333,8 @@
         if (!wrap || !hidden) return null;
 
         const el = new PlaceAutocompleteElement({ includedRegionCodes: ['ua'] });
-        el.placeholder = placeholderText;
+        el.placeholder = String(placeholderText);
+        opLabelAttr(el, 'placeholder', placeholderText); // властивість веб-компонента оновлює opRerenderLang()
         // Офіційні прапорці UI (не чіпаємо shadow DOM — від того зникав dropdown)
         el.noInputIcon = true;
         el.noClearButton = true;
@@ -19337,14 +19378,15 @@
         row.className = 'form-row two-cols';
         row.style.marginBottom = '6px';
         row.id = 'row-' + id;
-        row.innerHTML = `<label>` + TcI18n.t('app.map.intermediate_stop_2', 'Проміжна зупинка:') + `</label>
+        row.innerHTML = `<label data-i18n="app.map.intermediate_stop_2">Проміжна зупинка:</label>
             <div style="display:flex; gap:4px; align-items:center;">
                 <div id="${id}-wrap" style="flex:1;"></div>
                 <input type="hidden" id="${id}" class="waypoint-input">
                 <button type="button" onclick="removeWaypointRow('${id}')" style="flex:0 0 auto; width:32px; background:var(--danger); color:#fff; border:none; border-radius:6px; cursor:pointer;">✕</button>
             </div>`;
+        TcI18n.apply(row);
         document.getElementById('waypoints-list').appendChild(row);
-        createAddressAutocomplete(`${id}-wrap`, id, TcI18n.t('app.map.e_g_vinnytsia', 'напр. Вінниця')).catch(e => console.warn(TcI18n.t('app.map.the_stop_autocomplete_was_not', 'Автопідказка для зупинки не створилась:'), e));
+        createAddressAutocomplete(`${id}-wrap`, id, TcI18n.ref('app.map.e_g_vinnytsia', 'напр. Вінниця')).catch(e => console.warn(TcI18n.t('app.map.the_stop_autocomplete_was_not', 'Автопідказка для зупинки не створилась:'), e));
     }
 
     function removeWaypointRow(id) {

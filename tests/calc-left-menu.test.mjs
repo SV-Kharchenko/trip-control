@@ -289,7 +289,7 @@ test('jsdom: ↑/↓/Home/End переносять фокус між пункт�
 });
 
 test('кеш: src з новим ключем версії, bindHeight викликається лише якщо є функція, у try/catch', () => {
-    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-11"></script>'));
+    assert.ok(html.includes('<script src="/assets/calc-menu.js?v=2026-12-28"></script>'));
     assert.equal(html.includes('calc-menu.js?v=2026-11-12"'), false);
     const at = html.indexOf("typeof window.TCCalcMenu.bindHeight === 'function'");
     assert.ok(at > -1);
