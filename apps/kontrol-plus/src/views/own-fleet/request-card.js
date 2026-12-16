@@ -96,7 +96,7 @@ export function renderRequestCard(app, access, id) {
         ]);
         if (all.error) { clear(root, notice(ownFleetErrorText(all.error))); return; }
         const request = all.requests.find((r) => r.id === id);
-        if (!request) { clear(root, h('h2', null, tr('kpa.wintitle.request', 'Заявка')), notice(tr('kpa.of.not_found', 'Заявку не знайдено або вона вам недоступна.'), 'info')); return; }
+        if (!request) { clear(root, h('h2', null, tr('kpa.term.request', 'Заявка')), notice(tr('kpa.of.not_found', 'Заявку не знайдено або вона вам недоступна.'), 'info')); return; }
         data = { ...all, request, log: log.data || [] };
         paint();
     }

@@ -180,7 +180,7 @@ export function renderOtherDocs(app, access) {
             h('div', { class: 'form' },
                 field(tr('kpa.other.title', 'Назва'), 'kpo-title', f.title), field(tr('kpa.other.category', 'Категорія'), 'kpo-cat', f.category), field(tr('kpa.common.date', 'Дата'), 'kpo-date', f.date),
                 field(tr('kpa.other.valid_optional', 'Діє до (необов’язково)'), 'kpo-valid', f.valid), field(tr('kpa.common.client', 'Клієнт'), 'kpo-client', f.client), field(tr('kpa.term.vehicle', 'Авто'), 'kpo-vehicle', f.vehicle),
-                field(tr('kpa.term.driver', 'Водій'), 'kpo-driver', f.driver), field(tr('kpa.other.request', 'Заявка'), 'kpo-calc', f.calc),
+                field(tr('kpa.term.driver', 'Водій'), 'kpo-driver', f.driver), field(tr('kpa.term.request', 'Заявка'), 'kpo-calc', f.calc),
                 field(tr('kpa.other.file_field', 'Файл (PDF, JPG, PNG, Word, Excel до 10 МБ)'), 'kpo-file', f.file), status,
                 h('div', { class: 'actions' }, save, h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => clear(formBox) }, tr('kpa.common.cancel', 'Скасувати'))))));
     }

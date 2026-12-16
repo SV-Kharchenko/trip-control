@@ -45,7 +45,7 @@ export function withApprovedVariant(pre) {
 // Рядок вибору заявки: «20.10 · Прийнята заявка · Луцьк — Одеса · Клієнт».
 export function requestOptionLabel(r, fmtDate) {
     const route = [r.route_from, r.route_to].filter(Boolean).join(' — ');
-    return [r.trip_date ? fmtDate(r.trip_date) : null, r.name || null, route || null, r.client_name || null].filter(Boolean).join(' · ') || tr('kpa.other.request', 'Заявка');
+    return [r.trip_date ? fmtDate(r.trip_date) : null, r.name || null, route || null, r.client_name || null].filter(Boolean).join(' · ') || tr('kpa.term.request', 'Заявка');
 }
 
 // Вкладки розділу «Документи»: ключ → вид документа у списку та кнопка створення.

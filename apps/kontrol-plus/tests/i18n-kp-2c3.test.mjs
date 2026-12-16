@@ -85,7 +85,8 @@ test('en: власний парк і телематика — англійськ
         has('pointNewBadCoords', 'Coordinates are given as a pair');
         has('tmOverview', 'Telematics (AgroControl)', 'AgroControl (test data)', 'updated 17/11/2026, 10:30', '3 h 05 min', '2 · 140.0 L', 'drains for the period', 'not matched');
         has('tmMapping', '1 day, 1 event', '2 days', 'Unmatched vehicles');
-        has('tmImportReports', 'File “report.csv”: 2 rows', 'Column mapping', 'Fuel consumption', 'Engine hours');
+        has('tmImportReports', 'File “report.csv”: 2 rows', 'Column mapping', 'Fuel', 'Engine hours');
+        assert.equal(out.tmImportReports.join('\n').includes('Fuel consumption'), false, 'поле «Пальне» — Fuel, не витрата');
         has('tmImportErrors', '“Mileage”: “abc” — not a number', 'Row errors (2)', 'added', 'skipped');
         has('tmImportBadType', 'Only .xlsx and .csv files are supported.');
         has('tmImportRun', 'Import report', 'unmapped');
@@ -115,4 +116,13 @@ test('en: власний парк і телематика — англійськ
         await uk.close();
         await en.close();
     }
+});
+
+test('NOT_CONNECTED: текст формується під час показу за поточною мовою, а не береться з message при throw', () => {
+    const error = Object.assign(new Error(apiNotConnected()), { code: 'NOT_CONNECTED' }); // створена українською
+    assert.equal(telematicsErrorText(error), 'API Агроконтролю ще не підключено.');
+    globalThis.TcI18n = { t: (key, uk) => (key === 'kpa.tm.api_not_connected' ? 'The AgroControl API is not connected yet.' : uk) };
+    try {
+        assert.equal(telematicsErrorText(error), 'The AgroControl API is not connected yet.');
+    } finally { delete globalThis.TcI18n; }
 });

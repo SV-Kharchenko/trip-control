@@ -23,7 +23,6 @@ TcI18n.register('en', 'kp', {
     "kpa.nav.drivers": "Drivers",
     "kpa.nav.gps": "GPS",
     "kpa.nav.repairs": "Repairs",
-    "kpa.nav.own_fleet": "Own fleet",
     "kpa.nav.superadmin": "Platform",
     "kpa.nav.team": "Team",
     "kpa.nav.stats": "Statistics",
@@ -66,7 +65,6 @@ TcI18n.register('en', 'kp', {
     "kpa.wintitle.doc": "Document",
     "kpa.wintitle.form": "New document",
     "kpa.wintitle.client": "Client",
-    "kpa.wintitle.request": "Request",
     "kpa.term.vehicle": "Vehicle",
     "kpa.term.trailer": "Trailer",
     "kpa.term.driver": "Driver",
@@ -1002,7 +1000,6 @@ TcI18n.register('en', 'kp', {
     "kpa.docs.noun_act": "act",
     "kpa.docs.noun_invoice": "invoice",
     "kpa.docs.noun_ts": "trip sheet",
-    "kpa.other.request": "Request",
     "kpa.docs.duplicate": "Already exists: {noun} {list}. Create another one?",
     "kpa.email.st_sent": "sent",
     "kpa.email.st_failed": "failed",
@@ -2185,7 +2182,6 @@ TcI18n.register('en', 'kp', {
     "kpa.tm.kind_reports": "Daily reports (mileage, fuel, idle time)",
     "kpa.tm.kind_fuel": "Refuelings / drains",
     "kpa.tm.f_plate": "Plate number",
-    "kpa.term.fuel_consumption": "Fuel consumption",
     "kpa.tm.f_idle": "Idle time",
     "kpa.term.engine_hours": "Engine hours",
     "kpa.tm.f_ts": "Date and time",
@@ -2416,5 +2412,8 @@ TcI18n.register('en', 'kp', {
     "kpa.of.new_point": "New point",
     "kpa.of.lat": "Latitude",
     "kpa.of.lng": "Longitude",
-    "kpa.of.kind_other": "Other"
+    "kpa.of.kind_other": "Other",
+    "kpa.term.own_fleet": "Own fleet",
+    "kpa.term.request": "Request",
+    "kpa.term.fuel": "Fuel"
 });
