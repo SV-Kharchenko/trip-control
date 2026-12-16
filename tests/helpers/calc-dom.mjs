@@ -61,10 +61,24 @@ export async function snapshotStates(page) {
 export const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 // Українське, що лишається в en-знімку: дозволені лише дані користувача, демо-дані, назви міст і брендів (НЕ службові підписи).
 export const DATA_ALLOWED = /Тест|Агросвіт|Захід Транс|Київ|Одеса|Житомир|Умань|Вінниця|Львів|Ізмаїл|Жашків|Чорноморськ|АГ|Доступ діє до —/g;
-// Відомий дрейф повторного малювання в uk (не мовний: так само виходить без зміни мови): текст #contract-fx-note з розмітки замінює updateContractCurrencyUi(), а sparkline після
-// повторного applyCalcResult(silent) малює зразок без aria-label. Еталон (golden) порівнюється СУВОРО; цей фільтр лише для циклів uk → en → uk.
-export const UK_REDRAW_DRIFT = /contract-fx-note#text0$|#spark-[a-z]+@aria-label$/;
-export function withoutDrift(dom) { return Object.fromEntries(Object.entries(dom).filter(([path]) => !UK_REDRAW_DRIFT.test(path))); }
+// Єдина свідома зміна uk-тексту відносно еталона (golden НЕ перегенеровується): #contract-fx-note мав у розмітці один текст, а updateContractCurrencyUi() писав інший;
+// тепер обидва місця беруть правильний за змістом (app.calc.rate_idle_time_return_cargo). Тест порівнює з еталоном, до якого застосована ця одна заміна.
+export const GOLDEN_TEXT_CHANGES = [{
+    pathEnd: 'contract-fx-note#text0',
+    from: 'Розцінка, простій і зворотний вантаж. Витрати компанії лишаються в гривні.',
+    to: 'Розцінка, простій, зворотний вантаж і супутні витрати. Решта витрат компанії лишається в гривні.',
+}];
+export function goldenWithChanges(golden) {
+    const out = {};
+    for (const [state, dom] of Object.entries(golden)) {
+        out[state] = { ...dom };
+        for (const change of GOLDEN_TEXT_CHANGES) for (const path of Object.keys(dom)) if (path.endsWith(change.pathEnd)) {
+            if (dom[path] !== change.from) throw new Error('еталон: ' + path + ' не «' + change.from + '»');
+            out[state][path] = change.to;
+        }
+    }
+    return out;
+}
 export function cyrillicLeftovers(states, allowed = DATA_ALLOWED) {
     const bad = [];
     for (const [state, dom] of Object.entries(states)) for (const [path, text] of Object.entries(dom)) if (CYR.test(text.replace(allowed, ''))) bad.push(state + ' ' + path.slice(-90) + ' = ' + text);

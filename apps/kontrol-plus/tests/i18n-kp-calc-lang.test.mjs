@@ -3,7 +3,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
-import { cyrillicLeftovers, seedResult, snapshotStates, withoutDrift } from '../../../tests/helpers/calc-dom.mjs';
+import { cyrillicLeftovers, seedResult, snapshotStates } from '../../../tests/helpers/calc-dom.mjs';
 import { kpServer } from './helpers/kp-app.mjs';
 
 const fixture = createBrowserFixture({ bundled: true });
@@ -38,7 +38,7 @@ test('Контроль+: калькулятор відкрито українс�
         assert.deepEqual(cyrillicLeftovers(await snapshotStates(page)), []);
         await setLang(page, 'uk');
         const after = await snapshotStates(page);
-        for (const key of Object.keys(before)) assert.deepEqual(withoutDrift(after[key]), withoutDrift(before[key]), 'стан ' + key);
+        for (const key of Object.keys(before)) assert.deepEqual((after[key]), (before[key]), 'стан ' + key);
     } finally { await page.close(); }
 });
 
@@ -50,6 +50,6 @@ test('Контроль+: калькулятор відкрито англійс�
         const reference = await snapshotStates(ukPage);
         await setLang(enPage, 'uk');
         const states = await snapshotStates(enPage);
-        for (const key of Object.keys(reference)) assert.deepEqual(withoutDrift(states[key]), withoutDrift(reference[key]), 'стан ' + key);
+        for (const key of Object.keys(reference)) assert.deepEqual((states[key]), (reference[key]), 'стан ' + key);
     } finally { await ukPage.close(); if (enPage) await enPage.close(); }
 });

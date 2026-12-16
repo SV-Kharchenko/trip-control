@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { handleFakeConfig } from './helpers/fake-config.mjs';
-import { collectDom, cyrillicLeftovers, DATA_ALLOWED, seedResult, seedServerResult, snapshotStates, withoutDrift } from './helpers/calc-dom.mjs';
+import { collectDom, cyrillicLeftovers, DATA_ALLOWED, seedResult, seedServerResult, snapshotStates, goldenWithChanges } from './helpers/calc-dom.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
@@ -78,7 +78,7 @@ test('калькулятор: uk → en → uk повертає DOM рівно �
         await setLang(p, 'uk');
         const after = await snapshotStates(p);
         assert.deepEqual(Object.keys(after), Object.keys(before));
-        for (const key of Object.keys(before)) assert.deepEqual(withoutDrift(after[key]), withoutDrift(before[key]), 'стан ' + key + ' після uk → en → uk');
+        for (const key of Object.keys(before)) assert.deepEqual((after[key]), (before[key]), 'стан ' + key + ' після uk → en → uk');
     });
 });
 
@@ -90,8 +90,8 @@ test('калькулятор: Контроль+/сайт відкрито анг
         await seedResult(p);
         await setLang(p, 'uk');
         const states = await snapshotStates(p);
-        const golden = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/calc-dom-uk-golden.json'), 'utf8'));
-        for (const key of Object.keys(golden)) assert.deepEqual(withoutDrift(states[key]), withoutDrift(golden[key]), 'стан ' + key + ' після en → uk');
+        const golden = goldenWithChanges(JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/calc-dom-uk-golden.json'), 'utf8')));
+        for (const key of Object.keys(golden)) assert.deepEqual((states[key]), (golden[key]), 'стан ' + key + ' після en → uk');
     });
 });
 
@@ -162,7 +162,7 @@ test('калькулятор: справжній результат сервер
             const bad = Object.entries(enDom).filter(([, text]) => /[А-Яа-яІіЇїЄє]/.test(text.replace(plates, '').replace(DATA_ALLOWED, ''))).map(([k, v]) => name + ' ' + k.slice(-80) + ' = ' + v);
             assert.deepEqual(bad, [], name);
             await setLang(p, 'uk');
-            assert.deepEqual(withoutDrift(await collectDom(p)), withoutDrift(ukDom), name + ': uk → en → uk');
+            assert.deepEqual((await collectDom(p)), (ukDom), name + ': uk → en → uk');
             await p.evaluate(() => setCalcDetail(false));
         }
         assert.equal(await p.evaluate(() => window.__fetches), 0, 'перемальовування не робить запитів на сервер');

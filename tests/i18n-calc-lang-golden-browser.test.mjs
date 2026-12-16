@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createBrowserFixture, localizeHtml } from './helpers/browser.mjs';
 import { handleFakeConfig } from './helpers/fake-config.mjs';
-import { seedResult, snapshotStates } from './helpers/calc-dom.mjs';
+import { goldenWithChanges, seedResult, snapshotStates } from './helpers/calc-dom.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const GOLDEN = join(ROOT, 'tests/fixtures/calc-dom-uk-golden.json');
@@ -40,7 +40,7 @@ test('uk-DOM калькулятора збігається з еталоном (
         await seedResult(p);
         const states = await snapshotStates(p);
         if (!existsSync(GOLDEN) && process.env.WRITE_CALC_GOLDEN === '1') writeFileSync(GOLDEN, JSON.stringify(states, null, 1) + '\n');
-        const golden = JSON.parse(readFileSync(GOLDEN, 'utf8'));
+        const golden = goldenWithChanges(JSON.parse(readFileSync(GOLDEN, 'utf8')));
         assert.deepEqual(Object.keys(states), Object.keys(golden));
         for (const key of Object.keys(golden)) assert.deepEqual(states[key], golden[key], 'стан ' + key);
     } finally { await ctx.close(); }
