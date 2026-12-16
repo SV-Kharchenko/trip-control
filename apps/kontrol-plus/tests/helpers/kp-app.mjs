@@ -64,11 +64,21 @@ import { importCanCommit } from './src/views/repairs-import.js';
 import { maintenanceTable, paintRepairsBadge } from './src/views/repairs-maintenance.js';
 import { costTable } from './src/views/repairs-cost.js';
 import * as repairsLib from './src/lib/repairs.js';
+import { renderOwnFleet, renderOwnFleetCard, renderRequestersBlock } from './src/views/own-fleet/index.js';
+import { readReportFile } from './src/views/own-fleet/telematics-import.js';
+import * as ownFleetLib from './src/lib/own-fleet.js';
+import * as tmSummaryLib from './src/lib/telematics/summary.js';
+import * as tmImportLib from './src/lib/telematics/import.js';
+import * as tmAdapterLib from './src/lib/telematics/adapter.js';
+import * as tmApiLib from './src/lib/telematics/agrocontrol-api.js';
+import * as tmParseLib from './src/lib/telematics/parse.js';
+import * as tmXlsxLib from './src/lib/telematics/xlsx-read.js';
 import * as maintenanceLib from './src/lib/maintenance.js';
 const views = { renderClients, renderClientCard, renderClientForm, renderCabinetRequisites, renderContracts, renderContractsTab, renderRegistry, cardField, cardLayout, drawRequest, linkClientPanel,
     renderDocs, renderDebts, requestDocsNotice,
     renderDashboard, renderFleetPage, renderDrivers, renderGps: gpsViewLib.renderGps, renderStats, renderReport,
     renderRepairs, repairsTabs, partsSummary, maintenanceByRepair, setRepairCopy, partOptionLabel, importCanCommit, maintenanceTable, paintRepairsBadge, costTable,
+    renderOwnFleet, renderOwnFleetCard, renderRequestersBlock, readReportFile,
     VEHICLE_FIELDS, TRAILER_FIELDS, DRIVER_FIELDS, sectionTitle: (text) => h('h3', { class: 'kpc-section' }, text) };
 // Тексти, що не потрапляють у знімки екранів.
 async function messages() {
@@ -92,7 +102,7 @@ async function messages() {
         JSON.stringify([validateClient({ name: 'a', legal_form: 'tov' }).warnings, validateClient({ name: 'a', legal_form: 'fop', vat_payer: true, edrpou: '12345678' }).warnings]),
     ];
 }
-const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib, dashboardLib, fleetLib, statsLib, reportLib, gpsViewLib, gpsMapLib, gpsCatalogLib, repairsLib, maintenanceLib };
+const libs = { docsLib, ttnLib, ttnHints, tsLib, stagesLib, refuelsLib, otherLib, tabsLib, requestsLib, dashboardLib, fleetLib, statsLib, reportLib, gpsViewLib, gpsMapLib, gpsCatalogLib, repairsLib, maintenanceLib, ownFleetLib, tmSummaryLib, tmImportLib, tmAdapterLib, tmApiLib, tmParseLib, tmXlsxLib };
 window.__kp = { renderPaywall, renderAgroStub, errorText, toast, spinner, views, messages, libs };
 startBridge().then((ok) => { window.__kpReady = ok; });
 `;
