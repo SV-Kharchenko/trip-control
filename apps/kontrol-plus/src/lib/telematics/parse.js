@@ -92,7 +92,7 @@ export function parseIdleMinutes(value, unit = 'min') {
 export function parseEventKind(value) {
     const s = String(value ?? '').trim().toLowerCase();
     if (!s) return '';
-    if (/злив|слив|drain|theft|крад/.test(s)) return 'drain';
-    if (/заправ|refuel|fill/.test(s)) return 'refuel';
+    if (/злив|слив|drain|theft|крад/.test(s)) return 'drain'; // i18n-keep: парсер розпізнає українські слова у файлі, не інтерфейс
+    if (/заправ|refuel|fill/.test(s)) return 'refuel'; // i18n-keep: парсер розпізнає українські слова у файлі, не інтерфейс
     return null;
 }

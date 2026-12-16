@@ -1,8 +1,9 @@
 // «Власний парк»: форма нової заявки і картка заявки (вікно поверх дошки на ≥900px, сторінка на вужчих). Усі зміни статусу — лише
 // RPC fleet_request_* (права й дозволені переходи перевіряє БД; кнопки тут — підказка інтерфейсу за nextActions()).
 import { h, clear, notice, spinner, toast, uniqueId } from '../../ui.js';
+import { tr, uiDecimal } from '../../lib/i18n.js';
 import {
-    PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, fmtWhen, fromLocalInput, isOverdue, nextActions, ownFleetErrorText, routeText, toLocalInput,
+    PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, cargoText, fmtWhen, fromLocalInput, isOverdue, nextActions, ownFleetErrorText, routeText, toLocalInput,
 } from '../../lib/own-fleet.js';
 import { loadAll, loadResources, nameOf } from './data.js';
 
@@ -20,7 +21,7 @@ export function renderRequestForm(app, access) {
         if (data.error) { clear(root, notice(ownFleetErrorText(data.error))); return; }
         const units = data.units.filter((u) => !u.archived && (!access.isRequester || access.unitIds.includes(u.id)));
         if (!units.length) {
-            clear(root, h('h2', null, 'Нова заявка'), notice(access.isRequester ? 'Вас ще не додано до жодного підрозділу. Зверніться до директора компанії.' : 'Спершу додайте підрозділ.', 'info'));
+            clear(root, h('h2', null, tr('kpa.of.new_request_title', 'Нова заявка')), notice(access.isRequester ? tr('kpa.of.no_unit', 'Вас ще не додано до жодного підрозділу. Зверніться до директора компанії.') : tr('kpa.of.add_unit_first', 'Спершу додайте підрозділ.'), 'info'));
             return;
         }
         const points = data.points.filter((p) => !p.archived);
@@ -29,20 +30,20 @@ export function renderRequestForm(app, access) {
         const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
         tomorrow.setMinutes(0, 0, 0);
         const unit = h('select', { id: ids.unit, required: true }, units.map((u) => h('option', { value: u.id }, u.name)));
-        const cargo = h('input', { id: ids.cargo, type: 'text', maxlength: 200, required: true, placeholder: 'напр. пшениця 3 кл.', autocomplete: 'off' });
-        const qty = h('input', { id: ids.qty, type: 'text', inputmode: 'decimal', placeholder: 'т', autocomplete: 'off' });
+        const cargo = h('input', { id: ids.cargo, type: 'text', maxlength: 200, required: true, placeholder: tr('kpa.of.cargo_ph', 'напр. пшениця 3 кл.'), autocomplete: 'off' });
+        const qty = h('input', { id: ids.qty, type: 'text', inputmode: 'decimal', placeholder: tr('kpa.veh.t', 'т'), autocomplete: 'off' });
         const pointSel = (selId, label) => h('select', { id: selId, 'aria-label': label },
-            h('option', { value: '' }, '— вручну —'), points.map((p) => h('option', { value: p.id }, p.name)));
-        const fromSel = pointSel(ids.from, 'Звідки: точка');
-        const toSel = pointSel(ids.to, 'Куди: точка');
-        const fromText = h('input', { type: 'text', maxlength: 200, placeholder: 'Звідки (текст)', 'aria-label': 'Звідки: текст', autocomplete: 'off' });
-        const toText = h('input', { type: 'text', maxlength: 200, placeholder: 'Куди (текст)', 'aria-label': 'Куди: текст', autocomplete: 'off' });
+            h('option', { value: '' }, tr('kpa.of.manual', '— вручну —')), points.map((p) => h('option', { value: p.id }, p.name)));
+        const fromSel = pointSel(ids.from, tr('kpa.of.from_point', 'Звідки: точка'));
+        const toSel = pointSel(ids.to, tr('kpa.of.to_point', 'Куди: точка'));
+        const fromText = h('input', { type: 'text', maxlength: 200, placeholder: tr('kpa.of.from_text_ph', 'Звідки (текст)'), 'aria-label': tr('kpa.of.from_text', 'Звідки: текст'), autocomplete: 'off' });
+        const toText = h('input', { type: 'text', maxlength: 200, placeholder: tr('kpa.of.to_text_ph', 'Куди (текст)'), 'aria-label': tr('kpa.of.to_text', 'Куди: текст'), autocomplete: 'off' });
         const when = h('input', { id: ids.when, type: 'datetime-local', required: true, value: toLocalInput(tomorrow.toISOString()) });
         const dur = h('input', { id: ids.dur, type: 'text', inputmode: 'decimal', value: '8', autocomplete: 'off' });
         const prio = h('select', { id: ids.prio }, PRIORITIES.map((p) => h('option', { value: p }, PRIORITY_LABELS[p])));
         const note = h('textarea', { id: ids.note, rows: 2, maxlength: 1000 });
         const message = h('div', { 'aria-live': 'polite' });
-        const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Створити заявку');
+        const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, tr('kpa.of.create', 'Створити заявку'));
         const num = (v) => { const t = String(v).trim().replace(',', '.'); return t === '' ? null : Number(t); };
         const form = h('form', { class: 'form', novalidate: true, onsubmit: async (event) => {
             event.preventDefault();
@@ -50,11 +51,11 @@ export function renderRequestForm(app, access) {
             const iso = fromLocalInput(when.value);
             const q = num(qty.value);
             const d = num(dur.value);
-            if (!cargo.value.trim()) return clear(message, notice('Вкажіть вантаж.'));
-            if (!iso) return clear(message, notice('Вкажіть бажаний час.'));
-            if ((q !== null && !(q > 0)) || (d !== null && !(d > 0))) return clear(message, notice('Обсяг і тривалість мають бути додатними числами.'));
-            if (!fromSel.value && !fromText.value.trim()) return clear(message, notice('Вкажіть, звідки забрати вантаж.'));
-            if (!toSel.value && !toText.value.trim()) return clear(message, notice('Вкажіть, куди доставити.'));
+            if (!cargo.value.trim()) return clear(message, notice(tr('kpa.of.v_cargo', 'Вкажіть вантаж.')));
+            if (!iso) return clear(message, notice(tr('kpa.of.v_when', 'Вкажіть бажаний час.')));
+            if ((q !== null && !(q > 0)) || (d !== null && !(d > 0))) return clear(message, notice(tr('kpa.of.v_numbers', 'Обсяг і тривалість мають бути додатними числами.')));
+            if (!fromSel.value && !fromText.value.trim()) return clear(message, notice(tr('kpa.of.v_from', 'Вкажіть, звідки забрати вантаж.')));
+            if (!toSel.value && !toText.value.trim()) return clear(message, notice(tr('kpa.of.v_to', 'Вкажіть, куди доставити.')));
             submit.disabled = true;
             const { error } = await app.supabase.rpc('fleet_request_create', {
                 p_unit: unit.value, p_cargo: cargo.value.trim(), p_qty_t: q, p_from_point: fromSel.value || null, p_to_point: toSel.value || null,
@@ -63,17 +64,17 @@ export function renderRequestForm(app, access) {
             });
             submit.disabled = false;
             if (error) return clear(message, notice(ownFleetErrorText(error)));
-            toast('Заявку створено');
+            toast(tr('kpa.of.created', 'Заявку створено'));
             if (typeof app.closeWindow === 'function') app.closeWindow(true);
             else app.go('#/own-fleet');
         } },
-        field('Підрозділ', unit, ids.unit), field('Вантаж', cargo, ids.cargo), field('Обсяг, т', qty, ids.qty),
-        h('div', { class: 'field kpof-pair' }, h('label', { for: ids.from }, 'Звідки'), fromSel, fromText),
-        h('div', { class: 'field kpof-pair' }, h('label', { for: ids.to }, 'Куди'), toSel, toText),
-        field('Бажаний час подачі', when, ids.when), field('Орієнтовна тривалість, год', dur, ids.dur), field('Пріоритет', prio, ids.prio),
-        field('Примітка', note, ids.note), message,
-        h('div', { class: 'actions' }, submit, h('button', { type: 'button', class: 'btn', onclick: () => (typeof app.closeWindow === 'function' ? app.closeWindow(false) : app.go('#/own-fleet')) }, 'Скасувати')));
-        clear(root, h('h2', null, 'Нова заявка'), form);
+        field(tr('kpa.wintitle.of_unit', 'Підрозділ'), unit, ids.unit), field(tr('kpa.ts.cargo', 'Вантаж'), cargo, ids.cargo), field(tr('kpa.of.qty_label', 'Обсяг, т'), qty, ids.qty),
+        h('div', { class: 'field kpof-pair' }, h('label', { for: ids.from }, tr('kpa.ts.from', 'Звідки')), fromSel, fromText),
+        h('div', { class: 'field kpof-pair' }, h('label', { for: ids.to }, tr('kpa.ts.to', 'Куди')), toSel, toText),
+        field(tr('kpa.of.when_label', 'Бажаний час подачі'), when, ids.when), field(tr('kpa.of.dur_label', 'Орієнтовна тривалість, год'), dur, ids.dur), field(tr('kpa.of.priority', 'Пріоритет'), prio, ids.prio),
+        field(tr('kpa.maint.h_note', 'Примітка'), note, ids.note), message,
+        h('div', { class: 'actions' }, submit, h('button', { type: 'button', class: 'btn', onclick: () => (typeof app.closeWindow === 'function' ? app.closeWindow(false) : app.go('#/own-fleet')) }, tr('kpa.common.cancel', 'Скасувати'))));
+        clear(root, h('h2', null, tr('kpa.of.new_request_title', 'Нова заявка')), form);
     })();
     return root;
 }
@@ -95,7 +96,7 @@ export function renderRequestCard(app, access, id) {
         ]);
         if (all.error) { clear(root, notice(ownFleetErrorText(all.error))); return; }
         const request = all.requests.find((r) => r.id === id);
-        if (!request) { clear(root, h('h2', null, 'Заявка'), notice('Заявку не знайдено або вона вам недоступна.', 'info')); return; }
+        if (!request) { clear(root, h('h2', null, tr('kpa.wintitle.request', 'Заявка')), notice(tr('kpa.of.not_found', 'Заявку не знайдено або вона вам недоступна.'), 'info')); return; }
         data = { ...all, request, log: log.data || [] };
         paint();
     }
@@ -103,21 +104,21 @@ export function renderRequestCard(app, access, id) {
     async function act(to, reason) {
         const { error } = await app.supabase.rpc('fleet_request_transition', { p_id: id, p_to: to, p_reason: reason || null });
         if (error) { toast(ownFleetErrorText(error), 'error'); return false; }
-        toast('Статус: ' + STATUS_LABELS[to]);
+        toast(tr('kpa.of.status_toast', 'Статус: {status}', { status: STATUS_LABELS[to] }));
         changed();
         await load();
         return true;
     }
 
     function cancelPanel(slot, onDone) {
-        const reason = h('textarea', { rows: 2, maxlength: 500, 'aria-label': 'Причина скасування', placeholder: 'Причина скасування (обовʼязково)' });
+        const reason = h('textarea', { rows: 2, maxlength: 500, 'aria-label': tr('kpa.of.cancel_reason', 'Причина скасування'), placeholder: tr('kpa.of.cancel_reason_ph', 'Причина скасування (обовʼязково)') });
         const msg = h('div', { 'aria-live': 'polite' });
         clear(slot, h('div', { class: 'kpof-panel' }, reason, msg, h('div', { class: 'actions' },
             h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => {
-                if (!reason.value.trim()) return clear(msg, notice('Вкажіть причину скасування.'));
+                if (!reason.value.trim()) return clear(msg, notice(tr('kpa.of.err_reason', 'Вкажіть причину скасування.')));
                 if (!(await act('cancelled', reason.value.trim()))) onDone();
-            } }, 'Скасувати заявку'),
-            h('button', { type: 'button', class: 'btn', onclick: onDone }, 'Не скасовувати'))));
+            } }, tr('kpa.of.act_cancel_request', 'Скасувати заявку')),
+            h('button', { type: 'button', class: 'btn', onclick: onDone }, tr('kpa.of.keep', 'Не скасовувати')))));
     }
 
     async function assignPanel(slot) {
@@ -126,32 +127,33 @@ export function renderRequestCard(app, access, id) {
         if (resources.error) { clear(slot, notice(ownFleetErrorText(resources.error))); return; }
         const r = data.request;
         const opt = (list, empty, cur) => [h('option', { value: '' }, empty)].concat(list.map((x) => h('option', { value: x.id, selected: x.id === cur }, x.label)));
-        const veh = h('select', { 'aria-label': 'Авто' }, opt(resources.vehicles, '— оберіть авто —', r.vehicle_id));
-        const trl = h('select', { 'aria-label': 'Причіп' }, opt(resources.trailers, '— без причепа —', r.trailer_id));
-        const drv = h('select', { 'aria-label': 'Водій' }, opt(resources.drivers, '— оберіть водія —', r.driver_id));
+        const veh = h('select', { 'aria-label': tr('kpa.term.vehicle', 'Авто') }, opt(resources.vehicles, tr('kpa.repair.pick_vehicle', '— оберіть авто —'), r.vehicle_id));
+        const trl = h('select', { 'aria-label': tr('kpa.term.trailer', 'Причіп') }, opt(resources.trailers, tr('kpa.fleet.no_trailer', '— без причепа —'), r.trailer_id));
+        const drv = h('select', { 'aria-label': tr('kpa.term.driver', 'Водій') }, opt(resources.drivers, tr('kpa.of.pick_driver', '— оберіть водія —'), r.driver_id));
         const warn = h('div', { 'aria-live': 'polite' });
         const check = async () => {
             clear(warn);
             if (!veh.value && !drv.value) return;
             const { data: rows } = await app.supabase.rpc('fleet_request_conflicts', { p_id: id, p_vehicle: veh.value || null, p_driver: drv.value || null });
             if (rows && rows.length) {
-                clear(warn, notice('Увага, перетин у часі: ' + rows.map((c) => (c.kind === 'vehicle' ? 'авто' : 'водій') + ' уже в заявці № ' + c.number + ' (' + fmtWhen(c.wanted_at) + ')').join('; ')
-                    + '. Призначення можливе, але перевірте графік.', 'info'));
+                clear(warn, notice(tr('kpa.of.conflict', 'Увага, перетин у часі: {list}. Призначення можливе, але перевірте графік.', {
+                    list: rows.map((c) => tr('kpa.of.conflict_item', '{who} уже в заявці № {n} ({when})', { who: c.kind === 'vehicle' ? tr('kpa.of.who_vehicle', 'авто') : tr('kpa.of.who_driver', 'водій'), n: c.number, when: fmtWhen(c.wanted_at) })).join('; '),
+                }), 'info'));
             }
         };
         veh.addEventListener('change', check);
         drv.addEventListener('change', check);
         const msg = h('div', { 'aria-live': 'polite' });
-        clear(slot, h('div', { class: 'kpof-panel' }, field('Авто', veh), field('Причіп', trl), field('Водій', drv), warn, msg, h('div', { class: 'actions' },
+        clear(slot, h('div', { class: 'kpof-panel' }, field(tr('kpa.term.vehicle', 'Авто'), veh), field(tr('kpa.term.trailer', 'Причіп'), trl), field(tr('kpa.term.driver', 'Водій'), drv), warn, msg, h('div', { class: 'actions' },
             h('button', { type: 'button', class: 'btn btn-primary', onclick: async () => {
-                if (!veh.value || !drv.value) return clear(msg, notice('Оберіть авто та водія.'));
+                if (!veh.value || !drv.value) return clear(msg, notice(tr('kpa.of.v_assign', 'Оберіть авто та водія.')));
                 const { data: out, error } = await app.supabase.rpc('fleet_request_assign', { p_id: id, p_vehicle: veh.value, p_trailer: trl.value || null, p_driver: drv.value });
                 if (error) return clear(msg, notice(ownFleetErrorText(error)));
-                toast(out && out.conflicts && out.conflicts.length ? 'Призначено (є перетини у часі)' : 'Призначено');
+                toast(out && out.conflicts && out.conflicts.length ? tr('kpa.of.assigned_conf', 'Призначено (є перетини у часі)') : tr('kpa.of.assigned', 'Призначено'));
                 changed();
                 await load();
-            } }, 'Призначити'),
-            h('button', { type: 'button', class: 'btn', onclick: () => paint() }, 'Закрити'))));
+            } }, tr('kpa.of.assign', 'Призначити')),
+            h('button', { type: 'button', class: 'btn', onclick: () => paint() }, tr('kpa.win.close', 'Закрити')))));
         check();
     }
 
@@ -168,27 +170,27 @@ export function renderRequestCard(app, access, id) {
         const logRows = data.log.map((l) => h('li', null, h('span', { class: 'mono small' }, fmtWhen(l.at)), ' ', l.from_status ? STATUS_LABELS[l.from_status] + ' → ' : '', h('b', null, STATUS_LABELS[l.to_status]),
             l.note ? h('span', { class: 'muted' }, ' — ' + l.note) : null));
         clear(root,
-            h('div', { class: 'kpof-card-head' }, h('h2', null, 'Заявка № ' + r.number), h('span', { class: 'kpof-badge kpof-st-' + r.status }, STATUS_LABELS[r.status]),
+            h('div', { class: 'kpof-card-head' }, h('h2', null, tr('kpa.of.request_num', 'Заявка № {n}', { n: r.number })), h('span', { class: 'kpof-badge kpof-st-' + r.status }, STATUS_LABELS[r.status]),
                 r.priority !== 'normal' ? h('span', { class: 'kpof-badge kpof-prio-' + r.priority }, PRIORITY_LABELS[r.priority]) : null,
-                isOverdue(r) ? h('span', { class: 'kpof-badge kpof-late' }, 'Прострочена') : null),
+                isOverdue(r) ? h('span', { class: 'kpof-badge kpof-late' }, tr('kpa.of.overdue', 'Прострочена')) : null),
             dl([
-                ['Підрозділ', nameOf(data.units, r.unit_id)],
-                ['Вантаж', r.cargo + (r.qty_t ? ' · ' + String(r.qty_t).replace('.', ',') + ' т' : '')],
-                ['Маршрут', routeText(r, data.points)],
-                ['Бажаний час', fmtWhen(r.wanted_at) + ' · ~' + String(r.duration_h).replace('.', ',') + ' год'],
-                r.note ? ['Примітка', r.note] : null,
-                r.vehicle_label ? ['Авто', r.vehicle_label + (r.trailer_label ? ' + причіп ' + r.trailer_label : '')] : null,
-                r.driver_name ? ['Водій', r.driver_name] : null,
-                r.cancel_reason ? ['Причина скасування', r.cancel_reason] : null,
+                [tr('kpa.wintitle.of_unit', 'Підрозділ'), nameOf(data.units, r.unit_id)],
+                [tr('kpa.ts.cargo', 'Вантаж'), cargoText(r)],
+                [tr('kpa.doc.route', 'Маршрут'), routeText(r, data.points)],
+                [tr('kpa.of.wanted', 'Бажаний час'), tr('kpa.of.when_dur', '{when} · ~{h} год', { when: fmtWhen(r.wanted_at), h: uiDecimal(r.duration_h) })],
+                r.note ? [tr('kpa.maint.h_note', 'Примітка'), r.note] : null,
+                r.vehicle_label ? [tr('kpa.term.vehicle', 'Авто'), r.trailer_label ? tr('kpa.of.veh_trailer', '{vehicle} + причіп {trailer}', { vehicle: r.vehicle_label, trailer: r.trailer_label }) : r.vehicle_label] : null,
+                r.driver_name ? [tr('kpa.term.driver', 'Водій'), r.driver_name] : null,
+                r.cancel_reason ? [tr('kpa.of.cancel_reason', 'Причина скасування'), r.cancel_reason] : null,
             ]),
             buttons.length ? h('div', { class: 'actions kpof-actions-row' }, buttons) : null,
             slot,
             // Рейс / подорожній: зараз лише посилання (fleet_request_set_trip). TODO наступного етапу: передзаповнити подорожній лист
             // (авто, водій, маршрут) з заявки, не змінюючи наявну форму подорожнього листа.
             access.canManage && ['assigned', 'in_progress', 'done'].includes(r.status)
-                ? h('p', { class: 'small' }, r.trip_id ? h('a', { href: '#/docs/trip_sheet/' + r.trip_id }, 'Відкрити подорожній лист')
-                    : [h('a', { class: 'btn btn-sm', href: '#/docs/new/trip_sheet' }, 'Створити подорожній лист'), h('span', { class: 'muted' }, ' авто, водія й маршрут внесіть у формі вручну')]) : null,
-            h('h3', { class: 'kpc-section' }, 'Історія'), h('ul', { class: 'kpof-log' }, logRows));
+                ? h('p', { class: 'small' }, r.trip_id ? h('a', { href: '#/docs/trip_sheet/' + r.trip_id }, tr('kpa.of.open_trip', 'Відкрити подорожній лист'))
+                    : [h('a', { class: 'btn btn-sm', href: '#/docs/new/trip_sheet' }, tr('kpa.docs.create_ts', 'Створити подорожній лист')), h('span', { class: 'muted' }, ' ' + tr('kpa.of.trip_hint', 'авто, водія й маршрут внесіть у формі вручну'))]) : null,
+            h('h3', { class: 'kpc-section' }, tr('kpa.stock.history', 'Історія')), h('ul', { class: 'kpof-log' }, logRows));
     }
 
     load();

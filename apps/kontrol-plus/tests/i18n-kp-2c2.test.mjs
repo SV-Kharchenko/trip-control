@@ -12,9 +12,8 @@ const fixture = createBrowserFixture({ bundled: true });
 before(() => fixture.warmUp());
 after(() => fixture.close());
 
-test('храповик: у 2c лишились лише власний парк і телематика; модулі ремонтів — у 2a', () => {
-    const left = KP_SCOPE['2c'];
-    assert.ok(left.length > 0 && left.every((f) => /^(lib\/own-fleet\.js|lib\/telematics\/|views\/own-fleet\/)/.test(f)), left.join(', '));
+test('храповик: модулі ремонтів — у 2a (список 2c після фази 2c-3 не існує)', () => {
+    assert.equal('2c' in KP_SCOPE, false);
     for (const f of ['lib/repairs.js', 'lib/maintenance.js', 'views/repairs.js', 'views/repairs-cost.js', 'views/repairs-form.js', 'views/repairs-handlers.js', 'views/repairs-import.js', 'views/repairs-maintenance.js', 'views/repairs-stock.js']) {
         assert.ok(KP_SCOPE['2a'].includes(f), f);
     }

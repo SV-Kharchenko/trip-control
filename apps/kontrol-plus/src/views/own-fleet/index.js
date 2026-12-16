@@ -2,6 +2,7 @@
 // (прапорець own_fleet в організації), тому в організацій без прапорця цей код навіть не завантажується.
 import '../../kp-own-fleet.css';
 import { h, notice } from '../../ui.js';
+import { tr } from '../../lib/i18n.js';
 import { OWN_FLEET_ROLE_LABELS } from '../../lib/own-fleet.js';
 import { ownFleetAccess } from '../../lib/own-fleet-gate.js';
 import { renderBoard, renderRequesterList } from './board.js';
@@ -14,15 +15,15 @@ import { renderTelematics } from './telematics.js';
 export { renderRequestersBlock };
 
 const TABS = [
-    { sub: 'board', hash: '#/own-fleet', label: 'Дошка' },
-    { sub: 'list', hash: '#/own-fleet/list', label: 'Заявки' },
-    { sub: 'units', hash: '#/own-fleet/units', label: 'Підрозділи' },
-    { sub: 'points', hash: '#/own-fleet/points', label: 'Поля й точки' },
-    { sub: 'telematics', hash: '#/own-fleet/telematics', label: 'Телематика' },
+    { sub: 'board', hash: '#/own-fleet', get label() { return tr('kpa.of.tab_board', 'Дошка'); } },
+    { sub: 'list', hash: '#/own-fleet/list', get label() { return tr('kpa.nav.history', 'Заявки'); } },
+    { sub: 'units', hash: '#/own-fleet/units', get label() { return tr('kpa.of.tab_units', 'Підрозділи'); } },
+    { sub: 'points', hash: '#/own-fleet/points', get label() { return tr('kpa.of.tab_points', 'Поля й точки'); } },
+    { sub: 'telematics', hash: '#/own-fleet/telematics', get label() { return tr('kpa.term.telematics', 'Телематика'); } },
 ];
 
 function tabs(sub) {
-    return h('nav', { class: 'kpr-tabs', 'aria-label': 'Розділи «Власного парку»' }, TABS.map((t) =>
+    return h('nav', { class: 'kpr-tabs', 'aria-label': tr('kpa.of.tabs_label', 'Розділи «Власного парку»') }, TABS.map((t) =>
         h('a', { href: t.hash, class: 'kpr-tab' + (t.sub === sub ? ' on' : ''), 'aria-current': t.sub === sub ? 'page' : null }, t.label)));
 }
 
@@ -33,13 +34,13 @@ function appWithAccess(app) {
 // Розділ (сторінка): дошка / список / підрозділи / точки; замовник підрозділу — лише свої заявки. Картки на вузькому екрані — теж сторінкою.
 export function renderOwnFleet(app, route) {
     const { access } = appWithAccess(app);
-    if (!access.enabled) return h('section', { class: 'page' }, notice('Розділ «Власний парк» не ввімкнено для вашої компанії.', 'info'));
+    if (!access.enabled) return h('section', { class: 'page' }, notice(tr('kpa.gate.own_fleet_off', 'Розділ «Власний парк» не ввімкнено для вашої компанії.'), 'info'));
     if (route.view === 'own-fleet-card') {
-        return h('section', { class: 'page kpof kpr-page kpg-page' }, h('a', { class: 'back', href: route.kind === 'unit' ? '#/own-fleet/units' : route.kind === 'point' ? '#/own-fleet/points' : '#/own-fleet' }, '← Назад'),
+        return h('section', { class: 'page kpof kpr-page kpg-page' }, h('a', { class: 'back', href: route.kind === 'unit' ? '#/own-fleet/units' : route.kind === 'point' ? '#/own-fleet/points' : '#/own-fleet' }, tr('kpa.shell.back', '← Назад')),
             renderOwnFleetCard({ ...app, closeWindow: undefined }, route.kind, route.id));
     }
-    const title = h('div', { class: 'kpof-title-row' }, h('h1', { class: 'kpof-h1' }, 'Власний парк'), h('span', { class: 'badge kpof-role' }, OWN_FLEET_ROLE_LABELS[access.role]));
-    if (access.isRequester) return h('section', { class: 'page kpof' }, title, h('h2', { class: 'kpof-sub' }, 'Заявки'), renderRequesterList(app, access));
+    const title = h('div', { class: 'kpof-title-row' }, h('h1', { class: 'kpof-h1' }, tr('kpa.nav.own_fleet', 'Власний парк')), h('span', { class: 'badge kpof-role' }, OWN_FLEET_ROLE_LABELS[access.role]));
+    if (access.isRequester) return h('section', { class: 'page kpof' }, title, h('h2', { class: 'kpof-sub' }, tr('kpa.nav.history', 'Заявки')), renderRequesterList(app, access));
     const sub = route.sub || 'board';
     let body;
     if (sub === 'units') body = renderUnitsList(app);
@@ -53,11 +54,11 @@ export function renderOwnFleet(app, route) {
 export function renderOwnFleetCard(app, kind, id) {
     const access = ownFleetAccess(app.ownFleet);
     const wrap = (child) => h('div', { class: 'kpof kpof-card-wrap' }, child);
-    if (!access.enabled) return wrap(notice('Розділ «Власний парк» не ввімкнено для вашої компанії.', 'info'));
+    if (!access.enabled) return wrap(notice(tr('kpa.gate.own_fleet_off', 'Розділ «Власний парк» не ввімкнено для вашої компанії.'), 'info'));
     if (kind === 'request') return wrap(id ? renderRequestCard(app, access, id) : renderRequestForm(app, access));
-    if (!access.canManage) return wrap(notice('Підрозділи й точки редагують директор, менеджер і логіст.', 'info'));
+    if (!access.canManage) return wrap(notice(tr('kpa.of.no_manage', 'Підрозділи й точки редагують директор, менеджер і логіст.'), 'info'));
     if (kind === 'unit') return wrap(renderUnitCard(app, id));
     if (kind === 'point') return wrap(renderPointCard(app, id));
-    return wrap(notice('Не вдалося відкрити картку.'));
+    return wrap(notice(tr('kpa.of.card_fail', 'Не вдалося відкрити картку.')));
 }
 

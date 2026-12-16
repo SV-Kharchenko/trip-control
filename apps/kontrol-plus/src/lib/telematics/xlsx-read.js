@@ -1,6 +1,7 @@
 // Читання .xlsx у браузері (без відправки файлу кудись): zip розпаковує fflate, XML розбираємо без DOM — працює і в тестах Node.
 // Береться перший аркуш книги. Результат: [{ line, cells }] — так само, як parseCsv().records (line — номер рядка аркуша).
 import { unzipSync, strFromU8 } from 'fflate';
+import { tr } from '../i18n.js';
 
 export const XLSX_MAX_BYTES = 5 * 1024 * 1024;
 export const XLSX_MAX_ROWS = 5000;
@@ -50,7 +51,7 @@ function firstSheetPath(files) {
     const rid = sheet && (sheet[0].match(/\br:id="([^"]+)"/) || [])[1];
     if (rid) {
         for (const rel of rels.matchAll(/<Relationship\b[^>]*>/g)) {
-            if ((rel[0].match(/\bId="([^"]*)"/) || [])[1] === rid) { // рядки порівнюємо напряму, rid у RegExp не підставляємо
+            if ((rel[0].match(/\bId="([^"]*)"/) || [])[1] === rid) { // i18n-keep: коментар — рядки порівнюємо напряму, rid у RegExp не підставляємо
                 const target = (rel[0].match(/\bTarget="([^"]+)"/) || [])[1];
                 if (target) return target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
             }
@@ -59,22 +60,22 @@ function firstSheetPath(files) {
     return Object.keys(files).filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0] || null;
 }
 
-export const BAD_FILE_TEXT = 'Файл пошкоджений або не схожий на xlsx';
+export const badFileText = () => tr('kpa.tm.bad_xlsx', 'Файл пошкоджений або не схожий на xlsx');
 
 // bytes: Uint8Array вмісту .xlsx. Будь-яка помилка розбору стає XlsxError з людським текстом.
 function parseXlsx(bytes, limits = {}) {
     const maxBytes = limits.maxBytes || XLSX_MAX_BYTES;
     const maxRows = limits.maxRows || XLSX_MAX_ROWS;
-    if (!bytes || !bytes.length) throw new XlsxError('BAD_FILE', BAD_FILE_TEXT);
-    if (bytes.length > maxBytes) throw new XlsxError('TOO_LARGE', 'Файл більший за ' + Math.round(maxBytes / 1048576) + ' МБ.');
+    if (!bytes || !bytes.length) throw new XlsxError('BAD_FILE', badFileText());
+    if (bytes.length > maxBytes) throw new XlsxError('TOO_LARGE', tr('kpa.tm.xlsx_too_large', 'Файл більший за {mb} МБ.', { mb: Math.round(maxBytes / 1048576) }));
     let files;
     try {
         files = unzipSync(bytes, { filter: (f) => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(f.name) && f.originalSize < 40 * 1048576 });
     } catch {
-        throw new XlsxError('BAD_FILE', BAD_FILE_TEXT);
+        throw new XlsxError('BAD_FILE', badFileText());
     }
     const path = firstSheetPath(files);
-    if (!path || !files[path]) throw new XlsxError('NO_SHEET', 'У файлі немає аркуша з даними.');
+    if (!path || !files[path]) throw new XlsxError('NO_SHEET', tr('kpa.tm.xlsx_no_sheet', 'У файлі немає аркуша з даними.'));
     const strings = sharedStrings(files['xl/sharedStrings.xml'] ? strFromU8(files['xl/sharedStrings.xml']) : '');
     const xml = strFromU8(files[path]);
     const records = [];
@@ -99,7 +100,7 @@ function parseXlsx(bytes, limits = {}) {
         }
         if (cells.some((v) => String(v).trim() !== '')) records.push({ line, cells });
     }
-    if (records.length - 1 > maxRows) throw new XlsxError('TOO_MANY_ROWS', 'Понад ' + maxRows + ' рядків. Розбийте файл на частини.');
+    if (records.length - 1 > maxRows) throw new XlsxError('TOO_MANY_ROWS', tr('kpa.tm.xlsx_too_many', 'Понад {n} рядків. Розбийте файл на частини.', { n: maxRows }));
     return { delimiter: null, records };
 }
 
@@ -117,6 +118,6 @@ export function readXlsx(bytes, limits = {}) {
         return parseXlsx(bytes, limits);
     } catch (e) {
         if (e instanceof XlsxError) throw e;
-        throw new XlsxError('BAD_FILE', BAD_FILE_TEXT);
+        throw new XlsxError('BAD_FILE', badFileText());
     }
 }
