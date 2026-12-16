@@ -6,7 +6,8 @@
     "test": "node scripts/run-tests.mjs tests",
     "test:parallel": "node --test tests/*.test.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
-    "i18n:build-en": "node scripts/i18n-build-en.mjs"
+    "i18n:build-en": "node scripts/i18n-build-en.mjs",
+    "i18n:build-static": "node scripts/i18n-build-static.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.42.0"

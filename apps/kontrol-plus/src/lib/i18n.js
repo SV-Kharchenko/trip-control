@@ -24,9 +24,33 @@ export function locale() {
     return rt && rt.locale ? rt.locale() : 'uk-UA';
 }
 
-// Десятковий знак на екрані: uk — кома, en — крапка. Документи (tr === ukTr) — завжди кома.
+// Код мови інтерфейсу (uk | en | ru …) з intl-коду рантайму.
+export function uiLang() {
+    return String(locale()).slice(0, 2).toLowerCase();
+}
+
+// Правило формату за мовою: uk і ru — десяткова кома й дд.мм; en (та інші) — крапка й мм/дд.
+const COMMA_LANGS = ['uk', 'ru'];
+export function usesComma() {
+    return COMMA_LANGS.includes(uiLang());
+}
+
+// Шлях головної сторінки сайту мовою інтерфейсу: uk — «/», en — «/en», ru — «/ru» (за localizedPath рантайму).
+export function siteHomePath() {
+    const rt = runtime();
+    const lang = uiLang();
+    return rt && rt.localizedPath ? rt.localizedPath('/', lang) : lang === 'uk' ? '/' : '/' + lang;
+}
+
+// Мова віджета Wialon (token-форма): мова інтерфейсу, якщо Wialon її має (uk | en | ru), інакше en.
+export function wialonLang() {
+    const lang = uiLang();
+    return lang === 'uk' || lang === 'ru' ? lang : 'en';
+}
+
+// Десятковий знак на екрані: uk і ru — кома, en — крапка. Документи (tr === ukTr) — завжди кома.
 export function uiDecimal(value, t = tr) {
-    return String(value).replace('.', t === ukTr || locale().startsWith('uk') ? ',' : '.');
+    return String(value).replace('.', t === ukTr || usesComma() ? ',' : '.');
 }
 
 // Пара [значення, підпис] і словник із таких пар, де підпис обчислюється під час читання (мова може змінитися).

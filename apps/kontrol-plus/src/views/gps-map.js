@@ -2,7 +2,7 @@
 // оновлює їх з Wialon не частіше разу на хвилину). Leaflet вантажиться лише тут (динамічний import) і знищується
 // при виході з розділу; тайли OpenStreetMap — без префетчу й офлайн-кешу. Маркери — L.divIcon (HTML), без PNG.
 import { h, clear, notice } from '../ui.js';
-import { locale, tr } from '../lib/i18n.js';
+import { locale, tr, usesComma } from '../lib/i18n.js';
 import { callGpsApi } from '../lib/gps-client.js';
 import { gpsAccess } from '../lib/gate.js';
 import { errorText } from '../lib/errors.js';
@@ -26,7 +26,7 @@ function kyivParts(iso) {
 // «HH:MM DD.MM» за Києвом.
 export function formatKyivDateTime(iso) {
     const p = kyivParts(iso);
-    return p ? `${p.hour}:${p.minute} ${p.day}${locale().startsWith('uk') ? '.' : '/'}${p.month}` : '—';
+    return p ? `${p.hour}:${p.minute} ${p.day}${usesComma() ? '.' : '/'}${p.month}` : '—';
 }
 
 export function formatKyivTime(iso) {
@@ -65,7 +65,7 @@ export function sortMapVehicles(vehicles) {
 export function orderText(order) {
     if (!order) return tr('kpa.gps.no_order', 'без активної заявки');
     const route = [order.route_from, order.route_to].filter(Boolean).join(' → ') || tr('kpa.gps.no_route', 'маршрут не вказано');
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(order.trip_date || '') ? order.trip_date.slice(8, 10) + (locale().startsWith('uk') ? '.' : '/') + order.trip_date.slice(5, 7) : '';
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(order.trip_date || '') ? order.trip_date.slice(8, 10) + (usesComma() ? '.' : '/') + order.trip_date.slice(5, 7) : '';
     return [date, route, order.client_name].filter(Boolean).join(' · ');
 }
 

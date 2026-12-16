@@ -26,8 +26,8 @@
     return parts.length === 2 && isFinite(lat) && isFinite(lon) ? { lat: lat, lon: lon } : null;
   }
   function getJson(url, signal) {
-    // X-TC-Lang: сервер повертає помилки мовою інтерфейсу (uk | en); без TcI18n — українською
-    var lang = window.TcI18n && window.TcI18n.getLang && window.TcI18n.getLang() === 'en' ? 'en' : 'uk';
+    // X-TC-Lang: сервер повертає помилки мовою інтерфейсу (мова без серверного словника → українська); без TcI18n — uk
+    var lang = window.TcI18n && window.TcI18n.getLang && window.TcI18n.getLang() || 'uk';
     var init = { headers: { 'X-TC-Lang': lang } };
     if (signal) init.signal = signal;
     return fetch(url, init).then(function (r) {

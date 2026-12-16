@@ -41,7 +41,7 @@ test('нові ресурси (assets/landing.css, product-pages.css|js) маю�
     assert.match(read('index.html'), /landing\.css\?v=2026-12-08/);
     assert.match(read('index.html'), /landing\.js\?v=2026-12-08/);
     for (const f of ['landing/kontrol-plus.html', 'landing/park-control.html']) {
-        assert.match(read(f), /product-pages\.js\?v=2026-12-15/);
+        assert.match(read(f), /product-pages\.js\?v=2026-12-30/);
         assert.match(read(f), /product-pages\.css\?v=2026-12-08/);
     }
 });
@@ -125,10 +125,11 @@ test('словники en: ролі (Директор → Director … Логі�
     assert.match(read('landing/park-control.html'), /<h3 data-i18n="roles\.requester">Замовник підрозділу<\/h3>/);
 });
 
-test('російської немає ніде: ні в реєстрі мов, ні в словниках, ні в каталозі assets/i18n', () => {
-    assert.equal(/code: 'ru'|code: 'be'/.test(i18nSrc), false);
+test('російська запланована (ru-1…ru-3), але до ru-3 у реєстрі лише uk і en, теки словників — лише en, а рантайм без російських літер', () => {
+    assert.deepEqual([...i18nSrc.matchAll(/\{ code: '(\w+)'/g)].map((m) => m[1]), ['uk', 'en'], 'LANGS: лише uk і en');
+    assert.equal(/code: 'be'/.test(i18nSrc), false);
     const dirs = readdirSync(new URL('../assets/i18n/', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-    assert.deepEqual(dirs, ['en']);
+    assert.deepEqual(dirs, ['en'], 'теки словників: лише en (ru з’явиться разом зі словниками в ru-2/ru-3)');
     assert.equal(/[ыэъёЫЭЪЁ]/.test(i18nSrc), false);
 });
 

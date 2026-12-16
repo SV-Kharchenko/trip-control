@@ -1,16 +1,16 @@
 /* TcI18n: мінімальний рантайм локалізації публічного сайту (classic script, без залежностей).
  * Українська лишається у розмітці й JS як вихідний текст (він же fallback); словників uk немає.
  * Мова en (і наступні) перекладається за ключами з assets/i18n/<код>/<простір>.js; повернення на uk відновлює оригінал.
- * Додати мову: тека assets/i18n/<код>/ (common.js, site.js) + один рядок у LANGS. Інших правок коду немає.
+ * Додати мову: тека assets/i18n/<код>/ (common.js, site.js) + один рядок у LANGS (code, native, short, intl, og). Інших правок коду немає (див. docs/i18n.md).
  * Статичні en/*.html (scripts/i18n-build-en.mjs, маркер tc-i18n-static): текст уже перекладений, українські оригінали беруться з uk-сторінки.
  * Правило кешу: будь-яка зміна словника піднімає I18N_VERSION тут і ?v= цього файлу у всіх HTML, що його підключають. */
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-29';
+    var I18N_VERSION = '2026-12-30';
     var LANGS = [
-        { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA' },
-        { code: 'en', native: 'English', short: 'EN', intl: 'en-GB' }
+        { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA', og: 'uk_UA' },
+        { code: 'en', native: 'English', short: 'EN', intl: 'en-GB', og: 'en_US' }
     ];
     var NAMESPACES = ['common', 'site', 'app'];
     var KP_NAMESPACE = 'kp'; // лише Контроль+: тексти застосунку (apps/kontrol-plus/src)
@@ -321,7 +321,7 @@
         var ogLocale = doc.querySelector('meta[property="og:locale"]');
         if (canonical && metaOrig['link[rel="canonical"]:href']) canonical.setAttribute('href', on ? url : metaOrig['link[rel="canonical"]:href']);
         if (ogUrl && url) ogUrl.setAttribute('content', url);
-        if (ogLocale) ogLocale.setAttribute('content', on ? (state.lang === 'en' ? 'en_US' : findLang(state.lang).intl.replace('-', '_')) : (metaOrig['meta[property="og:locale"]:content'] || 'uk_UA'));
+        if (ogLocale) ogLocale.setAttribute('content', on ? (findLang(state.lang).og || findLang(state.lang).intl.replace('-', '_')) : (metaOrig['meta[property="og:locale"]:content'] || 'uk_UA'));
     }
 
     // ---------- Статична en-сторінка ----------

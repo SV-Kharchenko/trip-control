@@ -166,8 +166,10 @@ test('форматери: числа, дати (Europe/Kyiv) і гроші че�
     assert.equal(T.fmt.date(late, { year: 'numeric', month: 'long', day: 'numeric' }), '1 January 2027');
     T.setLang('uk');
     assert.equal(T.fmt.date(late), '01.01.2027');
-    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => [l.code, l.short, l.intl]))), [['uk', 'UA', 'uk-UA'], ['en', 'EN', 'en-GB']]);
-    assert.equal(T.LANGS.some((l) => /^(ru|be)$/.test(l.code)), false, 'російської в реєстрі мов немає');
+    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => [l.code, l.short, l.intl, l.og]))), [['uk', 'UA', 'uk-UA', 'uk_UA'], ['en', 'EN', 'en-GB', 'en_US']]);
+    // Російська — запланована мова (ru-1…ru-3), але в перемикач потрапляє лише в ru-3 разом зі словниками: до того в LANGS лише uk і en.
+    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => l.code))), ['uk', 'en'], 'до ru-3 у LANGS лише uk і en');
+    assert.equal(T.supported('ru'), false);
 });
 
 // Мінімальний DOM для перевірки data-i18n* і режиму Контроль+.

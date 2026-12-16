@@ -13,10 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tc-i18n-page" content="index">
     <meta name="tc-i18n-static" content="en">
-    <script src="/assets/i18n/i18n.js?v=2026-12-29"></script>
-    <script src="/assets/i18n/en/common.js?v=2026-12-29"></script>
-    <script src="/assets/i18n/en/site.js?v=2026-12-29"></script>
-    <script src="/assets/i18n/en/app.js?v=2026-12-29"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-30"></script>
+    <script src="/assets/i18n/en/common.js?v=2026-12-30"></script>
+    <script src="/assets/i18n/en/site.js?v=2026-12-30"></script>
+    <script src="/assets/i18n/en/app.js?v=2026-12-30"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -68,7 +68,7 @@
     <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
-    <script src="/assets/osm-geo.js?v=2026-12-15" defer></script>
+    <script src="/assets/osm-geo.js?v=2026-12-30" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-28"></script>
     <script src="/assets/api-session.js?v=2026-12-11"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
@@ -4835,8 +4835,8 @@
             if (sessionStorage.getItem('tc_open_login')) { sessionStorage.removeItem('tc_open_login'); entry = 'app'; }
         } catch (e) {}
         document.documentElement.setAttribute('data-entry', entry);
-        // Застосунок живе на «/»: префікс /en/ прибираємо, мова вже визначена рантаймом i18n (assets/i18n/i18n.js).
-        if (entry === 'app' && /^\/en(\/|$)/.test(location.pathname)) {
+        // Застосунок живе на «/»: префікс мови (/en/, /ru/ тощо) прибираємо, мова вже визначена рантаймом i18n (assets/i18n/i18n.js).
+        if (entry === 'app' && window.TcI18n && TcI18n.pathLang && TcI18n.pathLang(location.pathname)) {
             try { history.replaceState(history.state, '', '/' + location.search + location.hash); } catch (e) {}
         }
         if (entry === 'landing') document.documentElement.setAttribute('data-screen', 'landing');
@@ -8807,9 +8807,9 @@
     // ==========================================
     // ЛОГІКА АВТОРИЗАЦІЇ
     // ==========================================
-    // Мова інтерфейсу для сервера (помилки й листи): uk | en. Сервер ігнорує будь-що інше (компаніям на тарифі Контроль+ відповідає українською).
+    // Мова інтерфейсу для сервера (помилки й листи): поточна мова рантайму; мову без серверного словника сервер сам відхиляє в українську (компаніям на тарифі Контроль+ відповідає українською).
     function tcLang() {
-        return window.TcI18n && TcI18n.getLang && TcI18n.getLang() === 'en' ? 'en' : 'uk';
+        return (window.TcI18n && TcI18n.getLang && TcI18n.getLang()) || 'uk';
     }
     async function teamApi(method, body) {
         const { data: { session } } = await supabaseClient.auth.getSession();
@@ -11178,12 +11178,12 @@
     }
 
     // Явна зміна мови залогіненим: user_metadata.lang (сервер у цьому PR мову не читає, це підготовка до листів і Telegram).
-    // Мова з профілю (user_metadata.lang ∈ uk|en) застосовується лише коли немає явного вибору: tc_lang сильніший; інше значення (ru, pl…) ігнорується.
+    // Мова з профілю (user_metadata.lang — будь-яка мова з LANGS рантайму) застосовується лише коли немає явного вибору: tc_lang сильніший; невідоме значення ігнорується.
     function applyProfileLang(user) {
         try {
             if (!window.TcI18n || !TcI18n.setLang || !TcI18n.isActive()) return;
             const lang = user && user.user_metadata && user.user_metadata.lang;
-            if (lang !== 'uk' && lang !== 'en') return;
+            if (!lang || !TcI18n.supported(lang)) return;
             if (TcI18n.readStored()) return;
             if (TcI18n.getLang() !== 'uk') return; // мову вже задано шляхом /en/
             if (lang !== 'uk') TcI18n.setLang(lang, { store: true });
@@ -11313,7 +11313,7 @@
     if (window.TcI18n) TcI18n.onChange(function () { paintResend(); appRerender(); try { opRerenderLang(); } catch (e) { /* калькулятор оновиться при наступній дії */ } });
     if (window.TcI18n) TcI18n.onChange(function (lang, info) {
         if (!info || !info.explicit || !currentUserId) return;
-        if (lang !== 'uk' && lang !== 'en') return;
+        if (!TcI18n.supported(lang)) return;
         try {
             Promise.resolve(supabaseClient.auth.updateUser({ data: { lang: lang } })).catch(function () { /* мова змінюється й без цього */ });
         } catch (e) { /* не блокує */ }

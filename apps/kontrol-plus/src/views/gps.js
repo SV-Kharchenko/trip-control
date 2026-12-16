@@ -2,7 +2,7 @@
 // owner — усі дії; director — картка статусу й таблиця (перегляд); логіст та інші — лише таблиця (перегляд).
 // Токен живе лише в полі форми до відправки: після відправки поле й змінна очищаються, у сховище браузера не йде.
 import { h, clear, spinner, notice, toast, confirmButton } from '../ui.js';
-import { locale, tr, ukTr } from '../lib/i18n.js';
+import { locale, tr, ukTr, wialonLang } from '../lib/i18n.js';
 import { errorText, isPlanError } from '../lib/errors.js';
 import { gpsAccess, gpsCanEditKinds } from '../lib/gate.js';
 import {
@@ -69,7 +69,7 @@ export const TOKEN_FORM_HINT = tokenFormHint(ukTr);
 
 export function tokenLink({ kind, localUrl, login }) {
     const params = new URLSearchParams({
-        client_id: 'TripControl', access_type: '256', activation_time: '0', duration: '0', lang: locale().startsWith('uk') ? 'uk' : 'en', flags: '0', user: login || '<' + tr('kpa.gps.login_ph', 'логін') + '>',
+        client_id: 'TripControl', access_type: '256', activation_time: '0', duration: '0', lang: wialonLang(), flags: '0', user: login || '<' + tr('kpa.gps.login_ph', 'логін') + '>',
     });
     let base = 'https://hosting.wialon.com';
     if (kind === 'local') {

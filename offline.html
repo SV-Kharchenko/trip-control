@@ -6,16 +6,16 @@
   <meta name="robots" content="noindex">
   <meta name="tc-i18n-page" content="offline">
   <script>
-  /* i18n: для англійської ховаємо сторінку, поки не завантажились словники (fail-open 1.5 с). Решту робить assets/i18n/i18n.js. */
+  /* i18n: для не-української мови (префікс шляху або tc_lang) ховаємо сторінку, поки не завантажились словники (fail-open 1.5 с). Решту робить assets/i18n/i18n.js. */
   (function () {
   var d = document.documentElement;
   if (d.getAttribute('data-app') === 'kp') return;
-  var l = /^\/en(\/|$)/.test(location.pathname) ? 'en' : '';
+  var m = /^\/([a-z]{2})(\/|$)/.exec(location.pathname), l = m ? m[1] : '';
   if (!l) { try { l = localStorage.getItem('tc_lang') || ''; } catch (e) {} }
-  if (l === 'en') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
+  if (l && l !== 'uk') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
   })();
   </script>
-  <script src="/assets/i18n/i18n.js?v=2026-12-29"></script>
+  <script src="/assets/i18n/i18n.js?v=2026-12-30"></script>
   <title>Немає зʼєднання — Trip Control</title>
   <meta name="theme-color" content="#F4EFE4">
   <!-- Показує service worker замість сторінки, коли немає мережі. Усе вбудоване: без мережі нічого не завантажиться. -->
