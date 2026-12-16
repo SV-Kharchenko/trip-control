@@ -2,7 +2,6 @@
 // Кожен .js у src має бути рівно в одному списку (новий модуль без запису — помилка перевірки).
 //   2a    — переклад обовʼязковий: жодного українського рядка поза tr(…) і // i18n-keep;
 //   legal — юридичні документи (PDF / Excel / сума прописом): завжди українською, маркер i18n-keep на початку файла, tr(…) заборонено;
-//   2c    — ще не перекладені (переносити до 2a у своєму PR);
 //   internal — внутрішні інструменти власника: лише українською, маркер i18n-keep на початку файла, tr(…) заборонено.
 export const KP_SRC = 'apps/kontrol-plus/src';
 export const KP_LEGAL_MARKER = '// i18n-keep: юридичний документ, тільки uk';
@@ -23,28 +22,11 @@ export const KP_SCOPE = {
         'lib/dashboard.js', 'lib/fleet.js', 'lib/gps-catalog.js', 'lib/report.js', 'lib/site-fleet.js', 'lib/stats.js', 'views/dashboard.js', 'views/drivers.js', 'views/fleet.js', 'views/gps.js', 'views/gps-map.js', 'views/report.js', 'views/stats.js',
         // фаза 2c-2: ремонти, ТО, склад запчастин, вартість ремонтів, імпорт залишків, відповідальні
         'lib/maintenance.js', 'lib/repairs.js', 'views/repairs-cost.js', 'views/repairs-form.js', 'views/repairs-handlers.js', 'views/repairs-import.js', 'views/repairs-maintenance.js', 'views/repairs-stock.js', 'views/repairs.js',
+        // фаза 2c-3: власний парк і телематика
+        'lib/own-fleet.js', 'lib/telematics/adapter.js', 'lib/telematics/agrocontrol-api.js', 'lib/telematics/agrocontrol-mock.js', 'lib/telematics/import.js', 'lib/telematics/parse.js', 'lib/telematics/summary.js', 'lib/telematics/xlsx-read.js', 'views/own-fleet/board.js', 'views/own-fleet/data.js', 'views/own-fleet/index.js', 'views/own-fleet/request-card.js', 'views/own-fleet/requesters.js', 'views/own-fleet/telematics-import.js', 'views/own-fleet/telematics.js', 'views/own-fleet/units.js',
     ],
     legal: [
         'lib/amount-words.js', 'lib/count-words.js', 'lib/pdf-docs-text.js', 'lib/pdf-docs.js', 'lib/pdf-trip-sheet.js', 'lib/pdf-ttn.js', 'lib/ttn-text.js', 'lib/xlsx-docs.js',
-    ],
-    // власний парк, телематика (2c-3)
-    '2c': [
-        'lib/own-fleet.js',
-        'lib/telematics/adapter.js',
-        'lib/telematics/agrocontrol-api.js',
-        'lib/telematics/agrocontrol-mock.js',
-        'lib/telematics/import.js',
-        'lib/telematics/parse.js',
-        'lib/telematics/summary.js',
-        'lib/telematics/xlsx-read.js',
-        'views/own-fleet/board.js',
-        'views/own-fleet/data.js',
-        'views/own-fleet/index.js',
-        'views/own-fleet/request-card.js',
-        'views/own-fleet/requesters.js',
-        'views/own-fleet/telematics-import.js',
-        'views/own-fleet/telematics.js',
-        'views/own-fleet/units.js',
     ],
     // внутрішні інструменти власника платформи (суперадмінка): лише українською, не перекладаються
     internal: [

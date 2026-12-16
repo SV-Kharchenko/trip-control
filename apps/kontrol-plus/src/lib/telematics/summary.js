@@ -1,3 +1,4 @@
+import { locale, tr } from '../i18n.js';
 // Телематика: показники для таблиці «по авто за період» і тексти помилок. Чисті функції.
 
 // Витрата, л на 100 км: лише коли є і пробіг (> 0), і пальне; інакше null.
@@ -8,17 +9,17 @@ export function litersPer100(km, fuel) {
     return (f / k) * 100;
 }
 
-const nf = (digits) => new Intl.NumberFormat('uk-UA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const nf = (digits) => new Intl.NumberFormat(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export function fmtNum(value, digits = 1) {
     if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return '—';
     return nf(digits).format(Number(value));
 }
 
-// Хвилини → «3 г 05 хв».
+// Хвилини → uk «3 г 05 хв», en «3 h 05 min».
 export function fmtMinutes(value) {
     if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return '—';
     const m = Math.round(Number(value));
-    return Math.floor(m / 60) + ' г ' + String(m % 60).padStart(2, '0') + ' хв';
+    return tr('kpa.tm.hours_min', '{h} г {m} хв', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
 }
 
 // Рядок зведення tm_summary → рядок таблиці. vehicles: [{ id, label }]; units: [{ id, name }].
@@ -50,16 +51,16 @@ export function isoDaysAgo(days, now = new Date()) {
 }
 
 const BY_MESSAGE = [
-    [/TELEMATICS_FORBIDDEN/, 'Немає доступу до телематики. Розділ доступний директору, менеджеру й логісту.'],
-    [/TELEMATICS_SOURCE_NOT_FOUND/, 'Джерело даних не знайдено. Оновіть сторінку.'],
-    [/TELEMATICS_TOO_MANY_ROWS/, 'Понад 5000 рядків за раз. Розбийте файл на частини.'],
-    [/TELEMATICS_VEHICLE_NOT_FOUND/, 'Авто не знайдено.'],
-    [/TELEMATICS_UNIT_NOT_FOUND/, 'Підрозділ не знайдено.'],
-    [/TELEMATICS_INVALID/, 'Некоректні дані.'],
+    [/TELEMATICS_FORBIDDEN/, () => tr('kpa.tm.err_forbidden', 'Немає доступу до телематики. Розділ доступний директору, менеджеру й логісту.')],
+    [/TELEMATICS_SOURCE_NOT_FOUND/, () => tr('kpa.tm.err_source', 'Джерело даних не знайдено. Оновіть сторінку.')],
+    [/TELEMATICS_TOO_MANY_ROWS/, () => tr('kpa.tm.err_too_many', 'Понад 5000 рядків за раз. Розбийте файл на частини.')],
+    [/TELEMATICS_VEHICLE_NOT_FOUND/, () => tr('kpa.tm.err_vehicle', 'Авто не знайдено.')],
+    [/TELEMATICS_UNIT_NOT_FOUND/, () => tr('kpa.tm.err_unit', 'Підрозділ не знайдено.')],
+    [/TELEMATICS_INVALID/, () => tr('kpa.tm.err_invalid', 'Некоректні дані.')],
 ];
 export function telematicsErrorText(error) {
     const message = String((error && (error.message || error.error_description)) || error || '');
-    for (const [pattern, text] of BY_MESSAGE) if (pattern.test(message)) return text;
+    for (const [pattern, text] of BY_MESSAGE) if (pattern.test(message)) return text();
     if (error && error.code === 'NOT_CONNECTED') return message;
-    return 'Не вдалося виконати дію. Спробуйте ще раз.';
+    return tr('kpa.err.generic', 'Не вдалося виконати дію. Спробуйте ще раз.');
 }

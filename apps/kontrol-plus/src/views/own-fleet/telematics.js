@@ -2,6 +2,7 @@
 // Власного контролю пального тут немає: показуємо те, що прийшло зі звітів (файл або тестові дані), і підсвічуємо зливи.
 // Доступ: owner / director / logist компанії з прапорцем own_fleet. Читання таблиць — через RLS, запис — лише RPC tm_*.
 import { h, clear, notice, spinner, toast } from '../../ui.js';
+import { locale, tr, trn } from '../../lib/i18n.js';
 import { loadResources } from './data.js';
 import { SOURCE_KINDS, canSyncMock, createAdapter } from '../../lib/telematics/adapter.js';
 import { fmtMinutes, fmtNum, isoDaysAgo, summaryRow, telematicsErrorText } from '../../lib/telematics/summary.js';
@@ -11,18 +12,14 @@ const SYNC_DAYS = 30;
 const KYIV_TZ = 'Europe/Kyiv'; // усі дати й часи телематики — київські
 const CHUNK = 4000;
 const MODES = [
-    { key: 'overview', label: 'Огляд' },
-    { key: 'import', label: 'Імпорт' },
-    { key: 'mapping', label: 'Зіставлення' },
+    { key: 'overview', get label() { return tr('kpa.nav.overview', 'Огляд'); } },
+    { key: 'import', get label() { return tr('kpa.tm.mode_import', 'Імпорт'); } },
+    { key: 'mapping', get label() { return tr('kpa.tm.mode_mapping', 'Зіставлення'); } },
 ];
 
-function plural(n, one, few, many) {
-    const m10 = n % 10;
-    const m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return one;
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-    return many;
-}
+// Дата й час за Києвом мовою інтерфейсу (uk — «17.11.26, 10:30»).
+const whenText = (value) => new Date(value).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short', timeZone: KYIV_TZ });
+const litersText = (n) => tr('kpa.tm.liters_value', '{n} л', { n: fmtNum(n, 1) });
 
 export function renderTelematics(app) {
     const sb = app.supabase;
@@ -113,7 +110,7 @@ export function renderTelematics(app) {
 
     async function syncMock(source) {
         if (!canSyncMock(source)) return;
-        if (!state.vehicles.length) { toast('Спочатку додайте авто в «Автопарк» — тестові дані створюються для вашої техніки.', 'error'); return; }
+        if (!state.vehicles.length) { toast(tr('kpa.tm.no_cars', 'Спочатку додайте авто в «Автопарк» — тестові дані створюються для вашої техніки.'), 'error'); return; }
         state.busy = true;
         paint();
         try {
@@ -128,7 +125,7 @@ export function renderTelematics(app) {
                 failed = (await sb.rpc('tm_import_fuel_events', { p_source: source.id, p_rows: events.slice(i, i + CHUNK) })).error;
             }
             if (failed) toast(telematicsErrorText(failed), 'error');
-            else toast('Тестові дані за ' + SYNC_DAYS + ' днів оновлено. Щоб побачити їх, увімкніть «Показати тестові дані».');
+            else toast(tr('kpa.tm.sync_done', 'Тестові дані за {n} днів оновлено. Щоб побачити їх, увімкніть «Показати тестові дані».', { n: SYNC_DAYS }));
         } catch (e) {
             toast(telematicsErrorText(e), 'error');
         }
@@ -138,12 +135,12 @@ export function renderTelematics(app) {
 
     async function clearMock() {
         const answer = typeof window !== 'undefined' && typeof window.tcModal === 'function'
-            ? await window.tcModal({ title: 'Видалити тестові дані?', text: 'Буде видалено лише тестові звіти й події Агроконтролю (mock) вашої компанії. Реальні дані з файлів не зачіпаються.', confirmText: 'Видалити', danger: true })
+            ? await window.tcModal({ title: tr('kpa.tm.clear_title', 'Видалити тестові дані?'), text: tr('kpa.tm.clear_text', 'Буде видалено лише тестові звіти й події Агроконтролю (mock) вашої компанії. Реальні дані з файлів не зачіпаються.'), confirmText: tr('kpa.common.delete', 'Видалити'), danger: true })
             : { ok: false };
         if (!answer || !answer.ok) return;
         const { data, error } = await sb.rpc('tm_clear_mock');
         if (error) { toast(telematicsErrorText(error), 'error'); return; }
-        toast('Видалено тестових даних: звітів ' + data.reports + ', подій ' + data.events);
+        toast(tr('kpa.tm.cleared', 'Видалено тестових даних: звітів {reports}, подій {events}', { reports: data.reports, events: data.events }));
         await reload();
     }
 
@@ -153,58 +150,58 @@ export function renderTelematics(app) {
         const canClear = Boolean(app.ownFleet && (app.ownFleet.role === 'owner' || app.ownFleet.role === 'director')); // логіст не видаляє (сервер теж відмовить)
         const rows = state.sources.map((s) => h('li', { class: 'kpt-source', 'data-kind': s.kind },
             h('span', { class: 'kpt-source-name' }, s.name || SOURCE_KINDS[s.kind]),
-            h('span', { class: 'muted small' }, s.last_sync_at ? 'оновлено ' + new Date(s.last_sync_at).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short', timeZone: KYIV_TZ }) : 'даних ще не було'),
-            canSyncMock(s) ? h('button', { type: 'button', class: 'btn btn-sm', 'data-act': 'sync-mock', disabled: state.busy, onclick: () => syncMock(s) }, 'Синхронізувати (тестові дані)') : null));
+            h('span', { class: 'muted small' }, s.last_sync_at ? tr('kpa.tm.updated', 'оновлено {when}', { when: whenText(s.last_sync_at) }) : tr('kpa.tm.no_sync_yet', 'даних ще не було')),
+            canSyncMock(s) ? h('button', { type: 'button', class: 'btn btn-sm', 'data-act': 'sync-mock', disabled: state.busy, onclick: () => syncMock(s) }, tr('kpa.tm.sync_mock', 'Синхронізувати (тестові дані)')) : null));
         return h('div', { class: 'kpt-sources' },
-            state.sources.length ? h('ul', { class: 'kpt-source-list' }, rows) : h('p', { class: 'muted' }, 'Джерел даних ще немає. Завантажте файл звіту у вкладці «Імпорт» або підключіть тестові дані.'),
-            api ? h('p', { class: 'muted small' }, 'API Агроконтролю ще не підключено.') : null,
-            mock && canClear ? h('button', { type: 'button', class: 'btn btn-sm btn-danger', 'data-act': 'clear-mock', disabled: state.busy, onclick: clearMock }, 'Видалити тестові дані') : null,
-            mock ? null : h('button', { type: 'button', class: 'btn', 'data-act': 'connect-mock', disabled: state.busy, onclick: connectMock }, 'Підключити тестові дані (Агроконтроль)'));
+            state.sources.length ? h('ul', { class: 'kpt-source-list' }, rows) : h('p', { class: 'muted' }, tr('kpa.tm.no_sources', 'Джерел даних ще немає. Завантажте файл звіту у вкладці «Імпорт» або підключіть тестові дані.')),
+            api ? h('p', { class: 'muted small' }, tr('kpa.tm.api_not_connected', 'API Агроконтролю ще не підключено.')) : null,
+            mock && canClear ? h('button', { type: 'button', class: 'btn btn-sm btn-danger', 'data-act': 'clear-mock', disabled: state.busy, onclick: clearMock }, tr('kpa.tm.delete_mock', 'Видалити тестові дані')) : null,
+            mock ? null : h('button', { type: 'button', class: 'btn', 'data-act': 'connect-mock', disabled: state.busy, onclick: connectMock }, tr('kpa.tm.connect_mock', 'Підключити тестові дані (Агроконтроль)')));
     }
 
     // ---------- Огляд ----------
     function filtersBlock() {
         const change = (key) => async (e) => { state[key] = e.target.value; await refreshOverview(); };
         return h('div', { class: 'kpof-filters kpt-filters' },
-            h('input', { type: 'date', 'aria-label': 'Період з', value: state.from, max: state.to, onchange: change('from') }),
-            h('input', { type: 'date', 'aria-label': 'Період по', value: state.to, min: state.from, onchange: change('to') }),
-            h('select', { 'aria-label': 'Підрозділ', onchange: change('unit') }, h('option', { value: '' }, 'Усі підрозділи'),
+            h('input', { type: 'date', 'aria-label': tr('kpa.contract.period_from', 'Період з'), value: state.from, max: state.to, onchange: change('from') }),
+            h('input', { type: 'date', 'aria-label': tr('kpa.contract.period_to_label', 'Період по'), value: state.to, min: state.from, onchange: change('to') }),
+            h('select', { 'aria-label': tr('kpa.wintitle.of_unit', 'Підрозділ'), onchange: change('unit') }, h('option', { value: '' }, tr('kpa.of.all_units', 'Усі підрозділи')),
                 state.units.map((u) => h('option', { value: u.id, selected: u.id === state.unit }, u.name))),
-            h('select', { 'aria-label': 'Авто', onchange: change('vehicle') }, h('option', { value: '' }, 'Усі авто'),
+            h('select', { 'aria-label': tr('kpa.term.vehicle', 'Авто'), onchange: change('vehicle') }, h('option', { value: '' }, tr('kpa.repair.all_cars', 'Усі авто')),
                 state.vehicles.map((v) => h('option', { value: v.id, selected: v.id === state.vehicle }, v.label))),
             h('label', { class: 'kpt-mock-toggle' },
                 h('input', { type: 'checkbox', id: 'kpt-show-mock', checked: state.showMock, onchange: async (e) => { state.showMock = e.target.checked; await refreshOverview(); } }),
-                ' Показати тестові дані'));
+                ' ' + tr('kpa.tm.show_mock', 'Показати тестові дані')));
     }
 
     async function refreshOverview() {
-        if (!state.from || !state.to || state.from > state.to) { toast('Перевірте період: «з» має бути не пізніше за «по».', 'error'); return; }
+        if (!state.from || !state.to || state.from > state.to) { toast(tr('kpa.tm.bad_period', 'Перевірте період: «з» має бути не пізніше за «по».'), 'error'); return; }
         const error = await loadOverview();
         if (error) { toast(telematicsErrorText(error), 'error'); return; }
         paint();
     }
 
-    const mockBadge = (title = 'Тестові дані (Агроконтроль, mock)') => h('span', { class: 'kpof-badge kpt-mock', title }, 'тестові дані');
+    const mockBadge = (title = tr('kpa.tm.mock_title', 'Тестові дані (Агроконтроль, mock)')) => h('span', { class: 'kpof-badge kpt-mock', title }, tr('kpa.tm.mock_badge', 'тестові дані'));
 
     function overviewBlock() {
         const drainTotal = state.summary.reduce((n, r) => n + r.drainCount, 0);
         const cols = [
-            { label: 'Авто', cell: (r) => h('span', null, r.label, state.showMock ? [' ', mockBadge()] : null, r.mapped ? null : [' ', h('span', { class: 'kpof-badge kpof-late', title: 'Не зіставлено з авто автопарку' }, 'не зіставлено')]) },
-            { label: 'Підрозділ', cell: (r) => r.unit || '—' },
-            { label: 'Пробіг, км', cell: (r) => fmtNum(r.mileage, 1) },
-            { label: 'Пальне, л', cell: (r) => fmtNum(r.fuel, 1) },
-            { label: 'л/100 км', cell: (r) => fmtNum(r.l100, 1) },
-            { label: 'Простій', cell: (r) => fmtMinutes(r.idle) },
-            { label: 'Зливи', cell: (r) => (r.drainCount ? h('span', { class: 'kpt-drain', 'data-drain': String(r.drainCount) }, r.drainCount + ' · ' + fmtNum(r.drainL, 1) + ' л') : '0') },
+            { label: tr('kpa.term.vehicle', 'Авто'), cell: (r) => h('span', null, r.label, state.showMock ? [' ', mockBadge()] : null, r.mapped ? null : [' ', h('span', { class: 'kpof-badge kpof-late', title: tr('kpa.tm.unmapped_title', 'Не зіставлено з авто автопарку') }, tr('kpa.tm.unmapped_badge', 'не зіставлено'))]) },
+            { label: tr('kpa.wintitle.of_unit', 'Підрозділ'), cell: (r) => r.unit || '—' },
+            { label: tr('kpa.tm.col_mileage', 'Пробіг, км'), cell: (r) => fmtNum(r.mileage, 1) },
+            { label: tr('kpa.tm.col_fuel', 'Пальне, л'), cell: (r) => fmtNum(r.fuel, 1) },
+            { label: tr('kpa.tm.col_l100', 'л/100 км'), cell: (r) => fmtNum(r.l100, 1) },
+            { label: tr('kpa.tm.f_idle', 'Простій'), cell: (r) => fmtMinutes(r.idle) },
+            { label: tr('kpa.tm.col_drains', 'Зливи'), cell: (r) => (r.drainCount ? h('span', { class: 'kpt-drain', 'data-drain': String(r.drainCount) }, r.drainCount + ' · ' + litersText(r.drainL)) : '0') },
         ];
         return h('div', null,
             filtersBlock(),
-            h('div', { class: 'kpof-stats kpt-total' }, state.showMock ? mockBadge('Лише тестові дані — у реальних звітах їх немає') : null, h('span', { class: 'kpof-stat on' + (drainTotal ? ' kpof-stat-late' : '') }, h('b', null, String(drainTotal)), ' ' + plural(drainTotal, 'злив', 'зливи', 'зливів') + ' за період')),
+            h('div', { class: 'kpof-stats kpt-total' }, state.showMock ? mockBadge(tr('kpa.tm.only_mock', 'Лише тестові дані — у реальних звітах їх немає')) : null, h('span', { class: 'kpof-stat on' + (drainTotal ? ' kpof-stat-late' : '') }, h('b', null, String(drainTotal)), ' ' + trn('kpa.tm.drains_period', drainTotal, { one: 'злив за період', few: 'зливи за період', many: 'зливів за період', other: 'зливів за період' }))),
             state.summary.length
-                ? h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table kpt-table', 'aria-label': 'Телематика по авто' },
+                ? h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table kpt-table', 'aria-label': tr('kpa.tm.table_label', 'Телематика по авто') },
                     h('thead', null, h('tr', null, cols.map((c) => h('th', null, c.label)))),
                     h('tbody', null, state.summary.map((r) => h('tr', { class: r.drainCount ? 'kpt-row-drain' : '', 'data-ref': r.ref }, cols.map((c) => h('td', { 'data-label': c.label }, c.cell(r))))))))
-                : h('p', { class: 'muted' }, 'За цей період даних немає. Завантажте файл звіту або синхронізуйте тестові дані.'),
+                : h('p', { class: 'muted' }, tr('kpa.tm.empty_period', 'За цей період даних немає. Завантажте файл звіту або синхронізуйте тестові дані.')),
             state.drains.length ? drainsBlock() : null);
     }
 
@@ -214,25 +211,25 @@ export function renderTelematics(app) {
             return v ? v.label : d.ref;
         };
         return h('div', { class: 'kpt-drains' },
-            h('h3', { class: 'kpof-sub-h' }, 'Зливи за період'),
+            h('h3', { class: 'kpof-sub-h' }, tr('kpa.tm.drains_title', 'Зливи за період')),
             h('ul', { class: 'kpt-drain-list' }, state.drains.map((d) => h('li', { class: 'kpt-drain-item' },
-                h('b', null, label(d)), ' · ', new Date(d.ts).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short', timeZone: KYIV_TZ }), ' · ', h('span', { class: 'kpt-drain' }, fmtNum(d.liters, 1) + ' л'), state.showMock ? [' ', mockBadge()] : null,
+                h('b', null, label(d)), ' · ', whenText(d.ts), ' · ', h('span', { class: 'kpt-drain' }, litersText(d.liters)), state.showMock ? [' ', mockBadge()] : null,
                 d.location ? h('span', { class: 'muted' }, ' · ' + d.location) : null))));
     }
 
     // ---------- Зіставлення ----------
     async function mapRef(ref, vehicleId) {
-        if (!vehicleId) { toast('Оберіть авто.', 'error'); return; }
+        if (!vehicleId) { toast(tr('kpa.repair.err_vehicle', 'Оберіть авто.'), 'error'); return; }
         const { error } = await sb.rpc('tm_set_vehicle_map', { p_ref: ref, p_vehicle: vehicleId });
         if (error) { toast(telematicsErrorText(error), 'error'); return; }
-        toast('Зіставлено');
+        toast(tr('kpa.tm.mapped', 'Зіставлено'));
         await reload();
     }
 
     async function setUnit(vehicleId, unitId) {
         const { error } = await sb.rpc('tm_set_vehicle_unit', { p_vehicle: vehicleId, p_unit: unitId || null });
         if (error) { toast(telematicsErrorText(error), 'error'); return; }
-        toast('Збережено');
+        toast(tr('kpa.client.saved', 'Збережено'));
         const rest = state.vehicleUnits.filter((x) => x.vehicle_id !== vehicleId);
         state.vehicleUnits = unitId ? [...rest, { vehicle_id: vehicleId, unit_id: unitId }] : rest;
         const err = await loadOverview();
@@ -242,33 +239,33 @@ export function renderTelematics(app) {
 
     function mappingBlock() {
         const unmapped = state.unmapped.length
-            ? h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table kpt-table', 'aria-label': 'Незмеплені позначки' },
-                h('thead', null, h('tr', null, ['Позначка зі звіту', 'У звітах', 'Авто автопарку', ''].map((t) => h('th', null, t)))),
+            ? h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table kpt-table', 'aria-label': tr('kpa.tm.unmapped_labels', 'Незмеплені позначки') },
+                h('thead', null, h('tr', null, [tr('kpa.tm.label_from_report', 'Позначка зі звіту'), tr('kpa.tm.in_reports', 'У звітах'), tr('kpa.tm.fleet_car', 'Авто автопарку'), ''].map((t) => h('th', null, t)))),
                 h('tbody', null, state.unmapped.map((u) => {
-                    const sel = h('select', { 'aria-label': 'Авто для ' + u.ref },
-                        h('option', { value: '' }, '— оберіть авто —'), state.vehicles.map((v) => h('option', { value: v.id }, v.label)));
+                    const sel = h('select', { 'aria-label': tr('kpa.tm.car_for', 'Авто для {ref}', { ref: u.ref }) },
+                        h('option', { value: '' }, tr('kpa.repair.pick_vehicle', '— оберіть авто —')), state.vehicles.map((v) => h('option', { value: v.id }, v.label)));
                     return h('tr', { 'data-ref': u.ref },
-                        h('td', { 'data-label': 'Позначка зі звіту' }, h('b', null, u.ref)),
-                        h('td', { 'data-label': 'У звітах' }, u.days + ' ' + plural(u.days, 'день', 'дні', 'днів') + (u.events ? ', ' + u.events + ' ' + plural(u.events, 'подія', 'події', 'подій') : '')),
-                        h('td', { 'data-label': 'Авто автопарку' }, sel),
-                        h('td', { 'data-label': '' }, h('button', { type: 'button', class: 'btn btn-sm', 'data-act': 'map', onclick: () => mapRef(u.ref, sel.value) }, 'Зіставити')));
+                        h('td', { 'data-label': tr('kpa.tm.label_from_report', 'Позначка зі звіту') }, h('b', null, u.ref)),
+                        h('td', { 'data-label': tr('kpa.tm.in_reports', 'У звітах') }, trn('kpa.tm.days', u.days, { one: '{n} день', few: '{n} дні', many: '{n} днів', other: '{n} днів' }) + (u.events ? ', ' + trn('kpa.tm.events', u.events, { one: '{n} подія', few: '{n} події', many: '{n} подій', other: '{n} подій' }) : '')),
+                        h('td', { 'data-label': tr('kpa.tm.fleet_car', 'Авто автопарку') }, sel),
+                        h('td', { 'data-label': '' }, h('button', { type: 'button', class: 'btn btn-sm', 'data-act': 'map', onclick: () => mapRef(u.ref, sel.value) }, tr('kpa.tm.match', 'Зіставити'))));
                 }))))
-            : h('p', { class: 'muted' }, 'Незмепленої техніки немає: усі позначки зі звітів збіглися з держномерами автопарку.');
+            : h('p', { class: 'muted' }, tr('kpa.tm.no_unmapped', 'Незмепленої техніки немає: усі позначки зі звітів збіглися з держномерами автопарку.'));
         const unitOf = (vid) => (state.vehicleUnits.find((x) => x.vehicle_id === vid) || {}).unit_id || '';
         const units = state.vehicles.length
-            ? h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table kpt-table', 'aria-label': 'Підрозділи авто' },
-                h('thead', null, h('tr', null, ['Авто', 'Підрозділ'].map((t) => h('th', null, t)))),
+            ? h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table kpt-table', 'aria-label': tr('kpa.tm.car_units', 'Підрозділи авто') },
+                h('thead', null, h('tr', null, [tr('kpa.term.vehicle', 'Авто'), tr('kpa.wintitle.of_unit', 'Підрозділ')].map((t) => h('th', null, t)))),
                 h('tbody', null, state.vehicles.map((v) => h('tr', null,
-                    h('td', { 'data-label': 'Авто' }, v.label),
-                    h('td', { 'data-label': 'Підрозділ' }, h('select', { 'aria-label': 'Підрозділ для ' + v.label, onchange: (e) => setUnit(v.id, e.target.value) },
-                        h('option', { value: '' }, '— без підрозділу —'), state.units.map((u) => h('option', { value: u.id, selected: u.id === unitOf(v.id) }, u.name)))))))))
-            : h('p', { class: 'muted' }, 'В автопарку ще немає авто.');
+                    h('td', { 'data-label': tr('kpa.term.vehicle', 'Авто') }, v.label),
+                    h('td', { 'data-label': tr('kpa.wintitle.of_unit', 'Підрозділ') }, h('select', { 'aria-label': tr('kpa.tm.unit_for', 'Підрозділ для {car}', { car: v.label }), onchange: (e) => setUnit(v.id, e.target.value) },
+                        h('option', { value: '' }, tr('kpa.tm.no_unit_opt', '— без підрозділу —')), state.units.map((u) => h('option', { value: u.id, selected: u.id === unitOf(v.id) }, u.name)))))))))
+            : h('p', { class: 'muted' }, tr('kpa.maint.no_cars', 'В автопарку ще немає авто.'));
         return h('div', null,
-            h('h3', { class: 'kpof-sub-h' }, 'Незмеплені авто'),
-            h('p', { class: 'muted small' }, 'Позначка зі звіту (держномер або ID) зіставляється з автопарком автоматично за номером: літери А/A, В/B, Е/E, І/I, К/K, М/M, Н/H, О/O, Р/P, С/C, Т/T, Х/X однакові, пробіли й дефіси не враховуються. Решту оберіть вручну.'),
+            h('h3', { class: 'kpof-sub-h' }, tr('kpa.tm.unmapped_cars', 'Незмеплені авто')),
+            h('p', { class: 'muted small' }, tr('kpa.tm.map_hint', 'Позначка зі звіту (держномер або ID) зіставляється з автопарком автоматично за номером: літери {pairs} однакові, пробіли й дефіси не враховуються. Решту оберіть вручну.', { pairs: 'А/A, В/B, Е/E, І/I, К/K, М/M, Н/H, О/O, Р/P, С/C, Т/T, Х/X' })), // i18n-keep: пари кирилиця/латиниця — приклад для користувача, не текст інтерфейсу
             unmapped,
-            h('h3', { class: 'kpof-sub-h' }, 'Підрозділи авто'),
-            h('p', { class: 'muted small' }, 'Потрібні для фільтра «Підрозділ» в огляді.'),
+            h('h3', { class: 'kpof-sub-h' }, tr('kpa.tm.car_units', 'Підрозділи авто')),
+            h('p', { class: 'muted small' }, tr('kpa.tm.needed_for_filter', 'Потрібні для фільтра «Підрозділ» в огляді.')),
             units);
     }
 
@@ -283,9 +280,9 @@ export function renderTelematics(app) {
         } else if (state.mode === 'mapping') content = mappingBlock();
         else content = overviewBlock();
         clear(root,
-            h('div', { class: 'kpof-head' }, h('h2', { class: 'kpof-sub' }, 'Телематика (Агроконтроль)'),
-                h('div', { class: 'kpof-actions' }, h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Розділ телематики' }, MODES.map(modeBtn)),
-                    h('button', { type: 'button', class: 'btn', onclick: reload }, 'Оновити'))),
+            h('div', { class: 'kpof-head' }, h('h2', { class: 'kpof-sub' }, tr('kpa.tm.title', 'Телематика (Агроконтроль)')),
+                h('div', { class: 'kpof-actions' }, h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': tr('kpa.tm.sections', 'Розділ телематики') }, MODES.map(modeBtn)),
+                    h('button', { type: 'button', class: 'btn', onclick: reload }, tr('kpa.common.refresh', 'Оновити')))),
             sourcesBlock(), content);
     }
 

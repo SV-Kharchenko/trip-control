@@ -11,10 +11,10 @@ import { normPlate } from '../src/lib/plates.js';
 import { parseCsv as parseCsvText } from '../src/lib/csv.js';
 import { zipSync, strToU8 } from 'fflate';
 import { excelSerialParts, toKyivWall, parseDate, parseDateTime, parseEventKind, parseIdleMinutes, parseNumber } from '../src/lib/telematics/parse.js';
-import { BAD_FILE_TEXT, XlsxError, decodeCsvBytes, readXlsx } from '../src/lib/telematics/xlsx-read.js';
+import { badFileText, XlsxError, decodeCsvBytes, readXlsx } from '../src/lib/telematics/xlsx-read.js';
 import { FIELDS, applyTemplate, buildFuelRows, buildReportRows, chunkByRef, guessMapping, missingRequired, partialImportText } from '../src/lib/telematics/import.js';
 import { createAgrocontrolMock, eachDate, hashSeed } from '../src/lib/telematics/agrocontrol-mock.js';
-import { API_NOT_CONNECTED, createAgrocontrolApi } from '../src/lib/telematics/agrocontrol-api.js';
+import { apiNotConnected, createAgrocontrolApi } from '../src/lib/telematics/agrocontrol-api.js';
 import { canSyncMock, createAdapter } from '../src/lib/telematics/adapter.js';
 import { fmtMinutes, fmtNum, litersPer100, summaryRow, telematicsErrorText } from '../src/lib/telematics/summary.js';
 import { parseCrmHash } from '../src/lib/route.js';
@@ -176,9 +176,9 @@ test('тестові дані Агроконтролю детермінован�
 
 test('API Агроконтролю — заглушка зі зрозумілою помилкою; синхронізація лише для mock', async () => {
     const api = createAgrocontrolApi();
-    await assert.rejects(api.fetchReports({ from: '2026-01-01', to: '2026-01-02' }), (e) => e.code === 'NOT_CONNECTED' && e.message === API_NOT_CONNECTED);
+    await assert.rejects(api.fetchReports({ from: '2026-01-01', to: '2026-01-02' }), (e) => e.code === 'NOT_CONNECTED' && e.message === apiNotConnected());
     await assert.rejects(api.fetchFuelEvents({}), (e) => e.message === 'API Агроконтролю ще не підключено.');
-    assert.equal(telematicsErrorText(Object.assign(new Error(API_NOT_CONNECTED), { code: 'NOT_CONNECTED' })), API_NOT_CONNECTED);
+    assert.equal(telematicsErrorText(Object.assign(new Error(apiNotConnected()), { code: 'NOT_CONNECTED' })), apiNotConnected());
     assert.equal(canSyncMock({ kind: 'agrocontrol_mock' }), true);
     assert.equal(canSyncMock({ kind: 'agrocontrol_api' }), false);
     assert.equal(canSyncMock({ kind: 'file_import' }), false);
@@ -269,9 +269,9 @@ test('простій: частка доби з xlsx (0 < x < 1 → ×1440), го
 });
 
 test('xlsx: битий файл → XlsxError з людським текстом; rid із спецсимволами не ламає RegExp', () => {
-    assert.equal(BAD_FILE_TEXT, 'Файл пошкоджений або не схожий на xlsx');
+    assert.equal(badFileText(), 'Файл пошкоджений або не схожий на xlsx');
     for (const bad of [new Uint8Array([1, 2, 3]), new Uint8Array(0), null, undefined, strToU8('PK\u0003\u0004 not really'), new Uint8Array(200).fill(80)]) {
-        assert.throws(() => readXlsx(bad), (e) => e instanceof XlsxError && e.message === BAD_FILE_TEXT, String(bad && bad.length));
+        assert.throws(() => readXlsx(bad), (e) => e instanceof XlsxError && e.message === badFileText(), String(bad && bad.length));
     }
     const weird = zipSync({
         'xl/workbook.xml': strToU8('<workbook><sheets><sheet name="S" sheetId="1" r:id="rId(1[*"/></sheets></workbook>'),

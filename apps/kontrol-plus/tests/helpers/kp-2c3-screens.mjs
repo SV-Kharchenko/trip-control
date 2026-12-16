@@ -275,11 +275,11 @@ export async function messages2c3() {
     add('errorsNull', O.ownFleetErrorText(null));
     add('when', [O.fmtWhen('2026-11-04T12:30:00Z'), O.fmtWhen(null), O.fmtWhen('bad')]);
     const tcodes = ['TELEMATICS_FORBIDDEN', 'TELEMATICS_SOURCE_NOT_FOUND', 'TELEMATICS_TOO_MANY_ROWS', 'TELEMATICS_VEHICLE_NOT_FOUND', 'TELEMATICS_UNIT_NOT_FOUND', 'TELEMATICS_INVALID', 'zzz'];
-    add('tmErrors', [...tcodes.map((c) => S.telematicsErrorText({ message: c })), S.telematicsErrorText(null), S.telematicsErrorText({ code: 'NOT_CONNECTED', message: P.API_NOT_CONNECTED })]);
+    add('tmErrors', [...tcodes.map((c) => S.telematicsErrorText({ message: c })), S.telematicsErrorText(null), S.telematicsErrorText({ code: 'NOT_CONNECTED', message: P.apiNotConnected() })]);
     add('tmNumbers', [S.fmtNum(1234.56), S.fmtNum(null), S.fmtNum(5, 0), S.fmtMinutes(185), S.fmtMinutes(5), S.fmtMinutes(null), S.litersPer100(100, 30), S.litersPer100(0, 3)]);
     add('summaryRow', S.summaryRow({ ref: 'A', vehicle_id: 'v1', unit_id: 'u1', days: 2, mileage_km: 10, fuel_used_l: 5, idle_minutes: 1, engine_hours: 2, drain_count: 1, drain_l: 3, refuel_l: 4 }, [{ id: 'v1', label: 'Car' }], [{ id: 'u1', name: 'Unit' }]));
     add('sourceKinds', A.SOURCE_KINDS);
-    add('adapterErrors', [await thrown(() => A.createAdapter('file_import', {})), await thrown(() => A.createAdapter('agrocontrol_api', {}).fetchReports()), P.API_NOT_CONNECTED]);
+    add('adapterErrors', [await thrown(() => A.createAdapter('file_import', {})), await thrown(() => A.createAdapter('agrocontrol_api', {}).fetchReports()), P.apiNotConnected()]);
     add('importKinds', I.IMPORT_KINDS);
     add('fields', Object.fromEntries(Object.entries(I.FIELDS).map(([k, list]) => [k, list.map((f) => f.key + ':' + f.label + ':' + Boolean(f.required))])));
     add('missing', [I.missingRequired('reports', {}), I.missingRequired('fuel_events', { ts: 'a' }), I.missingRequired('reports', { date: 'a', ref: 'b' })]);
@@ -297,7 +297,7 @@ export async function messages2c3() {
     add('parse', [R.parseNumber('1 234,5'), R.parseNumber('1.2E+3'), R.parseNumber('abc'), R.parseNumber(''), R.parseDate('31.12.2025'), R.parseDate('45000'), R.parseDate('x'),
         R.parseDateTime('2025-12-31 08:15'), R.parseDateTime('2025-12-31T08:15:00Z'), R.parseDateTime('99.99.2025'), R.parseIdleMinutes('1:30'), R.parseIdleMinutes('0,0625'), R.parseIdleMinutes('2', 'h'), R.parseIdleMinutes('x'),
         R.parseEventKind('Заправка'), R.parseEventKind('Злив'), R.parseEventKind('drain'), R.parseEventKind('?'), R.parseEventKind('')]);
-    add('xlsx', [await thrown(() => X.readXlsx(new Uint8Array([1, 2, 3]))), await thrown(() => X.readXlsx(new Uint8Array(30 * 1048576 + 1))), X.BAD_FILE_TEXT]);
+    add('xlsx', [await thrown(() => X.readXlsx(new Uint8Array([1, 2, 3]))), await thrown(() => X.readXlsx(new Uint8Array(30 * 1048576 + 1))), X.badFileText()]);
     const file = (name, content, type = '') => new File([content], name, { type });
     add('readFile', [await thrown(() => V.readReportFile(file('a.txt', 'x'))), await thrown(() => V.readReportFile(file('a.csv', 'a;"b'))), await thrown(() => V.readReportFile(file('a.xlsx', 'zz')))]);
     return out;
