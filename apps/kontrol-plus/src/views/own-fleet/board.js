@@ -49,9 +49,9 @@ function board(groups, ctx) {
 function registry(rows, ctx) {
     if (!rows.length) return h('p', { class: 'muted' }, tr('kpa.of.list_empty', 'Заявок за цими фільтрами немає.'));
     return h('div', { class: 'table-wrap' }, h('table', { class: 'table kpof-table' },
-        h('thead', null, h('tr', null, [tr('kpa.wintitle.request', 'Заявка'), tr('kpa.wintitle.of_unit', 'Підрозділ'), tr('kpa.ts.cargo', 'Вантаж'), tr('kpa.doc.route', 'Маршрут'), tr('kpa.of.wanted', 'Бажаний час'), tr('kpa.of.priority', 'Пріоритет'), tr('kpa.common.status', 'Статус'), tr('kpa.docs.vehicle_driver', 'Авто / водій')].map((t) => h('th', null, t)))),
+        h('thead', null, h('tr', null, [tr('kpa.term.request', 'Заявка'), tr('kpa.wintitle.of_unit', 'Підрозділ'), tr('kpa.ts.cargo', 'Вантаж'), tr('kpa.doc.route', 'Маршрут'), tr('kpa.of.wanted', 'Бажаний час'), tr('kpa.of.priority', 'Пріоритет'), tr('kpa.common.status', 'Статус'), tr('kpa.docs.vehicle_driver', 'Авто / водій')].map((t) => h('th', null, t)))),
         h('tbody', null, rows.slice().sort((a, b) => b.number - a.number).map((r) => h('tr', { class: isOverdue(r, ctx.now) ? 'kpof-overdue' : '' },
-            h('td', { 'data-label': tr('kpa.wintitle.request', 'Заявка') }, h('a', { href: '#/own-fleet/request/' + r.id }, tr('kpa.of.num', '№ {n}', { n: r.number }))),
+            h('td', { 'data-label': tr('kpa.term.request', 'Заявка') }, h('a', { href: '#/own-fleet/request/' + r.id }, tr('kpa.of.num', '№ {n}', { n: r.number }))),
             h('td', { 'data-label': tr('kpa.wintitle.of_unit', 'Підрозділ') }, nameOf(ctx.units, r.unit_id)),
             h('td', { 'data-label': tr('kpa.ts.cargo', 'Вантаж') }, cargoText(r)),
             h('td', { 'data-label': tr('kpa.doc.route', 'Маршрут') }, routeText(r, ctx.points)),

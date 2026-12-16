@@ -39,7 +39,7 @@ export function renderOwnFleet(app, route) {
         return h('section', { class: 'page kpof kpr-page kpg-page' }, h('a', { class: 'back', href: route.kind === 'unit' ? '#/own-fleet/units' : route.kind === 'point' ? '#/own-fleet/points' : '#/own-fleet' }, tr('kpa.shell.back', '← Назад')),
             renderOwnFleetCard({ ...app, closeWindow: undefined }, route.kind, route.id));
     }
-    const title = h('div', { class: 'kpof-title-row' }, h('h1', { class: 'kpof-h1' }, tr('kpa.nav.own_fleet', 'Власний парк')), h('span', { class: 'badge kpof-role' }, OWN_FLEET_ROLE_LABELS[access.role]));
+    const title = h('div', { class: 'kpof-title-row' }, h('h1', { class: 'kpof-h1' }, tr('kpa.term.own_fleet', 'Власний парк')), h('span', { class: 'badge kpof-role' }, OWN_FLEET_ROLE_LABELS[access.role]));
     if (access.isRequester) return h('section', { class: 'page kpof' }, title, h('h2', { class: 'kpof-sub' }, tr('kpa.nav.history', 'Заявки')), renderRequesterList(app, access));
     const sub = route.sub || 'board';
     let body;

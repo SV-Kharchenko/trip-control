@@ -10,7 +10,7 @@ export const IMPORT_KINDS = lazyMap([
 
 // Підписи полів мапінгу (мовою інтерфейсу); підказки hints — українські/англійські заголовки файлів, за якими колонки розпізнаються, не інтерфейс.
 const LABEL = {
-    date: () => tr('kpa.common.date', 'Дата'), plate: () => tr('kpa.tm.f_plate', 'Держномер'), mileage: () => tr('kpa.term.mileage', 'Пробіг'), fuel: () => tr('kpa.term.fuel_consumption', 'Пальне'),
+    date: () => tr('kpa.common.date', 'Дата'), plate: () => tr('kpa.tm.f_plate', 'Держномер'), mileage: () => tr('kpa.term.mileage', 'Пробіг'), fuel: () => tr('kpa.term.fuel', 'Пальне'),
     idle: () => tr('kpa.tm.f_idle', 'Простій'), engine: () => tr('kpa.term.engine_hours', 'Мотогодини'), ts: () => tr('kpa.tm.f_ts', 'Дата й час'), liters: () => tr('kpa.tm.f_liters', 'Літри'),
     kind: () => tr('kpa.tm.f_kind', 'Тип (заправка / злив)'), place: () => tr('kpa.tm.f_place', 'Місце'),
 };

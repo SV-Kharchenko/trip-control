@@ -1,4 +1,5 @@
 import { locale, tr } from '../i18n.js';
+import { apiNotConnected } from './agrocontrol-api.js';
 // Телематика: показники для таблиці «по авто за період» і тексти помилок. Чисті функції.
 
 // Витрата, л на 100 км: лише коли є і пробіг (> 0), і пальне; інакше null.
@@ -61,6 +62,6 @@ const BY_MESSAGE = [
 export function telematicsErrorText(error) {
     const message = String((error && (error.message || error.error_description)) || error || '');
     for (const [pattern, text] of BY_MESSAGE) if (pattern.test(message)) return text();
-    if (error && error.code === 'NOT_CONNECTED') return message;
+    if (error && error.code === 'NOT_CONNECTED') return apiNotConnected(); // текст — за поточною мовою під час показу, а не з message, зафіксованого при throw
     return tr('kpa.err.generic', 'Не вдалося виконати дію. Спробуйте ще раз.');
 }
