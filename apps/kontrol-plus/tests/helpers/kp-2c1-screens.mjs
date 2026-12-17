@@ -123,7 +123,7 @@ export async function mount2c1([name, rows, oct]) {
     document.body.append(box);
     const wait = () => new Promise((r) => setTimeout(r, 150));
     const settle = async (n = 3) => { for (let i = 0; i < n; i += 1) await wait(); };
-    const button = (...texts) => [...box.querySelectorAll('button')].find((b) => texts.includes(b.textContent.trim()));
+    const button = (...texts) => { const all = (window.__ruOf ? texts.flatMap((t) => [t, window.__ruOf[t]]).filter(Boolean) : texts); return [...box.querySelectorAll('button')].find((b) => all.includes(b.textContent.trim())); };
     const click = (...texts) => button(...texts).click();
     const set = (el, value, type = 'input') => { el.value = value; el.dispatchEvent(new Event(type, { bubbles: true })); };
     const rowClick = async (i = 0) => { await settle(); box.querySelectorAll('.kpg-row')[i].click(); await settle(); };

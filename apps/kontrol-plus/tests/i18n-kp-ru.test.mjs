@@ -2,6 +2,8 @@
 // (helpers/kp-app.mjs: i18n.js віддається з рядком ru). Перевіряємо за зразком en: ключові екрани російською, жодної української літери
 // у видимому тексті там, де рядок перекладено (рядок, що збігається з uk — це дані користувача, юридичний текст чи експорт), ті самі
 // виклики RPC, що й в uk, український файл імпорту розбирається, а перемикання мови туди й назад повертає DOM uk.
+import fs from 'node:fs';
+import vm from 'node:vm';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
@@ -17,6 +19,25 @@ before(() => fixture.warmUp());
 after(() => fixture.close());
 
 const UK_LETTER = /[іїєґІЇЄҐ]/;
+// Словник en → ru (для кліків хелперів знімків за підписом кнопки: вони знають лише uk і en).
+const ROOT_DIR = new URL('../../../', import.meta.url);
+function dictOf(lang, ns) {
+    const dict = {};
+    vm.runInNewContext(fs.readFileSync(new URL('assets/i18n/' + lang + '/' + ns + '.js', ROOT_DIR), 'utf8'), { TcI18n: { register: (_l, _n, d) => Object.assign(dict, d) } });
+    return dict;
+}
+const RU_OF = (() => {
+    const map = {};
+    for (const ns of ['common', 'kp', 'app']) {
+        const en = dictOf('en', ns), ru = dictOf('ru', ns);
+        for (const [k, v] of Object.entries(en)) if (typeof v === 'string' && typeof ru[k] === 'string' && !(v in map)) map[v] = ru[k];
+    }
+    return map;
+})();
+// «А/A, В/B, …, І/I» — перелік українських літер у поясненні про зіставлення номерів: це не недоперекладений текст.
+const LETTER_LIST = /А\/A, В\/B[^"]*Х\/X/g;
+// Назви колонок українського файлу імпорту (шаблон CSV не залежить від мови інтерфейсу).
+const FILE_COLUMNS = /Назва|Артикул|Одиниця|Кількість|Ціна за одиницю|Ціна|Дата|Постачальник|Примітка/g;
 const strip = (l) => l.replace(/ (data-i18n[a-z-]*|onclick|onchange|oninput)="[^"]*"/g, '').trim();
 const callsOf = (lines) => lines[lines.indexOf('### calls') + 1];
 
@@ -24,7 +45,7 @@ const callsOf = (lines) => lines[lines.indexOf('### calls') + 1];
 function leftovers(uk, ru) {
     const same = uk.length === ru.length;
     const ukSet = new Set(uk.map(strip));
-    return ru.map(strip).filter((line, i) => UK_LETTER.test(line) && (same ? strip(uk[i]) !== line : !ukSet.has(line)));
+    return ru.map(strip).map((l) => l.replace(LETTER_LIST, '').replace(FILE_COLUMNS, '')).filter((line, i) => UK_LETTER.test(line) && (same ? strip(uk[i]) !== line : !ukSet.has(line)));
 }
 function compare(ukOut, ruOut, skip = ['messages']) {
     assert.deepEqual(Object.keys(ruOut), Object.keys(ukOut));
@@ -37,15 +58,23 @@ function compare(ukOut, ruOut, skip = ['messages']) {
 const text = (out, name) => out[name].join('\n');
 const has = (out, name, ...words) => { for (const word of words) assert.ok(text(out, name).includes(word), name + ': ' + word); };
 
-async function pair(t, fn, opts = {}) {
-    const [uk, ru] = await Promise.all([kpOpen(fixture, { forceRu: true, ...opts }), kpOpen(fixture, { lang: 'ru', ...opts })]);
-    if (!uk || !ru) { t.skip('no playwright-core / Chromium'); return; }
+// Знімок uk і ru по черзі, по одній вкладці: дві важкі вкладки одночасно (паралельне відкриття, фоновий rAF для page.click, пам'ять) валили браузер.
+async function snap(t, fn, opts, ru) {
+    const page = await kpOpen(fixture, ru ? { lang: 'ru', ...opts } : { ...opts });
+    if (!page) { t.skip('no playwright-core / Chromium'); return null; }
     try {
-        const [ukOut, ruOut] = await Promise.all([fn(uk), fn(ru)]);
-        assert.equal(await uk.evaluate(() => document.documentElement.lang), 'uk');
-        assert.equal(await ru.evaluate(() => document.documentElement.lang), 'ru');
-        return { ukOut, ruOut, ru, uk };
-    } finally { await uk.close(); await ru.close(); }
+        if (ru) await page.evaluate((map) => { window.__ruOf = map; }, RU_OF);
+        const out = await fn(page);
+        assert.equal(await page.evaluate(() => document.documentElement.lang), ru ? 'ru' : 'uk');
+        return { out, errors: page.errors };
+    } finally { await page.close(); }
+}
+async function pair(t, fn, opts = {}) {
+    const uk = await snap(t, fn, opts, false);
+    if (!uk) return null;
+    const ru = await snap(t, fn, opts, true);
+    if (!ru) return null;
+    return { ukOut: uk.out, ruOut: ru.out, ru: { errors: ru.errors }, uk: { errors: uk.errors } };
 }
 
 test('ru: каркас, вхід, пейвол, помилки — російською, без українських літер', async (t) => {
@@ -162,15 +191,21 @@ test('перемикання мови: uk → ru → uk і uk → en → uk по
     const page = await kpOpen(fixture, { forceRu: true });
     if (!page) { t.skip('no playwright-core / Chromium'); return; }
     try {
-        const shot = async () => [...await serializeDom(page, CHROME_SELECTORS), ...await serializeDom(page, ['#auth-screen'])];
+        // Клас «on» на кнопці #tc-view-director ставить оновлення рольового інтерфейсу (за замовчуванням currentOrgRole = owner) при будь-якій зміні мови, у т. ч. uk → en → uk; до мови він не стосується.
+        const shot = async () => (await serializeDom(page, [...CHROME_SELECTORS, '#auth-screen'])).map((l) => (l.includes('id="tc-view-director"') ? l.replace(' class="on"', '') : l));
+        const initial = await shot();
+        // Еталон — стартовий uk після нейтрального оновлення (uk → uk): повторний рендер рольового інтерфейсу (ініціали, title, email) від мови не залежить.
+        await page.evaluate(() => window.TcI18n.setLang('uk', { explicit: true, noUrl: true }));
         const start = await shot();
+        assert.equal(start.filter((l) => /data-i18n|"[^"]/.test(l)).length > 20, true);
+        assert.deepEqual(start.filter((l) => /^\s*"/.test(l)), initial.filter((l) => /^\s*"/.test(l)).map((l) => (l.trim() === '"Д"' ? l.replace('Д', '•') : l)), 'видимі тексти uk після оновлення ті самі, що на старті (крім ініціалів гостя)');
         for (const code of ['ru', 'en']) {
-            await page.evaluate((c) => new Promise((resolve) => window.TcI18n.setLang(c, resolve)), code);
+            await page.evaluate((c) => window.TcI18n.setLang(c, { explicit: true, noUrl: true }), code);
             await page.waitForFunction((c) => window.TcI18n.getLang() === c && document.documentElement.lang === c, code);
             const other = await shot();
             assert.notDeepEqual(other, start, code + ': інтерфейс має змінитись');
             if (code === 'ru') assert.ok(other.join('\n').includes('Реестр заявок'));
-            await page.evaluate(() => new Promise((resolve) => window.TcI18n.setLang('uk', resolve)));
+            await page.evaluate(() => window.TcI18n.setLang('uk', { explicit: true, noUrl: true }));
             await page.waitForFunction(() => window.TcI18n.getLang() === 'uk' && document.documentElement.lang === 'uk');
             assert.deepEqual(await shot(), start, 'uk → ' + code + ' → uk');
         }
