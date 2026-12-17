@@ -1,0 +1,26 @@
+/* Русский: ролі, одиниці, кнопки. Підписи ролей: owner=Директор, director=Менеджер, logist=Логист, repair_manager=Ответственный за ремонты, requester=Заказчик подразделения. */
+TcI18n.register('ru', 'common', {
+    "units.uah_t": "грн/т",
+    "units.uah_day_acc": "грн/сутки",
+    "units.km": "км",
+    "units.t": "т",
+    "units.days_gen": "суток",
+    "units.l100": "л/100",
+    "units.uah_l": "грн/л",
+    "units.uah": "грн",
+    "units.uah_km": "грн/км",
+    "roles.owner": "Директор",
+    "roles.logist": "Логист",
+    "units.t_per_car": "т/авто",
+    "units.pcs": "шт",
+    "units.days_pl": "суток",
+    "units.l100km": "л/100км",
+    "roles.director": "Менеджер",
+    "roles.repair_manager": "Ответственный за ремонты",
+    "roles.requester": "Заказчик подразделения",
+    "units.uah_day": "грн/сутки",
+    "units.day": "сутки",
+    "legal.note": "Юридические документы доступны только на украинском.",
+    "lang.switch_label": "Язык интерфейса: {lang}",
+    "units.l": "л"
+});

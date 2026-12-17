@@ -25,7 +25,10 @@ export const PAGES = pagesFor('en');
 export function dictLangs(root = ROOT) {
     const dir = join(root, 'assets', 'i18n');
     if (!existsSync(dir)) return [];
-    return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'uk').map((d) => d.name).sort();
+    // Мова з текою, але без рядка в LANGS (частково готова, напр. ru до ru-3) статичних сторінок не отримує.
+    const block = /var LANGS = \[([\s\S]*?)\];/.exec(readFileSync(join(dir, 'i18n.js'), 'utf8'));
+    const live = block ? [...block[1].matchAll(/code: '([a-z]{2})'/g)].map((m) => m[1]) : [];
+    return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'uk' && live.includes(d.name)).map((d) => d.name).sort();
 }
 // Позначка в шапці згенерованого файлу: для en лишається історичний текст (файли en/*.html не змінюються побайтово).
 const generatedBy = (lang) => lang === 'en' ? 'scripts/i18n-build-en.mjs' : 'scripts/i18n-build-static.mjs';

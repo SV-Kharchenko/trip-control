@@ -137,7 +137,7 @@ test('ru-1: серверна перевірка словників lib/i18n/<к�
 
 test('ru-1: статична генерація — будь-яка мова з LANGS і словниками: ru/<сторінка>.html, lang="ru", og:locale ru_RU, tc-i18n-static="ru", теги /assets/i18n/ru/*.js', async () => {
     const { buildPage, dictLangs, pagesFor, PAGES } = await import('../scripts/i18n-build-static.mjs');
-    assert.deepEqual(dictLangs(ROOT), ['en'], 'ru/*.html не генеруються, доки немає словника');
+    assert.deepEqual(dictLangs(ROOT), ['en'], 'ru/*.html не генеруються, доки ru немає в LANGS (тека словників ru вже є, частково)');
     assert.deepEqual(PAGES.map((p) => p.out), ['en/index.html', 'en/kontrol-plus.html', 'en/park-control.html']);
     assert.deepEqual(pagesFor('ru').map((p) => p.out), ['ru/index.html', 'ru/kontrol-plus.html', 'ru/park-control.html']);
     const root = mkdtempSync(join(tmpdir(), 'tc-ru1-build-'));

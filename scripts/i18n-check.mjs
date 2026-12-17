@@ -124,7 +124,33 @@ function scanCode(src, file, uses) {
     while ((m = nRe.exec(src))) uses.push({ key: unescapeJs(m[1]), def: m[2], kind: 'plural', file });
 }
 
-// ---- словники ----
+// Частково готові мови: теки словників є, але мови ще немає в LANGS (assets/i18n/i18n.js), тож окремі простори імен ще не обов'язкові.
+// Решта просторів (common, kp, app) перевіряється повністю; відсутній файл із `pending` — не помилка.
+// Для мов із LANGS (uk, en) перевірка не послаблюється: запис у PARTIAL_LANGS для такої мови — помилка.
+// TODO(ru-3): коли з'явиться assets/i18n/ru/site.js і рядок ru у LANGS — прибрати ru звідси (мова стане повністю обов'язковою).
+// tests/i18n-ru-partial.test.mjs фіксує це правило.
+export const PARTIAL_LANGS = { ru: { pending: ['site'] } };
+// Коди мов із LANGS рантайму (assets/i18n/i18n.js).
+export function liveLangCodes(root = ROOT) {
+    const src = readFileSync(join(root, 'assets/i18n/i18n.js'), 'utf8');
+    const block = /var LANGS = \[([\s\S]*?)\];/.exec(src);
+    return block ? [...block[1].matchAll(/code: '([a-z]{2})'/g)].map((m) => m[1]) : [];
+}
+// Простір імен кожного ключа за назвою файла: { code: { key: ns } }.
+export function dictionaryNamespaces(root = ROOT) {
+    const base = join(root, 'assets/i18n');
+    const out = {};
+    for (const code of readdirSync(base)) {
+        const dir = join(base, code);
+        if (!statSync(dir).isDirectory()) continue;
+        out[code] = {};
+        for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+            const ns = f.replace(/\.js$/, '');
+            vm.runInNewContext(readFileSync(join(dir, f), 'utf8'), { TcI18n: { register: (l, n, d) => { for (const k of Object.keys(d)) out[code][k] = ns; } } });
+        }
+    }
+    return out;
+}
 export function loadDictionaries(root = ROOT) {
     const base = join(root, 'assets/i18n');
     const langs = {};
@@ -211,10 +237,14 @@ export function check(root = ROOT) {
     }
     for (const key of byKey.keys()) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
     for (const key of byKey.keys()) if (byKey.get(key).some((u) => u.file.startsWith(KP_SRC)) && !/^roles\./.test(key) && !KP_KEY_FORMAT.test(key)) errors.push('ключ «' + key + '» не відповідає формату kpa.<область>.<елемент>');
+    const live = liveLangCodes(root), nsOf = dictionaryNamespaces(root);
+    for (const code of Object.keys(PARTIAL_LANGS)) if (live.includes(code)) errors.push('[' + code + '] мова вже в LANGS, а в PARTIAL_LANGS (scripts/i18n-check.mjs) ще значиться частково готовою — приберіть запис: мова стає повністю обов’язковою');
     for (const [code, dict] of Object.entries(dicts)) {
+        const pending = !live.includes(code) && PARTIAL_LANGS[code] ? PARTIAL_LANGS[code].pending : [];
+        const isPending = (key) => pending.length > 0 && pending.includes((nsOf.en || {})[key]);
         for (const key of Object.keys(dict)) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('[' + code + '] ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
         const rules = langRules(code);
-        for (const key of byKey.keys()) if (!(key in dict)) errors.push('[' + code + '] немає перекладу для «' + key + '» (' + byKey.get(key)[0].file + ')');
+        for (const key of byKey.keys()) if (!(key in dict) && !isPending(key)) errors.push('[' + code + '] немає перекладу для «' + key + '» (' + byKey.get(key)[0].file + ')');
         for (const [key, value] of Object.entries(dict)) {
             const used = byKey.has(key);
             if (!used && !RESERVED.some((r) => r.test(key))) errors.push('[' + code + '] невикористаний ключ «' + key + '»');
