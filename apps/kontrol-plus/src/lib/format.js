@@ -1,4 +1,4 @@
-import { fmtDay, locale, tr } from './i18n.js';
+import { fmtDay, locale, tr, usesComma } from './i18n.js';
 
 // Числа, гроші й дати на екрані — мовою інтерфейсу (Intl); валюта лишається ₴. Документи беруть лише fmtDate (завжди uk).
 const formatters = new Map();
@@ -46,7 +46,7 @@ export function fmtDate(value) {
 
 // Дата на екрані мовою інтерфейсу. fmtDate вище лишається українською: ним користуються юридичні документи.
 export function fmtUiDate(value) {
-    return locale().startsWith('uk') ? fmtDate(value) : fmtDay(value);
+    return usesComma() ? fmtDate(value) : fmtDay(value);
 }
 
 export const STATUS_LABELS = {

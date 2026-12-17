@@ -24,8 +24,9 @@ test('requestLang: заголовок > user_metadata > uk; регістр іг�
     assert.equal(requestLang(req(' EN ')), 'en');
     assert.equal(requestLang(req('uk'), { user_metadata: { lang: 'en' } }), 'uk', 'заголовок сильніший за metadata');
     assert.equal(requestLang(req(), { user_metadata: { lang: 'en' } }), 'en');
-    assert.equal(requestLang(req('ru'), { user_metadata: { lang: 'en' } }), 'en', 'ru ігнорується, береться metadata');
-    assert.equal(requestLang(req('ru'), { user_metadata: { lang: 'pl' } }), 'uk');
+    assert.equal(requestLang(req('ru'), { user_metadata: { lang: 'en' } }), 'ru', 'ru — відома серверу мова (відповідь без словника все одно українська, див. нижче)');
+    assert.equal(requestLang(req('pl'), { user_metadata: { lang: 'en' } }), 'en', 'невідома мова ігнорується, береться metadata');
+    assert.equal(requestLang(req('pl'), { user_metadata: { lang: 'pl' } }), 'uk');
     assert.equal(requestLang(req('x'.repeat(500))), 'uk');
     assert.equal(requestLang(req('<script>')), 'uk');
     assert.equal(requestLang(req()), 'uk');
@@ -33,7 +34,8 @@ test('requestLang: заголовок > user_metadata > uk; регістр іг�
     assert.equal(requestLang(req('en'), { user_metadata: { lang: 'en' } }, { plan: 'control_plus' }), 'en', 'Контроль+ — та сама мова запиту, що й у trip-control');
     assert.equal(requestLang({ headers: { get: (n) => (n === 'x-tc-lang' ? 'en' : null) } }), 'en', 'Headers-подібний об’єкт');
     assert.equal(normLang('EN'), 'en');
-    assert.equal(normLang('ru'), '');
+    assert.equal(normLang('ru'), 'ru');
+    assert.equal(normLang('pl'), '');
 });
 
 test('словник en: кожен серверний ключ використано, є переклад, без кирилиці й HTML, плейсхолдери збігаються', async () => {

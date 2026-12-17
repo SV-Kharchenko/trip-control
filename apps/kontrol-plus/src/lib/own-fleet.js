@@ -3,7 +3,7 @@
 // його тягне лише lazy-чанк views/own-fleet/ і невеликий гейт у bridge.js (lib/own-fleet-gate.js).
 import { kyivDate } from './format.js';
 import { ROLE_LABELS } from './gate.js';
-import { lazyMap, lazyPair, locale, tr, uiDecimal } from './i18n.js';
+import { lazyMap, lazyPair, locale, tr, uiDecimal, usesComma } from './i18n.js';
 
 export const STATUSES = ['new', 'accepted', 'assigned', 'in_progress', 'done', 'cancelled'];
 // Підписи — геттери: мова інтерфейсу може змінитися після завантаження модуля. Коди (ключі) у БД і коді не змінюються.
@@ -139,7 +139,7 @@ export function fmtWhen(iso) {
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
-    const uk = locale().startsWith('uk');
+    const uk = usesComma(); // дд.мм і 24-годинний формат: uk, ru
     const parts = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', ...(uk ? { hour12: false } : { hourCycle: 'h23' }) }).formatToParts(d);
     const g = (t) => (parts.find((p) => p.type === t) || {}).value || '';
     return g('day') + (uk ? '.' : '/') + g('month') + ' ' + g('hour') + ':' + g('minute');

@@ -105,7 +105,8 @@ test('адаптивність HTML листів (390 / 1024 / 1366 / 1920): к�
 
 test('мова одержувача: requestLang із user_metadata (cron), invite — мова запрошувача', () => {
     assert.equal(requestLang(null, { user_metadata: { lang: 'en' } }), 'en');
-    assert.equal(requestLang(null, { user_metadata: { lang: 'ru' } }), 'uk');
+    assert.equal(requestLang(null, { user_metadata: { lang: 'ru' } }), 'ru'); // відома мова без словника: тексти й листи лишаються українськими
+    assert.equal(requestLang(null, { user_metadata: { lang: 'pl' } }), 'uk');
     assert.equal(requestLang(null, null), 'uk');
 });
 

@@ -1,12 +1,26 @@
-// Серверний режим i18n:check (PR 1c): ключі srv.* у api/** і lib/** проти lib/i18n/en.js.
-// Перевіряє: кожен ключ з коду є в словнику й навпаки (без сиріт); формат і довжина ключа (≤ 56); у значеннях немає кирилиці й HTML;
-// plural-форми повні (en: one, other); набори {параметрів} збігаються з params у коді (де вони там задані); дефолт у serverT не порожній.
+// Серверний режим i18n:check: ключі srv.* у api/** і lib/** проти словників lib/i18n/<код>.js (усі мови, що там є; uk-bodies.js — українські тексти, не мова).
+// Перевіряє: кожен ключ з коду є в словнику й навпаки (без сиріт); формат і довжина ключа (≤ 56); HTML у значеннях заборонений;
+// правила за мовою (langRules): латинські мови — без кирилиці й ы э ъ ё, кириличні (ru) — кирилиця можлива, українських літер і ї є ґ немає;
+// plural-форми повні за Intl.PluralRules мови; набори {параметрів} збігаються з params у коді (де вони там задані); дефолт у serverT не порожній.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 const RU = /[ыэъёЫЭЪЁ]/;
+const UK_ONLY = /[іїєґІЇЄҐ]/;
+// Мови перекладу, що пишуться кирилицею (дозволена кирилиця, заборонені українські літери). Решта — латиниця.
+export const CYRILLIC_LANGS = ['ru'];
+// Правила тексту перекладу за мовою: { cyrillic, forbidden: [[regex, пояснення]] } — спільні для сайту, Контроль+ і сервера.
+export function langRules(code) {
+    return CYRILLIC_LANGS.includes(code)
+        ? { cyrillic: true, forbidden: [[UK_ONLY, 'українська літера (і ї є ґ) у перекладі']] }
+        : { cyrillic: false, forbidden: [[CYR, 'кирилиця в перекладі'], [RU, 'російська літера']] };
+}
+// Форми множини мови за Intl.PluralRules (en: one, other; ru: one, few, many, other).
+export function pluralForms(code) {
+    try { return new Intl.PluralRules(code).resolvedOptions().pluralCategories; } catch { return ['one', 'other']; }
+}
 const KEY_FORMAT = /^srv\.(?:err|mail|field)\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/;
 // Параметричні відповіді, що перекладаються за патерном (lib/i18n-server.js PARAMETRIC) або будуються з fields.
 const FIXED_PARAMS = { 'srv.err.poi.too_many_points': ['max'], 'srv.err.calc.demo_limit': ['limit'], 'srv.err.calc.fill_in': ['fields'], 'srv.err.calc.fact_check': ['fields'] };
@@ -24,7 +38,9 @@ const texts = (value) => (typeof value === 'string' ? [value] : Object.values(va
 
 export async function checkServer(root) {
     const errors = [];
-    const en = (await import(pathToFileURL(join(root, 'lib/i18n/en.js')).href)).default;
+    const dir = join(root, 'lib/i18n');
+    const dicts = {};
+    for (const name of readdirSync(dir).filter((n) => n.endsWith('.js') && n !== 'uk-bodies.js').sort()) dicts[name.replace(/\.js$/, '')] = (await import(pathToFileURL(join(dir, name)).href)).default;
     const bodies = await import(pathToFileURL(join(root, 'lib/i18n/uk-bodies.js')).href);
     const used = new Map(); // key → { params: [..] | null }
     const note = (key, params) => { if (!used.has(key)) used.set(key, { params }); };
@@ -43,25 +59,31 @@ export async function checkServer(root) {
     }
     for (const key of Object.keys(bodies.UK_BODIES)) note(key, null);
     for (const key of Object.keys(bodies.UK_FIELDS)) note('srv.field.' + key, null);
-    for (const [key, entry] of used) {
+    for (const key of used.keys()) {
         if (!KEY_FORMAT.test(key)) errors.push('[srv] «' + key + '»: некоректний формат ключа');
         if (key.length > 56) errors.push('[srv] «' + key + '»: довжина ' + key.length + ' > 56');
-        if (!(key in en)) { errors.push('[srv/en] «' + key + '»: немає перекладу'); continue; }
-        const value = en[key];
-        if (entry.params !== null && entry.params !== undefined && typeof value === 'string' && entry.params !== placeholders(value)) {
-            errors.push('[srv/en] «' + key + '»: плейсхолдери {' + placeholders(value) + '} ≠ params {' + entry.params + '}');
-        }
-        if (FIXED_PARAMS[key] && placeholders(texts(value)[0]) !== FIXED_PARAMS[key].slice().sort().join(',')) errors.push('[srv/en] «' + key + '»: очікувані плейсхолдери {' + FIXED_PARAMS[key] + '}');
     }
-    for (const [key, value] of Object.entries(en)) {
-        if (!used.has(key)) errors.push('[srv/en] «' + key + '»: ключ не використано в коді (сирота)');
-        if (value && typeof value === 'object') {
-            for (const form of ['one', 'other']) if (typeof value[form] !== 'string' || !value[form]) errors.push('[srv/en] «' + key + '»: немає plural-форми ' + form);
-        } else if (typeof value !== 'string' || !value.trim()) errors.push('[srv/en] «' + key + '»: порожнє значення');
-        for (const t of texts(value)) {
-            if (CYR.test(t)) errors.push('[srv/en] «' + key + '»: кирилиця в англійському тексті');
-            if (RU.test(t)) errors.push('[srv/en] «' + key + '»: російські літери');
-            if (/<\/?[a-z][^>]*>/i.test(t)) errors.push('[srv/en] «' + key + '»: HTML у словнику листів і помилок заборонений (HTML збирає код)');
+    for (const [code, dict] of Object.entries(dicts)) {
+        const tag = '[srv/' + code + ']';
+        const rules = langRules(code);
+        const forms = pluralForms(code);
+        for (const [key, entry] of used) {
+            if (!(key in dict)) { errors.push(tag + ' «' + key + '»: немає перекладу'); continue; }
+            const value = dict[key];
+            if (entry.params !== null && entry.params !== undefined && typeof value === 'string' && entry.params !== placeholders(value)) {
+                errors.push(tag + ' «' + key + '»: плейсхолдери {' + placeholders(value) + '} ≠ params {' + entry.params + '}');
+            }
+            if (FIXED_PARAMS[key] && placeholders(texts(value)[0]) !== FIXED_PARAMS[key].slice().sort().join(',')) errors.push(tag + ' «' + key + '»: очікувані плейсхолдери {' + FIXED_PARAMS[key] + '}');
+        }
+        for (const [key, value] of Object.entries(dict)) {
+            if (!used.has(key)) errors.push(tag + ' «' + key + '»: ключ не використано в коді (сирота)');
+            if (value && typeof value === 'object') {
+                for (const form of forms) if (typeof value[form] !== 'string' || !value[form]) errors.push(tag + ' «' + key + '»: немає plural-форми ' + form);
+            } else if (typeof value !== 'string' || !value.trim()) errors.push(tag + ' «' + key + '»: порожнє значення');
+            for (const t of texts(value)) {
+                for (const [re, what] of rules.forbidden) if (re.test(t)) errors.push(tag + ' «' + key + '»: ' + what);
+                if (/<\/?[a-z][^>]*>/i.test(t)) errors.push(tag + ' «' + key + '»: HTML у словнику листів і помилок заборонений (HTML збирає код)');
+            }
         }
     }
     return { errors, count: used.size };

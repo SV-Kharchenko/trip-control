@@ -2,13 +2,14 @@
 //   node scripts/i18n-check.mjs                 — перевірка (exit 1 при помилках)
 //   node scripts/i18n-check.mjs --template pl   — шаблон JSON для нової мови: ключ → український текст
 // Що перевіряється: кожен ключ має переклад у кожній мові; у словниках немає невикористаних ключів; збігаються плейсхолдери {…};
-// на місці всі plural-форми, потрібні мові; у перекладах немає кирилиці; ніде немає російських літер ы, э, ъ, ё;
+// на місці всі plural-форми, потрібні мові (Intl.PluralRules); правила за мовою (langRules): латинські мови (en) — без кирилиці й ы э ъ ё,
+// кириличні (ru) — кирилиця дозволена, українських літер і ї є ґ немає; мова береться з назви теки assets/i18n/<код>/;
 // у data-i18n-html лише <b>, <i>, <br>, <a href>.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { checkServer } from './i18n-server-check.mjs';
+import { checkServer, langRules } from './i18n-server-check.mjs';
 import { KP_INTERNAL_MARKER, KP_LEGAL_MARKER, KP_SCOPE, KP_SRC } from './i18n-kp-scope.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -140,7 +141,7 @@ export function loadDictionaries(root = ROOT) {
     }
     return langs;
 }
-export function pluralCategories(code, intlTag) {
+export function pluralCategories(code, intlTag) { // intlTag — для сумісності; мова визначається за кодом теки
     try { return new Intl.PluralRules(intlTag || code).resolvedOptions().pluralCategories; } catch { return ['one', 'other']; }
 }
 
@@ -212,19 +213,18 @@ export function check(root = ROOT) {
     for (const key of byKey.keys()) if (byKey.get(key).some((u) => u.file.startsWith(KP_SRC)) && !/^roles\./.test(key) && !KP_KEY_FORMAT.test(key)) errors.push('ключ «' + key + '» не відповідає формату kpa.<область>.<елемент>');
     for (const [code, dict] of Object.entries(dicts)) {
         for (const key of Object.keys(dict)) if (key.startsWith('app.') && (!APP_KEY_FORMAT.test(key) || key.length > 56)) errors.push('[' + code + '] ключ «' + key + '» не відповідає формату app.<область>.<елемент> (≤ 56 символів)');
-        const intl = code === 'en' ? 'en-GB' : code;
+        const rules = langRules(code);
         for (const key of byKey.keys()) if (!(key in dict)) errors.push('[' + code + '] немає перекладу для «' + key + '» (' + byKey.get(key)[0].file + ')');
         for (const [key, value] of Object.entries(dict)) {
             const used = byKey.has(key);
             if (!used && !RESERVED.some((r) => r.test(key))) errors.push('[' + code + '] невикористаний ключ «' + key + '»');
             const forms = typeof value === 'object' && value ? Object.entries(value) : [['', value]];
             if (typeof value === 'object' && value) {
-                for (const cat of pluralCategories(code, intl)) if (!(cat in value)) errors.push('[' + code + '] «' + key + '»: немає plural-форми ' + cat);
+                for (const cat of pluralCategories(code)) if (!(cat in value)) errors.push('[' + code + '] «' + key + '»: немає plural-форми ' + cat);
             }
             for (const [, text] of forms) {
                 if (typeof text !== 'string') { errors.push('[' + code + '] «' + key + '»: значення не рядок'); continue; }
-                if (CYR.test(text)) errors.push('[' + code + '] «' + key + '»: кирилиця в перекладі: ' + text.slice(0, 50));
-                if (RU.test(text)) errors.push('[' + code + '] «' + key + '»: російська літера');
+                for (const [re, what] of rules.forbidden) if (re.test(text)) errors.push('[' + code + '] «' + key + '»: ' + what + ': ' + text.slice(0, 50));
             }
             const list = byKey.get(key) || [];
             const withDef = list.find((u) => u.def != null && u.kind !== 'plural');
