@@ -48,10 +48,20 @@
         root.setAttribute('data-ui-scale', String(pct));
     })(); } catch (e) { /* масштаб не застосовано: інтерфейс лишається 100% */ }
 
+    // Префікс мови (/en, /ru) у шляху: застосунок живе на «/». Inline-скрипт сайту знімає його лише при data-entry="app", а гість спершу
+    // отримує "landing" і лише цим спостерігачем — "app", тож без цього /en без сесії лишався б у адресному рядку. Мову вже визначив
+    // рантайм i18n (читає шлях у head), тут лише прибираємо префікс; ?query і #hash зберігаються.
+    function stripLangPrefix() {
+        var path = window.location.pathname;
+        var lang = window.TcI18n && window.TcI18n.pathLang ? window.TcI18n.pathLang(path) : (/^\/(?:en|ru)(?:\/|$)/.test(path) ? 'x' : null);
+        if (!lang) return;
+        try { window.history.replaceState(window.history.state, '', '/' + window.location.search + window.location.hash); } catch (e) { /* file:// */ }
+    }
     var observer = new MutationObserver(function () {
         if (root.getAttribute('data-entry') !== 'landing') return;
         root.setAttribute('data-entry', 'app');
         root.removeAttribute('data-screen');
+        stripLangPrefix();
         observer.disconnect();
     });
     observer.observe(root, { attributes: true, attributeFilter: ['data-entry'] });

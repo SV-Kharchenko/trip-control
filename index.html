@@ -12,15 +12,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tc-i18n-page" content="index">
     <script>
-        /* i18n: для не-української мови (префікс шляху або tc_lang) ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). Решту робить assets/i18n/i18n.js. */
+        /* i18n: для відомої мови, окрім української (префікс шляху або tc_lang; лише коди з LANGS, невідомий код сторінку не ховає), ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). Решту робить assets/i18n/i18n.js. */
         (function () {
             var d = document.documentElement;
             var m = /^\/([a-z]{2})(\/|$)/.exec(location.pathname), l = m ? m[1] : '';
             if (!l) { try { l = localStorage.getItem('tc_lang') || ''; } catch (e) {} }
-            if (l && l !== 'uk') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
+            if (l && /^(?:en)$/.test(l)) { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-30"></script>
+    <script src="/assets/i18n/i18n.js?v=2026-12-31"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -4840,7 +4840,8 @@
         } catch (e) {}
         document.documentElement.setAttribute('data-entry', entry);
         // Застосунок живе на «/»: префікс мови (/en/, /ru/ тощо) прибираємо, мова вже визначена рантаймом i18n (assets/i18n/i18n.js).
-        if (entry === 'app' && window.TcI18n && TcI18n.pathLang && TcI18n.pathLang(location.pathname)) {
+        var langPrefix = window.TcI18n && TcI18n.pathLang ? TcI18n.pathLang(location.pathname) : /^\/(?:en|ru)(?:\/|$)/.test(location.pathname); // без рантайму: за відомими кодами мов
+        if (entry === 'app' && langPrefix) {
             try { history.replaceState(history.state, '', '/' + location.search + location.hash); } catch (e) {}
         }
         if (entry === 'landing') document.documentElement.setAttribute('data-screen', 'landing');
@@ -11191,7 +11192,8 @@
             if (!window.TcI18n || !TcI18n.setLang || !TcI18n.isActive()) return;
             const lang = user && user.user_metadata && user.user_metadata.lang;
             if (!lang || !TcI18n.supported(lang)) return;
-            if (TcI18n.readStored()) return;
+            const stored = TcI18n.readStored();
+            if (stored && TcI18n.supported(stored)) return; // явний вибір сильніший; невідомий код у tc_lang вибором не є
             if (TcI18n.getLang() !== 'uk') return; // мову вже задано шляхом /en/
             if (lang !== 'uk') TcI18n.setLang(lang, { store: true });
         } catch (e) { /* мова не блокує вхід */ }

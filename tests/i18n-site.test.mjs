@@ -125,11 +125,11 @@ test('словники en: ролі (Директор → Director … Логі�
     assert.match(read('landing/park-control.html'), /<h3 data-i18n="roles\.requester">Замовник підрозділу<\/h3>/);
 });
 
-test('російська запланована (ru-1…ru-3), але до ru-3 у реєстрі лише uk і en, теки словників — лише en, а рантайм без російських літер', () => {
+test('російська запланована (ru-1…ru-3), але до ru-3 у реєстрі лише uk і en, теки словників — en і частково готова ru, а рантайм без російських літер', () => {
     assert.deepEqual([...i18nSrc.matchAll(/\{ code: '(\w+)'/g)].map((m) => m[1]), ['uk', 'en'], 'LANGS: лише uk і en');
     assert.equal(/code: 'be'/.test(i18nSrc), false);
     const dirs = readdirSync(new URL('../assets/i18n/', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-    assert.deepEqual(dirs, ['en'], 'теки словників: лише en (ru з’явиться разом зі словниками в ru-2/ru-3)');
+    assert.deepEqual(dirs, ['en', 'ru'], 'теки словників: en і частково готова ru (ru-2: common, kp, app; site.js — у ru-3, у LANGS ru ще немає)');
     assert.equal(/[ыэъёЫЭЪЁ]/.test(i18nSrc), false);
 });
 

@@ -57,7 +57,7 @@ export async function mount(name) {
     document.body.append(box);
     const wait = () => new Promise((r) => setTimeout(r, 120));
     const set = (selector, value, type = 'input') => { const el = box.querySelector(selector); el.value = value; el.dispatchEvent(new Event(type, { bubbles: true })); };
-    const click = (...texts) => [...box.querySelectorAll('button')].find((b) => texts.includes(b.textContent)).click();
+    const click = (...texts) => { const all = (window.__ruOf ? texts.flatMap((t) => [t, window.__ruOf[t]]).filter(Boolean) : texts); [...box.querySelectorAll('button')].find((b) => all.includes(b.textContent)).click(); };
 
     if (name === 'clients') box.append(V.renderClients(app));
     if (name === 'clientsEmpty') box.append(V.renderClients({ ...app, supabase: { ...supabase, from: () => builder([]) }, canWrite: false }));

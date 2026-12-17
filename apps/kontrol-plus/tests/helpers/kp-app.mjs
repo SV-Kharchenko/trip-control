@@ -108,16 +108,24 @@ startBridge().then((ok) => { window.__kpReady = ok; });
 `;
 
 let bundle = null;
-export async function kpServer(fixture) {
+// Російська ще не в LANGS (до ru-3), тож у тестах її вмикає лише цей тестовий сервер: i18n.js віддається з рядком ru у LANGS.
+export const RU_LANG_ROW = "{ code: 'ru', native: 'Русский', short: 'RU', intl: 'ru-RU', og: 'ru_RU' }";
+export function withRuLang(src) {
+    const row = "{ code: 'en', native: 'English', short: 'EN', intl: 'en-GB', og: 'en_US' }";
+    if (!src.includes(row)) throw new Error('i18n.js: рядок en у LANGS не знайдено');
+    return src.replace(row, row + ',\n        ' + RU_LANG_ROW);
+}
+export async function kpServer(fixture, { ru = false } = {}) {
     if (bundle === null) bundle = await buildEntry({ contents: ENTRY, resolveDir: APP, options: { loader: { '.css': 'empty' } } });
     if (bundle === null) return null;
     const css = CSS.map((name) => '/src/' + name + '.css').filter((p) => fs.existsSync(path.join(APP, p)));
     const page = () => injectSite(localizeHtml(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), { js: '/bridge.js', css });
-    return fixture.server('kp', (req, res) => {
+    return fixture.server(ru ? 'kp-ru' : 'kp', (req, res) => {
         if (handleFakeConfig(req, res)) return;
         let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-        if (p === '/' || p === '/en/' || p === '/en') { res.writeHead(200, { 'content-type': TYPES['.html'] }); res.end(page()); return; }
+        if (p === '/' || p === '/en/' || p === '/en' || p === '/ru/' || p === '/ru') { res.writeHead(200, { 'content-type': TYPES['.html'] }); res.end(page()); return; }
         if (p === '/bridge.js') { res.writeHead(200, { 'content-type': TYPES['.js'] }); res.end(bundle); return; }
+        if (ru && p === '/assets/i18n/i18n.js') { res.writeHead(200, { 'content-type': TYPES['.js'] }); res.end(withRuLang(fs.readFileSync(path.join(ROOT, p), 'utf8'))); return; }
         const base = p.startsWith('/src/') ? APP : p.startsWith('/assets/') || p.startsWith('/legal/') ? ROOT : path.join(APP, 'public');
         const file = path.join(base, p);
         if (!file.startsWith(base) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end('no'); return; }
@@ -127,9 +135,9 @@ export async function kpServer(fixture) {
 }
 
 // Сторінка гостя (екран входу + каркас). lang: null — нічого не збережено; urlPath — '/' або '/en/'.
-export async function kpOpen(fixture, { width = 1366, height = 900, lang = null, urlPath = '/', android = false, locale = 'en-US', timezone = undefined } = {}) {
+export async function kpOpen(fixture, { width = 1366, height = 900, lang = null, forceRu = false, urlPath = '/', android = false, locale = 'en-US', timezone = undefined } = {}) {
     const browser = await fixture.browser();
-    const origin = browser && await kpServer(fixture);
+    const origin = browser && await kpServer(fixture, { ru: forceRu || lang === 'ru' || urlPath.startsWith('/ru') });
     if (!browser || !origin) return null;
     const page = await browser.newPage({ viewport: { width, height }, locale, timezoneId: timezone });
     page.errors = [];

@@ -132,7 +132,7 @@ export async function mount2c2([name]) {
     document.body.append(box);
     const wait = () => new Promise((r) => setTimeout(r, 120));
     const settle = async (n = 3) => { for (let i = 0; i < n; i += 1) await wait(); };
-    const button = (...texts) => [...box.querySelectorAll('button, a.btn')].find((b) => texts.includes(b.textContent.trim()));
+    const button = (...texts) => { const all = (window.__ruOf ? texts.flatMap((t) => [t, window.__ruOf[t]]).filter(Boolean) : texts); return [...box.querySelectorAll('button, a.btn')].find((b) => all.includes(b.textContent.trim())); };
     const click = (...texts) => { const b = button(...texts); if (!b) throw new Error('немає кнопки ' + texts.join(' / ')); b.click(); };
     const set = (el, value, type = 'input') => { el.value = value; el.dispatchEvent(new Event(type, { bubbles: true })); };
     const submit = (selector) => box.querySelector(selector).requestSubmit();

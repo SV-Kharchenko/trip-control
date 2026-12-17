@@ -3,6 +3,7 @@
 //   node scripts/store-screenshots.mjs --login                    # один раз: вхід вручну, зберігає сесію
 //   node scripts/store-screenshots.mjs [--base https://app.trip-control.com]
 //   node scripts/store-screenshots.mjs --lang en                  # ті самі екрани англійською → store-screenshots/en-US/
+//   node scripts/store-screenshots.mjs --lang ru                  # те саме російською → store-screenshots/ru-RU/ (після ru-3)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +15,8 @@ const args = process.argv.slice(2);
 const arg = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : fallback; };
 const BASE = arg('--base', process.env.KP_BASE_URL || 'https://app.trip-control.com').replace(/\/+$/, '');
 
-// Мова знімків: uk (за замовчуванням) або en. en вмикається тим самим tc_lang, що й перемикач у застосунку.
-export const LANGS = { uk: { locale: 'uk-UA', dir: '' }, en: { locale: 'en-GB', dir: 'en-US' } };
+// Мова знімків: uk (за замовчуванням), en або ru (ru-RU; доки ru не в перемикачі продукту — ru-3 — застосунок покаже uk). Мова вмикається тим самим tc_lang, що й перемикач у застосунку.
+export const LANGS = { uk: { locale: 'uk-UA', dir: '' }, en: { locale: 'en-GB', dir: 'en-US' }, ru: { locale: 'ru-RU', dir: 'ru-RU' } };
 export function shotsLang(argv = []) {
     const i = argv.indexOf('--lang');
     const lang = i >= 0 ? argv[i + 1] : 'uk';

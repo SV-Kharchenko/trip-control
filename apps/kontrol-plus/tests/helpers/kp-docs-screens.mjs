@@ -132,7 +132,7 @@ export async function mountDocs(name) {
     box.id = 't-2b2';
     document.body.append(box);
     const wait = () => new Promise((r) => setTimeout(r, 150));
-    const click = (...texts) => [...box.querySelectorAll('button')].find((b) => texts.includes(b.textContent.trim())).click();
+    const click = (...texts) => { const all = (window.__ruOf ? texts.flatMap((t) => [t, window.__ruOf[t]]).filter(Boolean) : texts); [...box.querySelectorAll('button')].find((b) => all.includes(b.textContent.trim())).click(); };
     const docs = (route) => box.append(V.renderDocs(app, route));
     const list = (tab) => docs(tab ? { sub: 'list', tab } : { sub: 'list' });
     const set = (selector, value, type = 'input') => { const el = box.querySelector(selector); el.value = value; el.dispatchEvent(new Event(type, { bubbles: true })); };

@@ -96,17 +96,54 @@ test('preview fleet data has invented vehicle fields', () => {
     assert.match(preview, /id: 'preview-fleet-2'[^\n]*tare_t: 7\.2, max_mass_t: 18/);
 });
 
-// Інфраструктура N мов (ru-1): рядок diff належить їй, лише якщо це inline-скрипт приховування до завантаження словників, версія i18n.js / osm-geo.js,
-// зняття префікса мови (TcI18n.pathLang), мова для сервера (tcLang / getLang), підтримувана мова профілю (TcI18n.supported) або коментар до них.
-const I18N_INFRA_LINE = new RegExp([
-    'i18n-loading',                                                     // inline-скрипт приховування до завантаження словників
-    String.raw`\bTcI18n\.(pathLang|supported|getLang)\b`,                    // зняття префікса мови, мова для сервера, підтримувана мова профілю
-    String.raw`(i18n\/i18n|osm-geo)\.js\?v=\d{4}-\d{2}-\d{2}`,         // ?v= рантайму й osm-geo
-    String.raw`exec\(location\.pathname\)|\^\\\/en\(\\\/\|\$\)\/\.test\(location\.pathname\)`, // визначення мови з префікса шляху (було /en, стало будь-яка)
-    String.raw`if \(l === 'en'\)`,
-    String.raw`if \(lang !== 'uk' && lang !== 'en'\) return;`,
-    String.raw`^[+-]\s*(\/\*|\/\/) (i18n: для |Застосунок живе на «\/»|Мова інтерфейсу для сервера|Мова з профілю)`
-].join('|'));
+// Інфраструктура N мов: рядок diff належить їй, лише якщо ВЕСЬ рядок (без +/-, відступу й кінцевих пробілів) — один із шаблонів нижче: inline-скрипт
+// приховування до завантаження словників, версія i18n.js, присвоєння / умова з викликом TcI18n.pathLang | supported | getLang | readStored | isActive | setLang
+// (лише з простих атомів, без викликів сторонніх функцій) або коментар, що починається з відомого i18n-зачину. Згадка слова в довільному коді рядок не виправдовує.
+// Версія osm-geo.js — не i18n (її бамп ідентифікується окремо за потреби), тож тут її немає.
+const TC_CALL = String.raw`(?:window\.)?TcI18n\.(?:pathLang|supported|getLang|readStored|isActive|setLang)(?:\([^()]*\))?`;
+const COND_ATOM = String.raw`!?(?:entry === 'app'|window\.TcI18n|${TC_CALL}|[A-Za-z_]\w*)`;
+const COND = String.raw`${COND_ATOM}(?: (?:&&|\|\|) ${COND_ATOM})*`;
+const TAIL = String.raw`(?: \/\/ [^\n]*)?`;
+const I18N_INFRA_LINES = [
+    // inline-«ховалка»: для відомої мови (або будь-якої не-uk у старій редакції) ховає екран на 1.5 с
+    String.raw`^if \(l && (?:l !== 'uk'|\/\^\(\?:[a-z|]+\)\$\/\.test\(l\))\) \{ d\.classList\.add\('i18n-loading'\); setTimeout\(function \(\) \{ d\.classList\.remove\('i18n-loading'\); \}, 1500\); \}$`,
+    // версія рантайму в підключенні
+    String.raw`^<script src="\/assets\/i18n\/i18n\.js\?v=\d{4}-\d{2}-\d{2}"><\/script>$`,
+    // присвоєння з викликом i18n і простим запасним варіантом
+    String.raw`^(?:var|const|let) \w+ = (?:${COND}|${COND} \? ${TC_CALL} : [^;]*?)(?:\|\| '[a-z]{2}')?;${TAIL}$`,
+    String.raw`^(?:var|const|let) \w+ = \(${COND}\) \|\| '[a-z]{2}';${TAIL}$`,
+    String.raw`^return \(${COND}\) \|\| '[a-z]{2}';${TAIL}$`,
+    // умови з i18n: if (...) return;  /  if (...) {
+    String.raw`^if \(${COND}\) (?:return;|\{)${TAIL}$`,
+    // коментарі з i18n-зачином
+    String.raw`^(?:\/\/ |\/\* )(?:i18n: |Застосунок живе на «\/»|Мова інтерфейсу для сервера|Мова з профілю|Мова вже|Префікс мови)[^\n]*?(?: \*\/)?$`
+].map((p) => new RegExp(p));
+const diffLineText = (l) => l.replace(/^[+-]\s*/, '').trimEnd();
+const isI18nInfraLine = (l) => /^[+-]/.test(l) && I18N_INFRA_LINES.some((re) => re.test(diffLineText(l)));
+const I18N_INFRA_LINE = { test: isI18nInfraLine };
+
+// Блоки картки авто й автопарку (код, CSS, прев'ю) після stripAllI18n збігаються з origin/main; формули, розрахунок і графіки не зачеплені.
+function assertCardUnchanged() {
+    const mainHtml = execFileSync('git', ['show', 'origin/main:index.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).replace(/\r\n/g, '\n');
+    const blocks = (src) => {
+        const all = src.split('\n');
+        const at = (needle, from = 0) => all.findIndex((l, i) => i >= from && l.includes(needle));
+        const part = (a, b) => all.slice(a, b + 1).join('\n');
+        const f0 = at('    let fleetVehicles = [];');
+        const p2 = at("{ id: 'preview-fleet-2', label: 'AA0002KA', make_model");
+        return [
+            part(f0, f0 + 4),
+            part(at('    const FLEET_DOCS = ['), at('    function showWeeklyReportText(')),
+            part(at('#cabinet-screen .tc-fleet-note {'), at('#cabinet-screen .tc-fleet-actions button.is-danger') + 14),
+            part(at("{ id: 'preview-fleet-1', label: 'AA0001KA', make_model"), at('renderVehicleNormSelect();', p2))
+        ];
+    };
+    const a = blocks(stripAllI18n(mainHtml)), b = blocks(stripAllI18n(rawHtml));
+    ['let fleetVehicles', 'FLEET_DOCS … showWeeklyReportText', 'CSS картки авто', 'прев’ю-фікстури'].forEach((name, i) => assert.equal(b[i], a[i], 'після stripAllI18n блок «' + name + '» збігається з origin/main'));
+    for (const marker of ['function calculate(', 'computeTrip', 'renderChart(']) {
+        assert.equal(rawHtml.split(marker).length, mainHtml.split(marker).length, 'кількість «' + marker + '» не змінилась');
+    }
+}
 
 // Diff index.html відносно main — лише в межах картки авто / автопарку (код, CSS, прев'ю-дані).
 test('index.html changes stay inside the vehicle card (formulas, themes and other screens untouched)', (t) => {
@@ -135,8 +172,8 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     if (changedLines.every((l) => /14 днів|7 днів|Пробний період|Тріал: |Тріал 14 днів|trial_days|тріал 14 днів|const LEGAL_VERSION = '\d{4}-\d{2}-\d{2}';/.test(l))) return;
     // Android TWA (public/kp-entry.js → html[data-android-app="1"]): без оплати, цін і посилань на оплату / лендинг (політика Google Play) — не картка авто.
     if (changedLines.every((l) => /TWA|isAndroidApp|data-android-app|trial_day5|tc-billing-refund \{ display: none|btn\.hidden = true;|btn\.onclick = null;|text\.textContent \+= ' Керування|authScreenTwa|mainAppTwa|leaveLanding\(\);|setAttribute\('data-entry', 'app'\)|^[+-]\s*return;$|^[+-]\s*\}$/.test(l))) return;
-    // Інфраструктура N мов (ru-1) — не картка авто; будь-який інший рядок у diff цього не проходить (див. тест нижче).
-    if (changedLines.every((l) => I18N_INFRA_LINE.test(l))) return;
+    // Інфраструктура N мов — не картка авто; будь-який інший рядок у diff цього не проходить (див. тест нижче). Блоки картки авто при цьому мають лишитись як у main.
+    if (changedLines.every((l) => I18N_INFRA_LINE.test(l))) { assertCardUnchanged(); return; }
     // Нова редакція згоди (LEGAL_VERSION, tests/legal-pages.test.mjs) — не картка авто.
     if (changedLines.every((l) => /const LEGAL_VERSION = '\d{4}-\d{2}-\d{2}';/.test(l))) return;
     const lines = rawHtml.split('\n');
@@ -148,25 +185,7 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     const inside = (n) => [fleetCode, fleetFns, css, preview].some(([a, b]) => n >= a && n <= b);
     // i18n-зміни (PR 1b-1 / 1b-2): блоки картки авто й автопарку після stripAllI18n мають бути рівно такими, як у origin/main, тож змінилися лише обгортки TcI18n.t / appLabel / appDaysWord, а не текст чи логіка.
     if (/TcI18n\.(t|tHtml|plural)\(|appLabel\(|appDaysWord\(|data-i18n|X-TC-Lang/.test(diff)) {
-        const mainHtml = execFileSync('git', ['show', 'origin/main:index.html'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).replace(/\r\n/g, '\n');
-        const blocks = (src) => {
-            const all = src.split('\n');
-            const at = (needle, from = 0) => all.findIndex((l, i) => i >= from && l.includes(needle));
-            const part = (a, b) => all.slice(a, b + 1).join('\n');
-            const f0 = at('    let fleetVehicles = [];');
-            const p2 = at("{ id: 'preview-fleet-2', label: 'AA0002KA', make_model");
-            return [
-                part(f0, f0 + 4),
-                part(at('    const FLEET_DOCS = ['), at('    function showWeeklyReportText(')),
-                part(at('#cabinet-screen .tc-fleet-note {'), at('#cabinet-screen .tc-fleet-actions button.is-danger') + 14),
-                part(at("{ id: 'preview-fleet-1', label: 'AA0001KA', make_model"), at('renderVehicleNormSelect();', p2))
-            ];
-        };
-        const a = blocks(stripAllI18n(mainHtml)), b = blocks(stripAllI18n(rawHtml));
-        ['let fleetVehicles', 'FLEET_DOCS … showWeeklyReportText', 'CSS картки авто', 'прев’ю-фікстури'].forEach((name, i) => assert.equal(b[i], a[i], 'після stripAllI18n блок «' + name + '» збігається з origin/main'));
-        for (const marker of ['function calculate(', 'computeTrip', 'renderChart(']) {
-            assert.equal(rawHtml.split(marker).length, mainHtml.split(marker).length, 'кількість «' + marker + '» не змінилась');
-        }
+        assertCardUnchanged();
         return;
     }
     const hunks = [...diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)].map((m) => [Number(m[1]), m[2] === undefined ? 1 : Number(m[2])]);
@@ -190,19 +209,21 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
     }
 });
 
-test('розпізнавання i18n-інфраструктури ru-1 не пропускає сторонні правки index.html', () => {
+test('розпізнавання i18n-інфраструктури: лише рядки цілком; сторонні правки й «слово i18n у чужому коді» не проходять', () => {
     const infra = [
         "-        /* i18n: для англійської ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). */",
-        "+        /* i18n: для не-української мови (префікс шляху або tc_lang) ховаємо публічний екран, поки не завантажились словники */",
-        "-            var l = /^\\/en(\\/|$)/.test(location.pathname) ? 'en' : '';",
-        "+            var m = /^\\/([a-z]{2})(\\/|$)/.exec(location.pathname), l = m ? m[1] : '';",
+        "+        /* i18n: для відомої мови, окрім української, ховаємо публічний екран, поки не завантажились словники */",
         "+            if (l && l !== 'uk') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }",
-        '+    <script src="/assets/i18n/i18n.js?v=2026-12-30"></script>',
-        '+    <script src="/assets/osm-geo.js?v=2026-12-30" defer></script>',
-        "+        if (entry === 'app' && window.TcI18n && TcI18n.pathLang && TcI18n.pathLang(location.pathname)) {",
+        "+            if (l && /^(?:en|ru)$/.test(l)) { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }",
+        '+    <script src="/assets/i18n/i18n.js?v=2026-12-31"></script>',
+        "+        var langPrefix = window.TcI18n && TcI18n.pathLang ? TcI18n.pathLang(location.pathname) : /^\\/(?:en|ru)(?:\\/|$)/.test(location.pathname); // без рантайму",
+        "-        if (entry === 'app' && window.TcI18n && TcI18n.pathLang && TcI18n.pathLang(location.pathname)) {",
+        "+        if (entry === 'app' && langPrefix) {",
         "+        return (window.TcI18n && TcI18n.getLang && TcI18n.getLang()) || 'uk';",
         "+            if (!lang || !TcI18n.supported(lang)) return;",
-        "-            if (lang !== 'uk' && lang !== 'en') return;"
+        "+            const stored = TcI18n.readStored();",
+        "+            if (stored && TcI18n.supported(stored)) return; // явний вибір сильніший",
+        "-            if (TcI18n.readStored()) return;"
     ];
     for (const l of infra) assert.ok(I18N_INFRA_LINE.test(l), 'визнається i18n-інфраструктурою: ' + l);
     const foreign = [
@@ -210,8 +231,22 @@ test('розпізнавання i18n-інфраструктури ru-1 не п�
         "+    let fleetVehicles = [];",
         "+        const rate = Number(rateEl.value) * 1.2;",
         "+    .tc-kpi-bar { display: none; }",
-        "+            if (lang !== 'uk') return;"
+        "+            if (lang !== 'uk') return;",
+        // слово з i18n у чужому коді / хвіст після дозволеного рядка
+        "+    const x = calculate(); // i18n-loading",
+        "+    const x = calculate(); i18n-loading",
+        "+    <script src=\"/assets/osm-geo.js?v=2026-12-31\"></script><script>evil()</script>",
+        "+    <script src=\"/assets/osm-geo.js?v=2026-12-31\" defer></script>",
+        "+    <script src=\"/assets/i18n/i18n.js?v=2026-12-31\"></script><script>evil()</script>",
+        "+            if (l && /^(?:en)$/.test(l)) { d.classList.add('i18n-loading'); calculate(); }",
+        "+        var langPrefix = TcI18n.pathLang(location.pathname); calculate();",
+        "+        if (calculate() && TcI18n.supported(lang)) return;",
+        "+        // розрахунок змінено",
+        "+        const rate = TcI18n.getLang() === 'en' ? 1 : calculate();"
     ];
     for (const l of foreign) assert.equal(I18N_INFRA_LINE.test(l), false, 'не i18n: ' + l);
     assert.equal([...infra, foreign[0]].every((l) => I18N_INFRA_LINE.test(l)), false, 'одна стороння правка ламає «усі рядки — i18n»');
+    assert.equal([...infra, foreign[5]].every((l) => I18N_INFRA_LINE.test(l)), false, 'слово i18n-loading у чужому коді ламає «усі рядки — i18n»');
+    // Рядок без +/- (контекст чи заголовок diff) не є зміною.
+    assert.equal(I18N_INFRA_LINE.test('    <script src="/assets/i18n/i18n.js?v=2026-12-31"></script>'), false);
 });
