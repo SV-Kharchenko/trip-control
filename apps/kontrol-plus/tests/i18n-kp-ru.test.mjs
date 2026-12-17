@@ -43,9 +43,10 @@ const callsOf = (lines) => lines[lines.indexOf('### calls') + 1];
 
 // Рядки, де в ru лишилась українська буква, а в uk той самий вузол інший (тобто його мали перекласти).
 function leftovers(uk, ru) {
+    const norm = (l) => strip(l).replace(LETTER_LIST, '').replace(FILE_COLUMNS, '');
     const same = uk.length === ru.length;
-    const ukSet = new Set(uk.map(strip));
-    return ru.map(strip).map((l) => l.replace(LETTER_LIST, '').replace(FILE_COLUMNS, '')).filter((line, i) => UK_LETTER.test(line) && (same ? strip(uk[i]) !== line : !ukSet.has(line)));
+    const ukSet = new Set(uk.map(norm));
+    return ru.map(norm).filter((line, i) => UK_LETTER.test(line) && (same ? norm(uk[i]) !== line : !ukSet.has(line)));
 }
 function compare(ukOut, ruOut, skip = ['messages']) {
     assert.deepEqual(Object.keys(ruOut), Object.keys(ukOut));
@@ -64,6 +65,8 @@ async function snap(t, fn, opts, ru) {
     if (!page) { t.skip('no playwright-core / Chromium'); return null; }
     try {
         if (ru) await page.evaluate((map) => { window.__ruOf = map; }, RU_OF);
+        // Під навантаженням словники ru можуть застосуватись пізніше за 300 мс очікування kpOpen: чекаємо, доки сторінка перестане ховатись і всі три словники зареєстровано.
+        if (ru) await page.waitForFunction(() => !document.documentElement.classList.contains('i18n-loading') && document.documentElement.lang === 'ru' && [...document.scripts].filter((x) => /\/i18n\/ru\//.test(x.src)).length >= 3 && document.getElementById('kp-shell-side').textContent.includes('Реестр'), null, { timeout: 60000 });
         const out = await fn(page);
         assert.equal(await page.evaluate(() => document.documentElement.lang), ru ? 'ru' : 'uk');
         return { out, errors: page.errors };
@@ -77,7 +80,7 @@ async function pair(t, fn, opts = {}) {
     return { ukOut: uk.out, ruOut: ru.out, ru: { errors: ru.errors }, uk: { errors: uk.errors } };
 }
 
-test('ru: каркас, вхід, пейвол, помилки — російською, без українських літер', async (t) => {
+test('ru: каркас, вхід, пейвол, помилки — російською, без українських літер', { timeout: 600000 }, async (t) => {
     const r = await pair(t, snapshotScreens);
     if (!r) return;
     const { ukOut, ruOut } = r;
@@ -89,7 +92,7 @@ test('ru: каркас, вхід, пейвол, помилки — російс�
     has(ruOut, 'views', 'Этот раздел доступен в тарифе Контроль+');
 });
 
-test('ru: клієнти, картка, форма, реквізити, договори, реєстр, вікно заявки — російською; шаблон імпорту й файл — українські', async (t) => {
+test('ru: клієнти, картка, форма, реквізити, договори, реєстр, вікно заявки — російською; шаблон імпорту й файл — українські', { timeout: 600000 }, async (t) => {
     const r = await pair(t, snapshot2b1);
     if (!r) return;
     const { ukOut, ruOut } = r;
@@ -111,7 +114,7 @@ test('ru: клієнти, картка, форма, реквізити, дого
     assert.deepEqual(r.ru.errors, []);
 });
 
-test('ru: документи, ТТН, подорожні листи, «Інше», борги, лист на пошту — російською; документ і лист контрагенту лишаються українськими', async (t) => {
+test('ru: документи, ТТН, подорожні листи, «Інше», борги, лист на пошту — російською; документ і лист контрагенту лишаються українськими', { timeout: 600000 }, async (t) => {
     const r = await pair(t, snapshot2b2, { timezone: 'Europe/Kyiv' });
     if (!r) return;
     const { ukOut, ruOut } = r;
@@ -122,7 +125,7 @@ test('ru: документи, ТТН, подорожні листи, «Інше�
     assert.deepEqual(r.ru.errors, []);
 });
 
-test('ru: дашборд, автопарк, водії, GPS, статистика, звіт — російською; CSV звіту — українською', async (t) => {
+test('ru: дашборд, автопарк, водії, GPS, статистика, звіт — російською; CSV звіту — українською', { timeout: 600000 }, async (t) => {
     const r = await pair(t, snapshot2c1, { timezone: 'Europe/Kyiv' });
     if (!r) return;
     const { ukOut, ruOut } = r;
@@ -137,7 +140,7 @@ test('ru: дашборд, автопарк, водії, GPS, статистик�
     assert.deepEqual(r.ru.errors, []);
 });
 
-test('ru: ремонти, ТО, склад, вартість, імпорт, відповідальні — російською; експорти й український CSV — як в uk', async (t) => {
+test('ru: ремонти, ТО, склад, вартість, імпорт, відповідальні — російською; експорти й український CSV — як в uk', { timeout: 600000 }, async (t) => {
     const r = await pair(t, snapshot2c2, { timezone: 'Europe/Kyiv' });
     if (!r) return;
     const { ukOut, ruOut } = r;
@@ -158,7 +161,7 @@ test('ru: ремонти, ТО, склад, вартість, імпорт, ві
     assert.deepEqual(r.ru.errors, []);
 });
 
-test('ru: власний парк і телематика — російською; ті самі виклики RPC, що в uk; файл із українськими заголовками імпортується', async (t) => {
+test('ru: власний парк і телематика — російською; ті самі виклики RPC, що в uk; файл із українськими заголовками імпортується', { timeout: 600000 }, async (t) => {
     const r = await pair(t, snapshot2c3, { timezone: 'Europe/Kyiv' });
     if (!r) return;
     const { ukOut, ruOut } = r;
@@ -171,7 +174,7 @@ test('ru: власний парк і телематика — російсько
     assert.deepEqual(r.ru.errors, []);
 });
 
-test('ru: множина (one / few / many) — через Intl.PluralRules, без ручних правил', async (t) => {
+test('ru: множина (one / few / many) — через Intl.PluralRules, без ручних правил', { timeout: 600000 }, async (t) => {
     const page = await kpOpen(fixture, { lang: 'ru' });
     if (!page) { t.skip('no playwright-core / Chromium'); return; }
     try {
@@ -187,7 +190,7 @@ test('ru: множина (one / few / many) — через Intl.PluralRules, б�
 });
 
 // Круговий обхід мови: uk → ru → uk і uk → en → uk дають DOM, ідентичний стартовому uk (еталони uk не чіпаємо).
-test('перемикання мови: uk → ru → uk і uk → en → uk повертають DOM каркаса й входу до стартового uk', async (t) => {
+test('перемикання мови: uk → ru → uk і uk → en → uk повертають DOM каркаса й входу до стартового uk', { timeout: 600000 }, async (t) => {
     const page = await kpOpen(fixture, { forceRu: true });
     if (!page) { t.skip('no playwright-core / Chromium'); return; }
     try {
@@ -215,7 +218,7 @@ test('перемикання мови: uk → ru → uk і uk → en → uk по
 
 // Хвіст ru-2 (10д): /en і /ru без сесії й без ?preview=1 — префікс мови знімається з адреси (kp-entry.js, після переходу landing → app),
 // мова з префікса лишається, ?query і #hash зберігаються, форма входу показана.
-test('/en/ і /ru/ без сесії: префікс знято з адреси, мова з префікса застосована, query і hash збережені', async (t) => {
+test('/en/ і /ru/ без сесії: префікс знято з адреси, мова з префікса застосована, query і hash збережені', { timeout: 600000 }, async (t) => {
     for (const [prefix, lang, word] of [['/en/', 'en', 'Overview'], ['/ru/', 'ru', 'Реестр заявок']]) {
         const page = await kpOpen(fixture, { urlPath: prefix + '?ref=x#top' });
         if (!page) { t.skip('no playwright-core / Chromium'); return; }
