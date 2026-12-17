@@ -9,6 +9,7 @@ npm i --no-save playwright && npx playwright install chromium   # власний
 node scripts/store-screenshots.mjs --login                      # один раз: увійти вручну, натиснути Enter
 node scripts/store-screenshots.mjs                              # знімає 4 PNG у store-screenshots/ (поза public/, у .gitignore)
 node scripts/store-screenshots.mjs --lang en                    # ті самі 4 екрани англійською у store-screenshots/en-US/
+node scripts/store-screenshots.mjs --lang ru                    # ті самі 4 екрани російською у store-screenshots/ru-RU/ (мова в продукті з ru-3; до того застосунок покаже uk)
 ```
 
 - Англійський режим (`--lang en`) виставляє `tc_lang=en`. Дані беруться з акаунта, тож для en-US потрібен демо-акаунт з вигаданими
