@@ -138,12 +138,12 @@ test('браузер: перемикач у меню користувача: tc_
     });
 });
 
-test('браузер: мова профілю після входу: metadata en без tc_lang → en і tc_lang записано; tc_lang=uk сильніший; ru / pl ігноруються', async (t) => {
+test('браузер: мова профілю після входу: metadata en без tc_lang → en і tc_lang записано; tc_lang=uk сильніший; ru застосовується; pl ігнорується', async (t) => {
     await withApp(t, async (open) => {
         const cases = [
             [{ lang: null, meta: 'en' }, 'en', 'en'],
             [{ lang: 'uk', meta: 'en' }, 'uk', 'uk'],
-            [{ lang: null, meta: 'ru' }, 'uk', null],
+            [{ lang: null, meta: 'ru' }, 'ru', 'ru'],
             [{ lang: null, meta: 'pl' }, 'uk', null],
             [{ lang: null, meta: undefined }, 'uk', null]
         ];
