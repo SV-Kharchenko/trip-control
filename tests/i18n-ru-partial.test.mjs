@@ -74,16 +74,14 @@ test('ru-3a: українська літера в ru-словнику — пом
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('ru-3a: запис ru у PARTIAL_LANGS при ru у LANGS — помилка (механізм не послаблює живу мову)', () => {
+test('ru-3a: запис ru у PARTIAL_LANGS при ru у LANGS — помилка (механізм не послаблює живу мову)', async () => {
     const root = sandbox();
     try {
         const p = join(root, 'scripts/i18n-check.mjs');
         const src = readFileSync(p, 'utf8');
         assert.ok(/export const PARTIAL_LANGS = \{\};/.test(src));
         writeFileSync(p, src.replace('export const PARTIAL_LANGS = {};', "export const PARTIAL_LANGS = { ru: { pending: ['site'] } };"));
-        return import(new URL('file:///' + p.replace(/\\/g, '/') + '?t=' + Date.now())).then((m) => {
-            const errors = m.check(root).errors;
-            assert.ok(errors.some((e) => e.includes('PARTIAL_LANGS')), 'ru у PARTIAL_LANGS при ru у LANGS — помилка');
-        });
-    } finally { /* тека прибирається нижче */ }
+        const m = await import(new URL('file:///' + p.replace(/\\/g, '/') + '?t=' + Date.now()));
+        assert.ok(m.check(root).errors.some((e) => e.includes('PARTIAL_LANGS')), 'ru у PARTIAL_LANGS при ru у LANGS — помилка');
+    } finally { rmSync(root, { recursive: true, force: true }); }
 });

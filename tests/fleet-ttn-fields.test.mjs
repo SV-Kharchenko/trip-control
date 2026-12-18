@@ -103,7 +103,8 @@ test('preview fleet data has invented vehicle fields', () => {
 const TC_CALL = String.raw`(?:window\.)?TcI18n\.(?:pathLang|supported|getLang|readStored|isActive|setLang)(?:\([^()]*\))?`;
 // Атоми умови — лише справжні i18n-атоми (виклик TcI18n, наявність TcI18n, entry === 'app', змінні langPrefix, lang, stored); довільні змінні (ok, price, a, b) сюди не належать.
 const COND_ATOM = String.raw`!?(?:entry === 'app'|langPrefix|lang|stored|window\.TcI18n|${TC_CALL})`;
-const COND = String.raw`${COND_ATOM}(?: (?:&&|\|\|) ${COND_ATOM})*`;
+// Умова мусить містити сильний i18n-атом (TcI18n, langPrefix або entry === 'app'); голі змінні lang / stored самі по собі i18n не доводять.
+const COND = String.raw`(?=.*(?:TcI18n|langPrefix|entry === 'app'))${COND_ATOM}(?: (?:&&|\|\|) ${COND_ATOM})*`;
 const TAIL = String.raw`(?: \/\/ [^\n]*)?`;
 const I18N_INFRA_LINES = [
     // inline-«ховалка»: для відомої мови (або будь-якої не-uk у старій редакції) ховає екран на 1.5 с
@@ -118,8 +119,8 @@ const I18N_INFRA_LINES = [
     String.raw`^if \(${COND}\) (?:return;|\{)${TAIL}$`,
     // коментарі з i18n-зачином
     String.raw`^(?:\/\/ |\/\* )(?:i18n: |Застосунок живе на «\/»|Мова інтерфейсу для сервера|Мова з профілю)[^\n]*?(?: \*\/)?$`,
-    // «Мова вже…» / «Префікс мови…» — лише коментар, що справді про i18n (згадує TcI18n, tc_lang, LANGS або /en, /ru)
-    String.raw`^(?:\/\/ |\/\* )(?:Мова вже|Префікс мови)[^\n]*(?:TcI18n|tc_lang|LANGS|\/en|\/ru)[^\n]*?(?: \*\/)?$`
+    // «Мова вже…» / «Префікс мови…» — лише коментар, що справді про i18n (згадує TcI18n, tc_lang або LANGS)
+    String.raw`^(?:\/\/ |\/\* )(?:Мова вже|Префікс мови)[^\n]*(?:TcI18n|tc_lang|LANGS)[^\n]*?(?: \*\/)?$`
 ].map((p) => new RegExp(p));
 const diffLineText = (l) => l.replace(/^[+-]\s*/, '').trimEnd();
 const isI18nInfraLine = (l) => /^[+-]/.test(l) && I18N_INFRA_LINES.some((re) => re.test(diffLineText(l)));
@@ -215,7 +216,7 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
 test('розпізнавання i18n-інфраструктури: лише рядки цілком; сторонні правки й «слово i18n у чужому коді» не проходять', () => {
     const infra = [
         "+        // Мова вже визначена TcI18n.resolveLang, зберігати tc_lang не потрібно",
-        "+        // Префікс мови (/en, /ru) знімається з адреси",
+        "+        // Префікс мови (/en, /ru) знімає TcI18n.pathLang",
         "-        /* i18n: для англійської ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). */",
         "+        /* i18n: для відомої мови, окрім української, ховаємо публічний екран, поки не завантажились словники */",
         "+            if (l && l !== 'uk') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }",
@@ -256,6 +257,10 @@ test('розпізнавання i18n-інфраструктури: лише р�
         "+        return (a && b) || 'uk';",
         "+        // Мова вже була тут, розрахунок змінено",
         "+        // Префікс мови ціни в таблиці",
+        "+        // Префікс мови ціни /en",
+        "+        if (lang) return;",
+        "+        const lang = stored;",
+        "+        if (stored) {",
         "+        if (price > 0 && TcI18n.supported(lang)) return;",
         "+        if (ok && calculate) return;"
     ];
