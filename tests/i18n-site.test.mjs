@@ -53,30 +53,43 @@ test('<html lang="uk"> в index.html незмінний і зустрічаєт�
     assert.equal(/<html[^>]*data-/.test(html), false, 'статичний тег <html> без додаткових атрибутів');
 });
 
-test('hreflang uk / en / x-default у трьох публічних сторінках і canonical на українську версію', () => {
-    const expect = { 'index.html': ['/', '/en'], 'landing/kontrol-plus.html': ['/kontrol-plus', '/en/kontrol-plus'], 'landing/park-control.html': ['/park-control', '/en/park-control'] };
-    for (const [file, [uk, en]] of Object.entries(expect)) {
+test('hreflang uk / en / ru / x-default (у цьому порядку) у трьох публічних сторінках і canonical на українську версію', () => {
+    const expect = { 'index.html': ['/', '/en', '/ru'], 'landing/kontrol-plus.html': ['/kontrol-plus', '/en/kontrol-plus', '/ru/kontrol-plus'], 'landing/park-control.html': ['/park-control', '/en/park-control', '/ru/park-control'] };
+    for (const [file, [uk, en, ru]] of Object.entries(expect)) {
         const html = read(file);
         assert.ok(html.includes('<link rel="alternate" hreflang="uk" href="https://trip-control.com' + uk + '">'), file);
         assert.ok(html.includes('<link rel="alternate" hreflang="en" href="https://trip-control.com' + en + '">'), file);
+        assert.ok(html.includes('<link rel="alternate" hreflang="ru" href="https://trip-control.com' + ru + '">'), file);
         assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://trip-control.com' + uk + '">'), file);
+        assert.deepEqual([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)"/g)].map((m) => m[1]), ['uk', 'en', 'ru', 'x-default'], file + ': порядок alternates');
         assert.ok(html.includes('<link rel="canonical" href="https://trip-control.com' + uk + '">'), file);
         assert.match(html, /<meta name="tc-i18n-page" content="[a-z-]+">/);
     }
 });
 
-test('sitemap.xml: /en/ адреси й xhtml-альтернативи; robots.txt без змін', () => {
+test('sitemap.xml: /en/ і /ru/ адреси й xhtml-альтернативи uk, en, ru, x-default; юридичні без альтернатив; robots.txt без змін', () => {
     const xml = read('sitemap.xml');
     assert.match(xml, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
-    for (const [uk, en] of [['https://trip-control.com/', 'https://trip-control.com/en'], ['https://trip-control.com/kontrol-plus', 'https://trip-control.com/en/kontrol-plus'], ['https://trip-control.com/park-control', 'https://trip-control.com/en/park-control']]) {
-        for (const loc of [uk, en]) {
+    for (const [uk, en, ru] of [['https://trip-control.com/', 'https://trip-control.com/en', 'https://trip-control.com/ru'], ['https://trip-control.com/kontrol-plus', 'https://trip-control.com/en/kontrol-plus', 'https://trip-control.com/ru/kontrol-plus'], ['https://trip-control.com/park-control', 'https://trip-control.com/en/park-control', 'https://trip-control.com/ru/park-control']]) {
+        for (const loc of [uk, en, ru]) {
             const block = xml.slice(xml.indexOf('<loc>' + loc + '</loc>'));
             assert.ok(xml.includes('<loc>' + loc + '</loc>'), loc);
             const urlBlock = block.slice(0, block.indexOf('</url>'));
-            for (const [h, href] of [['uk', uk], ['en', en], ['x-default', uk]]) assert.ok(urlBlock.includes('<xhtml:link rel="alternate" hreflang="' + h + '" href="' + href + '"/>'), loc + ' ' + h);
+            for (const [h, href] of [['uk', uk], ['en', en], ['ru', ru], ['x-default', uk]]) assert.ok(urlBlock.includes('<xhtml:link rel="alternate" hreflang="' + h + '" href="' + href + '"/>'), loc + ' ' + h);
+            assert.deepEqual([...urlBlock.matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]), ['uk', 'en', 'ru', 'x-default'], loc + ': порядок alternates');
+            if (loc === ru) assert.match(urlBlock, /<lastmod>2026-12-18<\/lastmod>/, loc + ' lastmod');
         }
     }
+    for (const legal of ['offer', 'privacy', 'payment-refund', 'support', 'account-deletion']) {
+        const at = xml.indexOf('<loc>https://trip-control.com/' + legal + '</loc>');
+        assert.ok(at > 0, legal);
+        const block = xml.slice(at, xml.indexOf('</url>', at));
+        assert.equal(block.includes('xhtml:link'), false, legal + ': без мовних альтернатив');
+        assert.equal(xml.includes('/ru/' + legal), false, legal + ': без ru-копії');
+    }
+    assert.equal((xml.match(/<url>/g) || []).length, 14, '5 юридичних + 3 uk + 3 en + 3 ru');
     assert.equal(read('robots.txt').includes('/en'), false, 'robots.txt не чіпали');
+    assert.equal(read('robots.txt').includes('/ru'), false, 'robots.txt не чіпали (ru)');
 });
 
 test('vercel.json: rewrites /en/* без редіректів і без нових функцій', () => {
