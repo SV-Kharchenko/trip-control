@@ -122,7 +122,7 @@ test('localizeBody / localizeResponse: форма { code, error, fields, errors 
     assert.deepEqual(sent, [{ error: 'Недійсний токен.' }, { error: 'Invalid token.' }]);
 });
 
-test('API: team відповідає мовою запиту (X-TC-Lang), без заголовка й з ru — українською як раніше; коди незмінні', async () => {
+test('API: team відповідає мовою запиту (X-TC-Lang): без заголовка — українською, en і ru — своїми словниками; коди незмінні', async () => {
     const handler = createTeamHandler({ supabase: { auth: {} }, env: {}, fetch: async () => ({}) });
     const call = async (headers) => {
         const out = {};
@@ -132,7 +132,8 @@ test('API: team відповідає мовою запиту (X-TC-Lang), без
     };
     const uk = await call({});
     assert.deepEqual(uk, { status: 401, body: { code: 'AUTH_REQUIRED', error: 'Необхідна авторизація.' } });
-    assert.deepEqual(await call({ 'x-tc-lang': 'ru' }), uk);
+    assert.deepEqual(await call({ 'x-tc-lang': 'ru' }), { status: 401, body: { code: 'AUTH_REQUIRED', error: 'Необходима авторизация.' } });
+    assert.deepEqual(await call({ 'x-tc-lang': 'pl' }), uk, 'невідома мова — як без заголовка');
     assert.deepEqual(await call({ 'x-tc-lang': 'uk' }), uk);
     assert.deepEqual(await call({ 'x-tc-lang': 'en' }), { status: 401, body: { code: 'AUTH_REQUIRED', error: 'Authorization is required.' } });
 });

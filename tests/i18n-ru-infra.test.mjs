@@ -21,17 +21,20 @@ function loadVm({ path = '/', stored = null } = {}) {
     return window.TcI18n;
 }
 
-test('ru-1: до ru-3 рантайм знає лише uk і en; ru не визначається ні за шляхом, ні за tc_lang', () => {
+test('ru-3a: рантайм знає uk, en і ru; ru визначається за шляхом і tc_lang, невідома мова — ні', () => {
     const T = loadVm({ path: '/ru/', stored: 'ru' });
-    assert.deepEqual(norm(T.LANGS.map((l) => l.code)), ['uk', 'en']);
-    assert.equal(T.resolveLang({ path: '/ru/', stored: 'ru' }), 'uk');
-    assert.equal(T.pathLang('/ru/kontrol-plus'), null);
-    assert.equal(T.supported('ru'), false);
+    assert.deepEqual(norm(T.LANGS.map((l) => l.code)), ['uk', 'en', 'ru']);
+    assert.deepEqual(norm(T.LANGS.find((l) => l.code === 'ru')), RU_LANG, 'рядок ru у LANGS: Русский, RU, ru-RU, ru_RU');
+    assert.equal(T.resolveLang({ path: '/ru/', stored: 'en' }), 'ru');
+    assert.equal(T.resolveLang({ path: '/', stored: 'ru' }), 'ru');
+    assert.equal(T.pathLang('/ru/kontrol-plus'), 'ru');
+    assert.equal(T.supported('ru'), true);
+    assert.equal(T.pathLang('/xx/'), null);
+    assert.equal(T.supported('xx'), false);
 });
 
-test('ru-1: з тимчасово зареєстрованою ru — шлях /ru/, tc_lang=ru, localizedPath, stripLangPath, isPublicPath', () => {
+test('ru-1: ru у LANGS — шлях /ru/, tc_lang=ru, localizedPath, stripLangPath, isPublicPath', () => {
     const T = loadVm();
-    T.LANGS.push({ ...RU_LANG });
     assert.equal(T.supported('ru'), true);
     assert.equal(T.pathLang('/ru'), 'ru');
     assert.equal(T.pathLang('/ru/'), 'ru');
@@ -52,7 +55,6 @@ test('ru-1: з тимчасово зареєстрованою ru — шлях /
 
 test('ru-1: множина ru за Intl.PluralRules — 1 рейс / 2 рейса / 5 рейсов / 21 рейс (і 1.5 рейса)', () => {
     const T = loadVm();
-    T.LANGS.push({ ...RU_LANG });
     T.register('ru', 'site', { 'x.trips': { one: '{n} рейс', few: '{n} рейса', many: '{n} рейсов', other: '{n} рейса' } });
     T.setLang('ru');
     const uk = { one: '{n} рейс', few: '{n} рейси', many: '{n} рейсів', other: '{n} рейсу' };
@@ -66,7 +68,6 @@ test('ru-1: bind / bindAttr — цикл uk→ru→uk повертає DOM до 
     const { window } = dom;
     window.eval(SRC);
     const T = window.TcI18n;
-    T.LANGS.push({ ...RU_LANG });
     for (const ns of ['common', 'site', 'app']) T.register('ru', ns, ns === 'app' ? { 'app.x.btn': 'Сохранить', 'app.x.hint': 'Подсказка' } : {});
     const doc = window.document;
     const btn = doc.createElement('button');
@@ -137,7 +138,7 @@ test('ru-1: серверна перевірка словників lib/i18n/<к�
 
 test('ru-1: статична генерація — будь-яка мова з LANGS і словниками: ru/<сторінка>.html, lang="ru", og:locale ru_RU, tc-i18n-static="ru", теги /assets/i18n/ru/*.js', async () => {
     const { buildPage, dictLangs, pagesFor, PAGES } = await import('../scripts/i18n-build-static.mjs');
-    assert.deepEqual(dictLangs(ROOT), ['en'], 'ru/*.html не генеруються, доки ru немає в LANGS (тека словників ru вже є, частково)');
+    assert.deepEqual(dictLangs(ROOT), ['en', 'ru'], 'мови статичних сторінок — з LANGS без uk');
     assert.deepEqual(PAGES.map((p) => p.out), ['en/index.html', 'en/kontrol-plus.html', 'en/park-control.html']);
     assert.deepEqual(pagesFor('ru').map((p) => p.out), ['ru/index.html', 'ru/kontrol-plus.html', 'ru/park-control.html']);
     const root = mkdtempSync(join(tmpdir(), 'tc-ru1-build-'));
@@ -165,14 +166,14 @@ test('ru-1: статична генерація — будь-яка мова з 
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('ru-1: сервер — X-TC-Lang: ru відомий, але без словника відповідь, дата й гроші як у uk; en і uk без змін', async () => {
+test('ru-3a: сервер — X-TC-Lang: ru зі словником (lib/i18n/ru.js), дата й гроші як у uk, лапки «»; en і uk без змін', async () => {
     const S = await import('../lib/i18n-server.js');
     assert.deepEqual(S.SERVER_LANGS, ['uk', 'en', 'ru']);
     assert.equal(S.requestLang({ headers: { 'x-tc-lang': 'ru' } }), 'ru');
     assert.equal(S.requestLang({ headers: { 'x-tc-lang': 'pl' } }, { user_metadata: { lang: 'ru' } }), 'ru');
     const iso = '2026-12-31T22:30:00Z';
     const key = 'srv.err.auth.required', uk = 'Необхідна авторизація.';
-    assert.equal(S.serverT('ru', key, uk), uk);
+    assert.equal(S.serverT('ru', key, uk), 'Необходима авторизация.');
     assert.equal(S.serverT('en', key, uk), 'Authorization is required.');
     assert.equal(S.serverT('uk', key, uk), uk);
     assert.equal(S.serverPlural('ru', 'srv.x.none', 5, { one: '{n} рейс', few: '{n} рейси', many: '{n} рейсів', other: '{n} рейсу' }), '5 рейсів');
@@ -183,10 +184,10 @@ test('ru-1: сервер — X-TC-Lang: ru відомий, але без сло�
     assert.equal(S.quoteFor('ru', 'X'), '«X»');
     assert.equal(S.quoteFor('en', 'X'), '“X”');
     const body = { code: 'AUTH_REQUIRED', error: uk };
-    assert.equal(S.localizeBody('ru', body), body, 'ru без словника: тіло віддається як є');
+    assert.deepEqual(S.localizeBody('ru', body), { code: 'AUTH_REQUIRED', error: 'Необходима авторизация.' });
     assert.deepEqual(S.localizeBody('en', body), { code: 'AUTH_REQUIRED', error: 'Authorization is required.' });
     const err = { message: uk, i18n: { key } };
-    assert.equal(S.localizeError('ru', err), uk);
+    assert.equal(S.localizeError('ru', err), 'Необходима авторизация.');
     assert.equal(S.localizeError('en', err), 'Authorization is required.');
     assert.equal(S.normLang(' RU '), 'ru');
     assert.equal(S.normLang('pl'), '');

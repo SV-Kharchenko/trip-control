@@ -7,10 +7,11 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2026-12-31';
+    var I18N_VERSION = '2027-01-01';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA', og: 'uk_UA' },
-        { code: 'en', native: 'English', short: 'EN', intl: 'en-GB', og: 'en_US' }
+        { code: 'en', native: 'English', short: 'EN', intl: 'en-GB', og: 'en_US' },
+        { code: 'ru', native: 'Русский', short: 'RU', intl: 'ru-RU', og: 'ru_RU' }
     ];
     var NAMESPACES = ['common', 'site', 'app'];
     var KP_NAMESPACE = 'kp'; // лише Контроль+: тексти застосунку (apps/kontrol-plus/src)

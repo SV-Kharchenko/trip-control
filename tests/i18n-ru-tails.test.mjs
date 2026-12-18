@@ -44,7 +44,7 @@ test('ховалка: коди мов у всіх сторінках однак�
     for (const file of PAGES) {
         const m = /\/\^\(\?:([a-z|]+)\)\$\/\.test\(l\)/.exec(hiderScript(file));
         assert.ok(m, file + ': перевірка за списком відомих мов');
-        assert.deepEqual(m[1].split('|').sort(), live, file + ': ховалка знає рівно мови з LANGS (після ru-3 тут з’явиться ru)');
+        assert.deepEqual(m[1].split('|').sort(), live, file + ': ховалка знає рівно мови з LANGS без uk (en, ru)');
     }
 });
 
@@ -60,6 +60,14 @@ test('ховалка: невідомий tc_lang (xx) і невідомий пр
         en.release();
         assert.equal(en.classes.has('i18n-loading'), false, file + ': fail-open через 1.5 с');
         assert.equal(runHider(file, { path: '/', stored: 'en' }).hidden, true, file + ': tc_lang=en ховає');
+        const ru = runHider(file, { path: '/ru/', stored: null });
+        assert.equal(ru.hidden, true, file + ': /ru/ ховає (ru-3a)');
+        assert.equal(ru.timers[0][1], 1500);
+        ru.release();
+        assert.equal(ru.classes.has('i18n-loading'), false, file + ': fail-open через 1.5 с і для ru');
+        assert.equal(runHider(file, { path: '/', stored: 'ru' }).hidden, true, file + ': tc_lang=ru ховає');
+        assert.equal(runHider(file, { path: '/ru/kontrol-plus', stored: 'xx' }).hidden, true, file + ': префікс /ru/ сильніший за невідомий tc_lang');
+        assert.equal(runHider(file, { path: '/', stored: 'xx' }).hidden, false, file + ': xx не ховає');
     }
     // У застосунку Контроль+ ховалка не діє взагалі.
     assert.equal(runHider('404.html', { path: '/en/', app: 'kp' }).hidden, false);

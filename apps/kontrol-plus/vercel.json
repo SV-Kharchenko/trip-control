@@ -23,6 +23,8 @@
     { "source": "/api/:path*", "destination": "https://trip-control.com/api/:path*" },
     { "source": "/en", "destination": "/index.html" },
     { "source": "/en/", "destination": "/index.html" },
+    { "source": "/ru", "destination": "/index.html" },
+    { "source": "/ru/", "destination": "/index.html" },
     { "source": "/offer", "destination": "/legal/offer.html" },
     { "source": "/privacy", "destination": "/legal/privacy.html" },
     { "source": "/payment-refund", "destination": "/legal/payment-refund.html" },
@@ -42,7 +44,7 @@
       ]
     },
     {
-      "source": "/((?!$|en/?$|index\\.html$|offer$|privacy$|payment-refund$|support$|account-deletion$|legal/).*)",
+      "source": "/((?!$|en/?$|ru/?$|index\\.html$|offer$|privacy$|payment-refund$|support$|account-deletion$|legal/).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -51,7 +53,7 @@
       ]
     },
     {
-      "source": "/(|en/?|index\\.html|offer|privacy|payment-refund|support|account-deletion|legal/.*)",
+      "source": "/(|en/?|ru/?|index\\.html|offer|privacy|payment-refund|support|account-deletion|legal/.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -102,6 +104,14 @@
     },
     {
       "source": "/en/",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/ru",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/ru/",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {

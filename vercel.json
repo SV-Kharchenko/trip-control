@@ -12,7 +12,8 @@
     { "source": "/landing/kontrol-plus.html", "destination": "/kontrol-plus", "statusCode": 301 },
     { "source": "/landing/park-control.html", "destination": "/park-control", "statusCode": 301 },
     { "source": "/delete-account", "destination": "/account-deletion", "statusCode": 301 },
-    { "source": "/en/", "destination": "/en", "statusCode": 308 }
+    { "source": "/en/", "destination": "/en", "statusCode": 308 },
+    { "source": "/ru/", "destination": "/ru", "statusCode": 308 }
   ],
   "rewrites": [
     { "source": "/offer", "destination": "/legal/offer.html" },
@@ -25,7 +26,11 @@
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/en/", "destination": "/en/index.html" },
     { "source": "/en/kontrol-plus", "destination": "/en/kontrol-plus.html" },
-    { "source": "/en/park-control", "destination": "/en/park-control.html" }
+    { "source": "/en/park-control", "destination": "/en/park-control.html" },
+    { "source": "/ru", "destination": "/ru/index.html" },
+    { "source": "/ru/", "destination": "/ru/index.html" },
+    { "source": "/ru/kontrol-plus", "destination": "/ru/kontrol-plus.html" },
+    { "source": "/ru/park-control", "destination": "/ru/park-control.html" }
   ],
   "crons": [
     {

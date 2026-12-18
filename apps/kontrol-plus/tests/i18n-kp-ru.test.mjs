@@ -1,7 +1,6 @@
-// Фаза ru-2: Контроль+ російською (tc_lang=ru). Росія до ru-3 у LANGS не входить, тож у тестах її вмикає лише тестовий сервер
-// (helpers/kp-app.mjs: i18n.js віддається з рядком ru). Перевіряємо за зразком en: ключові екрани російською, жодної української літери
-// у видимому тексті там, де рядок перекладено (рядок, що збігається з uk — це дані користувача, юридичний текст чи експорт), ті самі
-// виклики RPC, що й в uk, український файл імпорту розбирається, а перемикання мови туди й назад повертає DOM uk.
+// Контроль+ російською (tc_lang=ru; ru у LANGS продукту з ru-3a). Перевіряємо за зразком en: ключові екрани російською, жодної української літери у видимому тексті там,
+// де рядок перекладено (рядок, що збігається з uk — дані користувача, юридичний текст чи експорт), ті самі виклики RPC, що й в uk, український файл імпорту розбирається,
+// а перемикання мови туди й назад повертає DOM uk. Екран входу — з простору site (ru/site.js з ru-3a).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { after, before, test } from 'node:test';
@@ -157,7 +156,10 @@ test('ru: ремонти, ТО, склад, вартість, імпорт, ві
     assert.ok(line('roles').includes('Ответственный за ремонты'), line('roles'));
     // Експорт вартості лишається українським.
     assert.ok(line('costCsv').includes('"Авто","Ремонтів","Запчастини, грн"') && line('costCsv').includes('"Разом"'), line('costCsv'));
-    assert.deepEqual(ruOut.messages.slice().sort(), ruOut.messages.slice().sort());
+    // messages у compare() пропущені навмисно (там переклад), тож порівнюємо з uk окремо: ті самі повідомлення в тому самому порядку, а експорти (csv, costCsv) — байт у байт як в uk
+    const nameOf = (m) => m.slice(0, m.indexOf(': '));
+    assert.deepEqual(ruOut.messages.map(nameOf), ukOut.messages.map(nameOf), 'ті самі повідомлення в тому самому порядку');
+    for (const name of ['csv', 'costCsv']) assert.equal(line(name), ukOut.messages.find((m) => m.startsWith(name + ': ')), name + ': експорт не залежить від мови');
     assert.deepEqual(r.ru.errors, []);
 });
 
@@ -191,15 +193,20 @@ test('ru: множина (one / few / many) — через Intl.PluralRules, б�
 
 // Круговий обхід мови: uk → ru → uk і uk → en → uk дають DOM, ідентичний стартовому uk (еталони uk не чіпаємо).
 test('перемикання мови: uk → ru → uk і uk → en → uk повертають DOM каркаса й входу до стартового uk', { timeout: 600000 }, async (t) => {
-    const page = await kpOpen(fixture, { forceRu: true });
+    const page = await kpOpen(fixture);
     if (!page) { t.skip('no playwright-core / Chromium'); return; }
     try {
-        // Клас «on» на кнопці #tc-view-director ставить оновлення рольового інтерфейсу (за замовчуванням currentOrgRole = owner) при будь-якій зміні мови, у т. ч. uk → en → uk; до мови він не стосується.
-        const shot = async () => (await serializeDom(page, [...CHROME_SELECTORS, '#auth-screen'])).map((l) => (l.includes('id="tc-view-director"') ? l.replace(' class="on"', '') : l));
+        // Клас «on» на #tc-view-director ставить оновлення рольового інтерфейсу (currentOrgRole = owner) при будь-якій зміні мови, у т. ч. uk → uk:
+        // у стартовому знімку його ще немає, після першого setLang він є й далі не змінюється — тож знімки не підчищаємо, а клас перевіряємо окремо.
+        const shot = async () => await serializeDom(page, [...CHROME_SELECTORS, '#auth-screen']);
+        const director = (lines) => lines.filter((l) => l.includes('id="tc-view-director"'));
         const initial = await shot();
+        assert.equal(director(initial).length, 1);
+        assert.equal(director(initial)[0].includes('class="on"'), false, 'до першої зміни мови клас on на #tc-view-director не стоїть');
         // Еталон — стартовий uk після нейтрального оновлення (uk → uk): повторний рендер рольового інтерфейсу (ініціали, title, email) від мови не залежить.
         await page.evaluate(() => window.TcI18n.setLang('uk', { explicit: true, noUrl: true }));
         const start = await shot();
+        assert.equal(director(start)[0].includes('class="on"'), true, 'після першого оновлення рольового інтерфейсу клас on стоїть');
         assert.equal(start.filter((l) => /data-i18n|"[^"]/.test(l)).length > 20, true);
         assert.deepEqual(start.filter((l) => /^\s*"/.test(l)), initial.filter((l) => /^\s*"/.test(l)).map((l) => (l.trim() === '"Д"' ? l.replace('Д', '•') : l)), 'видимі тексти uk після оновлення ті самі, що на старті (крім ініціалів гостя)');
         for (const code of ['ru', 'en']) {

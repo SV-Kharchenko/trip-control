@@ -24,7 +24,7 @@ const invite = async (w, headers) => {
     return w.mails().at(-1).body;
 };
 
-test('invite іде мовою запрошувача: en-заголовок → en; без заголовка + metadata en → en; ru → uk; без нічого → uk', async () => {
+test('invite іде мовою запрошувача: en-заголовок → en; без заголовка + metadata en → en; ru → ru; без нічого → uk', async () => {
     const uk = await invite(world());
     assert.match(uk.subject, /^Запрошення в /);
     const en = await invite(world(), { 'x-tc-lang': 'en' });
@@ -36,7 +36,10 @@ test('invite іде мовою запрошувача: en-заголовок →
     assert.match((await invite(meta)).subject, /^Invitation to /);
     const ru = world();
     ru.state.sessions.owner.user_metadata = { lang: 'ru' };
-    assert.match((await invite(ru, { 'x-tc-lang': 'ru' })).subject, /^Запрошення в /);
+    const ruMail = await invite(ru, { 'x-tc-lang': 'ru' });
+    assert.match(ruMail.subject, /^Приглашение в /);
+    assert.match(ruMail.html, />Присоединиться<\/a>/);
+    assert.equal(/[іїєґІЇЄҐ]/.test((ruMail.subject + ruMail.text).replace(/Зерно Логістик/g, '')), false, 'у листі ru немає українських літер (крім назви компанії)');
     const header = world();
     header.state.sessions.owner.user_metadata = { lang: 'en' };
     assert.match((await invite(header, { 'x-tc-lang': 'uk' })).subject, /^Запрошення в /, 'заголовок сильніший за metadata');
@@ -61,11 +64,14 @@ test('Контроль+: помилка API — мовою запиту (en / uk
     assert.equal(uk.json.error, 'Вкажіть коректний email.');
 });
 
-test('Контроль+: лист-запрошення — мовою одержувача (user_metadata.lang), інакше uk; мова запрошувача не впливає', async () => {
+test('Контроль+: лист-запрошення — мовою одержувача (user_metadata.lang: uk, en, ru), інакше uk; мова запрошувача не впливає', async () => {
     const en = await invite(kpWorld('en'), { 'x-tc-lang': 'uk' });
     assert.equal(en.subject, 'Invitation to Зерно Логістик — TRIP-CONTROL');
     assert.match(en.html, />Join<\/a>/);
-    for (const w of [kpWorld('uk'), kpWorld('ru'), kpWorld()]) {
+    const ruKp = await invite(kpWorld('ru'), { 'x-tc-lang': 'en' });
+    assert.match(ruKp.subject, /^Приглашение в /);
+    assert.match(ruKp.html, />Присоединиться<\/a>/);
+    for (const w of [kpWorld('uk'), kpWorld()]) {
         w.state.sessions.owner.user_metadata = { lang: 'en' };
         const mail = await invite(w, { 'x-tc-lang': 'en' });
         assert.match(mail.subject, /^Запрошення в /);

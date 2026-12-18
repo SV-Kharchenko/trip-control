@@ -60,7 +60,7 @@ test('three legal pages: full page around <article class="legal-doc">, canonical
 
 test('vercel.json: rewrites to legal/*.html, headers and CSP untouched', () => {
     const config = JSON.parse(read('vercel.json'));
-    assert.deepEqual(config.rewrites.filter((r) => !/^\/en(\/|$)/.test(r.source)), [ // /en/* — окремо, tests/i18n-site.test.mjs
+    assert.deepEqual(config.rewrites.filter((r) => !/^\/(en|ru)(\/|$)/.test(r.source)), [ // /en/* і /ru/* — окремо, tests/i18n-site.test.mjs і i18n-ru-site.test.mjs
         { source: '/offer', destination: '/legal/offer.html' },
         { source: '/privacy', destination: '/legal/privacy.html' },
         { source: '/payment-refund', destination: '/legal/payment-refund.html' },
