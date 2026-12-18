@@ -17,10 +17,10 @@
             var d = document.documentElement;
             var m = /^\/([a-z]{2})(\/|$)/.exec(location.pathname), l = m ? m[1] : '';
             if (!l) { try { l = localStorage.getItem('tc_lang') || ''; } catch (e) {} }
-            if (l && /^(?:en)$/.test(l)) { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
+            if (l && /^(?:en|ru)$/.test(l)) { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2026-12-31"></script>
+    <script src="/assets/i18n/i18n.js?v=2027-01-01"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {

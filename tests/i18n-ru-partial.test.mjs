@@ -1,5 +1,5 @@
-// ru-2: російська — «частково готова» мова для npm run i18n:check, доки в неї немає ru/site.js і рядка в LANGS (ru-3).
-// Повнота common / kp / app обов'язкова вже зараз; для uk і en перевірка не послаблена; після ru-3 (ru у LANGS) ru стає повністю обов'язковою.
+// ru-3a: російська стала повною мовою: ru у LANGS (assets/i18n/i18n.js), є всі чотири словники (common, site, app, kp), PARTIAL_LANGS порожній.
+// Механізм PARTIAL_LANGS лишається для наступних мов (мова з теками словників, але ще не в LANGS). Тут перевіряємо: ru вимагається повністю, uk і en не послаблені.
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,7 @@ import { PARTIAL_LANGS, check, liveLangCodes } from '../scripts/i18n-check.mjs';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 function sandbox() {
-    const root = mkdtempSync(join(tmpdir(), 'tc-ru-partial-'));
+    const root = mkdtempSync(join(tmpdir(), 'tc-ru-full-'));
     for (const rel of ['assets', 'lib', 'landing', 'apps/kontrol-plus/src', 'scripts']) cpSync(join(ROOT, rel), join(root, rel), { recursive: true });
     for (const f of ['index.html', '404.html', 'offline.html', 'package.json']) if (existsSync(join(ROOT, f))) cpSync(join(ROOT, f), join(root, f));
     return root;
@@ -25,18 +25,18 @@ const dropKey = (root, file, key) => {
 };
 const firstKey = (file) => /^\s*"([^"]+)":/m.exec(readFileSync(join(ROOT, file), 'utf8'))[1];
 
-test('ru частково готова: PARTIAL_LANGS = { ru: { pending: [site] } }, ru у LANGS ще немає, ru/site.js ще немає — i18n:check без помилок', () => {
-    assert.deepEqual(JSON.parse(JSON.stringify(PARTIAL_LANGS)), { ru: { pending: ['site'] } });
-    assert.deepEqual(liveLangCodes(ROOT), ['uk', 'en']);
-    for (const ns of ['common', 'kp', 'app']) assert.ok(existsSync(join(ROOT, 'assets/i18n/ru/' + ns + '.js')), 'ru/' + ns + '.js');
-    assert.equal(existsSync(join(ROOT, 'assets/i18n/ru/site.js')), false, 'ru/site.js — у ru-3');
+test('ru-3a: ru у LANGS, PARTIAL_LANGS порожній, є всі словники ru — i18n:check без помилок', () => {
+    assert.deepEqual(JSON.parse(JSON.stringify(PARTIAL_LANGS)), {}, 'частково готових мов немає');
+    assert.deepEqual(liveLangCodes(ROOT), ['uk', 'en', 'ru']);
+    for (const ns of ['common', 'site', 'kp', 'app']) assert.ok(existsSync(join(ROOT, 'assets/i18n/ru/' + ns + '.js')), 'ru/' + ns + '.js');
+    assert.ok(existsSync(join(ROOT, 'lib/i18n/ru.js')), 'lib/i18n/ru.js');
     assert.deepEqual(check(ROOT).errors, []);
 });
 
-test('ru частково готова: пропущений ключ у ru/common, ru/kp або ru/app — помилка (повнота обов’язкова вже зараз)', () => {
+test('ru-3a: пропущений ключ у будь-якому ru-словнику (common, site, kp, app) — помилка', () => {
     const root = sandbox();
     try {
-        for (const ns of ['common', 'kp', 'app']) {
+        for (const ns of ['common', 'site', 'kp', 'app']) {
             const file = 'assets/i18n/ru/' + ns + '.js';
             const key = firstKey(file);
             const copy = readFileSync(join(root, file), 'utf8');
@@ -49,7 +49,7 @@ test('ru частково готова: пропущений ключ у ru/comm
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('ru частково готова: uk і en не послаблені — відсутній ключ у en/site, en/kp або en/app є помилкою', () => {
+test('ru-3a: uk і en не послаблені — відсутній ключ у en/site, en/kp або en/app є помилкою', () => {
     const root = sandbox();
     try {
         for (const ns of ['site', 'kp', 'app']) {
@@ -64,10 +64,9 @@ test('ru частково готова: uk і en не послаблені — �
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('ru частково готова: українська літера в ru-словнику — як і раніше помилка', () => {
+test('ru-3a: українська літера в ru-словнику — помилка', () => {
     const root = sandbox();
     try {
-        // Українська літера в ru-словнику — як і раніше помилка.
         const file = join(root, 'assets/i18n/ru/common.js');
         const src = readFileSync(file, 'utf8');
         writeFileSync(file, src.replace('"Директор"', '"Директор і"'));
@@ -75,20 +74,14 @@ test('ru частково готова: українська літера в ru-
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('TODO ru-3: коли ru потрапляє в LANGS, запис у PARTIAL_LANGS — помилка, а відсутній ru/site.js — помилки «немає перекладу» (ru стає повністю обов’язковою)', () => {
+test('ru-3a: запис ru у PARTIAL_LANGS при ru у LANGS — помилка (механізм не послаблює живу мову)', async () => {
     const root = sandbox();
     try {
-        const p = join(root, 'assets/i18n/i18n.js');
+        const p = join(root, 'scripts/i18n-check.mjs');
         const src = readFileSync(p, 'utf8');
-        const row = "{ code: 'en', native: 'English', short: 'EN', intl: 'en-GB', og: 'en_US' }";
-        assert.ok(src.includes(row));
-        writeFileSync(p, src.replace(row, row + ",\n        { code: 'ru', native: 'Русский', short: 'RU', intl: 'ru-RU', og: 'ru_RU' }"));
-        const errors = check(root).errors;
-        assert.ok(errors.some((e) => e.includes('PARTIAL_LANGS')), 'запис ru у PARTIAL_LANGS після ru-3 треба прибрати');
-        assert.ok(errors.some((e) => e.includes('[ru]') && /site\./.test(e)), 'без ru/site.js — немає перекладу site.*');
+        assert.ok(/export const PARTIAL_LANGS = \{\};/.test(src));
+        writeFileSync(p, src.replace('export const PARTIAL_LANGS = {};', "export const PARTIAL_LANGS = { ru: { pending: ['site'] } };"));
+        const m = await import(new URL('file:///' + p.replace(/\\/g, '/') + '?t=' + Date.now()));
+        assert.ok(m.check(root).errors.some((e) => e.includes('PARTIAL_LANGS')), 'ru у PARTIAL_LANGS при ru у LANGS — помилка');
     } finally { rmSync(root, { recursive: true, force: true }); }
-});
-
-test('у scripts/i18n-check.mjs лишено TODO(ru-3) про прибирання ru з PARTIAL_LANGS', () => {
-    assert.match(readFileSync(join(ROOT, 'scripts/i18n-check.mjs'), 'utf8'), /TODO\(ru-3\)/);
 });

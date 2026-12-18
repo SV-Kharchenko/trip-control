@@ -117,8 +117,8 @@ test('лістинг Google Play en-US у межах лімітів і без к
 
 test('/en і /en/ у Контроль+ віддають той самий index.html з тим самим CSP, що й /', () => {
     const cfg = JSON.parse(read('vercel.json'));
-    for (const source of ['/en', '/en/']) assert.ok(cfg.rewrites.some((r) => r.source === source && r.destination === '/index.html'), source);
+    for (const source of ['/en', '/en/', '/ru', '/ru/']) assert.ok(cfg.rewrites.some((r) => r.source === source && r.destination === '/index.html'), source);
     const csp = cfg.headers.filter((h) => h.headers.some((x) => x.key === 'Content-Security-Policy') && h.source !== '/(.*)');
     const matches = (path) => csp.filter((h) => new RegExp('^' + h.source + '$').test(path)).map((h) => h.source);
-    for (const path of ['/en', '/en/']) assert.deepEqual(matches(path), matches('/'), path);
+    for (const path of ['/en', '/en/', '/ru', '/ru/']) assert.deepEqual(matches(path), matches('/'), path);
 });

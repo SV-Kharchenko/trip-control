@@ -125,11 +125,11 @@ function scanCode(src, file, uses) {
 }
 
 // Частково готові мови: теки словників є, але мови ще немає в LANGS (assets/i18n/i18n.js), тож окремі простори імен ще не обов'язкові.
+// Зараз таких мов немає: ru стала повною в ru-3a (є ru/site.js і рядок у LANGS). Механізм лишається для наступних мов (pl тощо).
 // Решта просторів (common, kp, app) перевіряється повністю; відсутній файл із `pending` — не помилка.
 // Для мов із LANGS (uk, en) перевірка не послаблюється: запис у PARTIAL_LANGS для такої мови — помилка.
-// TODO(ru-3): коли з'явиться assets/i18n/ru/site.js і рядок ru у LANGS — прибрати ru звідси (мова стане повністю обов'язковою).
 // tests/i18n-ru-partial.test.mjs фіксує це правило.
-export const PARTIAL_LANGS = { ru: { pending: ['site'] } };
+export const PARTIAL_LANGS = {};
 // Коди мов із LANGS рантайму (assets/i18n/i18n.js).
 export function liveLangCodes(root = ROOT) {
     const src = readFileSync(join(root, 'assets/i18n/i18n.js'), 'utf8');

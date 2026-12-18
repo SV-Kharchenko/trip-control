@@ -101,8 +101,10 @@ test('preview fleet data has invented vehicle fields', () => {
 // (лише з простих атомів, без викликів сторонніх функцій) або коментар, що починається з відомого i18n-зачину. Згадка слова в довільному коді рядок не виправдовує.
 // Версія osm-geo.js — не i18n (її бамп ідентифікується окремо за потреби), тож тут її немає.
 const TC_CALL = String.raw`(?:window\.)?TcI18n\.(?:pathLang|supported|getLang|readStored|isActive|setLang)(?:\([^()]*\))?`;
-const COND_ATOM = String.raw`!?(?:entry === 'app'|window\.TcI18n|${TC_CALL}|[A-Za-z_]\w*)`;
-const COND = String.raw`${COND_ATOM}(?: (?:&&|\|\|) ${COND_ATOM})*`;
+// Атоми умови — лише справжні i18n-атоми (виклик TcI18n, наявність TcI18n, entry === 'app', змінні langPrefix, lang, stored); довільні змінні (ok, price, a, b) сюди не належать.
+const COND_ATOM = String.raw`!?(?:entry === 'app'|langPrefix|lang|stored|window\.TcI18n|${TC_CALL})`;
+// Умова мусить містити сильний i18n-атом (TcI18n, langPrefix або entry === 'app'); голі змінні lang / stored самі по собі i18n не доводять.
+const COND = String.raw`(?=.*(?:TcI18n|langPrefix|entry === 'app'))${COND_ATOM}(?: (?:&&|\|\|) ${COND_ATOM})*`;
 const TAIL = String.raw`(?: \/\/ [^\n]*)?`;
 const I18N_INFRA_LINES = [
     // inline-«ховалка»: для відомої мови (або будь-якої не-uk у старій редакції) ховає екран на 1.5 с
@@ -116,7 +118,9 @@ const I18N_INFRA_LINES = [
     // умови з i18n: if (...) return;  /  if (...) {
     String.raw`^if \(${COND}\) (?:return;|\{)${TAIL}$`,
     // коментарі з i18n-зачином
-    String.raw`^(?:\/\/ |\/\* )(?:i18n: |Застосунок живе на «\/»|Мова інтерфейсу для сервера|Мова з профілю|Мова вже|Префікс мови)[^\n]*?(?: \*\/)?$`
+    String.raw`^(?:\/\/ |\/\* )(?:i18n: |Застосунок живе на «\/»|Мова інтерфейсу для сервера|Мова з профілю)[^\n]*?(?: \*\/)?$`,
+    // «Мова вже…» / «Префікс мови…» — лише коментар, що справді про i18n (згадує TcI18n, tc_lang або LANGS)
+    String.raw`^(?:\/\/ |\/\* )(?:Мова вже|Префікс мови)[^\n]*(?:TcI18n|tc_lang|LANGS)[^\n]*?(?: \*\/)?$`
 ].map((p) => new RegExp(p));
 const diffLineText = (l) => l.replace(/^[+-]\s*/, '').trimEnd();
 const isI18nInfraLine = (l) => /^[+-]/.test(l) && I18N_INFRA_LINES.some((re) => re.test(diffLineText(l)));
@@ -211,11 +215,13 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
 
 test('розпізнавання i18n-інфраструктури: лише рядки цілком; сторонні правки й «слово i18n у чужому коді» не проходять', () => {
     const infra = [
+        "+        // Мова вже визначена TcI18n.resolveLang, зберігати tc_lang не потрібно",
+        "+        // Префікс мови (/en, /ru) знімає TcI18n.pathLang",
         "-        /* i18n: для англійської ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). */",
         "+        /* i18n: для відомої мови, окрім української, ховаємо публічний екран, поки не завантажились словники */",
         "+            if (l && l !== 'uk') { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }",
         "+            if (l && /^(?:en|ru)$/.test(l)) { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }",
-        '+    <script src="/assets/i18n/i18n.js?v=2026-12-31"></script>',
+        '+    <script src="/assets/i18n/i18n.js?v=2027-01-01"></script>',
         "+        var langPrefix = window.TcI18n && TcI18n.pathLang ? TcI18n.pathLang(location.pathname) : /^\\/(?:en|ru)(?:\\/|$)/.test(location.pathname); // без рантайму",
         "-        if (entry === 'app' && window.TcI18n && TcI18n.pathLang && TcI18n.pathLang(location.pathname)) {",
         "+        if (entry === 'app' && langPrefix) {",
@@ -235,18 +241,32 @@ test('розпізнавання i18n-інфраструктури: лише р�
         // слово з i18n у чужому коді / хвіст після дозволеного рядка
         "+    const x = calculate(); // i18n-loading",
         "+    const x = calculate(); i18n-loading",
-        "+    <script src=\"/assets/osm-geo.js?v=2026-12-31\"></script><script>evil()</script>",
-        "+    <script src=\"/assets/osm-geo.js?v=2026-12-31\" defer></script>",
-        "+    <script src=\"/assets/i18n/i18n.js?v=2026-12-31\"></script><script>evil()</script>",
-        "+            if (l && /^(?:en)$/.test(l)) { d.classList.add('i18n-loading'); calculate(); }",
+        "+    <script src=\"/assets/osm-geo.js?v=2027-01-01\"></script><script>evil()</script>",
+        "+    <script src=\"/assets/osm-geo.js?v=2027-01-01\" defer></script>",
+        "+    <script src=\"/assets/i18n/i18n.js?v=2027-01-01\"></script><script>evil()</script>",
+        "+            if (l && /^(?:en|ru)$/.test(l)) { d.classList.add('i18n-loading'); calculate(); }",
         "+        var langPrefix = TcI18n.pathLang(location.pathname); calculate();",
         "+        if (calculate() && TcI18n.supported(lang)) return;",
         "+        // розрахунок змінено",
-        "+        const rate = TcI18n.getLang() === 'en' ? 1 : calculate();"
+        "+        const rate = TcI18n.getLang() === 'en' ? 1 : calculate();",
+        // сторонні умови й присвоєння без i18n-атомів, коментарі-омоніми (тайна: «Мова вже», «Префікс мови»)
+        "+        if (ok) return;",
+        "+        if (ok) {",
+        "+        const total = price;",
+        "+        var x = a && b;",
+        "+        return (a && b) || 'uk';",
+        "+        // Мова вже була тут, розрахунок змінено",
+        "+        // Префікс мови ціни в таблиці",
+        "+        // Префікс мови ціни /en",
+        "+        if (lang) return;",
+        "+        const lang = stored;",
+        "+        if (stored) {",
+        "+        if (price > 0 && TcI18n.supported(lang)) return;",
+        "+        if (ok && calculate) return;"
     ];
     for (const l of foreign) assert.equal(I18N_INFRA_LINE.test(l), false, 'не i18n: ' + l);
     assert.equal([...infra, foreign[0]].every((l) => I18N_INFRA_LINE.test(l)), false, 'одна стороння правка ламає «усі рядки — i18n»');
     assert.equal([...infra, foreign[5]].every((l) => I18N_INFRA_LINE.test(l)), false, 'слово i18n-loading у чужому коді ламає «усі рядки — i18n»');
     // Рядок без +/- (контекст чи заголовок diff) не є зміною.
-    assert.equal(I18N_INFRA_LINE.test('    <script src="/assets/i18n/i18n.js?v=2026-12-31"></script>'), false);
+    assert.equal(I18N_INFRA_LINE.test('    <script src="/assets/i18n/i18n.js?v=2027-01-01"></script>'), false);
 });

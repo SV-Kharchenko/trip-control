@@ -92,6 +92,18 @@ test('vercel.json: rewrites /en/* без редіректів і без нови
     assert.deepEqual(Object.keys(cfg.functions).sort(), ['api/agro/sso.js', 'api/poi.js'], 'функцій не додано');
 });
 
+test('vercel.json: rewrites /ru/* як для /en/*, redirect /ru/ → /ru (308), функцій не додано', () => {
+    const cfg = JSON.parse(read('vercel.json'));
+    const rw = Object.fromEntries(cfg.rewrites.map((r) => [r.source, r.destination]));
+    assert.equal(rw['/ru'], '/ru/index.html');
+    assert.equal(rw['/ru/'], '/ru/index.html');
+    assert.equal(rw['/ru/kontrol-plus'], '/ru/kontrol-plus.html');
+    assert.equal(rw['/ru/park-control'], '/ru/park-control.html');
+    assert.deepEqual(cfg.redirects.filter((r) => /^\/ru/.test(r.source)), [{ source: '/ru/', destination: '/ru', statusCode: 308 }]);
+    assert.ok(!read('vercel.json').includes('/ru/?'), 'source "/ru/?" ламає деплой');
+    assert.deepEqual(Object.keys(cfg.functions).sort(), ['api/agro/sso.js', 'api/poi.js']);
+});
+
 test('збірка Контроль+ копіює assets/i18n/** (SITE_DIRS містить assets), а рантайм там неактивний', () => {
     assert.ok(SITE_DIRS.includes('assets'));
     assert.ok(existsSync(new URL('../assets/i18n/en/site.js', import.meta.url)));
@@ -125,11 +137,11 @@ test('словники en: ролі (Директор → Director … Логі�
     assert.match(read('landing/park-control.html'), /<h3 data-i18n="roles\.requester">Замовник підрозділу<\/h3>/);
 });
 
-test('російська запланована (ru-1…ru-3), але до ru-3 у реєстрі лише uk і en, теки словників — en і частково готова ru, а рантайм без російських літер', () => {
-    assert.deepEqual([...i18nSrc.matchAll(/\{ code: '(\w+)'/g)].map((m) => m[1]), ['uk', 'en'], 'LANGS: лише uk і en');
+test('реєстр мов: uk, en, ru (ru увімкнена в ru-3a), теки словників — en і ru, у рантаймі немає російських літер', () => {
+    assert.deepEqual([...i18nSrc.matchAll(/\{ code: '(\w+)'/g)].map((m) => m[1]), ['uk', 'en', 'ru'], 'LANGS: uk, en, ru');
     assert.equal(/code: 'be'/.test(i18nSrc), false);
     const dirs = readdirSync(new URL('../assets/i18n/', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-    assert.deepEqual(dirs, ['en', 'ru'], 'теки словників: en і частково готова ru (ru-2: common, kp, app; site.js — у ru-3, у LANGS ru ще немає)');
+    assert.deepEqual(dirs, ['en', 'ru'], 'теки словників: en і ru (ru: common, site, app, kp)');
     assert.equal(/[ыэъёЫЭЪЁ]/.test(i18nSrc), false);
 });
 

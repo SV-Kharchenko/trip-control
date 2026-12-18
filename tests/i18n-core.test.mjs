@@ -32,8 +32,11 @@ test('мова: префікс шляху → збережений вибір �
     assert.equal(T.resolveLang({ path: '/', stored: 'uk', languages: ['en-US'] }), 'uk');
     assert.equal(T.resolveLang({ path: '/', languages: ['ru-RU', 'en-US'] }), 'uk', 'мова браузера ігнорується');
     assert.equal(T.resolveLang({ path: '/', languages: ['en'] }), 'uk');
-    assert.equal(T.resolveLang({ path: '/', stored: 'ru' }), 'uk', 'непідтримуване збережене ігнорується');
-    assert.equal(T.resolveLang({ path: '/ru/' }), 'uk', 'префікс непідтримуваної мови не діє');
+    assert.equal(T.resolveLang({ path: '/', stored: 'ru' }), 'ru', 'ru у LANGS: збережений tc_lang=ru діє');
+    assert.equal(T.resolveLang({ path: '/ru/' }), 'ru');
+    assert.equal(T.resolveLang({ path: '/ru/kontrol-plus', stored: 'en' }), 'ru', 'шлях сильніший за збережене');
+    assert.equal(T.resolveLang({ path: '/', stored: 'pl' }), 'uk', 'непідтримуване збережене ігнорується');
+    assert.equal(T.resolveLang({ path: '/pl/' }), 'uk', 'префікс непідтримуваної мови не діє');
     assert.equal(T.resolveLang({}), 'uk', 'нічого → uk');
 });
 
@@ -74,7 +77,7 @@ test('явний вибір мови: пише tc_lang, міняє URL публ�
     assert.deepEqual(history.calls, ['/en/kontrol-plus']);
     assert.equal(T.getLang(), 'en');
     assert.deepEqual(seen, [['en', true]]);
-    assert.equal(T.setLang('ru', { explicit: true }), false, 'ru не приймається');
+    assert.equal(T.setLang('pl', { explicit: true }), false, 'pl не приймається');
     assert.equal(T.getLang(), 'en');
 });
 
@@ -166,10 +169,11 @@ test('форматери: числа, дати (Europe/Kyiv) і гроші че�
     assert.equal(T.fmt.date(late, { year: 'numeric', month: 'long', day: 'numeric' }), '1 January 2027');
     T.setLang('uk');
     assert.equal(T.fmt.date(late), '01.01.2027');
-    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => [l.code, l.short, l.intl, l.og]))), [['uk', 'UA', 'uk-UA', 'uk_UA'], ['en', 'EN', 'en-GB', 'en_US']]);
-    // Російська — запланована мова (ru-1…ru-3), але в перемикач потрапляє лише в ru-3 разом зі словниками: до того в LANGS лише uk і en.
-    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => l.code))), ['uk', 'en'], 'до ru-3 у LANGS лише uk і en');
-    assert.equal(T.supported('ru'), false);
+    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => [l.code, l.short, l.intl, l.og]))), [['uk', 'UA', 'uk-UA', 'uk_UA'], ['en', 'EN', 'en-GB', 'en_US'], ['ru', 'RU', 'ru-RU', 'ru_RU']]);
+    // Російська увімкнена в ru-3a: у LANGS uk, en, ru; польська (приклад мови без словників) не підтримується.
+    assert.deepEqual(JSON.parse(JSON.stringify(T.LANGS.map((l) => l.code))), ['uk', 'en', 'ru'], 'LANGS: uk, en, ru');
+    assert.equal(T.supported('ru'), true);
+    assert.equal(T.supported('pl'), false);
 });
 
 // Мінімальний DOM для перевірки data-i18n* і режиму Контроль+.

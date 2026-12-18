@@ -18,7 +18,7 @@ function files(dir) {
     for (const name of readdirSync(join(ROOT, dir))) {
         const rel = dir + '/' + name;
         if (statSync(join(ROOT, rel)).isDirectory()) out.push(...files(rel));
-        else if (name.endsWith('.js')) out.push(rel);
+        else if (name.endsWith('.js') && rel !== 'lib/i18n/ru.js') out.push(rel); // ru.js — словник перекладу (як en.js, лише з кирилицею), а не український текст без ключа
     }
     return out;
 }

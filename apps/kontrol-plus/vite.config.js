@@ -23,7 +23,7 @@ function siteMiddleware(html) {
     return (req, res, next) => {
         let pathname = decodeURIComponent((req.url || '/').split('?')[0]);
         pathname = LEGAL_REWRITES[pathname] || pathname;
-        if (pathname === '/' || pathname === '/index.html' || pathname === '/en' || pathname === '/en/') {
+        if (pathname === '/' || pathname === '/index.html' || pathname === '/en' || pathname === '/en/' || pathname === '/ru' || pathname === '/ru/') {
             res.setHeader('Content-Type', TYPES['.html']);
             res.setHeader('Cache-Control', 'no-cache');
             res.end(html());
@@ -49,7 +49,7 @@ function siteParity() {
         },
         configurePreviewServer(server) {
             // dist/ уже містить сайт; лише «/» (appType custom не віддає index.html сам) і rewrites юридичних сторінок.
-            const rewrites = { '/': '/index.html', '/en': '/index.html', '/en/': '/index.html', ...LEGAL_REWRITES };
+            const rewrites = { '/': '/index.html', '/en': '/index.html', '/en/': '/index.html', '/ru': '/index.html', '/ru/': '/index.html', ...LEGAL_REWRITES };
             server.middlewares.use((req, _res, next) => {
                 const [pathname, query] = (req.url || '/').split('?');
                 if (rewrites[pathname]) req.url = rewrites[pathname] + (query ? '?' + query : '');

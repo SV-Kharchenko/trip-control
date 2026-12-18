@@ -93,7 +93,13 @@ test('шапка: клавіатура — Enter відкриває, ↓/↑/Hom
         await p.keyboard.press('Home');
         assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-lang')), 'uk');
         await p.keyboard.press('End');
-        assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-lang')), 'en');
+        assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-lang')), 'ru', 'End — остання мова списку');
+        await p.keyboard.press('ArrowUp');
+        assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-lang')), 'en', 'ArrowUp з ru → en');
+        await p.keyboard.press('ArrowDown');
+        assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-lang')), 'ru', 'ArrowDown з en → ru');
+        await p.keyboard.press('End');
+        assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-lang')), 'ru');
         await p.keyboard.press('Escape');
         assert.equal(await p.locator(BTN).getAttribute('aria-expanded'), 'false');
         assert.ok(await p.evaluate((s) => document.activeElement === document.querySelector(s), BTN), 'фокус повернуто на кнопку');

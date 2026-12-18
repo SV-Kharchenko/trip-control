@@ -233,9 +233,10 @@ test('дубль сторінки: /landing/kontrol-plus.html → 301 на /kont
         { source: '/landing/kontrol-plus.html', destination: '/kontrol-plus', statusCode: 301 },
         { source: '/landing/park-control.html', destination: '/park-control', statusCode: 301 },
         { source: '/delete-account', destination: '/account-deletion', statusCode: 301 },
-        { source: '/en/', destination: '/en', statusCode: 308 } // дубль головної en — tests/i18n-static-en.test.mjs
+        { source: '/en/', destination: '/en', statusCode: 308 }, // дубль головної en — tests/i18n-static-en.test.mjs
+        { source: '/ru/', destination: '/ru', statusCode: 308 } // те саме для ru — tests/i18n-site.test.mjs
     ]); // правило /lib/ — tests/lib-private.test.mjs
-    assert.equal(vercel.rewrites.length, 11); // + /park-control, /account-deletion, 4 × /en/* (локалізація)
+    assert.equal(vercel.rewrites.length, 15); // + /park-control, /account-deletion, 4 × /en/*, 4 × /ru/* (локалізація)
     assert.deepEqual(vercel.rewrites.find((r) => r.source === '/kontrol-plus'), { source: '/kontrol-plus', destination: '/landing/kontrol-plus.html' });
 });
 
