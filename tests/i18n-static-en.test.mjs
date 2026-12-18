@@ -36,7 +36,10 @@ test('<head> en-сторінок: lang, англійські мета, self-cano
         assert.equal(attr(en, 'meta[property="og:locale"]', 'content'), 'en_US');
         const alternates = (d) => [...d.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => l.getAttribute('hreflang') + ' ' + l.getAttribute('href'));
         assert.deepEqual(alternates(en), alternates(uk));
-        assert.equal(alternates(en).length, 3);
+        assert.equal(alternates(en).length, 4, 'uk, en, ru, x-default');
+        assert.deepEqual(alternates(en).map((a) => a.split(' ')[0]), ['uk', 'en', 'ru', 'x-default']);
+        // ru-копія тієї самої сторінки має той самий набір (генератор копіює hreflang з української)
+        assert.deepEqual(alternates(dom(spec.out.replace(/^en\//, 'ru/'))), alternates(uk), spec.out.replace(/^en\//, 'ru/') + ': alternates як в uk');
         assert.equal(attr(en, 'meta[name="tc-i18n-static"]', 'content'), 'en');
         const head = read(spec.out).split('</head>')[0];
         assert.equal(head.includes('i18n-loading'), false, 'ніщо не ховає контент');

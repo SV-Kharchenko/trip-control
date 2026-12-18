@@ -109,6 +109,8 @@ const TAIL = String.raw`(?: \/\/ [^\n]*)?`;
 const I18N_INFRA_LINES = [
     // inline-«ховалка»: для відомої мови (або будь-якої не-uk у старій редакції) ховає екран на 1.5 с
     String.raw`^if \(l && (?:l !== 'uk'|\/\^\(\?:[a-z|]+\)\$\/\.test\(l\))\) \{ d\.classList\.add\('i18n-loading'\); setTimeout\(function \(\) \{ d\.classList\.remove\('i18n-loading'\); \}, 1500\); \}$`,
+    // hreflang ru (ru-3b): рівно один рядок alternate з російською адресою головної, без хвоста
+    String.raw`^<link rel="alternate" hreflang="ru" href="https:\/\/trip-control\.com\/ru">$`,
     // версія рантайму в підключенні
     String.raw`^<script src="\/assets\/i18n\/i18n\.js\?v=\d{4}-\d{2}-\d{2}"><\/script>$`,
     // присвоєння з викликом i18n і простим запасним варіантом
@@ -215,6 +217,7 @@ test('index.html changes stay inside the vehicle card (formulas, themes and othe
 
 test('розпізнавання i18n-інфраструктури: лише рядки цілком; сторонні правки й «слово i18n у чужому коді» не проходять', () => {
     const infra = [
+        '+    <link rel="alternate" hreflang="ru" href="https://trip-control.com/ru">',
         "+        // Мова вже визначена TcI18n.resolveLang, зберігати tc_lang не потрібно",
         "+        // Префікс мови (/en, /ru) знімає TcI18n.pathLang",
         "-        /* i18n: для англійської ховаємо публічний екран, поки не завантажились словники (fail-open 1.5 с). */",
@@ -262,7 +265,10 @@ test('розпізнавання i18n-інфраструктури: лише р�
         "+        const lang = stored;",
         "+        if (stored) {",
         "+        if (price > 0 && TcI18n.supported(lang)) return;",
-        "+        if (ok && calculate) return;"
+        "+        if (ok && calculate) return;",
+        '+    <link rel="alternate" hreflang="ru" href="https://trip-control.com/ru"><script>evil()</script>',
+        '+    <link rel="alternate" hreflang="ru" href="https://evil.example/ru">',
+        '+    <link rel="alternate" hreflang="de" href="https://trip-control.com/ru">'
     ];
     for (const l of foreign) assert.equal(I18N_INFRA_LINE.test(l), false, 'не i18n: ' + l);
     assert.equal([...infra, foreign[0]].every((l) => I18N_INFRA_LINE.test(l)), false, 'одна стороння правка ламає «усі рядки — i18n»');
