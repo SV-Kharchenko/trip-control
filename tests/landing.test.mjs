@@ -47,7 +47,7 @@ test('landing lives in index.html on «/»: no new rewrites, styles and scripts 
     assert.match(html, /<script src="\/assets\/landing\.js\?v=[\d-]+" defer><\/script>/);
     assert.ok(html.indexOf('<div id="landing-screen" hidden>') < html.indexOf('<div id="auth-screen">'));
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
-    assert.match(landing, /<h1>Порахуй, чи вигідний рейс, <em>ще до того, як погодився<\/em><\/h1>/);
+    assert.match(landing, /<h1>Порахуй, чи вигідний <br>рейс, <i>ще до того, <br>як погодився<\/i><\/h1>/);
     for (const id of ['example', 'features', 'who', 'pricing', 'faq']) assert.match(landing, new RegExp('<section[^>]* id="' + id + '"'));
     const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
     assert.ok(description.length <= 160, description.length);

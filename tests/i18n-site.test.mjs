@@ -41,8 +41,8 @@ test('нові ресурси (assets/landing.css, product-pages.css|js) маю�
     assert.match(read('index.html'), /landing\.css\?v=2026-12-08/);
     assert.match(read('index.html'), /landing\.js\?v=2026-12-08/);
     for (const f of ['landing/kontrol-plus.html', 'landing/park-control.html']) {
-        assert.match(read(f), /product-pages\.js\?v=2026-12-30/);
-        assert.match(read(f), /product-pages\.css\?v=2026-12-08/);
+        assert.match(read(f), /product-pages\.js\?v=2027-01-03/);
+        assert.match(read(f), /product-pages\.css\?v=2027-01-03/);
     }
 });
 

@@ -18,6 +18,15 @@
     });
   }
 
+  // Мобільне меню шапки: відкрити / закрити, Esc і вибір пункту закривають.
+  var burger = document.getElementById('tcr-burger'), mnav = document.getElementById('tcr-mnav');
+  function setNav(open) { burger.setAttribute('aria-expanded', String(open)); mnav.hidden = !open; }
+  if (burger && mnav) {
+    burger.addEventListener('click', function () { setNav(mnav.hidden); });
+    mnav.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) setNav(false); });
+    if (document.addEventListener) document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
+  }
+
   var form = document.getElementById('kp-form');
   if (!form) return;
   var statusEl = document.getElementById('kp-status');
