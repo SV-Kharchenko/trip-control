@@ -4,6 +4,7 @@ import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import { kpOpen } from './helpers/kp-app.mjs';
 import { snapshot2c3 } from './helpers/kp-2c3-screens.mjs';
 import { KP_SCOPE } from '../../../scripts/i18n-kp-scope.mjs';
+import { BRAND_UK } from '../../../scripts/i18n-server-check.mjs';
 import { STATUS_LABELS, PRIORITY_LABELS, UNIT_KINDS, POINT_KINDS, cargoText, fmtWhen, nextActions, ownFleetErrorText } from '../src/lib/own-fleet.js';
 import { fmtMinutes, fmtNum, telematicsErrorText } from '../src/lib/telematics/summary.js';
 import { buildFuelRows, buildReportRows, partialImportText } from '../src/lib/telematics/import.js';
@@ -55,6 +56,8 @@ test('парсер: українські заголовки й значення 
 // Українські дані користувача й назви колонок файлу (не інтерфейс): лишаються як є.
 const FILE_WORDS = /Дата й час|Дата|Держномер|Пробіг, км|Пробіг|Пальне, л|Пальне|Простій|Мотогодини|Літри|Тип|Місце|Заправка|Злив|злив|АЗС Окко|АЗС|Інше|Поле|КА 7777 ВВ|А\/A, В\/B, Е\/E, І\/I, К\/K, М\/M, Н\/H, О\/O, Р\/P, С\/C, Т\/T, Х\/X/g;
 const CYR = /[А-Яа-яЇїІіЄєҐґ]/;
+// Бренд «Агроконтроль» в en не перекладається: вирізається лише точний токен (як в i18n-server-check).
+const noBrand = (l) => l.split(BRAND_UK).join('');
 const callsOf = (lines) => lines[lines.indexOf('### calls') + 1];
 
 test('en: власний парк і телематика — англійською; у RPC ідуть ті самі дані, що й в uk; файл з українськими заголовками імпортується так само', { timeout: 600000 }, async (t) => {
@@ -69,7 +72,7 @@ test('en: власний парк і телематика — англійськ
             // Той самий набір викликів RPC / API / записів (коди, id, числа, українські одиниці), що й в uk.
             assert.equal(callsOf(lines), callsOf(ukOut[name]), 'calls: ' + name);
             const text = lines.filter((l) => !l.startsWith('[[') && !l.startsWith('[]'));
-            const left = text.map((l) => l.replace(FILE_WORDS, '')).filter((l) => CYR.test(l));
+            const left = text.map((l) => noBrand(l.replace(FILE_WORDS, ''))).filter((l) => CYR.test(l));
             assert.deepEqual(left, [], name);
         }
         const has = (name, ...words) => { for (const word of words) assert.ok(out[name].join('\n').includes(word), name + ': ' + word); };
@@ -83,7 +86,7 @@ test('en: власний парк і телематика — англійськ
         has('requesters', 'Department requesters', 'awaiting reply', 'Change departments');
         has('units', 'Cost center', 'archived', 'Elevator', 'Livestock');
         has('pointNewBadCoords', 'Coordinates are given as a pair');
-        has('tmOverview', 'Telematics (AgroControl)', 'AgroControl (test data)', 'updated 17/11/2026, 10:30', '3 h 05 min', '2 · 140.0 L', 'drains for the period', 'not matched');
+        has('tmOverview', 'Telematics (Агроконтроль)', 'Агроконтроль (test data)', 'updated 17/11/2026, 10:30', '3 h 05 min', '2 · 140.0 L', 'drains for the period', 'not matched');
         has('tmMapping', '1 day, 1 event', '2 days', 'Unmatched vehicles');
         has('tmImportReports', 'File “report.csv”: 2 rows', 'Column mapping', 'Fuel', 'Engine hours');
         assert.equal(out.tmImportReports.join('\n').includes('Fuel consumption'), false, 'поле «Пальне» — Fuel, не витрата');
@@ -106,7 +109,7 @@ test('en: власний парк і телематика — англійськ
         assert.ok(m('tmNumbers').includes('"1,234.6"') && m('tmNumbers').includes('"3 h 05 min"'));
         assert.ok(m('xlsx').includes('larger than 5 MB'));
         for (const key of ['statuses', 'priorities', 'unitKinds', 'pointKinds', 'roles', 'actionsOwner', 'actionsRequester', 'errors', 'errorsNull', 'tmErrors', 'tmNumbers', 'sourceKinds', 'adapterErrors', 'importKinds', 'fields', 'missing', 'partial', 'xlsx', 'readFile']) {
-            assert.equal(CYR.test(m(key)), false, key + ': ' + m(key));
+            assert.equal(CYR.test(noBrand(m(key))), false, key + ': ' + m(key));
         }
         // Назви колонок файлу в розібраних рядках — як у файлі; повідомлення про помилки — англійською.
         assert.ok(m('buildReports').includes('"Дата":"05.11.2026"') && m('buildReports').includes('“Date”: “x” — expected dd.mm.yyyy or yyyy-mm-dd'));
@@ -121,8 +124,8 @@ test('en: власний парк і телематика — англійськ
 test('NOT_CONNECTED: текст формується під час показу за поточною мовою, а не береться з message при throw', () => {
     const error = Object.assign(new Error(apiNotConnected()), { code: 'NOT_CONNECTED' }); // створена українською
     assert.equal(telematicsErrorText(error), 'API Агроконтролю ще не підключено.');
-    globalThis.TcI18n = { t: (key, uk) => (key === 'kpa.tm.api_not_connected' ? 'The AgroControl API is not connected yet.' : uk) };
+    globalThis.TcI18n = { t: (key, uk) => (key === 'kpa.tm.api_not_connected' ? 'The Агроконтроль API is not connected yet.' : uk) };
     try {
-        assert.equal(telematicsErrorText(error), 'The AgroControl API is not connected yet.');
+        assert.equal(telematicsErrorText(error), 'The Агроконтроль API is not connected yet.');
     } finally { delete globalThis.TcI18n; }
 });

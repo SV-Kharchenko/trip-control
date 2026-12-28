@@ -9,13 +9,16 @@ import { pathToFileURL } from 'node:url';
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 const RU = /[ыэъёЫЭЪЁ]/;
 const UK_ONLY = /[іїєґІЇЄҐ]/;
+// Бренд «Агроконтроль» не перекладається: в en це єдиний дозволений кириличний токен (вирізається точно, решта кирилиці заборонена).
+export const BRAND_UK = 'Агроконтроль';
+const CYR_NO_BRAND = { test: (t) => CYR.test(String(t).split(BRAND_UK).join('')) };
 // Мови перекладу, що пишуться кирилицею (дозволена кирилиця, заборонені українські літери). Решта — латиниця.
 export const CYRILLIC_LANGS = ['ru'];
 // Правила тексту перекладу за мовою: { cyrillic, forbidden: [[regex, пояснення]] } — спільні для сайту, Контроль+ і сервера.
 export function langRules(code) {
     return CYRILLIC_LANGS.includes(code)
         ? { cyrillic: true, forbidden: [[UK_ONLY, 'українська літера (і ї є ґ) у перекладі']] }
-        : { cyrillic: false, forbidden: [[CYR, 'кирилиця в перекладі'], [RU, 'російська літера']] };
+        : { cyrillic: false, forbidden: [[CYR_NO_BRAND, 'кирилиця в перекладі'], [RU, 'російська літера']] };
 }
 // Форми множини мови за Intl.PluralRules (en: one, other; ru: one, few, many, other).
 export function pluralForms(code) {
