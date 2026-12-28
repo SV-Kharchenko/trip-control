@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkKp } from '../../../scripts/i18n-check.mjs';
+import { BRAND_UK } from '../../../scripts/i18n-server-check.mjs';
 import { KP_INTERNAL_MARKER, KP_SCOPE, KP_SRC } from '../../../scripts/i18n-kp-scope.mjs';
 import { createBrowserFixture } from '../../../tests/helpers/browser.mjs';
 import { kpOpen } from './helpers/kp-app.mjs';
@@ -52,7 +53,7 @@ test('en: дашборд, автопарк, водії, GPS, статистик�
         for (const [name, lines] of Object.entries(out)) {
             // messages — значення чистих функцій, серед них навмисно українські (CSV, дані для експорту): перевіряються окремо.
             if (name === 'messages') continue;
-            assert.deepEqual(lines.map((l) => l.replace(USER_DATA, '')).filter((l) => CYR.test(l)), [], name);
+            assert.deepEqual(lines.map((l) => l.replace(USER_DATA, '').split(BRAND_UK).join('')).filter((l) => CYR.test(l)), [], name);
         }
         const has = (name, ...words) => { for (const word of words) assert.ok(out[name].join('\n').includes(word), name + ': ' + word); };
         has('dash', 'Dashboard', 'Revenue by day', '396,000 ₴', 'Overdue payments');
