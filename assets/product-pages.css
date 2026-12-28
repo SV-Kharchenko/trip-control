@@ -1,5 +1,5 @@
 /* Публічні сторінки продуктів: /kontrol-plus і /park-control (landing/*.html). Токени теми — [data-theme="light"|"dark"] як у index.html, нових тем немає.
-   Префікс kp-: розмітка спільна для обох сторінок. Мокапи (.mk-*) — чисті HTML/CSS без реальних даних. */
+   Префікс kp-: розмітка спільна для обох сторінок. Шапка, hero й екрани — assets/redesign.css. */
 [data-theme="light"] {
   --bg: #F4EFE4; --surface: #FFFDF8; --text: #0D2A28; --muted: #5A6B66;
   --border: #D9D1BD; --border-soft: #E3DCCB; --accent: #0D2A29; --on-accent: #FFFDF8; --gold: #B08A4C; --teal: #1A6B65;
@@ -38,11 +38,6 @@ a { color: var(--teal); }
 .btn-sm { padding: 8px 14px; font-size: 14px; }
 .btn-block { display: block; width: 100%; }
 
-.kp-hero { padding: 56px 16px 40px; }
-.kp-hero-grid { display: grid; gap: 32px; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; }
-.kp-eyebrow { color: var(--gold); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
-.kp-hero h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); line-height: 1.15; margin: 0 0 16px; font-weight: 800; max-width: 760px; }
-.kp-hero p.lead { font-size: 1.1rem; color: var(--muted); max-width: 640px; margin: 0 0 24px; }
 .kp-cta { display: flex; flex-wrap: wrap; gap: 10px; }
 section.kp-block { padding: 36px 0; }
 .kp-block h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); line-height: 1.25; margin: 0 0 8px; font-weight: 800; }
@@ -95,37 +90,8 @@ section.kp-block { padding: 36px 0; }
 .kp-thanks h3 { margin: 0 0 6px; font-size: 1.3rem; }
 .kp-foot { padding: 24px 16px 40px; }
 
-/* UI-мокапи: умовні дані, без номерів авто, імен і назв компаній. */
-.mk { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; font-size: 13px; box-shadow: 0 12px 36px color-mix(in srgb, var(--text) 10%, transparent); }
-.mk-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); color: var(--muted); font-weight: 700; font-size: 12px; }
-.mk-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); display: inline-block; }
-.mk-bar span { margin-left: 6px; }
-.mk-body { padding: 14px; display: grid; gap: 10px; }
-.mk-note { margin: 0; padding: 0 14px 12px; color: var(--muted); font-size: 12px; }
-.mk-routes { display: grid; gap: 8px; }
-.mk-route { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--bg); }
-.mk-route.is-best { border-color: var(--teal); }
-.mk-route b { font-weight: 700; }
-.mk-route .mk-meta { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
-.mk-route .mk-val { font-family: var(--font-mono); font-weight: 700; color: var(--teal); text-align: right; }
-.mk-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
-.mk-route.is-best .mk-dot { background: var(--teal); }
-.mk-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.mk-kpi { padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border-soft); }
-.mk-kpi span { display: block; color: var(--muted); font-size: 11px; }
-.mk-kpi b { font-family: var(--font-mono); font-size: 15px; }
-.mk-table { width: 100%; border-collapse: collapse; }
-.mk-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); }
-.mk-table td { padding: 8px; border-bottom: 1px solid var(--border-soft); }
-.mk-table tr:last-child td { border-bottom: 0; }
-.mk-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); white-space: nowrap; }
-.mk-pill.is-warn { background: color-mix(in srgb, var(--gold) 20%, transparent); color: var(--text); }
-.mk-pill.is-bad { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
-.mk-bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; padding: 4px 2px 0; }
-.mk-bars i { flex: 1; background: color-mix(in srgb, var(--teal) 55%, var(--surface)); border-radius: 4px 4px 0 0; }
-
 @media (max-width: 1100px) {
-  .kp-hero-grid { grid-template-columns: 1fr; }
+  .kp-wrap { padding: 0 20px; }
 }
 @media (max-width: 760px) {
   .kp-head .kp-wrap { gap: 0 8px; }
@@ -134,18 +100,12 @@ section.kp-block { padding: 36px 0; }
   .kp-nav::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 600px) {
-  .kp-hero { padding: 28px 16px 20px; }
   .kp-row { grid-template-columns: 1fr; }
   .kp-form { padding: 16px; }
   .kp-final { padding: 22px 16px; }
-  .mk-kpis { gap: 6px; }
-  .mk-kpi b { font-size: 13px; }
-  .mk-table { font-size: 12px; }
 }
 @media (min-width: 1600px) {
   .kp-wrap { max-width: 1280px; }
-  .kp-hero h1 { font-size: 3.4rem; }
-  .kp-hero p.lead { font-size: 1.2rem; }
 }
 
 /* Перемикач мови (assets/i18n/i18n.js) у шапці сторінки продукту: за розміром вмісту. */

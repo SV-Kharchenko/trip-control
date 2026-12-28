@@ -133,7 +133,8 @@ export function buildPage(spec, root = ROOT, runtime = loadRuntime(root, spec.la
         // Внутрішні посилання на публічні сторінки → /<код>/… (як applyLinks у рантаймі).
         if (el.tagName === 'A') {
             const href = el.getAttribute('href');
-            if (href && href.startsWith('/') && api.isPublicPath(href) && api.stripLangPath(href) === href) setAttr(el, 'href', api.localizedPath(href, LANG));
+            const path = String(href || '').split('#')[0], tail = String(href || '').slice(path.length);
+            if (path.startsWith('/') && api.isPublicPath(path) && api.stripLangPath(path) === path) setAttr(el, 'href', api.localizedPath(path, LANG) + tail);
         }
     }
 

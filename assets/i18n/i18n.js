@@ -7,7 +7,7 @@
 (function (root) {
     'use strict';
 
-    var I18N_VERSION = '2027-01-02';
+    var I18N_VERSION = '2027-01-03';
     var LANGS = [
         { code: 'uk', native: 'Українська', short: 'UA', intl: 'uk-UA', og: 'uk_UA' },
         { code: 'en', native: 'English', short: 'EN', intl: 'en-GB', og: 'en_US' },
@@ -243,12 +243,14 @@
         for (var i = 0; i < links.length; i++) {
             var a = links[i], mem = remember(a);
             if (mem.href === undefined) {
-                var cur = a.getAttribute('href');
+                var cur = a.getAttribute('href') || '', at = cur.indexOf('#'), tail = at < 0 ? '' : cur.slice(at); // «/#pricing»: якір не заважає локалізації
+                if (at >= 0) cur = cur.slice(0, at);
                 if (staticLang()) cur = stripLangPath(cur); // у статичній сторінці посилання вже з /en/
                 if (!INTERNAL_LINKS[cur]) continue;
                 mem.href = cur;
+                mem.tail = tail;
             }
-            a.setAttribute('href', translating() ? localizedPath(mem.href, state.lang) : mem.href);
+            a.setAttribute('href', (translating() ? localizedPath(mem.href, state.lang) : mem.href) + mem.tail);
         }
     }
     function apply(scope) {

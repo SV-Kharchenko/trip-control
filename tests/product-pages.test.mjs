@@ -10,6 +10,7 @@ const kp = stripAllI18n(read('landing/kontrol-plus.html'));
 const pc = stripAllI18n(read('landing/park-control.html'));
 const css = read('assets/product-pages.css');
 const js = read('assets/product-pages.js');
+const redesignCss = read('assets/redesign.css');
 const index = stripAllI18n(read('index.html'));
 const vercel = JSON.parse(read('vercel.json'));
 const sitemap = read('sitemap.xml');
@@ -33,7 +34,7 @@ for (const page of PAGES) {
         assert.match(html, new RegExp('<meta property="og:url" content="https://trip-control\\.com' + page.path.replace('+', '\\+') + '">'));
         for (const tag of ['og:title', 'og:description', 'og:image', 'og:type']) assert.match(html, new RegExp('<meta property="' + tag + '" content="[^"]+">'));
         for (const tag of ['twitter:title', 'twitter:description', 'twitter:image']) assert.match(html, new RegExp('<meta name="' + tag + '" content="[^"]+">'));
-        assert.ok(html.match(/<h1>([^<]+)<\/h1>/)[1].includes(page.name));
+        assert.ok(html.match(/<p class="tcr-eyebrow">([^<]+)<\/p>/)[1].includes(page.name));
     });
 
     test(page.name + ': hero → для кого → можливості → як це працює → ролі → FAQ (4–6) → фінальний CTA', () => {
@@ -48,7 +49,7 @@ for (const page of PAGES) {
         assert.ok(steps >= 3 && steps <= 4, 'кроків: ' + steps);
     });
 
-    test(page.name + ': тема лише light/dark, шапка з активним пунктом, футер, без зовнішніх картинок і слова «калькулятор»', () => {
+    test(page.name + ': тема лише light/dark, шапка з активним пунктом, футер, лише локальні картинки, без слова «калькулятор»', () => {
         const { html } = page;
         assert.match(html, /<html lang="uk" data-theme="light">/);
         assert.match(css, /\[data-theme="light"\]/);
@@ -61,9 +62,11 @@ for (const page of PAGES) {
         assert.match(nav, /<a href="\/park-control"[^>]*>Park-Control<\/a>/);
         const footer = html.match(/<footer class="tc-legal-footer">[\s\S]*?<\/footer>/)[0];
         for (const value of ['mailto:support@trip-control.com', 'href="/park-control"', 'href="/kontrol-plus"', 'href="/privacy"']) assert.ok(footer.includes(value), value);
-        assert.equal(/<img[\s>]/i.test(html), false, 'мокапи — HTML/CSS, без картинок');
+        for (const [, src] of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) assert.ok(src.startsWith('/assets/') && readFileSync(new URL('..' + src, import.meta.url)).length > 0, src);
+        assert.equal((html.match(/<figure class="tcr-shot">/g) || []).length, 4, 'сітка 2×2');
         assert.equal(/url\(\s*['"]?https?:/i.test(css), false);
-        assert.match(html, /class="mk"[^>]*role="img" aria-label="Умовний приклад/);
+        assert.equal(/url\(\s*['"]?https?:/i.test(redesignCss), false);
+        assert.match(html, /на демонстраційних даних/);
         assert.equal(/калькулятор/i.test(visible(html)), false);
         assert.match(html, /<link rel="stylesheet" href="\/assets\/product-pages\.css\?v=[\d-]+">/);
         assert.match(html, /<script src="\/assets\/product-pages\.js\?v=[\d-]+" defer><\/script>/);
@@ -73,12 +76,13 @@ for (const page of PAGES) {
 test('Контроль+: можливості, ролі в UI, CTA «Спробувати» / «Увійти» → app.trip-control.com', () => {
     for (const text of ['Для кого', 'Директори транспортних компаній', 'Логісти', 'Диспетчери', 'ФОП-власники вантажівок',
         'Розрахунок рейсу', 'маршрути Google'.replace('м', 'М'), 'альтернативними варіантами', 'Заявки з погодженням', 'Автопарк', 'норми витрати пального', 'Подорожні листи',
-        'Акти, рахунки, договори', 'підписом і печаткою', 'GPS-моніторинг', 'Wialon', 'Команда з правами', 'Статистика', 'PWA']) assert.ok(kp.includes(text), text);
+        'Акти, рахунки, договори', 'підписом і печаткою', 'GPS-моніторинг', 'Інтеграція з системами GPS-моніторингу', 'Команда з правами', 'Статистика', 'PWA']) assert.ok(kp.includes(text), text);
     const roles = kp.slice(kp.indexOf('id="roles"'), kp.indexOf('id="price"'));
     assert.deepEqual([...roles.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Директор', 'Менеджер', 'Логіст']);
     const hero = kp.slice(kp.indexOf('kp-hero"'), kp.indexOf('id="who"'));
-    assert.match(hero, /<a class="btn" href="https:\/\/app\.trip-control\.com">Спробувати<\/a>/);
-    assert.match(hero, /<a class="btn btn-ghost" href="https:\/\/app\.trip-control\.com">Увійти<\/a>/);
+    assert.match(hero, /<a class="btn tcr-btn tcr-btn-main" href="https:\/\/app\.trip-control\.com">Спробувати Контроль\+<\/a>/);
+    assert.match(hero, /href="#screens">Дивитись екрани<\/a>/);
+    assert.match(kp, /<a class="tcr-login" href="https:\/\/app\.trip-control\.com">Увійти<\/a>/);
     const finale = kp.slice(kp.indexOf('id="start"'), kp.indexOf('id="demo"'));
     assert.ok(finale.includes('>Спробувати</a>') && finale.includes('>Увійти</a>') && finale.includes('https://app.trip-control.com'));
     assert.equal(kp.includes('agro.trip-control.com'), false);
@@ -93,8 +97,10 @@ test('Park-Control: позиціонування, п’ять ролей, CTA «
     const roles = pc.slice(pc.indexOf('id="roles"'), pc.indexOf('id="faq"'));
     assert.deepEqual([...roles.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Директор', 'Менеджер', 'Логіст', 'Відповідальний за ремонти', 'Замовник підрозділу']);
     const hero = pc.slice(pc.indexOf('kp-hero"'), pc.indexOf('id="who"'));
-    assert.match(hero, /<a class="btn" href="https:\/\/agro\.trip-control\.com">Увійти<\/a>/);
-    assert.match(hero, /<a class="btn btn-ghost" href="#access">Залишити заявку на доступ<\/a>/);
+    assert.match(hero, /<a class="btn tcr-btn tcr-btn-main" href="#access">Спробувати Park-Control<\/a>/);
+    assert.match(hero, /href="#screens">Дивитись екрани<\/a>/);
+    assert.match(pc, /<a class="tcr-login" href="https:\/\/agro\.trip-control\.com">Увійти<\/a>/);
+    assert.match(pc, /href="#access">Залишити заявку на доступ<\/a>/);
     assert.match(pc, /id="access"/);
     assert.match(pc, /<form id="kp-form" data-lead-endpoint="\/api\/kp-lead" data-lead-prefix="\[Park-Control/);
     for (const name of ['name', 'company', 'phone', 'email', 'vehicles', 'comment', 'website', 'consent']) assert.match(pc, new RegExp('name="' + name + '"'));
@@ -106,12 +112,13 @@ test('Park-Control: позиціонування, п’ять ролей, CTA «
 test('меню сайту: «Контроль+» і «Park-Control» у шапці лендингу (desktop і мобільне), решта пунктів на місці', () => {
     const head = index.slice(index.indexOf('<header class="lp-site-head">'), index.indexOf('<main id="lp-top">'));
     const desktop = head.match(/<nav class="lp-site-nav"[\s\S]*?<\/nav>/)[0];
-    const mobile = head.match(/<nav class="lp-mnav"[\s\S]*?<\/nav>/)[0];
+    const mobile = head.match(/<nav class="lp-mnav[^"]*"[\s\S]*?<\/nav>/)[0];
     for (const nav of [desktop, mobile]) {
         assert.match(nav, /<a href="\/kontrol-plus"[^>]*>Контроль\+<\/a>/);
         assert.match(nav, /<a href="\/park-control"[^>]*>Park-Control<\/a>/);
-        for (const label of ['Спробувати розрахунок', 'Приклад', 'Можливості', 'Для кого', 'Тарифи', 'Питання']) assert.ok(nav.includes('>' + label + '</a>'), label);
+        for (const label of ['Можливості', 'Тарифи', 'FAQ']) assert.ok(nav.includes('>' + label + '</a>'), label);
     }
+    for (const label of ['Спробувати розрахунок', 'Приклад', 'Для кого', 'Увійти']) assert.ok(mobile.includes('>' + label + '</a>'), label);
     // Бургер з’являється до 1180px, щоб довше меню не вилазило на планшеті (1024).
     const landingCss = read('assets/landing.css');
     assert.match(landingCss, /@media \(max-width: 1180px\) \{\s*#landing-screen \.lp-site-nav \{ display: none; \}/);

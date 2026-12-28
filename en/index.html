@@ -13,10 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tc-i18n-page" content="index">
     <meta name="tc-i18n-static" content="en">
-    <script src="/assets/i18n/i18n.js?v=2027-01-02"></script>
-    <script src="/assets/i18n/en/common.js?v=2027-01-02"></script>
-    <script src="/assets/i18n/en/site.js?v=2027-01-02"></script>
-    <script src="/assets/i18n/en/app.js?v=2027-01-02"></script>
+    <script src="/assets/i18n/i18n.js?v=2027-01-03"></script>
+    <script src="/assets/i18n/en/common.js?v=2027-01-03"></script>
+    <script src="/assets/i18n/en/site.js?v=2027-01-03"></script>
+    <script src="/assets/i18n/en/app.js?v=2027-01-03"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -68,6 +68,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="/assets/redesign.css?v=2027-01-03">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-12-30" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-28"></script>
@@ -4863,89 +4865,115 @@
 </script>
 <!-- 1. Шапка -->
 <header class="lp-site-head">
-  <div class="lp-wrap">
-    <a href="#lp-top" class="lp-brand" aria-label="TRIP-CONTROL, back to top" data-i18n-attr="aria-label:site.head.trip_control_na_pochatok">
-      <svg class="tc-logo-svg" viewBox="0 0 330 64" aria-hidden="true">
-        <path class="tc-logo-road" d="M13 49C27 49 22 30 35 30S44 18 51 15" fill="none" stroke-width="4.5" stroke-linecap="round"></path>
-        <path class="tc-logo-dash" d="M13 49C27 49 22 30 35 30S44 18 51 15" fill="none" stroke-width="1.2" stroke-dasharray="2.5 3.5"></path>
-        <circle class="tc-logo-bead" cx="13" cy="49" r="5.5"></circle>
-        <circle class="tc-logo-node" cx="51" cy="15" r="7" stroke-width="3.2"></circle>
-        <circle class="tc-logo-bead" cx="51" cy="15" r="2.4"></circle>
-        <text x="78" y="43" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="5"><tspan class="tc-logo-trip">TRIP</tspan><tspan class="tc-logo-control">CONTROL</tspan></text>
-      </svg>
-    </a>
+  <div class="tcr-head-row">
+    <a class="lp-brand tcr-brand" href="#lp-top" aria-label="TRIP-CONTROL, back to top" data-i18n-attr="aria-label:site.head.trip_control_na_pochatok"><img src="/assets/brand/symbol-light.svg" alt="" width="38" height="38"><span>TRIP<b>CONTROL</b></span></a>
     <nav class="lp-site-nav" aria-label="Sections" data-i18n-attr="aria-label:site.head.rozdily">
-      <a href="#try" class="lp-nav-try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Try the calculator</a>
-      <a href="#example" data-i18n="site.head.pryklad">Example</a>
-      <a href="#features" data-i18n="site.head.mozhlyvosti">Features</a>
-      <a href="#who" data-i18n="site.head.dlia_koho">Who it's for</a>
-      <a href="#pricing" data-i18n="site.head.taryfy">Pricing</a>
-      <a href="#faq" data-i18n="site.head.pytannia">FAQ</a>
-      <a href="/en/kontrol-plus" class="lp-nav-product" data-i18n="site.head.kontrol">Kontrol+</a>
-      <a href="/en/park-control" class="lp-nav-product">Park-Control</a>
+    <a href="/en/kontrol-plus" class="lp-nav-product" data-i18n="site.head.kontrol">Kontrol+</a>
+    <a href="/en/park-control" class="lp-nav-product">Park-Control</a>
+    <a href="#features" data-i18n="site.head.mozhlyvosti">Features</a>
+    <a href="#pricing" data-i18n="site.head.taryfy">Pricing</a>
+    <a href="#faq">FAQ</a>
     </nav>
-    <div class="lp-head-actions">
-      <div class="lp-lang-head" data-lang-switch data-lang-align="end"></div>
-      <a class="lp-btn lp-btn-ghost lp-btn-sm" href="#login" data-auth="login" data-i18n="site.head.uviity">Log in</a>
-      <a class="lp-btn lp-btn-primary lp-btn-sm" href="#signup" data-auth="signup" data-i18n="site.head.reiestratsiia">Sign up</a>
-      <button class="lp-burger" type="button" id="lp-burger" aria-label="Menu" aria-expanded="false" aria-controls="lp-mnav" data-i18n-attr="aria-label:site.head.meniu"><span></span><span></span><span></span></button>
+    <div class="lp-head-actions tcr-actions">
+      <a class="tcr-phone" href="tel:+380966888252"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+38 (096) 688 82 52</a>
+      <span class="tcr-msgs"><a class="tcr-msg tcr-tg" href="https://t.me/+380966888252" target="_blank" rel="noopener" aria-label="Telegram"></a><a class="tcr-msg tcr-vb" href="viber://chat?number=%2B380966888252" aria-label="Viber"></a><a class="tcr-msg tcr-wa" href="https://wa.me/380966888252" target="_blank" rel="noopener" aria-label="WhatsApp"></a></span>
+      <span class="tcr-sep"></span>
+      <div class="lp-lang-head tcr-lang" data-lang-switch data-lang-align="end"></div>
+      <a class="tcr-login" href="#login" data-auth="login" data-i18n="site.head.uviity">Log in</a>
+      <a class="tcr-register" href="#signup" data-auth="signup" data-i18n="site.head.reiestratsiia">Sign up</a>
+      <button class="lp-burger tcr-burger" type="button" id="lp-burger" aria-expanded="false" aria-controls="lp-mnav" aria-label="Menu" data-i18n-attr="aria-label:site.head.meniu"><span></span><span></span><span></span></button>
     </div>
   </div>
-  <nav class="lp-mnav" id="lp-mnav" aria-label="Sections" hidden data-i18n-attr="aria-label:site.head.rozdily">
+  <nav class="lp-mnav tcr-mnav" id="lp-mnav" hidden aria-label="Sections" data-i18n-attr="aria-label:site.head.rozdily">
+    <a href="/en/kontrol-plus" class="lp-nav-product" data-i18n="site.head.kontrol">Kontrol+</a>
+    <a href="/en/park-control" class="lp-nav-product">Park-Control</a>
+    <a href="#features" data-i18n="site.head.mozhlyvosti">Features</a>
+    <a href="#pricing" data-i18n="site.head.taryfy">Pricing</a>
+    <a href="#faq">FAQ</a>
     <a href="#try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Try the calculator</a>
     <a href="#example" data-i18n="site.head.pryklad">Example</a>
-    <a href="#features" data-i18n="site.head.mozhlyvosti">Features</a>
     <a href="#who" data-i18n="site.head.dlia_koho">Who it's for</a>
-    <a href="#pricing" data-i18n="site.head.taryfy">Pricing</a>
-    <a href="#faq" data-i18n="site.head.pytannia">FAQ</a>
-    <a href="/en/kontrol-plus" data-i18n="site.head.kontrol">Kontrol+</a>
-    <a href="/en/park-control">Park-Control</a>
+    <a href="#login" data-auth="login" data-i18n="site.head.uviity">Log in</a>
+    <div class="tcr-mnav-contacts"><a class="tcr-phone" href="tel:+380966888252"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+38 (096) 688 82 52</a><span class="tcr-msgs"><a class="tcr-msg tcr-tg" href="https://t.me/+380966888252" target="_blank" rel="noopener" aria-label="Telegram"></a><a class="tcr-msg tcr-vb" href="viber://chat?number=%2B380966888252" aria-label="Viber"></a><a class="tcr-msg tcr-wa" href="https://wa.me/380966888252" target="_blank" rel="noopener" aria-label="WhatsApp"></a></span></div>
     <div class="lp-mnav-lang" data-lang-switch></div>
   </nav>
 </header>
 
 <main id="lp-top">
 
-<!-- 2. Hero -->
-<section class="lp-hero">
-  <div class="lp-wrap lp-hero-grid">
-    <div>
-      <div class="lp-kicker" data-i18n="site.hero.rozrakhunok_prybutkovosti_vant">Freight trip profitability calculator</div>
-      <h1 data-i18n-html="site.hero.porakhui_chy_vyhidnyi_reis">Know if a trip pays <i>before you say yes</i></h1>
-      <p class="lp-lead"><span data-i18n="site.hero.vvodysh_stavku_vidstan_i">Enter the rate, distance and tonnage.</span> <span style="white-space:nowrap">TRIP-CONTROL</span> <span data-i18n="site.hero.vidnimaie_palne_adblue_zarplat">deducts fuel, AdBlue, driver pay, servicing, tyres and taxes, then shows the trip's net profit and the break-even rate per tonne.</span></p>
-      <div class="lp-hero-ctas">
-        <a class="lp-btn lp-btn-primary lp-btn-lg" href="#try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Try the calculator</a>
-        <a class="lp-btn lp-btn-ghost lp-btn-lg" href="#example" data-i18n="site.hero.dyvytys_pryklad">See an example</a>
+<!-- 2. Hero, довіра, екрани, формати (assets/redesign.css) -->
+<div class="tcr">
+<section class="tcr-hero lp-hero">
+  <img class="tcr-hero-bg" src="/assets/redesign/hero-truck-bg.webp" width="2880" height="1480" alt="" loading="lazy" decoding="async">
+  <div class="tcr-hero-in">
+    <div class="tcr-copy">
+      <p class="tcr-eyebrow" data-i18n="site.hero.rozrakhunok_prybutkovosti_vant">Freight trip profitability calculator</p>
+      <h1 data-i18n-html="site.hero.porakhui_chy_vyhidnyi_reis">Know if a trip pays  <br><i>before you say yes</i></h1>
+      <p class="tcr-sub"><span data-i18n="site.hero.vvodysh_stavku_vidstan_i">Enter the rate, distance and tonnage.</span> <span style="white-space:nowrap">TRIP-CONTROL</span> <span data-i18n="site.hero.vidnimaie_palne_adblue_zarplat">deducts fuel, AdBlue, driver pay, servicing, tyres and taxes, then shows the trip's net profit and the break-even rate per tonne.</span></p>
+      <div class="tcr-ctas">
+        <a class="tcr-btn tcr-btn-main" href="#try" data-try data-i18n="site.head.sprobuvaty_rozrakhunok">Try the calculator</a>
+        <a class="tcr-btn tcr-btn-alt" href="#screens" data-i18n="site.hero.dyvytys_pryklad">See an example</a>
       </div>
-      <ul class="lp-hero-points">
-        <li data-i18n="site.hero.14_dniv_povnoho_dostupu">14 days of full access after sign-up</li>
-        <li data-i18n="site.hero.kursy_nbu_dlia_stavok">NBU exchange rates for EUR and USD freight rates</li>
-        <li data-i18n="site.hero.bez_avtospysan">No automatic charges</li>
-      </ul>
+      <div class="tcr-contacts"><span data-i18n="rd.contact">Or message us directly:</span><a class="tcr-pill" href="https://t.me/+380966888252" target="_blank" rel="noopener"><span class="tcr-msg tcr-tg"></span>Telegram</a><a class="tcr-pill" href="viber://chat?number=%2B380966888252"><span class="tcr-msg tcr-vb"></span>Viber</a><a class="tcr-pill" href="https://wa.me/380966888252" target="_blank" rel="noopener"><span class="tcr-msg tcr-wa"></span>WhatsApp</a></div>
     </div>
-    <div class="lp-hero-card">
-      <div class="lp-card lp-result-dock">
-        <span class="lp-tag" data-i18n="site.hero.realnyi_rozrakhunok">A real calculation</span>
-        <div class="lp-tc-profit-kicker" data-i18n="site.hero.chystyi_prybutok_reisu">Trip net profit</div>
-        <div class="lp-tc-profit-value" data-i18n="site.hero.6_687_hrn">6,687 UAH</div>
-        <div class="lp-kpi-row">
-          <div class="lp-kpi"><b>7.4%</b><span data-i18n="site.hero.rentabelnist">margin</span></div>
-          <div class="lp-kpi"><b>111</b><span data-i18n="units.uah_t">UAH/t</span></div>
-          <div class="lp-kpi"><b>3 344</b><span data-i18n="units.uah_day_acc">UAH/day</span></div>
+    <div class="tcr-stage">
+      <div class="tcr-device"><div class="tcr-lid"><div class="tcr-screen"><div class="tcr-screen-bar"><span>TRIPCONTROL</span><span data-i18n="rd.tc.screen">Trip calculation</span></div><img src="/assets/redesign/trip-control/hero-detail.webp" width="1508" height="1362" alt="Trip profitability calculation in TRIP-CONTROL" data-i18n-attr="alt:rd.tc.screen_alt" loading="lazy" decoding="async"></div></div><div class="tcr-base"></div></div>
+      <aside class="tcr-card">
+        <div class="tcr-card-head"><span data-i18n="site.hero.chystyi_prybutok_reisu">Trip net profit</span><em data-i18n="site.hero.realnyi_rozrakhunok">A real calculation</em></div>
+        <div class="tcr-big"><span>6 687</span> <small data-i18n="units.uah">UAH</small></div>
+        <div class="tcr-metrics">
+          <div class="tcr-metric"><b>7.4%</b><span data-i18n="site.hero.rentabelnist">margin</span></div>
+          <div class="tcr-metric"><b>111 <small data-i18n="units.uah_t">UAH/t</small></b><span data-i18n="rd.tc.per_t">profit per tonne</span></div>
+          <div class="tcr-metric"><b>3 344 <small data-i18n="units.uah_day_acc">UAH/day</small></b><span data-i18n="rd.tc.per_day">profit per day</span></div>
         </div>
-        <div class="lp-be-box">
-          <div><div class="lp-lbl" data-i18n="site.hero.bezzbytkovist">Break-even</div><div class="lp-val" data-i18n="site.hero.1_381_hrn_t">1,381 UAH/t</div></div>
-          <span class="lp-tc-gap-pill" data-i18n="site.hero.119_hrn_t_zapasu">+119 UAH/t headroom</span>
-        </div>
-        <div class="lp-tc-cascade-row" style="margin-top:12px"><span data-i18n="site.hero.dokhid">Revenue</span><span class="lp-tc-cascade-num" data-i18n="site.hero.90_000_hrn">90,000 UAH</span></div>
-        <div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.hero.zminni_vytraty">− Variable costs</span><span class="lp-tc-cascade-num" data-i18n="site.hero.77_913_hrn">77,913 UAH</span></div>
-        <div class="lp-tc-cascade-row lp-is-muted"><span data-i18n="site.hero.amortyzatsiia_podatky">− Depreciation, taxes</span><span class="lp-tc-cascade-num" data-i18n="site.hero.5_400_hrn">5,400 UAH</span></div>
-        <div class="lp-tc-cascade-row lp-is-profit"><span data-i18n="site.hero.chystyi_prybutok">Net profit</span><span class="lp-tc-cascade-num" data-i18n="site.hero.6_687_hrn">6,687 UAH</span></div>
-        <div class="lp-src" data-i18n="site.hero.zernovoz_542_km_60">Grain truck · 542 km · 60 t at 1,500 UAH/t · FOP, group 3</div>
-      </div>
+        <div class="tcr-dark-row"><div><small data-i18n="site.hero.bezzbytkovist">Break-even</small><b data-i18n="site.hero.1_381_hrn_t">1,381 UAH/t</b></div><em data-i18n="site.hero.119_hrn_t_zapasu">+119 UAH/t headroom</em></div>
+        <div class="tcr-rows"><div><span data-i18n="site.hero.dokhid">Revenue</span><b data-i18n="site.hero.90_000_hrn">90,000 UAH</b></div><div><span data-i18n="rd.tc.var">Variable costs</span><b data-i18n="site.hero.77_913_hrn">77,913 UAH</b></div><div><span data-i18n="rd.tc.amort">Depreciation, taxes</span><b data-i18n="site.hero.5_400_hrn">5,400 UAH</b></div><div><span data-i18n="site.hero.chystyi_prybutok">Net profit</span><b data-i18n="site.hero.6_687_hrn">6,687 UAH</b></div></div>
+        <div class="tcr-card-foot" data-i18n="site.hero.zernovoz_542_km_60">Grain truck · 542 km · 60 t at 1,500 UAH/t · FOP, group 3</div>
+      </aside>
     </div>
   </div>
 </section>
+
+<div class="tcr-trust">
+  <div class="tcr-trust-item"><span class="tcr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/></svg></span><div><h2 data-i18n="rd.tc.t1">14 days free</h2><p data-i18n="rd.tc.t1p">Full access, no automatic charges</p></div></div>
+  <div class="tcr-trust-item"><span class="tcr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4"/></svg></span><div><h2 data-i18n="rd.tc.t2">All real costs</h2><p data-i18n="rd.tc.t2p">Fuel, AdBlue, servicing, tyres and taxes</p></div></div>
+  <div class="tcr-trust-item"><span class="tcr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><div><h2 data-i18n="rd.tc.t3">NBU rates for EUR/USD</h2><p data-i18n="rd.tc.t3p">Currency rates converted automatically</p></div></div>
+  <div class="tcr-trust-item"><span class="tcr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><div><h2 data-i18n="rd.tc.t4">Consignment notes, waybills, GPS</h2><p data-i18n="rd.tc.t4p">In the Kontrol+ and Park-Control modules</p></div></div>
+</div>
+
+<section class="tcr-show" id="screens">
+  <div class="tcr-sec-head">
+    <div><div class="tcr-kicker" data-i18n="rd.tc.kicker">Basic Trip-Control trip calculation</div><h2 class="tcr-title" data-i18n="rd.tc.title">Trip-Control at work</h2><p data-i18n="rd.tc.lead">From trip parameters to net profit and the minimum rate, using one haul as an example</p></div>
+    <span class="tcr-tag" data-i18n="rd.tc.tag">Example: Poltava → Odesa · 88 t</span>
+  </div>
+  <div class="tcr-shots">
+  <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-01-input.webp" width="2400" height="582" alt="Entering trip parameters" data-i18n-attr="alt:rd.tc.alt1" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">01</span><div><h3 data-i18n="rd.tc.s1">Entering trip parameters</h3><p data-i18n="rd.tc.s1p">Rate, route, tonnage and fuel.</p></div></figcaption></figure>
+  <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-02-detail.webp" width="1680" height="613" alt="Detailed profit and cost calculation" data-i18n-attr="alt:rd.tc.alt2" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">02</span><div><h3 data-i18n="rd.tc.s2">Detailed profit and cost calculation</h3><p data-i18n="rd.tc.s2p">Revenue, every cost item and the trip’s net profit.</p></div></figcaption></figure>
+  <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-03-breakeven.webp" width="1680" height="425" alt="Break-even calculation and rate analysis" data-i18n-attr="alt:rd.tc.alt3" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">03</span><div><h3 data-i18n="rd.tc.s3">Break-even calculation and rate analysis</h3><p data-i18n="rd.tc.s3p">Minimum rate and profit at two different tariffs.</p></div></figcaption></figure>
+  </div>
+</section>
+
+<section class="tcr-formats" id="formats">
+  <div class="tcr-formats-head">
+    <div class="tcr-kicker" data-i18n="rd.fmt.kicker">Two solutions for your fleet</div>
+    <h2 class="tcr-title" data-i18n="rd.fmt.title">Choose your format: Kontrol+ or Park-Control</h2>
+  </div>
+  <div class="tcr-formats-grid">
+    <article class="tcr-format">
+      <span class="tcr-badge" data-i18n="rd.fmt.kp_badge">For external clients</span>
+      <h3 data-i18n="site.head.kontrol">Kontrol+</h3>
+      <p data-i18n-html="rd.fmt.kp_text">Made for commercial haulage <b>for external clients</b> and for working out the profitability of every trip: client base, invoices, receivables, consignment notes, waybills and your vehicle garage.</p>
+      <a class="tcr-btn tcr-btn-main" href="/en/kontrol-plus" data-i18n="rd.fmt.kp_more">More about Kontrol+</a>
+    </article>
+    <article class="tcr-format tcr-format-park">
+      <span class="tcr-badge" data-i18n="rd.fmt.pc_badge">For in-house haulage</span>
+      <h3>Park-Control</h3>
+      <p data-i18n-html="rd.fmt.pc_text">Built for <b>in-house haulage and work within a group of companies</b>: vehicles split by enterprise, request and vehicle boards, a map of fields and elevators, consignment notes and GPS monitoring.</p>
+      <a class="tcr-btn tcr-btn-alt" href="/en/park-control" data-i18n="rd.fmt.pc_more">More about Park-Control</a>
+    </article>
+  </div>
+</section>
+</div>
 
 <!-- 3. Живий приклад -->
 <section class="lp-example" id="example">
