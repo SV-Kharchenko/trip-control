@@ -93,6 +93,8 @@ body.tcr { background: var(--r-bg); font-family: var(--r-b); }
 :is(#landing-screen, body.tcr) .tcr-base { height: 15px; margin: 0 -18px; border-radius: 0 0 15px 15px; background: linear-gradient(180deg, #f4f3ee, #d8d9d2 45%, #a9aea6); box-shadow: 0 12px 20px rgba(15, 46, 40, .18); }
 :is(#landing-screen, body.tcr) .tcr-card { position: absolute; left: 0; top: 223px; width: 414px; padding: 20px 21px 15px; border-radius: 22px; background: #fff; color: #0F2E28; border-top: 3px solid var(--r-gold); box-shadow: 0 0 0 1px rgba(15, 46, 40, .07), 0 28px 60px -12px rgba(15, 46, 40, .3); }
 :is(#landing-screen, body.tcr) .tcr-wide .tcr-card { left: 164px; top: 344px; width: 458px; padding: 17px 19px 13px; }
+/* Park-Control: скрін 2:1 робить ноутбук нижчим, а назви вантажів довші — картка стоїть вище й не ховається під смугу. */
+:is(#landing-screen, body.tcr) .tcr-stage-pc .tcr-card { top: 312px; }
 :is(#landing-screen, body.tcr) .tcr-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 700 10.5px var(--r-b); letter-spacing: .065em; color: #465950; text-transform: uppercase; }
 :is(#landing-screen, body.tcr) .tcr-card-head em { font: 800 9px/1 var(--r-b); font-style: normal; letter-spacing: .045em; padding: 5px 9px; border-radius: 999px; background: #f8edcf; color: #805b13; border: 1px solid #ecd9ad; text-align: center; }
 :is(#landing-screen, body.tcr) .tcr-caption { margin-top: 12px; font-size: 12px; color: #596960; }
@@ -189,6 +191,10 @@ body.tcr { background: var(--r-bg); font-family: var(--r-b); }
 :is(#landing-screen, body.tcr) .tcr-zoom::after { content: ''; position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(15, 46, 40, .88) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.3-4.3M11 8.5v5M8.5 11h5'/%3E%3C/svg%3E") center / 20px no-repeat; }
 :is(#landing-screen, body.tcr) .is-viewer .tcr-zoom-hint { display: block; margin: 12px 2px 0; font-size: 12.5px; color: var(--r-muted); text-align: right; }
 :is(#landing-screen, body.tcr) .tcr-screen img.tcr-zoomable { cursor: zoom-in; }
+/* Park-Control: десять вкладок — два ряди по п’ять (на телефоні діє загальна сітка у 2 колонки). */
+@media (min-width: 769px) {
+  :is(#landing-screen, body.tcr) .tcr-viewer-ten.is-viewer .tcr-tabs { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 @media (max-width: 768px) {
   :is(#landing-screen, body.tcr) .is-viewer .tcr-tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   :is(#landing-screen, body.tcr) .tcr-tab { justify-content: flex-start; padding: 8px 12px; border-radius: 14px; font-size: 12px; }

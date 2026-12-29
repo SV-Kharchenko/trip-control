@@ -77,7 +77,7 @@ test('sitemap.xml: /en/ і /ru/ адреси й xhtml-альтернативи u
             const urlBlock = block.slice(0, block.indexOf('</url>'));
             for (const [h, href] of [['uk', uk], ['en', en], ['ru', ru], ['x-default', uk]]) assert.ok(urlBlock.includes('<xhtml:link rel="alternate" hreflang="' + h + '" href="' + href + '"/>'), loc + ' ' + h);
             assert.deepEqual([...urlBlock.matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]), ['uk', 'en', 'ru', 'x-default'], loc + ': порядок alternates');
-            if (loc === ru) assert.match(urlBlock, /<lastmod>2026-12-18<\/lastmod>/, loc + ' lastmod');
+            if (loc === ru) assert.match(urlBlock, loc.endsWith('kontrol-plus') ? /<lastmod>2026-12-18<\/lastmod>/ : /<lastmod>2026-12-29<\/lastmod>/, loc + ' lastmod');
         }
     }
     for (const legal of ['offer', 'privacy', 'payment-refund', 'support', 'account-deletion']) {
