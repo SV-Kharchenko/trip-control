@@ -20,7 +20,7 @@
             if (l && /^(?:en|ru)$/.test(l)) { d.classList.add('i18n-loading'); setTimeout(function () { d.classList.remove('i18n-loading'); }, 1500); }
         })();
     </script>
-    <script src="/assets/i18n/i18n.js?v=2027-01-04"></script>
+    <script src="/assets/i18n/i18n.js?v=2027-01-05"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -73,13 +73,14 @@
     <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
-    <link rel="stylesheet" href="/assets/redesign.css?v=2027-01-04">
+    <link rel="stylesheet" href="/assets/redesign.css?v=2027-01-05">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-12-30" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-28"></script>
     <script src="/assets/api-session.js?v=2026-12-11"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
     <script src="/assets/landing.js?v=2026-12-08" defer></script>
+    <script src="/assets/screens-viewer.js?v=2027-01-05" defer></script>
 <style>
         :root {
             --bg-color: #0b111b; --card-bg: rgba(16,22,34,0.82); --border-color: rgba(125,211,252,0.18);
@@ -4950,10 +4951,18 @@
     <div><div class="tcr-kicker" data-i18n="rd.tc.kicker">Базовий розрахунок рейсу Trip-Control</div><h2 class="tcr-title" data-i18n="rd.tc.title">Як Trip-Control виглядає в роботі</h2><p data-i18n="rd.tc.lead">Від параметрів рейсу до чистого прибутку й мінімальної ставки — на прикладі одного перевезення</p></div>
     <span class="tcr-tag" data-i18n="rd.tc.tag">Приклад: Полтава → Одеса · 88 т</span>
   </div>
+  <div class="tcr-viewer">
+    <div class="tcr-tabs" role="tablist" aria-label="Екрани" data-i18n-attr="aria-label:rd.tabs">
+      <button type="button" class="tcr-tab" role="tab" aria-selected="true"><span class="tcr-tab-num">01</span><span data-i18n="rd.tc.s1">Ввід параметрів рейсу</span></button>
+      <button type="button" class="tcr-tab" role="tab" aria-selected="false" tabindex="-1"><span class="tcr-tab-num">02</span><span data-i18n="rd.tc.s2">Детальний розрахунок прибутковості та витрат</span></button>
+      <button type="button" class="tcr-tab" role="tab" aria-selected="false" tabindex="-1"><span class="tcr-tab-num">03</span><span data-i18n="rd.tc.s3">Розрахунок беззбитковості та аналіз ставки</span></button>
+    </div>
   <div class="tcr-shots">
   <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-01-input.webp?v=2027-01-04" width="2400" height="582" alt="Ввід параметрів рейсу" data-i18n-attr="alt:rd.tc.alt1" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">01</span><div><h3 data-i18n="rd.tc.s1">Ввід параметрів рейсу</h3><p data-i18n="rd.tc.s1p">Ставка, маршрут, тоннаж і пальне.</p></div></figcaption></figure>
   <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-02-detail.webp?v=2027-01-04" width="1680" height="613" alt="Детальний розрахунок прибутковості та витрат" data-i18n-attr="alt:rd.tc.alt2" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">02</span><div><h3 data-i18n="rd.tc.s2">Детальний розрахунок прибутковості та витрат</h3><p data-i18n="rd.tc.s2p">Дохід, усі статті витрат і чистий прибуток рейсу.</p></div></figcaption></figure>
   <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-03-breakeven.webp?v=2027-01-04" width="1680" height="425" alt="Розрахунок беззбитковості та аналіз ставки" data-i18n-attr="alt:rd.tc.alt3" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">03</span><div><h3 data-i18n="rd.tc.s3">Розрахунок беззбитковості та аналіз ставки</h3><p data-i18n="rd.tc.s3p">Мінімальна ставка та прибуток за двох різних тарифів.</p></div></figcaption></figure>
+  </div>
+    <p class="tcr-zoom-hint" data-i18n="rd.zoom_hint">Клікни, щоб збільшити</p>
   </div>
 </section>
 
