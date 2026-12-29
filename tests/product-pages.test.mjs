@@ -63,7 +63,7 @@ for (const page of PAGES) {
         const footer = html.match(/<footer class="tc-legal-footer">[\s\S]*?<\/footer>/)[0];
         for (const value of ['mailto:support@trip-control.com', 'href="/park-control"', 'href="/kontrol-plus"', 'href="/privacy"']) assert.ok(footer.includes(value), value);
         for (const [, src] of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) assert.ok(src.startsWith('/assets/') && readFileSync(new URL('..' + src, import.meta.url)).length > 0, src);
-        assert.equal((html.match(/<figure class="tcr-shot">/g) || []).length, 4, 'сітка 2×2');
+        assert.equal((html.match(/<figure class="tcr-shot">/g) || []).length, 4, 'чотири екрани переглядача');
         assert.equal(/url\(\s*['"]?https?:/i.test(css), false);
         assert.equal(/url\(\s*['"]?https?:/i.test(redesignCss), false);
         assert.match(html, /на демонстраційних даних/);

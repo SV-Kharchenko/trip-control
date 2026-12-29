@@ -14,7 +14,7 @@ import { KP_INTERNAL_MARKER, KP_LEGAL_MARKER, KP_SCOPE, KP_SRC } from './i18n-kp
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const HTML_FILES = ['index.html', 'landing/kontrol-plus.html', 'landing/park-control.html', '404.html', 'offline.html'];
-export const JS_FILES = ['assets/landing.js', 'assets/product-pages.js', 'assets/i18n/i18n.js', 'assets/cost-hints.js', 'assets/osm-geo.js', 'assets/calc-menu.js'];
+export const JS_FILES = ['assets/landing.js', 'assets/product-pages.js', 'assets/screens-viewer.js', 'assets/i18n/i18n.js', 'assets/cost-hints.js', 'assets/osm-geo.js', 'assets/calc-menu.js'];
 // Ключі застосунку (неймспейс app): app.<область>.<елемент>, англійською, без транслітерації; довжина ≤ 56.
 export const APP_KEY_FORMAT = /^app\.[a-z0-9_]+(\.[A-Za-z0-9_]+)+$/;
 // Ключі Контроль+ (неймспейс kp, словник assets/i18n/<мова>/kp.js): kpa.<область>.<елемент> (префікс kp.* уже зайнятий лендингом /kontrol-plus у site.js).

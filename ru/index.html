@@ -13,10 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tc-i18n-page" content="index">
     <meta name="tc-i18n-static" content="ru">
-    <script src="/assets/i18n/i18n.js?v=2027-01-04"></script>
-    <script src="/assets/i18n/ru/common.js?v=2027-01-04"></script>
-    <script src="/assets/i18n/ru/site.js?v=2027-01-04"></script>
-    <script src="/assets/i18n/ru/app.js?v=2027-01-04"></script>
+    <script src="/assets/i18n/i18n.js?v=2027-01-05"></script>
+    <script src="/assets/i18n/ru/common.js?v=2027-01-05"></script>
+    <script src="/assets/i18n/ru/site.js?v=2027-01-05"></script>
+    <script src="/assets/i18n/ru/app.js?v=2027-01-05"></script>
     <script>
         /* Запасний варіант, якщо рантайм i18n не завантажився: тексти лишаються українськими, застосунок працює. */
         window.TcI18n = window.TcI18n || {
@@ -69,13 +69,14 @@
     <link rel="stylesheet" href="/assets/legal-footer.css?v=2026-10-20b">
     <link rel="stylesheet" href="/assets/landing.css?v=2026-12-08">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
-    <link rel="stylesheet" href="/assets/redesign.css?v=2027-01-04">
+    <link rel="stylesheet" href="/assets/redesign.css?v=2027-01-05">
     <link rel="stylesheet" href="/assets/cost-hints.css?v=2026-10-20">
     <script src="/assets/osm-geo.js?v=2026-12-30" defer></script>
     <script src="/assets/calc-menu.js?v=2026-12-28"></script>
     <script src="/assets/api-session.js?v=2026-12-11"></script>
     <script src="/assets/cost-hints.js?v=2026-12-10" defer></script>
     <script src="/assets/landing.js?v=2026-12-08" defer></script>
+    <script src="/assets/screens-viewer.js?v=2027-01-05" defer></script>
 <style>
         :root {
             --bg-color: #0b111b; --card-bg: rgba(16,22,34,0.82); --border-color: rgba(125,211,252,0.18);
@@ -4946,10 +4947,18 @@
     <div><div class="tcr-kicker" data-i18n="rd.tc.kicker">Базовый расчёт рейса Trip-Control</div><h2 class="tcr-title" data-i18n="rd.tc.title">Как Trip-Control выглядит в работе</h2><p data-i18n="rd.tc.lead">От параметров рейса до чистой прибыли и минимальной ставки — на примере одной перевозки</p></div>
     <span class="tcr-tag" data-i18n="rd.tc.tag">Пример: Полтава → Одесса · 88 т</span>
   </div>
+  <div class="tcr-viewer">
+    <div class="tcr-tabs" role="tablist" aria-label="Экраны" data-i18n-attr="aria-label:rd.tabs">
+      <button type="button" class="tcr-tab" role="tab" aria-selected="true"><span class="tcr-tab-num">01</span><span data-i18n="rd.tc.s1">Ввод параметров рейса</span></button>
+      <button type="button" class="tcr-tab" role="tab" aria-selected="false" tabindex="-1"><span class="tcr-tab-num">02</span><span data-i18n="rd.tc.s2">Подробный расчёт прибыли и затрат</span></button>
+      <button type="button" class="tcr-tab" role="tab" aria-selected="false" tabindex="-1"><span class="tcr-tab-num">03</span><span data-i18n="rd.tc.s3">Расчёт безубыточности и анализ ставки</span></button>
+    </div>
   <div class="tcr-shots">
   <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-01-input.webp?v=2027-01-04" width="2400" height="582" alt="Ввод параметров рейса" data-i18n-attr="alt:rd.tc.alt1" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">01</span><div><h3 data-i18n="rd.tc.s1">Ввод параметров рейса</h3><p data-i18n="rd.tc.s1p">Ставка, маршрут, тоннаж и топливо.</p></div></figcaption></figure>
   <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-02-detail.webp?v=2027-01-04" width="1680" height="613" alt="Подробный расчёт прибыли и затрат" data-i18n-attr="alt:rd.tc.alt2" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">02</span><div><h3 data-i18n="rd.tc.s2">Подробный расчёт прибыли и затрат</h3><p data-i18n="rd.tc.s2p">Доход, все статьи затрат и чистая прибыль рейса.</p></div></figcaption></figure>
   <figure class="tcr-shot"><div class="tcr-window"><div class="tcr-bar"><i></i><i></i><i></i><span>trip-control.com</span></div><div class="tcr-view"><img src="/assets/redesign/trip-control/final-03-breakeven.webp?v=2027-01-04" width="1680" height="425" alt="Расчёт безубыточности и анализ ставки" data-i18n-attr="alt:rd.tc.alt3" loading="lazy" decoding="async"></div></div><figcaption><span class="tcr-num">03</span><div><h3 data-i18n="rd.tc.s3">Расчёт безубыточности и анализ ставки</h3><p data-i18n="rd.tc.s3p">Минимальная ставка и прибыль при двух разных тарифах.</p></div></figcaption></figure>
+  </div>
+    <p class="tcr-zoom-hint" data-i18n="rd.zoom_hint">Нажми, чтобы увеличить</p>
   </div>
 </section>
 
