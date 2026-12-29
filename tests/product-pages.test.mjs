@@ -16,8 +16,8 @@ const vercel = JSON.parse(read('vercel.json'));
 const sitemap = read('sitemap.xml');
 
 const PAGES = [
-    { name: 'Контроль+', file: 'landing/kontrol-plus.html', html: kp, path: '/kontrol-plus' },
-    { name: 'Park-Control', file: 'landing/park-control.html', html: pc, path: '/park-control' }
+    { name: 'Контроль+', file: 'landing/kontrol-plus.html', html: kp, path: '/kontrol-plus', shots: 4 },
+    { name: 'Park-Control', file: 'landing/park-control.html', html: pc, path: '/park-control', shots: 10 }
 ];
 const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
 
@@ -63,7 +63,8 @@ for (const page of PAGES) {
         const footer = html.match(/<footer class="tc-legal-footer">[\s\S]*?<\/footer>/)[0];
         for (const value of ['mailto:support@trip-control.com', 'href="/park-control"', 'href="/kontrol-plus"', 'href="/privacy"']) assert.ok(footer.includes(value), value);
         for (const [, src] of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) assert.ok(src.startsWith('/assets/') && readFileSync(new URL('..' + src, import.meta.url)).length > 0, src);
-        assert.equal((html.match(/<figure class="tcr-shot">/g) || []).length, 4, 'чотири екрани переглядача');
+        assert.equal((html.match(/<figure class="tcr-shot">/g) || []).length, page.shots, 'екрани переглядача');
+        assert.equal((html.match(/class="tcr-tab"/g) || []).length, page.shots, 'вкладок стільки ж, скільки скрінів');
         assert.equal(/url\(\s*['"]?https?:/i.test(css), false);
         assert.equal(/url\(\s*['"]?https?:/i.test(redesignCss), false);
         assert.match(html, /на демонстраційних даних/);
@@ -91,7 +92,7 @@ test('Контроль+: можливості, ролі в UI, CTA «Спроб�
 });
 
 test('Park-Control: позиціонування, п’ять ролей, CTA «Увійти» → agro.trip-control.com і заявка через наявний /api/kp-lead', () => {
-    for (const text of ['автопарк', 'техніка', 'підрозділ', 'Заявки підрозділів на транспорт', 'Ремонти й відповідальні', 'GPS-контроль', 'Звітність для керівництва', 'агробізнес', 'холдинг']) {
+    for (const text of ['автопарк', 'техніка', 'підрозділ', 'Заявки й номенклатура', 'Склади й точки', 'Наймані авто', 'Режими «Агро», «Логістика» або «Обидва»', 'Ремонти й відповідальні', 'GPS-контроль', 'Звітність для керівництва', 'агробізнес', 'холдинг']) {
         assert.ok(pc.toLowerCase().includes(text.toLowerCase()), text);
     }
     const roles = pc.slice(pc.indexOf('id="roles"'), pc.indexOf('id="faq"'));
