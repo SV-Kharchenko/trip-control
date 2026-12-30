@@ -781,7 +781,7 @@ TcI18n.register('en', 'site', {
     "site.hero.route_rate_sub": "<b>You enter the route, tonnage and rate, the algorithm calculates the rest:</b> fuel, AdBlue, driver, servicing, tyres, taxes, net profit and the break-even rate.",
     "site.how.title": "How it works",
     "site.how.s1": "Route, tonnage and rate",
-    "site.how.s1p": "Enter where from, where to, how many tonnes and what the haul pays.",
+    "site.how.s1p": "Enter where from and where to, how many tonnes and the rate.",
     "site.how.s2": "The algorithm counts the costs",
     "site.how.s2p": "Mileage, fuel and AdBlue, driver, servicing, tyres, overheads and taxes, based on your vehicle’s norms.",
     "site.how.s3": "See if it pays",
