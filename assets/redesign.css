@@ -317,3 +317,12 @@ html body.tcr { scroll-padding-top: 90px; }
   :is(#landing-screen, body.tcr) .tcr-copy h1 br { display: none; }
 }
 [data-theme="dark"] :is(#landing-screen, body.tcr) .tcr-brand img { content: url(brand/symbol-dark.svg); }
+
+/* «Як це працює» на головній */
+:is(#landing-screen, body.tcr) .tcr-how { max-width: 1296px; margin: 0 auto; padding: 64px 48px 0; }
+:is(#landing-screen, body.tcr) .tcr-how ol { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+:is(#landing-screen, body.tcr) .tcr-how li { background: var(--r-card); border: 1px solid var(--r-line); border-radius: 16px; padding: 22px; }
+:is(#landing-screen, body.tcr) .tcr-how-num { font: 800 13px var(--r-h); color: var(--r-gold-text); }
+:is(#landing-screen, body.tcr) .tcr-how h3 { margin: 10px 0 8px; font: 800 17px/1.25 var(--r-h); letter-spacing: -.02em; color: var(--r-ink); }
+:is(#landing-screen, body.tcr) .tcr-how p { font-size: 14px; line-height: 1.55; color: var(--r-muted); }
+@media (max-width: 900px) { :is(#landing-screen, body.tcr) .tcr-how { padding: 48px 16px 0; } :is(#landing-screen, body.tcr) .tcr-how ol { grid-template-columns: minmax(0, 1fr); } }
