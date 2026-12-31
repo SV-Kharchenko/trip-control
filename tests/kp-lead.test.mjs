@@ -144,9 +144,10 @@ test('обробник: метод, ліміт за IP (429), валідація
 test('лендинг: секції, ціна, тексти оплати, форма, футер як на інших сторінках, тема, без онлайн-оплати', () => {
     const html = stripAllI18n(read('landing/kontrol-plus.html'));
     for (const id of ['features', 'price', 'custom', 'faq', 'demo']) assert.match(html, new RegExp('id="' + id + '"'));
-    for (const text of ['Замовити демо', 'Доопрацювання під вас', '250', '100', 'разово', 'у.е./міс', 'Оплата за договором і рахунком на ФОП, без онлайн-оплати карткою',
+    for (const text of ['Замовити демо', 'Доопрацювання під вас', '5&nbsp;000', '3&nbsp;000', 'грн разово', 'грн/міс', 'Оплата за договором і рахунком на ФОП, без онлайн-оплати карткою',
         'режим лише для читання', 'Дані не видаляються', 'Дякуємо, зв’яжемося протягом робочого дня', 'оцінюються й оплачуються окремо']) assert.ok(html.includes(text), text);
     for (const name of ['name', 'company', 'phone', 'email', 'vehicles', 'comment', 'website', 'consent']) assert.match(html, new RegExp('name="' + name + '"'));
+    assert.equal(/у\.\s?е/.test(html), false, 'ціни лише в гривнях');
     assert.match(html, /<link rel="canonical" href="https:\/\/trip-control\.com\/kontrol-plus">/);
     const css = read('assets/product-pages.css'); // стилі й скрипт сторінки спільні з /park-control
     assert.match(css, /\[data-theme="dark"\]/);
