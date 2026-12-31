@@ -50,6 +50,7 @@ section.kp-block { padding: 36px 0; }
 .kp-price .kp-card { padding: 22px; }
 .kp-amount { font-size: 2.2rem; font-weight: 800; line-height: 1.1; margin: 4px 0 6px; font-family: var(--font-mono); }
 .kp-amount small { font-size: 1rem; font-weight: 600; color: var(--muted); font-family: var(--font-ui); }
+.kp-amount > span { word-spacing: -.3em; }
 .kp-list { margin: 12px 0 0; padding-left: 20px; color: var(--muted); font-size: 14.5px; }
 .kp-list li { margin: 0 0 6px; }
 .kp-note { margin: 14px 0 0; color: var(--muted); font-size: 14px; }

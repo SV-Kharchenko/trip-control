@@ -95,7 +95,7 @@ test('Park-Control: позиціонування, п’ять ролей, CTA «
     for (const text of ['автопарк', 'техніка', 'підрозділ', 'Заявки й номенклатура', 'Склади й точки', 'Наймані авто', 'Режими «Агро», «Логістика» або «Обидва»', 'Ремонти й відповідальні', 'GPS-контроль', 'Звітність для керівництва', 'агробізнес', 'холдинг']) {
         assert.ok(pc.toLowerCase().includes(text.toLowerCase()), text);
     }
-    const roles = pc.slice(pc.indexOf('id="roles"'), pc.indexOf('id="faq"'));
+    const roles = pc.slice(pc.indexOf('id="roles"'), pc.indexOf('id="pricing"'));
     assert.deepEqual([...roles.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Директор', 'Менеджер', 'Логіст', 'Відповідальний за ремонти', 'Замовник підрозділу']);
     const hero = pc.slice(pc.indexOf('kp-hero"'), pc.indexOf('id="who"'));
     assert.match(hero, /<a class="btn tcr-btn tcr-btn-main" href="#access">Спробувати Park-Control<\/a>/);
@@ -108,6 +108,15 @@ test('Park-Control: позиціонування, п’ять ролей, CTA «
     assert.equal(pc.includes('app.trip-control.com'), false);
     assert.match(js, /'\/api\/kp-lead'/);
     assert.equal(/api\/(?!kp-lead)/.test(js), false, 'нових ендпоінтів немає');
+});
+
+test('Park-Control: блок ціни такий самий, як на Контроль+, «Тарифи» ведуть на нього', () => {
+    const amounts = (html, id) => [...html.slice(html.indexOf('id="' + id + '"'), html.indexOf('</section>', html.indexOf('id="' + id + '"'))).matchAll(/<div class="kp-amount">.*?<\/div>/g)].map((m) => m[0]);
+    assert.equal(amounts(pc, 'pricing').length, 2);
+    assert.deepEqual(amounts(pc, 'pricing'), amounts(kp, 'price'));
+    assert.ok(pc.includes('Оплата за договором і рахунком на ФОП.'));
+    assert.equal((pc.match(/<a href="#pricing">Тарифи<\/a>/g) || []).length, 2);
+    assert.equal(pc.includes('href="/#pricing"'), false);
 });
 
 test('меню сайту: «Контроль+» і «Park-Control» у шапці лендингу (desktop і мобільне), решта пунктів на місці', () => {
