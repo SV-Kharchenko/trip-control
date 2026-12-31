@@ -565,6 +565,7 @@ TcI18n.register('ru', 'site', {
     "kp.feat.tsina": "Цена",
     "kp.feat.odyn_taryf_dlia_vsikh": "Один тариф для всех: без уровней, лимитов и скрытых платежей.",
     "kp.feat.vstanovlennia": "Установка",
+    "kp.price.connect_setup": "Подключение и настройка под вашу компанию",
     "kp.price.setup_sum": "5\u00a0000",
     "kp.price.uah_once": "грн разово",
     "kp.feat.vstanovlennia_i_pidkliuchennia": "Установка и подключение",
